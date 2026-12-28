@@ -11,8 +11,9 @@ Flatpak、Windows 与 macOS 打包均以 `CGO_ENABLED=0` 按目标架构构建�
 [Flatpak 安装包](../flatpak/README.md)、[Windows 安装包](../installer/README.md) 与
 [macOS 安装包](macos/README.md)。
 Linux 的 `.deb` / `.rpm` / Arch `.pkg.tar.zst` 由 `scripts/package_linux.sh`
-生成：x86_64、aarch64 与 armv7 使用 Go 交叉编译，龙芯 LoongArch 使用官方 Go
-工具链；`scripts/package_loong64.sh` 是龙芯的兼容入口。
+生成：x86_64、i386（x86 32 位）、aarch64 与 armv7 使用 Go 交叉编译，龙芯 LoongArch 使用官方 Go
+工具链；`scripts/package_loong64.sh` 是龙芯的兼容入口。Windows 32 位（x86）在 Windows
+x64 机器上通过 `scripts\package.ps1 -Arch x86` 交叉生成。
 
 ## 本机构建
 
@@ -45,6 +46,7 @@ pwsh -File scripts\package.ps1
 ./scripts/package_linux.sh --arch x86_64              # amd64 deb + x86_64 rpm + x86_64 Arch
 ./scripts/package_linux.sh --arch aarch64             # arm64 deb + aarch64 rpm + aarch64 Arch
 ./scripts/package_linux.sh --arch armv7               # armhf deb + armv7hl rpm + armv7h Arch
+./scripts/package_linux.sh --arch i386                # i386 deb + i686 rpm（官方 Arch 无 i686，不出 Arch 包）
 ./scripts/package_linux.sh --arch loong64 --world old # 旧世界 ABI 1.0，仅 deb + rpm
 ./scripts/package_linux.sh --arch loong64 --world new # 新世界 ABI 2.0，deb + rpm + loong64 Arch
 ```

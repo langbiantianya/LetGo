@@ -11,11 +11,13 @@ on:
 permissions:
   contents: write   # 上传 release 资产
 
-# 两个独立 job,各自在原生架构 runner 上跑 scripts/package_native.ps1:
+# 原生架构 job 跑 scripts/package_native.ps1:
 #   - x64:   windows-latest(原生 amd64)
 #   - arm64: windows-11-arm(原生 arm64,仅公开仓库可用)
 # 脚本要求 -Arch 与宿主 CPU 一致 —— runner 贴错标签会立刻报错,而不是安静地
 # 出一个架构不符的包。不走交叉编译,因此没有 LLVM-MinGW target 选择。
+# 32 位 x86 没有 GitHub 托管 runner,在 windows-latest(x64)上用纯 Go 交叉编译
+# (scripts/package.ps1 -Arch x86)出 MSI / EXE。
 #
 # 每个 job 的步骤:
 #   1. package —— 纯 Go 编译(CGO_ENABLED=0,无需任何 C/C++ 工具链)并出
@@ -92,9 +94,48 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+  windows-x86:
+    name: windows x86 (32-bit)
+    runs-on: windows-latest
+    steps:
+      - name: checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.4'
+          cache: true
+
+      # package.ps1 默认用 winget 装 WiX;这里先用 dotnet tool 装好 v6.0.2
+      # 并显式传 -WixPath,Inno Setup 6 镜像已预装(-SkipToolInstall 兜底不联网装工具)。
+      - name: install WiX CLI 6.0.2
+        shell: pwsh
+        run: dotnet tool install --global wix --version 6.0.2
+
+      - name: package x86 (MSI + EXE)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          pwsh -NoProfile -File scripts/package.ps1 `
+            -Arch x86 -Format both -SkipToolInstall `
+            -WixPath "$env:USERPROFILE\.dotnet\tools\wix.exe"
+
+      - name: upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: lgdm-windows-x86
+          path: |
+            dist/lgdm-setup-*-x86.msi
+            dist/lgdm-setup-*-x86.exe
+          if-no-files-found: error
+          retention-days: 30
+
   release:
     name: release
-    needs: [windows-x64, windows-arm64]
+    needs: [windows-x64, windows-arm64, windows-x86]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     steps:
@@ -111,5 +152,7 @@ jobs:
             artifacts/lgdm-windows-x64/*.exe
             artifacts/lgdm-windows-arm64/*.msi
             artifacts/lgdm-windows-arm64/*.exe
+            artifacts/lgdm-windows-x86/*.msi
+            artifacts/lgdm-windows-x86/*.exe
           generate_release_notes: true
           fail_on_unmatched_files: true

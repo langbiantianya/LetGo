@@ -25,9 +25,10 @@
 ;     LDM_VERSION      AppVersion,形如 v0.1.0-3-gabc1234
 ;     LDM_WIN_VERSION  VersionInfoVersion 需要的 X.Y.Z.W 数字版本
 ;
-; 架构由 scripts/package.ps1 用 /DMyArch=x64|arm64 传入(缺省 x64):
+; 架构由 scripts/package.ps1 用 /DMyArch=x64|arm64|x86 传入(缺省 x64):
 ;     x64   → ArchitecturesAllowed=x64compatible,载荷 bin\lgdm-x64.exe
 ;     arm64 → ArchitecturesAllowed=arm64,          载荷 bin\lgdm-arm64.exe
+;     x86   → 32 位安装(不启用 64 位安装模式),   载荷 bin\lgdm-x86.exe
 ; Inno 6 的架构标识只有 arm64 / x64compatible / x86compatible / arm32compatible,
 ; 没有 arm64compatible(用了会编译报错)。
 
@@ -42,6 +43,13 @@
   #define MyAppSourceUIExe "lgdm-ui-arm64.exe"
   #define MyAppSourceEngineExe "lgdm-engine-arm64.exe"
   #define MyAppSourceTUIExe "lgdm-tui-arm64.exe"
+#elif MyArch == "x86"
+  #define MyArchAllowed "x86compatible"
+  #define MyArchInstallMode ""
+  #define MyAppSourceExe "lgdm-x86.exe"
+  #define MyAppSourceUIExe "lgdm-ui-x86.exe"
+  #define MyAppSourceEngineExe "lgdm-engine-x86.exe"
+  #define MyAppSourceTUIExe "lgdm-tui-x86.exe"
 #else
   #define MyArchAllowed "x64compatible"
   #define MyArchInstallMode "x64compatible"

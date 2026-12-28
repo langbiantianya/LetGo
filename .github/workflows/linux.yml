@@ -22,7 +22,9 @@ permissions:
 # 以 GOOS=linux GOARCH=loong64 交叉编译,直接生成旧世界/新世界的 .deb 与 .rpm,
 # 新世界额外生成 Arch Linux .pkg.tar.zst。
 # x86_64 / aarch64 / armv7 在 x86_64 runner 上以纯 Go 交叉编译,产出 .deb / .rpm /
-# Arch .pkg.tar.zst。
+# Arch .pkg.tar.zst。i386(x86 32 位)同样交叉编译,但官方 Arch Linux 已无 i686,
+# 只产出 .deb(i386)与 .rpm(i686);upload-artifact 的 if-no-files-found 只在
+# 所有 glob 都没匹配到时失败,因此三个格式 glob 可继续共用。
 
 jobs:
   flatpak-x86_64:
@@ -126,7 +128,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        arch: [x86_64, aarch64, armv7]
+        arch: [x86_64, aarch64, armv7, i386]
     steps:
       - name: checkout
         uses: actions/checkout@v4
@@ -262,6 +264,8 @@ jobs:
             artifacts/lgdm-linux-armv7/*.deb
             artifacts/lgdm-linux-armv7/*.rpm
             artifacts/lgdm-linux-armv7/*.pkg.tar.zst
+            artifacts/lgdm-linux-i386/*.deb
+            artifacts/lgdm-linux-i386/*.rpm
             artifacts/lgdm-loong64-old/*.deb
             artifacts/lgdm-loong64-old/*.rpm
             artifacts/lgdm-loong64-new/*.deb
