@@ -1073,3 +1073,54 @@ func TestTUIStandaloneEntryArgs(t *testing.T) {
 		t.Errorf("lgdm-tui -config 缺值应报错: code=%d err=%q", code, errOut.String())
 	}
 }
+
+// TestTUIDeleteFileLostOnlyRemovesTask 验证 TUI 删除 FileLost 任务时只提示
+// 仅移除任务，f 键不生效，y 确认也强制 DeleteFiles=false。
+func TestTUIDeleteFileLostOnlyRemovesTask(t *testing.T) {
+	dir := t.TempDir()
+	h := newFakeTUIHandler()
+	h.addInitialTask(&api.Task{
+		ID: "lost1", URL: "https://example.com/lost.zip", SavePath: "/tmp/lost.zip",
+		Protocol: string(api.ProtoHTTP), TotalSize: 4096, Downloaded: 1024,
+		Status: api.StatusFileLost, CreatedAt: time.Now().UTC(), ChunkCount: 4,
+	})
+	startFakeEngine(t, dir, h, "tui-lost")
+	e := newTUIEnv(t, dir)
+	app := newTUIApp(e)
+	defer app.stopSubscription()
+	m := app.tasks
+
+	selectTask(t, m, "lost1")
+	sendKey(t, app, "d")
+	if m.mode != tasksModeConfirmDelete {
+		t.Fatalf("d 应打开删除确认: %v", m.mode)
+	}
+	view := m.confirmView()
+	if strings.Contains(view, tuiT("tuiDeleteConfirmHint")) || !strings.Contains(view, tuiT("tuiConfirmHint")) {
+		t.Errorf("FileLost 删除确认不应提示 f 同时删除文件: %q", view)
+	}
+
+	// f 键在 FileLost 确认框里应被忽略，不删除任务。
+	sendKey(t, app, "f")
+	if m.mode != tasksModeConfirmDelete {
+		t.Fatalf("FileLost 确认框中 f 不应触发删除: %v", m.mode)
+	}
+	if h.task("lost1") == nil {
+		t.Fatal("FileLost 确认框中 f 不应删除任务")
+	}
+
+	// y 确认删除，且必须 DeleteFiles=false。
+	sendKey(t, app, "y")
+	if m.mode != tasksModeList {
+		t.Fatalf("删除后应回到列表: %v (%s)", m.mode, m.confirmErr)
+	}
+	h.mu.Lock()
+	lastDel := h.lastDelete
+	h.mu.Unlock()
+	if lastDel == nil || lastDel.ID != "lost1" || lastDel.DeleteFiles {
+		t.Errorf("FileLost 删除应使用 DeleteFiles=false: %+v", lastDel)
+	}
+	if h.task("lost1") != nil {
+		t.Error("确认后任务仍存在")
+	}
+}

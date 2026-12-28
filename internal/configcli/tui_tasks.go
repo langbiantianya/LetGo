@@ -1155,11 +1155,18 @@ func (m *tasksScreen) confirmView() string {
 		hint = tuiT("tuiRedownloadConfirmHint")
 	}
 	name := m.confirmTaskID
+	fileLost := false
 	if t := m.tasks[m.confirmTaskID]; t != nil {
 		name = tuiTaskDisplayName(t)
+		fileLost = t.Status == api.StatusFileLost
 	}
 	if m.mode == tasksModeConfirmDelete {
-		body = locales.TaskRowDeleteConfirm(name)
+		if fileLost {
+			body = locales.TaskRowDeleteFileLostConfirm()
+			hint = tuiT("tuiConfirmHint")
+		} else {
+			body = locales.TaskRowDeleteConfirm(name)
+		}
 	} else {
 		body = tuiTF("tuiRedownloadConfirmBody", map[string]any{"name": name})
 	}
@@ -1189,6 +1196,9 @@ func (m *tasksScreen) updateDeleteConfirm(msg tea.KeyMsg) tea.Cmd {
 		m.deleteConfirm(false)
 		return nil
 	case "f", "F":
+		if t := m.tasks[m.confirmTaskID]; t != nil && t.Status == api.StatusFileLost {
+			return nil
+		}
 		m.deleteConfirm(true)
 		return nil
 	}
@@ -1199,6 +1209,9 @@ func (m *tasksScreen) deleteConfirm(deleteFiles bool) {
 	if m.confirmTaskID == "" {
 		m.mode = tasksModeList
 		return
+	}
+	if t := m.tasks[m.confirmTaskID]; t != nil && t.Status == api.StatusFileLost {
+		deleteFiles = false
 	}
 	cli, ok := m.requireClient()
 	if !ok {

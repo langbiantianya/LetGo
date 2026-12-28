@@ -293,6 +293,7 @@
   "commonCancel": "Отмена",
   "taskRowDeleteTitle": "Удалить задачу",
   "taskRowDeleteConfirm": "Удалить задачу «{name}»? Выберите, удалить ли также загруженные файлы.",
+  "taskRowDeleteFileLostConfirm": "Загруженный файл отсутствует. Будет удалена только запись задачи; существующие файлы на диске останутся.",
   "taskRowDeleteConfirmBtn": "Удалить",
   "taskRowDeleteKeepFilesBtn": "Удалить только задачу",
   "taskRowDeleteWithFilesBtn": "Удалить задачу и файлы",

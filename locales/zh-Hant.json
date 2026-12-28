@@ -293,6 +293,7 @@
   "commonCancel": "取消",
   "taskRowDeleteTitle": "刪除任務",
   "taskRowDeleteConfirm": "確定刪除任務「{name}」嗎？請選擇是否同時刪除已下載的檔案。",
+  "taskRowDeleteFileLostConfirm": "原下載檔案已遺失，僅移除任務記錄，不會刪除磁碟上的任何現有檔案。",
   "taskRowDeleteConfirmBtn": "刪除",
   "taskRowDeleteKeepFilesBtn": "僅刪除任務",
   "taskRowDeleteWithFilesBtn": "同時刪除檔案",

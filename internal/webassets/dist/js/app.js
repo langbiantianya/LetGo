@@ -967,17 +967,21 @@ const App = (() => {
   }
 
   async function deleteTask(t) {
+    const fileLost = t.status === 'FileLost';
     const choice = await UI.confirmDialog({
       title: I18n.t('taskRowDeleteTitle'),
-      message: I18n.t('taskRowDeleteConfirm', { name: UI.taskDisplayName(t) }),
-      buttons: [
+      message: fileLost ? I18n.t('taskRowDeleteFileLostConfirm') : I18n.t('taskRowDeleteConfirm', { name: UI.taskDisplayName(t) }),
+      buttons: fileLost ? [
+        { value: 'cancel', label: I18n.t('commonCancel') },
+        { value: 'keep', label: I18n.t('taskRowDeleteKeepFilesBtn'), cls: 'danger' },
+      ] : [
         { value: 'cancel', label: I18n.t('commonCancel') },
         { value: 'keep', label: I18n.t('taskRowDeleteKeepFilesBtn') },
         { value: 'files', label: I18n.t('taskRowDeleteWithFilesBtn'), cls: 'danger' },
       ],
     });
     if (choice === 'cancel' || choice === null) return;
-    await API.call('delete', { id: t.id, delete_files: choice === 'files' });
+    await API.call('delete', { id: t.id, delete_files: !fileLost && choice === 'files' });
     UI.toast(I18n.t('webTaskDeleted'));
     await loadTasks();
   }

@@ -971,3 +971,44 @@ func TestTaskRowRedownloadCompleted(t *testing.T) {
 		t.Fatalf("失败后状态 = %q, want %q", got, want)
 	}
 }
+
+// TestDeleteFileLostOnlyRemovesTask 验证 FileLost 任务的删除确认只提供
+// “仅删除任务”选项，不弹包含“同时删除文件”的三选一框，且强制传 deleteFiles=false。
+func TestDeleteFileLostOnlyRemovesTask(t *testing.T) {
+	origChoice := showDeleteChoiceDialog
+	showDeleteChoiceDialog = func(*mygo.Window, string, string, string, string, func(bool)) {
+		t.Fatal("FileLost 任务不应显示同时删除文件的选择框")
+	}
+	t.Cleanup(func() { showDeleteChoiceDialog = origChoice })
+
+	svc := &rowActionSvc{}
+	tk := &api.Task{
+		ID: "lost1", URL: "https://example.com/a.bin", SavePath: "/tmp/a.bin",
+		Status: api.StatusFileLost,
+	}
+
+	// 用户取消：不删除。
+	var message string
+	stubConfirm(t, false, &message)
+	confirmDeleteWith(tk, svc, nil)
+	if message != locales.TaskRowDeleteFileLostConfirm() {
+		t.Fatalf("确认文案 = %q, want %q", message, locales.TaskRowDeleteFileLostConfirm())
+	}
+	if got := svc.deleteCalls(); len(got) != 0 {
+		t.Fatalf("取消后不应删除任务: %v", got)
+	}
+
+	// 用户确认：仅删除任务，deleteFiles 必须为 false。
+	stubConfirm(t, true, &message)
+	deletedHook := false
+	confirmDeleteWith(tk, svc, func() { deletedHook = true })
+	if got := svc.deleteCalls(); len(got) != 1 || got[0] != "lost1" {
+		t.Fatalf("删除任务 = %v, want [lost1]", got)
+	}
+	if got := svc.deleteFilesCalls(); len(got) != 1 || got[0] {
+		t.Fatalf("FileLost 任务必须 DeleteFiles=false: %v", got)
+	}
+	if !deletedHook {
+		t.Fatal("删除成功后应调用 onDeleted")
+	}
+}

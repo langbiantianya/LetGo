@@ -1792,6 +1792,8 @@ func (s *Scheduler) Cancel(taskID string) error {
 
 // Delete 取消一个运行中的任务(若有)并从 store 中永久移除该行。
 // deleteFiles 为真时同时删除磁盘上的已下载数据；为假时保留文件。
+// FileLost 任务的原数据早已丢失，磁盘同路径文件可能是后来新建的无关文件，
+// 因此强制只移除任务记录、不删除任何磁盘文件。
 func (s *Scheduler) Delete(taskID string, deleteFiles bool) error {
 	s.mu.Lock()
 	rj, ok := s.jobs[taskID]
@@ -1807,7 +1809,7 @@ func (s *Scheduler) Delete(taskID string, deleteFiles bool) error {
 	tk, err := s.st.GetTask(taskID)
 	if err == nil && tk != nil {
 		s.dropSeed(taskID)
-		if deleteFiles {
+		if deleteFiles && tk.Status != store.TaskStatus.FileLost {
 			removeTaskData(tk)
 		}
 	}

@@ -3023,6 +3023,18 @@ func (msgs Messages) TaskRowDeleteConfirm(name string) string {
 	return Catalog.Format(msgs.locale, "taskRowDeleteConfirm", map[string]any{"name": name})
 }
 
+// TaskRowDeleteFileLostConfirm says "原下载文件已丢失，仅移除任务记录，不会删除磁盘上的任何现有文件。"
+// in the language the app shows.
+func TaskRowDeleteFileLostConfirm() string {
+	return In(i18n.Locale()).TaskRowDeleteFileLostConfirm()
+}
+
+// TaskRowDeleteFileLostConfirm says "原下载文件已丢失，仅移除任务记录，不会删除磁盘上的任何现有文件。"
+// in the language of msgs.
+func (msgs Messages) TaskRowDeleteFileLostConfirm() string {
+	return Catalog.Format(msgs.locale, "taskRowDeleteFileLostConfirm", nil)
+}
+
 // TaskRowDeleteConfirmBtn says "删除"
 // in the language the app shows.
 func TaskRowDeleteConfirmBtn() string { return In(i18n.Locale()).TaskRowDeleteConfirmBtn() }

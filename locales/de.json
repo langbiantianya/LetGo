@@ -293,6 +293,7 @@
   "commonCancel": "Abbrechen",
   "taskRowDeleteTitle": "Auftrag löschen",
   "taskRowDeleteConfirm": "Auftrag „{name}“ löschen? Wählen Sie, ob die heruntergeladenen Dateien ebenfalls gelöscht werden sollen.",
+  "taskRowDeleteFileLostConfirm": "Die heruntergeladene Datei fehlt. Es wird nur der Auftrag entfernt; vorhandene Dateien auf dem Datenträger bleiben erhalten.",
   "taskRowDeleteConfirmBtn": "Löschen",
   "taskRowDeleteKeepFilesBtn": "Nur Aufgabe entfernen",
   "taskRowDeleteWithFilesBtn": "Aufgabe und Dateien löschen",

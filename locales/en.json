@@ -293,6 +293,7 @@
   "commonCancel": "Cancel",
   "taskRowDeleteTitle": "Delete task",
   "taskRowDeleteConfirm": "Delete the task “{name}”? Choose whether to also remove the downloaded files.",
+  "taskRowDeleteFileLostConfirm": "The downloaded file is missing. Only the task record will be removed; any existing file on disk is kept.",
   "taskRowDeleteConfirmBtn": "Delete",
   "taskRowDeleteKeepFilesBtn": "Remove task only",
   "taskRowDeleteWithFilesBtn": "Delete task and files",

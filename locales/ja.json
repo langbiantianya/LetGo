@@ -293,6 +293,7 @@
   "commonCancel": "キャンセル",
   "taskRowDeleteTitle": "タスクを削除",
   "taskRowDeleteConfirm": "タスク「{name}」を削除しますか？ダウンロード済みのファイルも削除するか選択してください。",
+  "taskRowDeleteFileLostConfirm": "ダウンロード済みファイルが見つかりません。タスク記録のみを削除し、ディスク上の既存ファイルは削除しません。",
   "taskRowDeleteConfirmBtn": "削除",
   "taskRowDeleteKeepFilesBtn": "タスクのみ削除",
   "taskRowDeleteWithFilesBtn": "ファイルも削除",

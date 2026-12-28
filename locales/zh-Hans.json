@@ -341,6 +341,7 @@
   "commonCancel": "取消",
   "taskRowDeleteTitle": "删除任务",
   "taskRowDeleteConfirm": "确定删除任务「{name}」吗？请选择是否同时删除已下载的文件。",
+  "taskRowDeleteFileLostConfirm": "原下载文件已丢失，仅移除任务记录，不会删除磁盘上的任何现有文件。",
   "taskRowDeleteConfirmBtn": "删除",
   "taskRowDeleteKeepFilesBtn": "仅删除任务",
   "taskRowDeleteWithFilesBtn": "同时删除文件",

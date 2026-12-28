@@ -842,6 +842,21 @@ func confirmDeleteWith(t *api.Task, svc rpc.Client, onDeleted func()) {
 	if t == nil {
 		return
 	}
+	if t.Status == api.StatusFileLost {
+		// 文件丢失任务的原数据早已不存在，同路径文件可能是后来新建的无关文件，
+		// 只允许移除任务记录，不提供同时也删除文件的选项。
+		showConfirmDialog(globalWin, locales.TaskRowDeleteTitle(), locales.TaskRowDeleteFileLostConfirm(),
+			locales.TaskRowDeleteKeepFilesBtn(), func() {
+				if err := svc.Delete(t.ID, false); err != nil {
+					showError(globalWin, err)
+					return
+				}
+				if onDeleted != nil {
+					onDeleted()
+				}
+			})
+		return
+	}
 	message := locales.TaskRowDeleteConfirm(displayName(t))
 	showDeleteChoiceDialog(globalWin, locales.TaskRowDeleteTitle(), message,
 		locales.TaskRowDeleteKeepFilesBtn(), locales.TaskRowDeleteWithFilesBtn(),

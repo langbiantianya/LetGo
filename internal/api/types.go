@@ -311,6 +311,7 @@ type TaskRef struct {
 
 // DeleteParams 是删除任务的请求。DeleteFiles 为真时同时删除磁盘上的
 // 已下载数据；为假时只从任务列表移除记录，保留已下载文件。
+// FileLost 任务强制按仅删除任务处理（不删除磁盘文件）。
 type DeleteParams struct {
 	ID          string `json:"id"`
 	DeleteFiles bool   `json:"delete_files"`
