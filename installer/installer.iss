@@ -103,6 +103,9 @@ ArchitecturesInstallIn64BitMode={#MyArchInstallMode}
 ; 会变成「重启后替换」。
 CloseApplications=yes
 RestartApplications=no
+; 写入/清理 .torrent 与 lgom:// 的 [Registry] 关联后通知资源管理器刷新,
+; 否则双击 .torrent 可能仍命中安装前的图标/关联缓存。
+ChangesAssociations=yes
 
 ; GUI 与压缩。
 WizardStyle=modern

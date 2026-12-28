@@ -534,10 +534,16 @@ fi
 # 安装包内容
 # ---------------------------------------------------------------------------
 
-sed 's|^Exec=.*|Exec=lgdm %u|' \
+# %U 而不是 %u：文件管理器双击/多选 .torrent 或浏览器打开 lgom:// 时可能一次
+# 传入多个文件（file:// URI）或 URL，%u 只接受单个参数，会丢掉其余文件。
+sed 's|^Exec=.*|Exec=lgdm %U|' \
     "$REPO_ROOT/conf/lgo_download_manager.desktop" \
     > "$STAGE/usr/share/applications/org.langbiantianya.LGDM.desktop"
 chmod 0644 "$STAGE/usr/share/applications/org.langbiantianya.LGDM.desktop"
+grep -qx 'Exec=lgdm %U' "$STAGE/usr/share/applications/org.langbiantianya.LGDM.desktop" ||
+    die ".desktop 的 Exec 行没有按预期写成 lgdm %U"
+grep -q 'application/x-bittorrent' "$STAGE/usr/share/applications/org.langbiantianya.LGDM.desktop" ||
+    die ".desktop 缺少 application/x-bittorrent 文件关联声明"
 
 sed 's|<binary>lgo_download_manager</binary>|<binary>lgdm</binary>|' \
     "$REPO_ROOT/flatpak/org.langbiantianya.LGDM.metainfo.xml" \

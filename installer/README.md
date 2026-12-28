@@ -143,7 +143,10 @@ go build -trimpath -ldflags '-s -w' -o bin\lgdm-tui-arm64.exe ./cmd/lgdm-tui
   `"<install>\lgdm.exe" "%1"`，`DefaultIcon` 指向 `lgdm.ico`。
 - 注册 `.torrent` 文件关联：`HKCU\Software\Classes\.torrent` 默认值指向
   `LGDM.Torrent`，并写入 `OpenWithProgids`、`DefaultIcon` 与
-  `"<install>\lgdm.exe" "%1"` 打开命令；卸载时清理这些自建键。
+  `"<install>\lgdm.exe" "%1"` 打开命令；卸载时清理这些自建键。EXE 安装包启用
+  `ChangesAssociations=yes`，安装/卸载后通知资源管理器刷新关联与图标。若之前已通过
+  “打开方式”为 `.torrent` 指定过其他默认程序（Windows 的 `UserChoice`），系统会
+  保留该选择，请在“打开方式”里改选 lgdm。
 - 同时安装同目录的 `lgdm-ui.exe`、`lgdm-engine.exe` 与 `lgdm-tui.exe`；托盘按需
   启动 UI/引擎，`lgdm tui` 启动 TUI，缺失时会明确报错。
 - 创建开始菜单快捷方式；EXE 安装包还提供桌面快捷方式选项，MSI 直接创建。

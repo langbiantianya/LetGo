@@ -81,9 +81,26 @@ GUI 主工具栏的「添加 Torrent 任务」按钮可直接多选本地 `.torr
 目录创建并启动 BT 任务；也可在「新建下载任务」里点击「选择本地种子...」挑选一个或
 多个 `.torrent` 文件后调整保存目录，或直接把 `.torrent` 拖入主窗口/新建任务窗口。
 拖入非 `.torrent` 文件时会弹出明确提示。本地路径会规范化为绝对路径后填入输入框，
-沿用 BT 目录推导、文件预览与批量添加。Linux 桌面与 Flatpak 安装包声明
-`application/x-bittorrent`，Windows MSI/EXE 安装包注册 `.torrent` 文件关联；双击种子
-文件时由系统启动 `lgdm` 并按上面的外部参数流程打开或转发。
+沿用 BT 目录推导、文件预览与批量添加。
+
+三端安装包都会声明 `.torrent` 文件关联，双击种子文件时由系统把本地路径（或
+`file://` URI）交给 `lgdm`，按上面的外部参数流程打开，或在已有实例时转发过去：
+
+- **Linux**：`.deb` / `.rpm` / Arch 包安装
+  `/usr/share/applications/org.langbiantianya.LGDM.desktop`，`MimeType` 含
+  `application/x-bittorrent`，`Exec=lgdm %U` 可一次接收一个或多个种子文件及
+  `lgom://` URL；安装/卸载脚本执行 `update-desktop-database` 刷新 MIME 缓存。
+  Flatpak 导出同一份桌面入口，并靠 `--filesystem=home` / `host` 让沙箱内引擎读到
+  宿主上的种子文件。若系统里已有其他 BT 客户端被设为 `.torrent` 的默认程序
+  （如 Transmission），请在文件管理器里右键 → 打开方式 → 选择下载管理器并设为默认。
+- **Windows**：MSI 与 EXE 安装包都在 `HKCU\Software\Classes` 注册
+  `.torrent → LGDM.Torrent`、`OpenWithProgids` 以及
+  `"<安装目录>\lgdm.exe" "%1"` 打开命令；EXE 安装包额外启用 Inno Setup 的
+  `ChangesAssociations`，安装/卸载后立即通知资源管理器刷新关联。若此前通过
+  「打开方式」为 `.torrent` 指定过其他默认程序（Windows 写入 `UserChoice`），
+  请在“打开方式”里改选下载管理器。
+- **macOS**：`Info.plist` 声明 `.torrent` 文档类型，启动后系统经 `openFiles` 事件
+  把文件交给主进程（详见 [macOS 安装包](macos/README.md)）。
 
 `lgdm` 是托盘主进程；`lgdm-ui` 与 `lgdm-engine` 是它按需拉起的子进程，通常不需要
 手动启动。`lgdm-tui` 是独立终端界面程序，通常通过 `lgdm tui` 启动，也可直接运行
