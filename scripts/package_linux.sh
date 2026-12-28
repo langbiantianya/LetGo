@@ -8,17 +8,16 @@
 #   ./scripts/package_linux.sh --arch x86_64
 #   ./scripts/package_linux.sh --arch aarch64
 #   ./scripts/package_linux.sh --arch armv7
-#   ./scripts/package_linux.sh --arch i386                 # x86 32 位（仅 deb + rpm）
 #   ./scripts/package_linux.sh --arch loong64 --world old   # 旧世界 ABI 1.0
 #   ./scripts/package_linux.sh --arch loong64 --world new   # 新世界 ABI 2.0
 #   ./scripts/package_linux.sh --arch x86_64 --formats deb,rpm
 #   ./scripts/package_linux.sh --arch loong64 --world new --version v1.2.3
 #
 # 选项:
-#   --arch x86_64|aarch64|armv7|i386|loong64   目标架构（必填）
+#   --arch x86_64|aarch64|armv7|loong64   目标架构（必填）
 #   --world old|new                 仅 loong64：旧世界 ABI 1.0 / 新世界 ABI 2.0
 #   --formats deb,rpm,arch          产物格式，默认 x86_64/aarch64/armv7/新世界为
-#                                   全部三种，i386 与旧世界为 deb,rpm（官方 Arch Linux 无 32 位）
+#                                   全部三种，旧世界为 deb,rpm（Arch Linux 只有新世界）
 #   --version <版本>                 覆盖 git describe 得到的版本
 #   --output-dir <目录>              默认 dist/
 #   --deb-arch / --rpm-arch / --archlinux-arch   覆盖安装包架构字段
@@ -34,7 +33,6 @@
 #   x86_64:  Go amd64，deb amd64，rpm x86_64，Arch x86_64
 #   aarch64: Go arm64，deb arm64，rpm aarch64，Arch aarch64
 #   armv7:   Go arm（GOARM=7），deb armhf，rpm armv7hl，Arch armv7h
-#   i386:    Go 386，deb i386，rpm i686，仅 deb/rpm（官方 Arch Linux 已停止 i686）
 #   loong64 old: Go loong64，deb/rpm loongarch64，ELF OBJ-v0，仅 deb/rpm
 #   loong64 new: Go loong64，deb loong64，rpm loongarch64，Arch loong64，
 #                ELF OBJ-v1
@@ -93,16 +91,15 @@ usage() {
   ./scripts/package_linux.sh --arch x86_64
   ./scripts/package_linux.sh --arch aarch64
   ./scripts/package_linux.sh --arch armv7
-  ./scripts/package_linux.sh --arch i386
   ./scripts/package_linux.sh --arch loong64 --world old
   ./scripts/package_linux.sh --arch loong64 --world new
   ./scripts/package_linux.sh --arch x86_64 --formats deb,rpm
 
 选项:
-  --arch x86_64|aarch64|armv7|i386|loong64   目标架构（必填）
+  --arch x86_64|aarch64|armv7|loong64   目标架构（必填）
   --world old|new                 仅 loong64：旧世界 ABI 1.0 / 新世界 ABI 2.0
   --formats deb,rpm,arch          产物格式；默认 x86_64/aarch64/armv7/新世界为全部三种，
-                                  i386 与旧世界为 deb,rpm（官方 Arch Linux 无 32 位）
+                                  旧世界为 deb,rpm（Arch Linux 只有新世界）
   --version <版本>                 覆盖 git describe 得到的版本
   --output-dir <目录>              默认 dist/
   --deb-arch <架构>                覆盖 deb Architecture 字段
@@ -174,7 +171,7 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
-[[ -n "$ARCH_ARG" ]] || die "必须指定 --arch x86_64|aarch64|armv7|i386|loong64（用 --help 看用法）"
+[[ -n "$ARCH_ARG" ]] || die "必须指定 --arch x86_64|aarch64|armv7|loong64（用 --help 看用法）"
 
 ARCH_ARG="$(printf '%s' "$ARCH_ARG" | tr '[:upper:]' '[:lower:]')"
 WORLD="$(printf '%s' "$WORLD" | tr '[:upper:]' '[:lower:]')"
@@ -214,14 +211,6 @@ case "$ARCH_ARG" in
         ARCH_PKG_ARCH="armv7h"
         TARGET_LABEL="ARMv7"
         ;;
-    i386|i686|x86|x86_32|ia32|386)
-        TARGET_ARCH="i386"
-        GOARCH="386"
-        DEB_ARCH="i386"
-        RPM_ARCH="i686"
-        ARCH_PKG_ARCH="i686"
-        TARGET_LABEL="x86 32-bit (i386)"
-        ;;
     loong64|loongarch64)
         TARGET_ARCH="loong64"
         GOARCH="loong64"
@@ -254,7 +243,7 @@ case "$ARCH_ARG" in
         esac
         ;;
     *)
-        die "不支持的 --arch: $ARCH_ARG（可选 x86_64 / aarch64 / armv7 / i386 / loong64）"
+        die "不支持的 --arch: $ARCH_ARG（可选 x86_64 / aarch64 / armv7 / loong64）"
         ;;
 esac
 
@@ -273,7 +262,7 @@ fi
 RAW_FORMATS=()
 if [[ -n "$FORMATS_RAW" ]]; then
     IFS=',' read -r -a RAW_FORMATS <<< "$FORMATS_RAW"
-elif $LOONG && [[ "$WORLD" == "old" ]] || [[ "$TARGET_ARCH" == "i386" ]]; then
+elif $LOONG && [[ "$WORLD" == "old" ]]; then
     RAW_FORMATS=(deb rpm)
 else
     RAW_FORMATS=(deb rpm arch)
@@ -310,9 +299,6 @@ done
 
 if $HAS_ARCH_FORMAT && $LOONG && [[ "$WORLD" == "old" ]]; then
     die "旧世界 ABI 1.0 没有 Arch Linux 发行版，不支持 arch 格式（可用 --formats deb,rpm）"
-fi
-if $HAS_ARCH_FORMAT && [[ "$TARGET_ARCH" == "i386" ]]; then
-    die "官方 Arch Linux 已不提供 i686，--arch i386 不支持 arch 格式（默认仅产出 deb,rpm）"
 fi
 
 require_cmd tar
@@ -522,12 +508,6 @@ for bin in lgdm lgdm-ui lgdm-engine lgdm-tui; do
         aarch64)
             grep -q 'AArch64' <<<"$header" ||
                 die "$bin 不是 aarch64 ELF: $(grep 'Machine:' <<<"$header")"
-            ;;
-        i386)
-            grep -q 'ELF32' <<<"$header" ||
-                die "$bin 不是 ELF32: $(grep 'Class:' <<<"$header")"
-            grep -q 'Intel 80386' <<<"$header" ||
-                die "$bin 不是 Intel 80386 ELF: $(grep 'Machine:' <<<"$header")"
             ;;
         armv7)
             grep -q 'ELF32' <<<"$header" ||

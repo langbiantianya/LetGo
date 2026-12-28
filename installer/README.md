@@ -14,11 +14,7 @@ pwsh -File scripts\package_native.ps1 -Arch arm64
 ```
 
 `package_native.ps1` 的 `-Arch` 必须与宿主 CPU 一致，不做交叉编译，因此不需要交叉
-工具链。32 位 x86 包使用交叉脚本 `package.ps1` 生成（可在 x64 Windows 上构建）：
-
-```powershell
-pwsh -File scripts\package.ps1 -Arch x86
-```
+工具链。
 
 ## 环境要求
 
@@ -85,7 +81,7 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 | 参数 | 默认 | 说明 |
 | --- | --- | --- |
 | `-Format` | `both` | `msi`、`exe` 或 `both` |
-| `-Arch` | `x64,arm64` | 逗号分隔，接受 `x64`/`amd64`、`arm64`/`aarch64`、`x86`/`i386`/`i686`（32 位） |
+| `-Arch` | `x64,arm64` | 逗号分隔，接受 `x64`/`amd64`、`arm64`/`aarch64` |
 | `-Version` | `git describe --tags --always --dirty` | 写入二进制与包文件名 |
 | `-WinVersion` | 从 `-Version` 推导 | MSI `ProductVersion` / `VersionInfoVersion` 的 `X.Y.Z.W` |
 | `-OutputDir` | `<repo>\dist` | 产物目录 |
@@ -105,12 +101,12 @@ pwsh -File scripts\package.ps1 -Version v1.0.0 -WinVersion 1.0.0.0
 ## 产物
 
 ```text
-dist\lgdm-setup-<版本>-x64.msi       dist\lgdm-setup-<版本>-arm64.msi    dist\lgdm-setup-<版本>-x86.msi
-dist\lgdm-setup-<版本>-x64.exe       dist\lgdm-setup-<版本>-arm64.exe    dist\lgdm-setup-<版本>-x86.exe
-bin\lgdm-x64.exe                     bin\lgdm-arm64.exe                 bin\lgdm-x86.exe
-bin\lgdm-ui-x64.exe                  bin\lgdm-ui-arm64.exe              bin\lgdm-ui-x86.exe
-bin\lgdm-engine-x64.exe              bin\lgdm-engine-arm64.exe          bin\lgdm-engine-x86.exe
-bin\lgdm-tui-x64.exe                 bin\lgdm-tui-arm64.exe             bin\lgdm-tui-x86.exe
+dist\lgdm-setup-<版本>-x64.msi       dist\lgdm-setup-<版本>-arm64.msi
+dist\lgdm-setup-<版本>-x64.exe       dist\lgdm-setup-<版本>-arm64.exe
+bin\lgdm-x64.exe                     bin\lgdm-arm64.exe
+bin\lgdm-ui-x64.exe                  bin\lgdm-ui-arm64.exe
+bin\lgdm-engine-x64.exe              bin\lgdm-engine-arm64.exe
+bin\lgdm-tui-x64.exe                 bin\lgdm-tui-arm64.exe
 ```
 
 MSI 一个包只能承载一种架构，因此每个架构单独出包；同一架构的 MSI 与 EXE 功能对等，
@@ -137,10 +133,7 @@ go build -trimpath -ldflags '-s -w' -o bin\lgdm-tui-arm64.exe ./cmd/lgdm-tui
 `lgdm-tui.exe` 是控制台程序，不要加 `-H windowsgui`，否则没有可用的终端窗口。
 
 出包前脚本读取 PE 头 `Machine` 字段校验架构：x64 为 `0x8664`，arm64 为 `0xAA64`，
-x86（`GOARCH=386`）为 `0x014C`，防止 `-SkipBuild` 复用错误架构的二进制。
-x86 的 MSI 以 `wix build -arch x86` 构建，EXE 使用 `ArchitecturesAllowed=x86compatible`
-且不启用 `ArchitecturesInstallIn64BitMode`（保持 32 位安装视图），可装在 32 位或
-64 位 Windows 上。
+防止 `-SkipBuild` 复用错误架构的二进制。
 
 ## 安装、升级与卸载
 
@@ -188,7 +181,6 @@ msiexec /x {ProductCode} /qn
 限制：
 
 - arm64 包只验证了架构与拒绝错误架构，尚未在 Windows on ARM 真机运行。
-- x86 包可在 32 位或 64 位 x86 Windows 安装，尚未在 32 位 Windows 真机运行验证。
 - 产物未签名，首次运行可能触发 SmartScreen。需要签名时给 ISCC 传 `/S`，给
   `wix build` 传 `-sign`。
 - WiX v7 要求接受 OSMF EULA，本项目只使用 v6/v5。

@@ -25,8 +25,7 @@ jobs:
           cache: true
 
       # 跨平台编译检查:整棵树都是纯 Go,含 internal/ui 在内都可以在
-      # CGO_ENABLED=0 下为 linux / darwin / windows 的 amd64、arm64
-      # (以及 linux / windows 的 386)编译。
+      # CGO_ENABLED=0 下为 linux / darwin / windows × amd64 / arm64 编译。
       - name: cross-compile the cgo-free packages
         run: |
           set -euo pipefail
@@ -53,12 +52,12 @@ jobs:
             ./internal/urllauncher/
             ./cmd/lgdm-tui/
           "
-          for pair in linux/amd64 linux/arm64 linux/386 darwin/amd64 darwin/arm64 windows/amd64 windows/arm64 windows/386; do
-            os=${pair%/*}
-            arch=${pair#*/}
-            echo "::group::build $os/$arch"
-            GOOS=$os GOARCH=$arch CGO_ENABLED=0 go build $packages
-            echo "::endgroup::"
+          for os in linux darwin windows; do
+            for arch in amd64 arm64; do
+              echo "::group::build $os/$arch"
+              GOOS=$os GOARCH=$arch CGO_ENABLED=0 go build $packages
+              echo "::endgroup::"
+            done
           done
 
   test:

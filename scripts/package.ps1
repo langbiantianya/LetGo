@@ -40,8 +40,8 @@
     打包格式:msi / exe / both(默认 both)。
 
 .PARAMETER Arch
-    要打包的架构,逗号分隔(默认 x64,arm64)。取值:x64 / arm64 / x86,
-    也接受 amd64 / aarch64 / i386 / i686。x86 为 32 位(GOARCH=386),可交叉出包。
+    要打包的架构,逗号分隔(默认 x64,arm64)。取值:x64 / arm64,
+    也接受 amd64 / aarch64。
 
 .PARAMETER Version
     覆盖版本号(默认取 `git describe --tags --always --dirty`),写进二进制的
@@ -119,7 +119,6 @@ $InnoWingetId = 'JRSoftware.InnoSetup'
 # PE 头的 Machine 字段。
 $PeMachineX64 = 0x8664
 $PeMachineArm64 = 0xAA64
-$PeMachineX86 = 0x014C
 
 function Write-Step([string]$Message) {
     Write-Host ''
@@ -163,11 +162,7 @@ function Resolve-Architectures {
                 'amd64' { $slug = 'x64' }
                 'arm64' { $slug = 'arm64' }
                 'aarch64' { $slug = 'arm64' }
-                'x86' { $slug = 'x86' }
-                'i386' { $slug = 'x86' }
-                'i686' { $slug = 'x86' }
-                '386' { $slug = 'x86' }
-                default { throw "不支持的架构「$part」;可用:x64、arm64、x86(也接受 amd64/aarch64/i386/i686)" }
+                default { throw "不支持的架构「$part」;可用:x64、arm64(也接受 amd64/aarch64)" }
             }
             if (-not $seen.ContainsKey($slug)) {
                 $seen[$slug] = $true
@@ -191,18 +186,6 @@ function Get-ArchSpec([string]$Slug) {
             UIExePath = (Join-Path $BinDir 'lgdm-ui-arm64.exe')
             EngineExePath = (Join-Path $BinDir 'lgdm-engine-arm64.exe')
             TUIExePath = (Join-Path $BinDir 'lgdm-tui-arm64.exe')
-        }
-    }
-    if ($Slug -eq 'x86') {
-        return [pscustomobject]@{
-            Slug    = 'x86'
-            Goarch  = '386'
-            WixArch = 'x86'
-            PE      = $PeMachineX86
-            ExePath = (Join-Path $BinDir 'lgdm-x86.exe')
-            UIExePath = (Join-Path $BinDir 'lgdm-ui-x86.exe')
-            EngineExePath = (Join-Path $BinDir 'lgdm-engine-x86.exe')
-            TUIExePath = (Join-Path $BinDir 'lgdm-tui-x86.exe')
         }
     }
     return [pscustomobject]@{

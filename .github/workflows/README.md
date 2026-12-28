@@ -4,24 +4,23 @@
 
 | 工作流 | job | runner | 脚本 / 命令 | 产物 |
 | --- | --- | --- | --- | --- |
-| `ci.yml` | `portability` | `ubuntu-24.04` | `CGO_ENABLED=0 go build` | 纯 Go 跨平台编译检查（含 linux/windows `386`） |
+| `ci.yml` | `portability` | `ubuntu-24.04` | `CGO_ENABLED=0 go build` | 纯 Go 跨平台编译检查 |
 | `ci.yml` | `test` | `ubuntu-24.04` | `go test ./...`、`go test -race` | 单元、契约与竞态测试 |
 | `ci.yml` | `proto-sync` | `ubuntu-24.04` | `scripts/gen_proto.sh` + `git diff` | protobuf 生成物同步检查 |
 | `windows.yml` | `windows-x64` | `windows-latest` | `scripts/package_native.ps1 -Arch x64` | x64 MSI/EXE |
 | `windows.yml` | `windows-arm64` | `windows-11-arm` | `scripts/package_native.ps1 -Arch arm64` | arm64 MSI/EXE |
-| `windows.yml` | `windows-x86` | `windows-latest` | `scripts/package.ps1 -Arch x86` | x86（32 位）MSI/EXE（纯 Go 交叉编译） |
 | `linux.yml` | `flatpak-x86_64` | `ubuntu-24.04` | `scripts/build_flatpak_native.sh --arch=x86_64` | x86_64 Flatpak |
 | `linux.yml` | `flatpak-aarch64` | `ubuntu-24.04-arm` | `scripts/build_flatpak_native.sh --arch=aarch64` | aarch64 Flatpak |
-| `linux.yml` | `linux-packages` | `ubuntu-24.04` | `scripts/package_linux.sh --arch x86_64\|aarch64\|armv7\|i386` | x86_64 / aarch64 / armv7 `.deb` / `.rpm` / Arch 包；i386 `.deb` / `.rpm` |
+| `linux.yml` | `linux-packages` | `ubuntu-24.04` | `scripts/package_linux.sh --arch x86_64\|aarch64\|armv7` | x86_64 / aarch64 / armv7 `.deb` / `.rpm` / Arch 包 |
 | `linux.yml` | `loong64-packages` | `ubuntu-24.04` | `scripts/package_loong64.sh --world old\|new` | LoongArch `.deb` / `.rpm`（旧世界 ABI 1.0、新世界 ABI 2.0），新世界额外提供 Arch 包 |
 | `macos.yml` | `macos-arm64` | `macos-14` | `scripts/package_macos.sh --arch arm64 --format all` | arm64 DMG / ZIP / PKG |
 | `macos.yml` | `macos-amd64` | `macos-13` | `scripts/package_macos.sh --arch amd64 --format all` | amd64 DMG / ZIP / PKG |
 | `extension.yml` | `extension-chrome` | `ubuntu-latest` | `npm run package:chrome` | Chrome zip/crx |
 | `extension.yml` | `extension-firefox` | `ubuntu-latest` | `npm run package:firefox` | Firefox zip/xpi |
 
-Windows x64/arm64 与 x86_64/aarch64 Flatpak 在原生架构 runner 上构建，不做交叉编译；
-Windows x86（32 位）与 Linux 安装包（`.deb` / `.rpm` / Arch）及龙芯 LoongArch 包
-以纯 Go 交叉编译（Linux 支持 x86_64、i386、aarch64、armv7）。打包产物作为 artifact 上传
+Windows 与 x86_64/aarch64 Flatpak 在原生架构 runner 上构建，不做交叉编译；
+Linux 安装包（`.deb` / `.rpm` / Arch）与龙芯 LoongArch 包在 x86_64 runner 上
+以纯 Go 交叉编译（支持 x86_64、aarch64、armv7）。打包产物作为 artifact 上传
 并保留 30 天；只有 `v*` tag 会运行 release job，把全部 artifact 汇总发布到
 GitHub Release。`ci.yml` 与 `linux.yml` 的触发条件相同：push 到 `master`、
 `v*` tag、PR 和手动 `workflow_dispatch`。
@@ -31,7 +30,7 @@ GitHub Release。`ci.yml` 与 `linux.yml` 的触发条件相同：push 到 `mast
 `ci.yml` 只跑不产出安装包的检查，与 `linux.yml` 的打包/发布任务分开：
 
 - `portability`：确认整棵树在 `CGO_ENABLED=0` 下可交叉编译到
-  linux / darwin / windows × amd64 / arm64，以及 linux / windows 的 386。
+  linux / darwin / windows × amd64 / arm64。
 - `test`：全量 `go test ./...`，以及契约、边界、RPC、UI 等包的 `go test -race`。
 - `proto-sync`：固定版本的 buf / protoc 插件重新生成 protobuf，确认
   `internal/rpc/grpcx/pb` 与 `proto/lgdm/v1/lgdm.proto` 同步。
@@ -52,11 +51,9 @@ Linux 的 `.deb` / `.rpm` / Arch 包由 `scripts/package_linux.sh` 按 `--arch`
 
 ## Windows 构建
 
-桌面端是纯 Go（`CGO_ENABLED=0`），Windows job 不需要任何 C/C++ 工具链。x64 / arm64 直接运行
-`scripts/package_native.ps1` 编译并出包；`windows-11-arm` 不带 winget，所以 WiX
-使用 RID 无关的 .NET 工具包，Inno Setup 已预装。x86（32 位）没有托管 runner，在
-`windows-latest` 上先用 `dotnet tool install --global wix --version 6.0.2` 装好 WiX，
-再以 `-WixPath` 传给 `scripts/package.ps1 -Arch x86` 交叉出 MSI 与 EXE。
+桌面端是纯 Go（`CGO_ENABLED=0`），Windows job 不需要任何 C/C++ 工具链，直接运行
+`scripts/package_native.ps1` 编译并出包。`windows-11-arm` 不带 winget，所以 WiX
+使用 RID 无关的 .NET 工具包；Inno Setup 已预装。
 
 ## Linux SDK 安装
 
@@ -71,23 +68,22 @@ CI 用 `sudo flatpak remote-add` / `sudo flatpak install` 把 runtime 和 SDK �
 flathub 使用 `https://dl.flathub.org/repo/flathub.flatpakrepo` 的未过滤 URL，
 因为 Fedora 等发行版自带 flathub 可能拿不到 arm64 ref。
 
-## Linux 安装包（x86_64 / i386 / aarch64 / armv7：deb / rpm / Arch）
+## Linux 安装包（x86_64 / aarch64 / armv7：deb / rpm / Arch）
 
 `linux.yml` 的 `linux-packages` 矩阵在 `ubuntu-24.04` 上运行
-`scripts/package_linux.sh`，以 `CGO_ENABLED=0` 交叉编译四个二进制并生成安装包：
+`scripts/package_linux.sh`，以 `CGO_ENABLED=0` 交叉编译四个二进制并一次生成
+三种安装包：
 
 | arch | Go | deb 架构 | rpm 架构 | Arch 架构 | 产物 |
 | --- | --- | --- | --- | --- | --- |
 | x86_64 | amd64 | amd64 | x86_64 | x86_64 | `lgdm-<版本>-amd64.deb`、`lgdm-<版本>-x86_64.rpm`、`lgdm-<版本>-1-x86_64.pkg.tar.zst` |
-| i386 | 386 | i386 | i686 | 不提供 | `lgdm-<版本>-i386.deb`、`lgdm-<版本>-i686.rpm` |
 | aarch64 | arm64 | arm64 | aarch64 | aarch64 | `lgdm-<版本>-arm64.deb`、`lgdm-<版本>-aarch64.rpm`、`lgdm-<版本>-1-aarch64.pkg.tar.zst` |
 | armv7 | arm（`GOARM=7`） | armhf | armv7hl | armv7h | `lgdm-<版本>-armhf.deb`、`lgdm-<版本>-armv7hl.rpm`、`lgdm-<版本>-1-armv7h.pkg.tar.zst` |
 
 deb 缺失 `dpkg-deb` 时脚本回退到 `ar` + `tar` + `xz`；rpm 使用 `rpmbuild
 --target`；Arch 包使用 `tar --zstd` 手工封装，内部生成标准 `.PKGINFO`、
-`.MTREE` 与 `.INSTALL`。`i386` 默认只出 `deb,rpm`（官方 Arch Linux 已停止 i686，
-显式请求 `arch` 会报错）。产物上传为 `lgdm-linux-x86_64` /
-`lgdm-linux-aarch64` / `lgdm-linux-armv7` / `lgdm-linux-i386`。
+`.MTREE` 与 `.INSTALL`。产物上传为 `lgdm-linux-x86_64` /
+`lgdm-linux-aarch64` / `lgdm-linux-armv7`。
 
 ## 龙芯 LoongArch（deb / rpm / Arch）
 
@@ -135,7 +131,6 @@ runner 上运行 `scripts/package_macos.sh`，一次生成 DMG、ZIP 与 PKG 三
 - `ubuntu-24.04-arm` 和 `windows-11-arm` 这两个 arm64 runner 只在公开仓库可用。
   仓库转私有后需要改回 x64 runner,Windows 侧用 `scripts/package.ps1` 交叉出包。
 - Windows arm64 job 尚未在 CI 真实运行；首次运行就是验证。
-- Windows x86 包在 x64 runner 上交叉编译，尚未在 32 位 Windows 真机上安装运行验证。
 - Linux x86_64 Flatpak job 与本地原生脚本路径一致，已实测。
 - Linux `.deb` / `.rpm` / Arch 包与龙芯包已在 x86_64 本地验证包结构、元数据和
   ELF 架构/ABI，但尚未在对应目标架构的发行版或龙芯系统上实际安装运行。
