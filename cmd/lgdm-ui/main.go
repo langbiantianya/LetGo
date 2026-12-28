@@ -14,12 +14,23 @@ package main
 import (
 	"log/slog"
 	"os"
+	"runtime/debug"
 
 	"lgo_download_manager/internal/logging"
 	"lgo_download_manager/internal/ui"
 )
 
+// memoryLimitBytes 是 UI 进程的 Go 运行时软内存上限（GOMEMLIMIT）；
+// gcPercent 与其余入口保持一致。WebView 自身的原生内存不受此限制。
+const (
+	memoryLimitBytes = 256 << 20
+	gcPercent        = 50
+)
+
 func main() {
+	debug.SetMemoryLimit(memoryLimitBytes)
+	debug.SetGCPercent(gcPercent)
+
 	level := slog.LevelInfo
 	if os.Getenv(logging.EnvDebug) == "1" {
 		level = slog.LevelDebug
