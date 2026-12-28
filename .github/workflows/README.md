@@ -13,8 +13,8 @@
 | `linux.yml` | `flatpak-aarch64` | `ubuntu-24.04-arm` | `scripts/build_flatpak_native.sh --arch=aarch64` | aarch64 Flatpak |
 | `linux.yml` | `linux-packages` | `ubuntu-24.04` | `scripts/package_linux.sh --arch x86_64\|aarch64\|armv7` | x86_64 / aarch64 / armv7 `.deb` / `.rpm` / Arch 包 |
 | `linux.yml` | `loong64-packages` | `ubuntu-24.04` | `scripts/package_loong64.sh --world old\|new` | LoongArch `.deb` / `.rpm`（旧世界 ABI 1.0、新世界 ABI 2.0），新世界额外提供 Arch 包 |
-| `macos.yml` | `macos-arm64` | `macos-14` | `scripts/package_macos.sh --arch arm64 --format all` | arm64 DMG / ZIP / PKG |
-| `macos.yml` | `macos-amd64` | `macos-13` | `scripts/package_macos.sh --arch amd64 --format all` | amd64 DMG / ZIP / PKG |
+| `macos.yml` | `macos-arm64` | `macos-15` | `scripts/package_macos.sh --arch arm64 --format all` | arm64 DMG / ZIP / PKG |
+| `macos.yml` | `macos-amd64` | `macos-15-intel` | `scripts/package_macos.sh --arch amd64 --format all` | amd64 DMG / ZIP / PKG |
 | `extension.yml` | `extension-chrome` | `ubuntu-latest` | `npm run package:chrome` | Chrome zip/crx |
 | `extension.yml` | `extension-firefox` | `ubuntu-latest` | `npm run package:firefox` | Firefox zip/xpi |
 
@@ -114,8 +114,9 @@ Go 在临时副本中执行 `go mod vendor`，再把 `go.mod` 与 `vendor/module
 
 ## macOS 安装包（DMG / ZIP / PKG）
 
-`macos.yml` 的两个 job 分别在原生 Apple Silicon（`macos-14`）与 Intel（`macos-13`）
-runner 上运行 `scripts/package_macos.sh`，一次生成 DMG、ZIP 与 PKG 三种产物：
+`macos.yml` 的两个 job 分别在原生 Apple Silicon（`macos-15`，该标签即 arm64）与
+Intel（`macos-15-intel`）runner 上运行 `scripts/package_macos.sh`，一次生成
+DMG、ZIP 与 PKG 三种产物（旧标签 `macos-14` / `macos-13` 已退役）：
 
 | arch | Go | 产物 |
 | --- | --- | --- |
@@ -134,7 +135,7 @@ runner 上运行 `scripts/package_macos.sh`，一次生成 DMG、ZIP 与 PKG 三
 - Linux x86_64 Flatpak job 与本地原生脚本路径一致，已实测。
 - Linux `.deb` / `.rpm` / Arch 包与龙芯包已在 x86_64 本地验证包结构、元数据和
   ELF 架构/ABI，但尚未在对应目标架构的发行版或龙芯系统上实际安装运行。
-- macOS 包默认 ad-hoc 签名、未做 Apple 公证；`macos-13`（amd64）job 尚未在真实
-  GitHub runner 上运行验证，首次运行即为其验证。
+- macOS 包默认 ad-hoc 签名、未做 Apple 公证；迁移到 `macos-15` / `macos-15-intel`
+  后的 job 尚未在真实 GitHub runner 上运行验证，首次运行即为其验证。
 - 扩展包版本号取 tag 去掉 `v`。`CHROME_EXTENSION_KEY`、`AMO_API_KEY`、
   `AMO_API_SECRET` 的语义见 [扩展 README](../../lgom-extension/README.md)。

@@ -123,8 +123,8 @@ Xcode Command Line Tools 后齐备）：
 
 | job | runner | 命令 | artifact |
 | --- | --- | --- | --- |
-| `macos-arm64` | `macos-14`（原生 Apple Silicon） | `./scripts/package_macos.sh --arch arm64 --format all` | `lgdm-macos-arm64`（DMG/ZIP/PKG） |
-| `macos-amd64` | `macos-13`（原生 Intel） | `./scripts/package_macos.sh --arch amd64 --format all` | `lgdm-macos-amd64`（DMG/ZIP/PKG） |
+| `macos-arm64` | `macos-15`（原生 Apple Silicon） | `./scripts/package_macos.sh --arch arm64 --format all` | `lgdm-macos-arm64`（DMG/ZIP/PKG） |
+| `macos-amd64` | `macos-15-intel`（原生 Intel） | `./scripts/package_macos.sh --arch amd64 --format all` | `lgdm-macos-amd64`（DMG/ZIP/PKG） |
 
 - 触发条件：push 到 `master`、推送 `v*` tag、PR 到 `master`、手动 `workflow_dispatch`。
 - 产物保留 30 天；推送 `v*` tag 时 `release` job 把两个架构的全部 DMG/ZIP/PKG 发布到
