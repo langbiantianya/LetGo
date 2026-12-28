@@ -7,15 +7,11 @@
 // 本文件已从 Fyne 迁移到 mygo。
 //
 // 删除的部分：
-//   - TestDiskBar_RefreshUpdatesFillWidth / TestDiskBar_FillNeverExceedsBar：
-//     diskBar 控件（及其 fill、Layout、setProgress）在新实现里已整体删除，
-//     磁盘占用改由原生 ui.ProgressBar 按 diskPct 信号绘制。填充长度、
-//     进度夹取都属于框架内部布局，没有等价的对外行为可断言。
 //   - 所有 Fyne 的 test.NewApp()/窗口构造：纯状态测试不需要窗口，
 //     NewMainWindow 也不再创建任何元素。
 //
 // 保留的行为意图：暂停/恢复全部只挑该挑的任务、侧边栏筛选值到文案的
-// 映射与语言切换、状态栏磁盘文案、搜索输入的合并去抖。
+// 映射与语言切换、状态栏排布、搜索输入的合并去抖。
 //
 // 搜索去抖：视图里的 OnChange 只是把 searchDraft 交给 searchDebounce，
 // 定时器到点后写 searchApplied 并触发查询；这里直接驱动同一个
@@ -260,37 +256,6 @@ func TestSidebarFiltersAndLabels(t *testing.T) {
 	}
 }
 
-// TestApplyLanguageUpdatesDiskText 校验语言切换会重写状态栏的磁盘文案
-// 信号（视图只跑一次，所以切语言靠重写信号而不是重建界面）。
-// 默认保存目录为空时走同步分支，可以直接断言，不必等后台探测。
-func TestApplyLanguageUpdatesDiskText(t *testing.T) {
-	oldSettings := GlobalSettings
-	t.Cleanup(func() { GlobalSettings = oldSettings })
-	GlobalSettings = api.Settings{DefaultSaveDir: ""}
-
-	m := &MainWindow{
-		settingsPage: ui.NewSignal(false),
-		diskLabel:    ui.NewSignal("stale"),
-		diskPct:      ui.NewSignal(0.5),
-		taskList:     newTaskList(nopClient{}, ui.NewSignal("all")),
-	}
-
-	setTestLocale(t, "zh-Hans")
-	m.applyLanguage()
-	if got := m.diskLabel.Peek(); got != "未设置" {
-		t.Errorf("zh-Hans 的磁盘文案 = %q, want 未设置", got)
-	}
-	if got := m.diskPct.Peek(); got != 0 {
-		t.Errorf("未配置目录时磁盘占比 = %v, want 0", got)
-	}
-
-	setTestLocale(t, "en")
-	m.applyLanguage()
-	if got := m.diskLabel.Peek(); got != "Not configured" {
-		t.Errorf("en 的磁盘文案 = %q, want Not configured", got)
-	}
-}
-
 // TestSpeedEventUpdatesStatusBar 校验全局速度事件写入状态栏信号，
 // 单位自适应显示，切语言后按最新速度值重写文案。
 func TestSpeedEventUpdatesStatusBar(t *testing.T) {
@@ -300,8 +265,6 @@ func TestSpeedEventUpdatesStatusBar(t *testing.T) {
 
 	m := &MainWindow{
 		settingsPage: ui.NewSignal(false),
-		diskLabel:    ui.NewSignal(""),
-		diskPct:      ui.NewSignal(0.0),
 		speedDown:    ui.NewSignal(""),
 		speedUp:      ui.NewSignal(""),
 		taskList:     newTaskList(nopClient{}, ui.NewSignal("all")),
@@ -346,8 +309,6 @@ func TestTrafficTotalsUpdateStatusBar(t *testing.T) {
 
 	m := &MainWindow{
 		settingsPage: ui.NewSignal(false),
-		diskLabel:    ui.NewSignal(""),
-		diskPct:      ui.NewSignal(0.0),
 		speedDown:    ui.NewSignal(""),
 		speedUp:      ui.NewSignal(""),
 		totalDown:    ui.NewSignal(""),
@@ -388,24 +349,28 @@ func TestTrafficTotalsUpdateStatusBar(t *testing.T) {
 	}
 }
 
-// TestStatusBarTotalsAreLeftmost 锁定状态栏的排布：最左边是「下载总量/
-// 上传总量」，之后才是上下行速度，磁盘信息仍在最右侧。
-func TestStatusBarTotalsAreLeftmost(t *testing.T) {
+// TestStatusBarLayout 锁定状态栏的排布：左侧是「下载总量 / 上传总量」，
+// 中间是全局上下行速度，右侧是任务统计（共 x · 下载中 y · 已完成 z）；
+// 磁盘空间不再显示在状态栏。
+func TestStatusBarLayout(t *testing.T) {
 	oldSettings := GlobalSettings
 	t.Cleanup(func() { GlobalSettings = oldSettings })
-	GlobalSettings = api.Settings{DefaultSaveDir: ""}
+	GlobalSettings = api.Settings{}
 
 	m := newShellOnlyMainWindow(t)
 	m.totalDown.Set("TOTAL-DOWN")
 	m.totalUp.Set("TOTAL-UP")
 	m.speedDown.Set("DOWN-SPEED")
 	m.speedUp.Set("UP-SPEED")
-	m.diskLabel.Set("DISK")
-	tt := ui.NewTester(func() { m.view() }, 1000, 640)
+	m.taskStats = ui.NewSignal("TASK-STATS")
+
+	const width float32 = 1000
+	tt := ui.NewTester(func() { m.view() }, width, 640)
 
 	type item struct {
-		name string
-		x    float32
+		name  string
+		x     float32
+		right float32
 	}
 	// 状态栏是最下面一行：取纵向位置最低的那批元素。
 	maxY := float32(-1)
@@ -422,14 +387,14 @@ func TestStatusBarTotalsAreLeftmost(t *testing.T) {
 		if a.Name == "" || a.Bounds.H <= 0 || a.Bounds.Y != maxY {
 			continue
 		}
-		row = append(row, item{name: a.Name, x: a.Bounds.X})
+		row = append(row, item{name: a.Name, x: a.Bounds.X, right: a.Bounds.X + a.Bounds.W})
 	}
 	sort.Slice(row, func(i, j int) bool { return row[i].x < row[j].x })
 	got := make([]string, 0, len(row))
 	for _, it := range row {
 		got = append(got, it.name)
 	}
-	want := []string{"TOTAL-DOWN", "TOTAL-UP", "DOWN-SPEED", "UP-SPEED", "DISK"}
+	want := []string{"TOTAL-DOWN", "TOTAL-UP", "DOWN-SPEED", "UP-SPEED", "TASK-STATS"}
 	if len(got) != len(want) {
 		t.Fatalf("状态栏文本 = %v, want %v", got, want)
 	}
@@ -437,6 +402,24 @@ func TestStatusBarTotalsAreLeftmost(t *testing.T) {
 		if got[i] != want[i] {
 			t.Fatalf("状态栏第 %d 项 = %q, want %q（整行 %v）", i, got[i], want[i], got)
 		}
+	}
+
+	byName := make(map[string]item, len(row))
+	for _, it := range row {
+		byName[it.name] = it
+	}
+	// 中间速度组：整组中心应落在窗口水平中点。
+	midCenter := (byName["DOWN-SPEED"].x + byName["UP-SPEED"].right) / 2
+	if diff := midCenter - width/2; diff < -3 || diff > 3 {
+		t.Errorf("速度组中心 = %.1f, want %.1f（偏差 %.1f）", midCenter, width/2, diff)
+	}
+	// 任务统计贴右端（状态栏左右内边距各 12）。
+	if diff := (width - 12) - byName["TASK-STATS"].right; diff < -3 || diff > 3 {
+		t.Errorf("任务统计右边缘 = %.1f, want %.1f（偏差 %.1f）", byName["TASK-STATS"].right, width-12, diff)
+	}
+	// 累计流量贴左端。
+	if byName["TOTAL-DOWN"].x > 16 {
+		t.Errorf("下载总量 x = %.1f, want 靠左（<=16）", byName["TOTAL-DOWN"].x)
 	}
 }
 

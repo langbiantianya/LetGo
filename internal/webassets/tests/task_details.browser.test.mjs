@@ -35,7 +35,6 @@ const API = {
     if (method === 'is_preparing') return { preparing: false };
     return {};
   },
-  diskInfo: async () => ({ unset: true }),
   versionInfo: async () => ({ version: 'test' }),
   logTail: async () => ({ unset: true }),
   openStream: (onMessage, signal, onOpen) => new Promise(() => {

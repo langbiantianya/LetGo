@@ -124,7 +124,7 @@ func RunChild() int {
 
 	err = mygo.App.Run()
 
-	// 事件循环已退出：停掉周期性的后台任务（磁盘空间刷新）并取消订阅。
+	// 事件循环已退出：停掉后台任务（列表刷新、剪贴板监视等）并取消订阅。
 	m.Close()
 	_ = c.Close()
 	if err != nil {

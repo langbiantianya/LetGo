@@ -125,18 +125,6 @@ const API = (() => {
     }
   }
 
-  // diskInfo 问服务端磁盘占用。桌面端状态栏有这一格，Web 端靠它对齐。
-  //
-  // 老服务端没有 /disk 这个端点，会回 404；这里吞掉错误返回 null，调用方
-  // 按「不可用」显示，不弹错误提示。
-  async function diskInfo() {
-    try {
-      return await request('/disk', { method: 'GET' });
-    } catch (e) {
-      return null;
-    }
-  }
-
   // versionInfo 问服务端构建版本信息（版本号/提交号/构建时间）。
   //
   // 桌面端设置页的「关于」直接读链接期变量，Web 前端拿不到；服务端补了
@@ -238,7 +226,7 @@ const API = (() => {
   }
 
   return {
-    call, login, logout, me, authMethods, diskInfo, versionInfo, logTail, uploadTorrent,
+    call, login, logout, me, authMethods, versionInfo, logTail, uploadTorrent,
     oauthStart, oauthProbe, openStream,
     loadToken, storeToken, getToken, onUnauthorized,
   };

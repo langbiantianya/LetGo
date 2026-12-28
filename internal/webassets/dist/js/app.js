@@ -57,10 +57,9 @@ const App = (() => {
       renderSidebar();
       renderTasks();
       updateStats();
-      // 工具栏的图标按钮带语言文案（title），磁盘那一格也是拼出来的句子，
-      // 两者都不在 I18n.apply() 的射程里，得自己重画/重取。
+      // 工具栏的图标按钮带语言文案（title），不在 I18n.apply() 的射程里，
+      // 得自己重画。
       renderToolbar();
-      refreshDisk();
       // 连接状态与用户名是两处独立写进去的文案，不在上面的重画范围里：
       // 连接状态只在流断开/重连时刷新，用户名只在登录时写一次。换语言后
       // 不补这两下，状态栏会留着一个旧语言的词。
@@ -115,7 +114,6 @@ const App = (() => {
     updateUserMenuName();
     await loadTasks();
     startStream();
-    startDiskWatch();
     syncLanguageFromServer();
   }
 
@@ -512,7 +510,6 @@ const App = (() => {
     } catch (e) { /* 登出失败也照常清本地状态 */ }
     API.storeToken(null);
     stopStream();
-    stopDiskWatch();
     user = null;
     tasks = [];
     UI.$('user-menu').hidden = true;
@@ -1147,63 +1144,6 @@ const App = (() => {
     const node = UI.$('conn-state');
     node.classList.toggle('off', !ok);
     node.textContent = ok ? I18n.t('webConnectionOk') : I18n.t('webConnectionLost');
-  }
-
-  // ------------------------------------------------------------ 磁盘占用
-
-  let diskTimer = null;
-
-  // refreshDisk 拉一次磁盘占用。桌面端的状态栏有这一格，Web 端靠 /disk
-  // 端点补齐：契约里没有磁盘信息的方法，业务 API 也代理不到。
-  async function refreshDisk() {
-    const label = UI.$('disk-label');
-    if (!label) return;
-    const res = await API.diskInfo();
-    if (!res) {
-      label.textContent = I18n.t('mainStatusDiskUnavailable');
-      setDiskPct(0);
-      return;
-    }
-    if (res.unset) {
-      label.textContent = I18n.t('mainStatusDiskUnset');
-      setDiskPct(0);
-      return;
-    }
-    if (!res.total) {
-      label.textContent = I18n.t('mainStatusDiskUnavailable');
-      setDiskPct(0);
-      return;
-    }
-    const frac = 1 - Number(res.free) / Number(res.total);
-    label.textContent = I18n.t('mainStatusDiskFormat', {
-      free: UI.fmtBytes(res.free), total: UI.fmtBytes(res.total),
-    });
-    setDiskPct(frac);
-  }
-
-  // setDiskPct 画占用条：85% 起转黄，95% 起转红。
-  function setDiskPct(frac) {
-    const bar = UI.$('disk-bar');
-    if (!bar) return;
-    const fill = bar.querySelector('i');
-    const value = Math.max(0, Math.min(1, frac || 0));
-    if (fill) fill.style.width = (value * 100).toFixed(1) + '%';
-    bar.classList.toggle('warn', value >= 0.85 && value < 0.95);
-    bar.classList.toggle('danger', value >= 0.95);
-  }
-
-  // startDiskWatch 定时刷新磁盘占用。桌面端也是定时刷的（30 秒一刷）。
-  function startDiskWatch() {
-    stopDiskWatch();
-    refreshDisk();
-    diskTimer = setInterval(refreshDisk, 30000);
-  }
-
-  function stopDiskWatch() {
-    if (diskTimer) {
-      clearInterval(diskTimer);
-      diskTimer = null;
-    }
   }
 
   // ------------------------------------------------------------ 事件流

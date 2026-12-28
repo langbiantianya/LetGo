@@ -23,8 +23,6 @@ func TestTaskStatsAndQueueSummary(t *testing.T) {
 
 	m := &MainWindow{
 		settingsPage: ui.NewSignal(false),
-		diskLabel:    ui.NewSignal(""),
-		diskPct:      ui.NewSignal(0.0),
 		speedDown:    ui.NewSignal(""),
 		speedUp:      ui.NewSignal(""),
 		totalDown:    ui.NewSignal(""),

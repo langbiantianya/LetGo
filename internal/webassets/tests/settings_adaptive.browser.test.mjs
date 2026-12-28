@@ -64,7 +64,6 @@ const API = {
     if (method === 'oauth_binding_list') return { bindings: [] };
     return {};
   },
-  diskInfo: async () => ({ unset: true }),
   versionInfo: async () => ({ version: 'test' }),
   logTail: async () => ({ unset: true }),
   openStream: (onMessage, signal, onOpen) => new Promise(() => {

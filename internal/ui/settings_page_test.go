@@ -29,8 +29,6 @@ func newShellOnlyMainWindow(t *testing.T) *MainWindow {
 		searchApplied:    ui.NewSignal(""),
 		settingsPage:     ui.NewSignal(false),
 		settingsRevision: ui.NewSignal(uint64(0)),
-		diskLabel:        ui.NewSignal(""),
-		diskPct:          ui.NewSignal(0.0),
 		speedDown:        ui.NewSignal(""),
 		speedUp:          ui.NewSignal(""),
 		totalDown:        ui.NewSignal(""),

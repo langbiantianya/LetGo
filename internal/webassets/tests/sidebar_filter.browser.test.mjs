@@ -43,7 +43,6 @@ const API = {
     if (method === 'is_preparing') return { preparing: false };
     return {};
   },
-  diskInfo: async () => ({ unset: true }),
   openStream: (onMessage, signal, onOpen) => new Promise(() => {
     if (onOpen) onOpen();
   }),

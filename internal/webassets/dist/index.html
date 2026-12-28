@@ -107,19 +107,20 @@
         <div class="empty-state" id="empty-state" hidden></div>
       </div>
 
-      <!-- 状态栏：与桌面端一致，左边是流量与任务统计，右边是磁盘占用。 -->
+      <!-- 状态栏：与桌面端一致，左侧连接状态与累计流量，中间是上下行速度，右侧是任务统计。 -->
       <footer class="statusbar">
-        <span id="conn-state" class="conn"></span>
-        <span id="stat-total-down" class="stat"></span>
-        <span id="stat-total-up" class="stat"></span>
-        <span id="stat-down" class="stat"></span>
-        <span id="stat-up" class="stat"></span>
-        <span id="task-stats" class="stat"></span>
-        <span class="sb-spacer"></span>
-        <span class="disk-group">
-          <span id="disk-label" class="stat"></span>
-          <span class="disk-bar" id="disk-bar"><i></i></span>
-        </span>
+        <div class="sb-left">
+          <span id="conn-state" class="conn"></span>
+          <span id="stat-total-down" class="stat"></span>
+          <span id="stat-total-up" class="stat"></span>
+        </div>
+        <div class="sb-middle">
+          <span id="stat-down" class="stat"></span>
+          <span id="stat-up" class="stat"></span>
+        </div>
+        <div class="sb-right">
+          <span id="task-stats" class="stat"></span>
+        </div>
       </footer>
     </main>
   </div>

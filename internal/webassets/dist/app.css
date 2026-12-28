@@ -702,16 +702,20 @@ td.col-size, td.col-speed, td.col-eta { font-variant-numeric: tabular-nums; }
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.sb-spacer { flex: 1 1 auto; }
 
-/* 磁盘那一组固定不被挤掉：文字最多截断到 320px，进度条始终 200px。 */
-.statusbar .disk-group {
+/* 三段等分剩余空间：左侧累计流量贴左、中间速度组居中、右侧任务统计贴右。 */
+.statusbar .sb-left,
+.statusbar .sb-middle,
+.statusbar .sb-right {
   display: flex;
   align-items: center;
-  gap: 8px;
-  flex: 0 0 auto;
+  gap: 10px;
+  flex: 1 1 0;
+  min-width: 0;
 }
-.statusbar .disk-group .stat { max-width: 420px; }
+.statusbar .sb-left { justify-content: flex-start; }
+.statusbar .sb-middle { justify-content: center; }
+.statusbar .sb-right { justify-content: flex-end; }
 
 .conn::before {
   content: "";
@@ -723,26 +727,6 @@ td.col-size, td.col-speed, td.col-eta { font-variant-numeric: tabular-nums; }
   vertical-align: middle;
 }
 .conn.off::before { background: var(--danger); }
-
-/* 磁盘占用：与桌面端一样是 200×4 的细进度条。 */
-.disk-bar {
-  flex: 0 0 200px;
-  width: 200px;
-  height: 4px;
-  border-radius: 999px;
-  background: var(--surface-3);
-  overflow: hidden;
-}
-.disk-bar > i {
-  display: block;
-  height: 100%;
-  width: 0;
-  border-radius: 999px;
-  background: var(--accent);
-  transition: width .3s ease;
-}
-.disk-bar.warn > i { background: var(--warn); }
-.disk-bar.danger > i { background: var(--danger); }
 
 /* ---------------------------------------------------------------- 设置 */
 
@@ -1182,7 +1166,7 @@ legend { padding: 0 6px; color: var(--text-dim); font-size: 12px; }
     background: rgba(12, 16, 22, .38);
   }
 
-  /* ---- 状态栏：允许换行，磁盘条占满一行 ---- */
+  /* ---- 状态栏：允许换行，左组与任务统计同排，速度组换到下一行靠左 ---- */
   .statusbar {
     height: auto;
     min-height: 28px;
@@ -1190,10 +1174,9 @@ legend { padding: 0 6px; color: var(--text-dim); font-size: 12px; }
     gap: 4px 12px;
     padding: 4px 10px;
   }
-  .statusbar .sb-spacer { display: none; }
-  .statusbar .disk-group { flex: 1 1 100%; }
-  .statusbar .disk-group .stat { max-width: none; }
-  .statusbar .disk-bar { flex: 1 1 auto; width: auto; }
+  .statusbar .sb-left { flex: 1 1 auto; }
+  .statusbar .sb-middle { order: 3; flex: 1 1 100%; justify-content: flex-start; }
+  .statusbar .sb-right { flex: 0 1 auto; }
 
   /* ---- 任务表：卡片式行 ---- */
   .task-table { display: block; }

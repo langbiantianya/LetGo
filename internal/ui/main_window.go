@@ -15,7 +15,6 @@ package ui
 import (
 	"errors"
 	"fmt"
-	"path/filepath"
 	"slices"
 	"sort"
 	"strconv"
@@ -29,16 +28,11 @@ import (
 	"github.com/egoist/mygo/ui"
 
 	"lgo_download_manager/internal/api"
-	"lgo_download_manager/internal/diskstat"
 	"lgo_download_manager/internal/logging"
 	"lgo_download_manager/internal/rpc"
 	"lgo_download_manager/internal/urlkind"
 	"lgo_download_manager/locales"
 )
-
-// diskRefreshInterval 是状态栏磁盘空间信息的刷新间隔。磁盘占用会因为
-// 其它进程的写入而变化，只在启动时算一次会长期显示过期数据。
-const diskRefreshInterval = 30 * time.Second
 
 // searchDebounceDelay 是搜索框的输入合并窗口。每敲一个字符就换一次
 // 过滤条件等于每敲一个字符发一次 List 往返，等用户停下来再查即可。
@@ -70,10 +64,6 @@ type MainWindow struct {
 
 	taskList *taskList
 
-	// 状态栏
-	diskLabel *ui.Signal[string]
-	diskPct   *ui.Signal[float64]
-
 	// 状态栏的全局上下行速度。downBPS/upBPS 保存最近一次 speed 事件的
 	// 数值（字节/秒），切语言时按它们重写两个信号。
 	speedDown *ui.Signal[string]
@@ -90,7 +80,7 @@ type MainWindow struct {
 	totalUpBytes   int64
 
 	// 任务统计：taskStatuses 跟踪所有任务的最新状态（来自初始
-	// 全量列表与事件流），taskStats 显示在状态栏。
+	// 全量列表与事件流），taskStats 显示在状态栏右侧。
 	taskStatuses  map[string]api.Status
 	taskGroups    map[string]string
 	groupList     *ui.Signal[[]string]
@@ -111,10 +101,6 @@ type MainWindow struct {
 
 	// searchDebounce 合并搜索框的连续输入；窗口关闭时停掉待触发的查询。
 	searchDebounce *debouncer
-
-	// diskTicker 周期性刷新状态栏的磁盘空间；关闭 diskDone 即退出该循环。
-	diskTicker *time.Ticker
-	diskDone   chan struct{}
 
 	// clipboardOff 是剪贴板监视的取消函数（未开启时为 nil）；
 	// clipboardLast 记录最近一次处理过的剪贴板文本，避免重复弹窗。
@@ -141,8 +127,6 @@ func NewMainWindow(svc rpc.Client) *MainWindow {
 		searchApplied:    ui.NewSignal(""),
 		settingsPage:     ui.NewSignal(false),
 		settingsRevision: ui.NewSignal(uint64(0)),
-		diskLabel:        ui.NewSignal(locales.MainStatusDiskDetecting()),
-		diskPct:          ui.NewSignal(0.0),
 		speedDown:        ui.NewSignal(""),
 		speedUp:          ui.NewSignal(""),
 		totalDown:        ui.NewSignal(locales.MainStatusTotalDownFormat(formatBytes(0))),
@@ -170,7 +154,7 @@ func NewMainWindow(svc rpc.Client) *MainWindow {
 		}()
 	}
 	m.applyLanguage()
-	// 会起 goroutine 的活（事件订阅、磁盘探测、列表取数）全部留到 attach：
+	// 会起 goroutine 的活（事件订阅、列表取数）全部留到 attach：
 	// 那时窗口已存在，后台回调才能安全地把信号写入投递回主线程。
 	return m
 }
@@ -288,8 +272,6 @@ func (m *MainWindow) attach(win *mygo.Window) {
 	m.taskList.refresh()
 	m.subscribe()
 	m.loadTaskStats()
-	m.refreshDiskSpace()
-	m.startDiskTicker()
 	m.syncClipboardWatch()
 	win.OnFileDrop(func(e *mygo.FileDropEvent) {
 		if e == nil || len(e.Paths) == 0 {
@@ -348,27 +330,30 @@ func (m *MainWindow) viewMain() {
 			m.taskList.view()
 		})
 	})
-	// 状态栏：最左侧是全局累计流量（下载总量/上传总量），接着是全局
-	// 上下行速度，右侧磁盘空间文案 + 占用条
+	// 状态栏：左侧是全局累计流量（下载总量/上传总量），中间是全局上下行
+	// 速度，右侧是任务统计（共 x · 下载中 y · 已完成 z）。
 	ui.Divider()
-	ui.Row().Style(s.Of(s.Gap(12), s.Padding(s.Pad(4, 12)), s.Align(s.Center))).Children(func() {
-		ui.Text(func() string { return m.totalDown.Get() }).
-			Style(s.Of(s.FontSize(12), s.TextColor(s.Palette.TextMuted), s.NoWrap(true)))
-		ui.Text(func() string { return m.totalUp.Get() }).
-			Style(s.Of(s.FontSize(12), s.TextColor(s.Palette.TextMuted), s.NoWrap(true)))
-		ui.Text(func() string { return m.speedDown.Get() }).
-			Style(s.Of(s.FontSize(12), s.TextColor(s.Palette.TextMuted), s.NoWrap(true)))
-		ui.Text(func() string { return m.speedUp.Get() }).
-			Style(s.Of(s.FontSize(12), s.TextColor(s.Palette.TextMuted), s.NoWrap(true)))
-		if m.taskStats != nil {
-			ui.Text(func() string { return m.taskStats.Get() }).
+	ui.Row().Style(s.Of(s.Width(s.Fill), s.Padding(s.Pad(4, 12)), s.Align(s.Center))).Children(func() {
+		// 三段都用 Grow(1)（基准宽度为 0）等分整行，中间速度组才会真正居中，
+		// 任务统计也固定贴到右端而不是跟在速度后面。
+		ui.Row().Style(s.Of(s.Grow(1), s.Gap(8), s.Align(s.Center), s.Justify(s.Start))).Children(func() {
+			ui.Text(func() string { return m.totalDown.Get() }).
 				Style(s.Of(s.FontSize(12), s.TextColor(s.Palette.TextMuted), s.NoWrap(true)))
-		}
-		ui.Spacer()
-		ui.Text(func() string { return m.diskLabel.Get() }).
-			Style(s.Of(s.FontSize(12), s.TextColor(s.Palette.TextMuted), s.NoWrap(true)))
-		ui.ProgressBar(func() float64 { return m.diskPct.Get() }).
-			Style(s.Of(s.Width(200), s.Height(4)))
+			ui.Text(func() string { return m.totalUp.Get() }).
+				Style(s.Of(s.FontSize(12), s.TextColor(s.Palette.TextMuted), s.NoWrap(true)))
+		})
+		ui.Row().Style(s.Of(s.Grow(1), s.Gap(12), s.Align(s.Center), s.Justify(s.Center))).Children(func() {
+			ui.Text(func() string { return m.speedDown.Get() }).
+				Style(s.Of(s.FontSize(12), s.TextColor(s.Palette.TextMuted), s.NoWrap(true)))
+			ui.Text(func() string { return m.speedUp.Get() }).
+				Style(s.Of(s.FontSize(12), s.TextColor(s.Palette.TextMuted), s.NoWrap(true)))
+		})
+		ui.Row().Style(s.Of(s.Grow(1), s.Gap(8), s.Align(s.Center), s.Justify(s.End))).Children(func() {
+			if m.taskStats != nil {
+				ui.Text(func() string { return m.taskStats.Get() }).
+					Style(s.Of(s.FontSize(12), s.TextColor(s.Palette.TextMuted), s.NoWrap(true)))
+			}
+		})
 	})
 }
 
@@ -740,7 +725,6 @@ func (m *MainWindow) applyLanguage() {
 		m.win.SetTitle(locales.MainWindowTitle())
 	}
 	m.taskList.applyLanguage()
-	m.refreshDiskSpace()
 	m.refreshSpeedLabels()
 	m.refreshTotalLabels()
 	m.refreshStatsLabels()
@@ -1009,37 +993,6 @@ func (m *MainWindow) Close() {
 		m.unsub = nil
 	}
 	m.stopClipboardWatch()
-	m.stopDiskTicker()
-}
-
-// startDiskTicker 启动状态栏磁盘空间的周期刷新。
-func (m *MainWindow) startDiskTicker() {
-	ticker := time.NewTicker(diskRefreshInterval)
-	done := make(chan struct{})
-	m.diskTicker, m.diskDone = ticker, done
-	go func() {
-		for {
-			select {
-			case <-done:
-				return
-			case <-ticker.C:
-				// refreshDiskSpace 会读 GlobalSettings 并写信号，都在主线程做。
-				m.post(m.refreshDiskSpace)
-			}
-		}
-	}()
-}
-
-// stopDiskTicker 停止周期刷新；重复调用是安全的。
-func (m *MainWindow) stopDiskTicker() {
-	if m.diskTicker != nil {
-		m.diskTicker.Stop()
-		m.diskTicker = nil
-	}
-	if m.diskDone != nil {
-		close(m.diskDone)
-		m.diskDone = nil
-	}
 }
 
 // subscribe 把业务事件流接进任务列表。
@@ -1257,40 +1210,6 @@ func (m *MainWindow) refreshSpeedLabels() {
 	if m.speedUp != nil {
 		m.speedUp.Set(locales.MainStatusSpeedUpFormat(formatSpeed(m.upBPS)))
 	}
-}
-
-// refreshDiskSpace 根据 GlobalSettings.DefaultSaveDir 更新状态栏。
-// diskstat.Usage 是阻塞的文件系统调用，放在后台协程里做。
-func (m *MainWindow) refreshDiskSpace() {
-	dir := GlobalSettings.DefaultSaveDir
-	if dir == "" {
-		m.diskLabel.Set(locales.MainStatusDiskUnset())
-		m.diskPct.Set(0)
-		return
-	}
-	d := filepath.Dir(dir)
-	if d == "" {
-		d = "."
-	}
-	go func() {
-		// Usage 是阻塞的文件系统调用:在后台算,算完把结果投递回主线程写信号。
-		free, total, err := diskstat.Usage(d)
-		m.post(func() {
-			if err != nil {
-				m.diskLabel.Set(locales.MainStatusDiskError(err.Error()))
-				m.diskPct.Set(0)
-				return
-			}
-			if total == 0 {
-				m.diskLabel.Set(locales.MainStatusDiskUnavailable())
-				m.diskPct.Set(0)
-				return
-			}
-			frac := 1.0 - float64(free)/float64(total)
-			m.diskPct.Set(frac)
-			m.diskLabel.Set(locales.MainStatusDiskFormat(formatBytes(free), formatBytes(total)))
-		})
-	}()
 }
 
 // handleEscape 处理 Esc：先退出设置页，否则清空搜索。
