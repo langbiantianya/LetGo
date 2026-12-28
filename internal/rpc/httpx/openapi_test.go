@@ -928,14 +928,30 @@ func TestDocsPathContract(t *testing.T) {
 	}
 }
 
-// TestOpenAPIJSONFailsGracefully 验证 YAML→JSON 转换失败时端点回 500，
+// TestOpenAPIJSONGeneratedInSync 验证内嵌的 openapi.json 与 openapi.yaml
+// 由同一转换规则生成且字节完全一致（json.Marshal 对 map key 排序，结果确定）。
+func TestOpenAPIJSONGeneratedInSync(t *testing.T) {
+	var v any
+	if err := yaml.Unmarshal(openapiYAML, &v); err != nil {
+		t.Fatalf("解析 openapi.yaml 失败: %v", err)
+	}
+	want, err := json.Marshal(v)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := openAPIJSON()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(got) != string(want) {
+		t.Fatal("内嵌的 openapi.json 与 openapi.yaml 不同步，请运行 go generate ./internal/rpc/httpx/")
+	}
+}
+
+// TestOpenAPIJSONFailsGracefully 验证加载 JSON 失败时端点回 500，
 // 而不是把请求打崩。
 func TestOpenAPIJSONFailsGracefully(t *testing.T) {
-	// 坏 YAML：转换必须返回错误。
-	if _, err := yamlToJSON([]byte("\tbad: [unclosed")); err == nil {
-		t.Fatal("坏 YAML 应当转换失败")
-	}
-	// 端点在转换失败时回 500。
+	// 端点在加载失败时回 500。
 	h := serveOpenAPIJSON(func() ([]byte, error) {
 		return nil, errors.New("炸了")
 	})

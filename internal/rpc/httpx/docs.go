@@ -10,14 +10,12 @@ import (
 	"bytes"
 	"compress/gzip"
 	"embed"
-	"encoding/json"
 	"io"
 	"net/http"
 	"strings"
-	"sync"
-
-	"go.yaml.in/yaml/v3"
 )
+
+//go:generate go run ../../../scripts/genopenapi/main.go -in openapi.yaml -out openapi.json
 
 //go:embed openapi.yaml
 var openapiYAML []byte
@@ -30,38 +28,17 @@ var openapiYAML []byte
 //go:embed docs_assets/*.gz
 var docsAssetsFS embed.FS
 
-// openAPIJSON 缓存规范转成的 JSON 形式。转换只做一次：规范是嵌入的常量，
-// 结果不会变，重复解析纯属浪费。
+// openapi.json 由 `go generate` 预生成后内嵌，运行时不链接 yaml 解析器、
+// 也不在首次请求时做同步解析。同步关系由 TestOpenAPIJSONGeneratedInSync 守护。
 //
-// 失败也会被缓存——这没有问题：输入是编译期就定下来的常量，同一份输入
-// 转换的结果永远相同，转换成功与转换失败都是确定的。缓存错误与缓存成功
-// 在这里等价，不存在「第一次失败、后来又好了」的情形。
-var (
-	openAPIJSONOnce sync.Once
-	openAPIJSONData []byte
-	openAPIJSONErr  error
-)
+//go:embed openapi.json
+var openAPIJSONData []byte
 
 // openAPISpec 返回嵌入的 OpenAPI 规范原文（YAML）。
 func openAPISpec() []byte { return openapiYAML }
 
-// openAPIJSON 返回规范的 JSON 形式。转换失败时返回错误，调用方据此回 500。
-func openAPIJSON() ([]byte, error) {
-	openAPIJSONOnce.Do(func() {
-		openAPIJSONData, openAPIJSONErr = yamlToJSON(openapiYAML)
-	})
-	return openAPIJSONData, openAPIJSONErr
-}
-
-// yamlToJSON 把 YAML 文本转成 JSON 字节。转换失败时返回错误而不是 panic：
-// 规范是嵌入的常量，正常不会失败，但一旦失败也不该把请求打崩。
-func yamlToJSON(data []byte) ([]byte, error) {
-	var v any
-	if err := yaml.Unmarshal(data, &v); err != nil {
-		return nil, err
-	}
-	return json.Marshal(v)
-}
+// openAPIJSON 返回预生成的 OpenAPI JSON。
+func openAPIJSON() ([]byte, error) { return openAPIJSONData, nil }
 
 // docsPrefix 是文档页静态资源的前缀。
 //
