@@ -92,7 +92,8 @@ type Settings struct {
 	StartMinimized bool `json:"start_minimized"`
 	// ResumeOnStartup 控制引擎启动时是否自动恢复上次未完成的下载。
 	ResumeOnStartup bool `json:"resume_on_startup"`
-	// ConfirmBeforeExit 控制仍有活动下载时退出前是否弹确认。
+	// ConfirmBeforeExit 控制仍有活动下载时退出整个程序（托盘退出）前是否弹确认；
+	// 关闭 UI 窗口不受影响。
 	ConfirmBeforeExit bool `json:"confirm_before_exit"`
 	// DesktopNotifications 控制任务完成/失败时是否显示系统桌面通知。
 	DesktopNotifications bool `json:"desktop_notifications"`

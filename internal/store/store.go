@@ -1640,8 +1640,8 @@ type Settings struct {
 	// （残留 Downloading 与 Pending 任务）。默认开启。
 	ResumeOnStartup bool
 
-	// ConfirmBeforeExit 控制仍有活动下载时退出托盘或关闭窗口前是否
-	// 弹确认对话框。默认开启。
+	// ConfirmBeforeExit 控制仍有活动下载时从托盘退出程序前是否弹确认对话框
+	// （关闭 UI 窗口不会中断下载，不弹此确认）。默认开启。
 	ConfirmBeforeExit bool
 
 	// DesktopNotifications 控制任务完成/失败时是否发系统桌面通知。默认开启。

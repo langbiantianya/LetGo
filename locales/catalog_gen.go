@@ -3803,18 +3803,6 @@ func (msgs Messages) ExitConfirmTrayMessage(count string) string {
 	return Catalog.Format(msgs.locale, "exitConfirmTrayMessage", map[string]any{"count": count})
 }
 
-// ExitConfirmWindowMessage says "仍有 {count} 个任务正在下载，关闭窗口后下载将在后台继续。"
-// in the language the app shows.
-func ExitConfirmWindowMessage(count string) string {
-	return In(i18n.Locale()).ExitConfirmWindowMessage(count)
-}
-
-// ExitConfirmWindowMessage says "仍有 {count} 个任务正在下载，关闭窗口后下载将在后台继续。"
-// in the language of msgs.
-func (msgs Messages) ExitConfirmWindowMessage(count string) string {
-	return Catalog.Format(msgs.locale, "exitConfirmWindowMessage", map[string]any{"count": count})
-}
-
 // ExitConfirmQuitBtn says "仍要退出"
 // in the language the app shows.
 func ExitConfirmQuitBtn() string { return In(i18n.Locale()).ExitConfirmQuitBtn() }
@@ -3823,16 +3811,6 @@ func ExitConfirmQuitBtn() string { return In(i18n.Locale()).ExitConfirmQuitBtn()
 // in the language of msgs.
 func (msgs Messages) ExitConfirmQuitBtn() string {
 	return Catalog.Format(msgs.locale, "exitConfirmQuitBtn", nil)
-}
-
-// ExitConfirmCloseBtn says "仍要关闭"
-// in the language the app shows.
-func ExitConfirmCloseBtn() string { return In(i18n.Locale()).ExitConfirmCloseBtn() }
-
-// ExitConfirmCloseBtn says "仍要关闭"
-// in the language of msgs.
-func (msgs Messages) ExitConfirmCloseBtn() string {
-	return Catalog.Format(msgs.locale, "exitConfirmCloseBtn", nil)
 }
 
 // ExitConfirmDontAsk says "不再提示"

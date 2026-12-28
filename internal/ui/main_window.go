@@ -184,71 +184,15 @@ func (m *MainWindow) proceedClose(win *mygo.Window) {
 	}
 }
 
-// handleWindowClose 处理主窗口的关闭请求：正常点击关闭时拦截并确认，
-// 主动退出（已置位 quitting）时放行，让 mygo 完成窗口销毁与事件循环退出。
+// handleWindowClose 处理主窗口的关闭请求：关闭窗口只隐藏或退出 UI，
+// 下载由引擎在后台继续，不弹活动任务确认框；主动退出（已置位 quitting）
+// 时放行默认关闭，让 mygo 完成窗口销毁与事件循环退出。
 func (m *MainWindow) handleWindowClose(e *mygo.CloseEvent, win *mygo.Window) {
 	if e == nil || m.quitting.Load() {
 		return
 	}
 	e.PreventDefault()
-	confirmExitBeforeClose(win, m.svc,
-		func(n int) string { return locales.ExitConfirmWindowMessage(strconv.Itoa(n)) },
-		locales.ExitConfirmCloseBtn(),
-		func() { m.proceedClose(win) })
-}
-
-// activeTaskCount 统计正在下载或等待中的任务数。
-func activeTaskCount(svc rpc.Client) (int, error) {
-	if svc == nil {
-		return 0, nil
-	}
-	total := 0
-	for _, filter := range []api.StatusFilter{api.FilterDownloading, api.FilterPending} {
-		tasks, err := svc.List(filter, api.SortCreatedDesc)
-		if err != nil {
-			return 0, err
-		}
-		for _, tk := range tasks {
-			if tk == nil {
-				continue
-			}
-			if tk.Status == api.StatusDownloading || tk.Status == api.StatusPending {
-				total++
-			}
-		}
-	}
-	return total, nil
-}
-
-// confirmExitBeforeClose 在关闭主窗口前检查活动下载：有任务时弹确认框，
-// 用户取消则什么也不做；确认后才切回主线程执行 onProceed。
-func confirmExitBeforeClose(parent *mygo.Window, svc rpc.Client, message func(int) string, confirmText string, onProceed func()) {
-	if svc == nil || !GlobalSettings.ConfirmBeforeExit {
-		onProceed()
-		return
-	}
-	go func() {
-		count, err := activeTaskCount(svc)
-		if err != nil {
-			logging.Printf("ui: count active tasks before close: %v", err)
-		}
-		if count == 0 {
-			postMain(onProceed)
-			return
-		}
-		showExitConfirmDialog(parent, locales.ExitConfirmTitle(), message(count), confirmText, func(dontAsk bool) {
-			if dontAsk {
-				GlobalSettings.ConfirmBeforeExit = false
-				snap := GlobalSettings
-				go func() {
-					if err := svc.SaveSettings(snap); err != nil {
-						logging.Printf("ui: persist confirm-before-exit: %v", err)
-					}
-				}()
-			}
-			onProceed()
-		})
-	}()
+	m.proceedClose(win)
 }
 
 // post 把这个 MainWindow 的信号写入排到主线程上。
