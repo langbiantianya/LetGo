@@ -115,9 +115,9 @@ func TestRunPublishesTrafficSpeed(t *testing.T) {
 	}
 }
 
-// TestPublishTrafficSpeedCarriesTotals 验证 speed 事件里带上全局累计
-// 流量（所有任务已下载/已上传的总量），状态栏据此显示「下载总量/上传
-// 总量」。
+// TestPublishTrafficSpeedCarriesTotals 验证 speed 事件里带上全局持久累计
+// 流量（下载与上传的累计流量，删除任务不减少），状态栏据此显示
+// 「下载总量/上传总量」。
 func TestPublishTrafficSpeedCarriesTotals(t *testing.T) {
 	st, err := store.Open(filepath.Join(t.TempDir(), "traffic.db"))
 	if err != nil {
@@ -125,20 +125,26 @@ func TestPublishTrafficSpeedCarriesTotals(t *testing.T) {
 	}
 	t.Cleanup(func() { _ = st.Close() })
 
-	// 一个下载了 1000 字节的普通任务 + 一个累计上传 2000 字节的 BT 任务。
+	// 一个下载了 1000 字节的普通任务 + 一个下载 500 / 上传 2000 字节的 BT 任务。
 	plain := &store.Task{
 		ID: "plain", URL: "https://example.com/a.bin", SavePath: t.TempDir(),
-		Protocol: "HTTPS", Downloaded: 1000, TotalSize: 2000,
+		Protocol: "HTTPS", Downloaded: 0, TotalSize: 2000,
 	}
 	if err := st.CreateTask(plain); err != nil {
 		t.Fatalf("CreateTask: %v", err)
 	}
+	if err := st.UpdateTaskProgress(plain.ID, 1000, nil, store.TaskStatus.Downloading, ""); err != nil {
+		t.Fatal(err)
+	}
 	bt := &store.Task{
 		ID: "bt", URL: "magnet:?xt=urn:btih:0000000000000000000000000000000000000000",
-		SavePath: t.TempDir(), Protocol: "BT", Downloaded: 500, TotalSize: 500,
+		SavePath: t.TempDir(), Protocol: "BT", Downloaded: 0, TotalSize: 500,
 	}
 	if err := st.CreateTask(bt); err != nil {
 		t.Fatalf("CreateTask bt: %v", err)
+	}
+	if err := st.UpdateTaskProgress(bt.ID, 500, nil, store.TaskStatus.Downloading, ""); err != nil {
+		t.Fatal(err)
 	}
 	if err := st.UpdateTaskBTUploaded(bt.ID, 2000); err != nil {
 		t.Fatalf("UpdateTaskBTUploaded: %v", err)
@@ -162,5 +168,25 @@ func TestPublishTrafficSpeedCarriesTotals(t *testing.T) {
 		}
 	case <-time.After(time.Second):
 		t.Fatal("没有收到全局速度事件")
+	}
+
+	// 删除任务后强制重新读取累计流量，speed 事件里的总量不应减少。
+	if err := st.DeleteTask("plain"); err != nil {
+		t.Fatal(err)
+	}
+	if err := st.DeleteTask("bt"); err != nil {
+		t.Fatal(err)
+	}
+	s.trafficMu.Lock()
+	s.trafficTotalsAt = time.Time{}
+	s.trafficMu.Unlock()
+	s.publishTrafficSpeed()
+	select {
+	case ev := <-ch:
+		if ev.TotalDownloaded != 1500 || ev.TotalUploaded != 2000 {
+			t.Errorf("删除任务后累计 = (%d, %d), want (1500, 2000)", ev.TotalDownloaded, ev.TotalUploaded)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("删除任务后没有收到全局速度事件")
 	}
 }

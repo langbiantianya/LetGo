@@ -137,8 +137,8 @@ type Scheduler struct {
 	btUploadBase   map[string]int64
 	btUploadedHigh map[string]int64
 
-	// trafficMu 保护累计流量的缓存：下载总量/上传总量来自一次数据库
-	// 聚合查询，按 trafficTotalsEvery 的节拍重算，中间复用上次结果。
+	// trafficMu 保护累计流量的缓存：下载总量/上传总量来自 traffic_stats
+	// 单行查询，按 trafficTotalsEvery 的节拍重算，中间复用上次结果。
 	trafficMu         sync.Mutex
 	trafficTotalsAt   time.Time
 	trafficTotalsDown int64
@@ -506,8 +506,8 @@ type Event struct {
 	// UploadBPS 是全局上传总速度(字节/秒);仅对 "speed" 事件有意义。
 	// "speed" 事件里 SpeedBPS 表示全局下载总速度。
 	UploadBPS float64
-	// TotalDownloaded / TotalUploaded 是所有任务的累计下载量与累计上传量
-	// (字节);仅对 "speed" 事件有意义。状态栏用它显示「下载总量/上传总量」。
+	// TotalDownloaded / TotalUploaded 是全局持久累计下载量与上传量
+	// (字节,删除任务不清零、重启保留);仅对 "speed" 事件有意义。状态栏用它显示「下载总量/上传总量」。
 	TotalDownloaded int64
 	TotalUploaded   int64
 	// ETASeconds / ETALow / ETAHigh 是引擎三层模型给出的剩余时间与置信
@@ -2264,9 +2264,9 @@ func (s *Scheduler) publishTrafficSpeed() {
 	})
 }
 
-// trafficTotalsEvery 是累计流量（下载总量/上传总量）的重算间隔。总量
-// 变化比速度慢得多，而它来自一次数据库聚合查询，没必要每秒都查。
-const trafficTotalsEvery = 3 * time.Second
+// trafficTotalsEvery 是累计流量（下载总量/上传总量）的重算间隔。traffic_stats
+// 是主键单行查询开销极小，按 speed 推送节拍每秒取一次最新值即可。
+const trafficTotalsEvery = trafficSpeedEvery
 
 // trafficTotals 返回全局累计下载量与累计上传量（字节），并按
 // trafficTotalsEvery 的节拍缓存：两次重算之间直接复用上次的结果。

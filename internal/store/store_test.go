@@ -1366,15 +1366,14 @@ func TestCompleteSeedingPreservesCompletionTimeAndProgress(t *testing.T) {
 	}
 }
 
-// TestTrafficTotalsSumsDownloadedAndUploaded 验证累计流量汇总：下载量是
-// 所有任务 downloaded 之和，上传量是 BT 任务 bt_uploaded 之和；空库
-// 返回 0 而不是报错。
-func TestTrafficTotalsSumsDownloadedAndUploaded(t *testing.T) {
-	s, err := Open(filepath.Join(t.TempDir(), "state.db"))
+// TestTrafficTotalsPersistAcrossDeleteAndReopen 验证累计流量只按正增量累加：
+// 删除任务不扣减、进度回退不扣减（后续重新增长再计）、进程重开持久保留。
+func TestTrafficTotalsPersistAcrossDeleteAndReopen(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "state.db")
+	s, err := Open(path)
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer s.Close()
 
 	down, up, err := s.TrafficTotals()
 	if err != nil {
@@ -1386,29 +1385,145 @@ func TestTrafficTotalsSumsDownloadedAndUploaded(t *testing.T) {
 
 	if err := s.CreateTask(&Task{
 		ID: "http", URL: "https://example.com/a.bin", SavePath: "/tmp/a.bin",
-		Protocol: "HTTPS", Status: TaskStatus.Completed, Downloaded: 1000, TotalSize: 1000,
+		Protocol: "HTTPS", Status: TaskStatus.Downloading, Downloaded: 200, TotalSize: 10000,
 	}); err != nil {
 		t.Fatal(err)
 	}
 	if err := s.CreateTask(&Task{
 		ID: "bt", URL: "magnet:?xt=urn:btih:0000000000000000000000000000000000000000",
-		SavePath: "/tmp/bt", Protocol: "BT", Status: TaskStatus.Seeding, Downloaded: 500, TotalSize: 500,
+		SavePath: "/tmp/bt", Protocol: "BT", Status: TaskStatus.Downloading, Downloaded: 100, TotalSize: 5000,
 	}); err != nil {
 		t.Fatal(err)
 	}
-	if err := s.UpdateTaskBTUploaded("bt", 2000); err != nil {
+	// CreateTask 的初始本地进度只是基线，不计入网络流量。
+	down, up, err = s.TrafficTotals()
+	if err != nil || down != 0 || up != 0 {
+		t.Fatalf("创建基线后累计 = (%d, %d), want (0, 0), err=%v", down, up, err)
+	}
+
+	if err := s.UpdateTaskProgress("http", 1200, nil, TaskStatus.Downloading, ""); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.UpdateTasksProgress([]ProgressUpdate{
+		{ID: "http", Downloaded: 1500, Status: TaskStatus.Downloading},
+		{ID: "bt", Downloaded: 600, Status: TaskStatus.Downloading},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.UpdateTaskBTUploaded("bt", 800); err != nil {
+		t.Fatal(err)
+	}
+	// http: (1200-200) + (1500-1200) = 1300；bt: 600-100 = 500；合计下载 1800、上传 800。
+	down, up, err = s.TrafficTotals()
+	if err != nil || down != 1800 || up != 800 {
+		t.Fatalf("累计 = (%d, %d), want (1800, 800), err=%v", down, up, err)
+	}
+
+	// 重下清零进度后再下到 300：总量不回退，再新增 +300。
+	if err := s.UpdateTaskProgress("http", 0, nil, TaskStatus.Downloading, ""); err != nil {
+		t.Fatal(err)
+	}
+	down, _, err = s.TrafficTotals()
+	if err != nil || down != 1800 {
+		t.Fatalf("进度清零后累计下载 = %d, want 1800 (err=%v)", down, err)
+	}
+	if err := s.UpdateTaskProgress("http", 300, nil, TaskStatus.Downloading, ""); err != nil {
 		t.Fatal(err)
 	}
 
+	// 删除任务与删除后的迟到刷盘都不应改变累计值。
+	if err := s.DeleteTask("bt"); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.DeleteTask("http"); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.UpdateTaskProgress("http", 99999, nil, TaskStatus.Downloading, ""); err != nil {
+		t.Fatal(err)
+	}
 	down, up, err = s.TrafficTotals()
+	if err != nil || down != 2100 || up != 800 {
+		t.Fatalf("删除任务后累计 = (%d, %d), want (2100, 800), err=%v", down, up, err)
+	}
+
+	// 关闭重开（模拟进程重启）后持久统计仍在。
+	if err := s.Close(); err != nil {
+		t.Fatal(err)
+	}
+	s, err = Open(path)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if down != 1500 {
-		t.Errorf("累计下载量 = %d, want 1500", down)
+	defer s.Close()
+	down, up, err = s.TrafficTotals()
+	if err != nil || down != 2100 || up != 800 {
+		t.Fatalf("重启后累计 = (%d, %d), want (2100, 800), err=%v", down, up, err)
 	}
-	if up != 2000 {
-		t.Errorf("累计上传量 = %d, want 2000", up)
+
+	// 重启后继续累加新任务的流量。
+	if err := s.CreateTask(&Task{
+		ID: "http2", URL: "https://example.com/b.bin", SavePath: "/tmp/b.bin",
+		Protocol: "HTTPS", Status: TaskStatus.Downloading, TotalSize: 1000,
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.UpdateTaskProgress("http2", 700, nil, TaskStatus.Downloading, ""); err != nil {
+		t.Fatal(err)
+	}
+	down, up, err = s.TrafficTotals()
+	if err != nil || down != 2800 || up != 800 {
+		t.Fatalf("重启后新增流量累计 = (%d, %d), want (2800, 800), err=%v", down, up, err)
+	}
+}
+
+// TestTrafficStatsSeedsExistingTasksOnce 验证老库升级时以现有任务进度之和
+// 初始化 traffic_stats，再次执行 migrate 不会重复累加种子值。
+func TestTrafficStatsSeedsExistingTasksOnce(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "state.db")
+	s, err := Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// 模拟升级前的旧库：删掉新表与触发器，只留带进度与上传量的 tasks 行。
+	for _, stmt := range []string{
+		`DROP TRIGGER IF EXISTS trg_traffic_downloaded`,
+		`DROP TRIGGER IF EXISTS trg_traffic_uploaded`,
+		`DROP TABLE IF EXISTS traffic_stats`,
+	} {
+		if _, err := s.db.Exec(stmt); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := s.CreateTask(&Task{
+		ID: "legacy", URL: "https://example.com/a.bin", SavePath: "/tmp/a.bin",
+		Protocol: "HTTPS", Status: TaskStatus.Paused, Downloaded: 1000, TotalSize: 10000,
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.db.Exec(`UPDATE tasks SET bt_uploaded=2000 WHERE id='legacy'`); err != nil {
+		t.Fatal(err)
+	}
+	s.Close()
+
+	s, err = Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	down, up, err := s.TrafficTotals()
+	if err != nil || down != 1000 || up != 2000 {
+		t.Fatalf("老库升级种子累计 = (%d, %d), want (1000, 2000), err=%v", down, up, err)
+	}
+	// 重复 migrate 幂等，且新进度继续累加。
+	if err := s.migrate(); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.UpdateTaskProgress("legacy", 1300, nil, TaskStatus.Downloading, ""); err != nil {
+		t.Fatal(err)
+	}
+	down, up, err = s.TrafficTotals()
+	if err != nil || down != 1300 || up != 2000 {
+		t.Fatalf("重复 migrate 后累计 = (%d, %d), want (1300, 2000), err=%v", down, up, err)
 	}
 }
 

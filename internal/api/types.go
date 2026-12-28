@@ -200,8 +200,8 @@ type Event struct {
 	// UploadBPS 是全局上传总速度（字节/秒），仅 why == "speed" 的事件
 	// 有意义；该类事件的 SpeedBPS 是全局下载总速度且 Task 为 nil。
 	UploadBPS float64 `json:"upload_bps"`
-	// TotalDownloaded / TotalUploaded 是所有任务的累计下载量与累计上传量
-	// （字节），仅 why == "speed" 的事件有意义。状态栏用它显示
+	// TotalDownloaded / TotalUploaded 是全局持久累计下载量与上传量
+	// （字节，删除任务不清零、重启保留），仅 why == "speed" 的事件有意义。状态栏用它显示
 	// 「下载总量 / 上传总量」。
 	TotalDownloaded int64 `json:"total_downloaded"`
 	TotalUploaded   int64 `json:"total_uploaded"`

@@ -708,8 +708,42 @@ CREATE INDEX IF NOT EXISTS idx_tasks_save_path    ON tasks(save_path ASC, id ASC
 	if _, err := s.db.Exec(`UPDATE settings SET initialized=1 WHERE id=1 AND default_save_dir<>''`); err != nil {
 		return err
 	}
+	if _, err := s.db.Exec(trafficStatsDDL); err != nil {
+		return err
+	}
 	return nil
 }
+
+// traffic_stats 存全局累计网络流量（单行 id=1），与 tasks 解耦：删除任务、
+// 重下清零进度都不会扣减，进程重启后继续累加。
+// 建表与播种放在全部列迁移之后，保证 bt_uploaded 列已存在；播种只在
+// id=1 行不存在时执行一次（老库首次升级以现有任务进度之和为起点）。
+const trafficStatsDDL = `
+CREATE TABLE IF NOT EXISTS traffic_stats (
+	id          INTEGER PRIMARY KEY CHECK (id = 1),
+	downloaded  INTEGER NOT NULL DEFAULT 0,
+	uploaded    INTEGER NOT NULL DEFAULT 0
+);
+INSERT OR IGNORE INTO traffic_stats (id, downloaded, uploaded)
+	SELECT 1, COALESCE(SUM(downloaded), 0), COALESCE(SUM(bt_uploaded), 0) FROM tasks;
+
+-- 只累加正增量，且与触发它的 tasks 更新处于同一 SQLite 事务中提交：
+-- 被删除的任务不会再有 UPDATE 命中，重下/重校验导致进度回退也不扣减
+-- （回退后重新增长的部分再次计入，符合实际网络流量口径）。
+CREATE TRIGGER IF NOT EXISTS trg_traffic_downloaded
+AFTER UPDATE OF downloaded ON tasks
+FOR EACH ROW WHEN NEW.downloaded > OLD.downloaded
+BEGIN
+	UPDATE traffic_stats SET downloaded = downloaded + (NEW.downloaded - OLD.downloaded) WHERE id = 1;
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_traffic_uploaded
+AFTER UPDATE OF bt_uploaded ON tasks
+FOR EACH ROW WHEN NEW.bt_uploaded > OLD.bt_uploaded
+BEGIN
+	UPDATE traffic_stats SET uploaded = uploaded + (NEW.bt_uploaded - OLD.bt_uploaded) WHERE id = 1;
+END;
+`
 
 // columnExists 报告 table 是否已有 col 列。
 //
@@ -1205,14 +1239,14 @@ func (s *Store) UpdateTaskBTUploaded(id string, uploaded int64) error {
 	return err
 }
 
-// TrafficTotals 汇总所有任务的累计下载量与累计上传量（字节）。
+// TrafficTotals 返回持久化的全局累计下载量与累计上传量（字节）。
 //
-// 下载量是 tasks.downloaded 之和（HTTP 与 BT 任务都算），上传量是 BT
-// 任务的 bt_uploaded 之和（只有 BT 会产生上传）。任务被删除后不再计入。
+// 计数由 traffic_stats 表与增量触发器维护：只随实际进度正增量增长，
+// 删除任务不清零、不回退，进程重启后保留。
 func (s *Store) TrafficTotals() (downloaded, uploaded int64, err error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	row := s.db.QueryRow(`SELECT COALESCE(SUM(downloaded),0), COALESCE(SUM(bt_uploaded),0) FROM tasks`)
+	row := s.db.QueryRow(`SELECT downloaded, uploaded FROM traffic_stats WHERE id=1`)
 	if err = row.Scan(&downloaded, &uploaded); err != nil {
 		return 0, 0, fmt.Errorf("store traffic totals: %w", err)
 	}
