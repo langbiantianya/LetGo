@@ -1,6 +1,6 @@
 # 持续集成
 
-四个工作流分别负责代码检查、桌面端和浏览器扩展产物：
+五个工作流分别负责代码检查、桌面端和浏览器扩展产物：
 
 | 工作流 | job | runner | 脚本 / 命令 | 产物 |
 | --- | --- | --- | --- | --- |
@@ -13,6 +13,8 @@
 | `linux.yml` | `flatpak-aarch64` | `ubuntu-24.04-arm` | `scripts/build_flatpak_native.sh --arch=aarch64` | aarch64 Flatpak |
 | `linux.yml` | `linux-packages` | `ubuntu-24.04` | `scripts/package_linux.sh --arch x86_64\|aarch64\|armv7` | x86_64 / aarch64 / armv7 `.deb` / `.rpm` / Arch 包 |
 | `linux.yml` | `loong64-packages` | `ubuntu-24.04` | `scripts/package_loong64.sh --world old\|new` | LoongArch `.deb` / `.rpm`（旧世界 ABI 1.0、新世界 ABI 2.0），新世界额外提供 Arch 包 |
+| `macos.yml` | `macos-arm64` | `macos-14` | `scripts/package_macos.sh --arch arm64 --format all` | arm64 DMG / ZIP / PKG |
+| `macos.yml` | `macos-amd64` | `macos-13` | `scripts/package_macos.sh --arch amd64 --format all` | amd64 DMG / ZIP / PKG |
 | `extension.yml` | `extension-chrome` | `ubuntu-latest` | `npm run package:chrome` | Chrome zip/crx |
 | `extension.yml` | `extension-firefox` | `ubuntu-latest` | `npm run package:firefox` | Firefox zip/xpi |
 
@@ -41,7 +43,8 @@ GitHub Release。`ci.yml` 与 `linux.yml` 的触发条件相同：push 到 `mast
 | Linux 额外依赖 | 跨架构时需要 qemu | 无 |
 | 架构校验 | 有 | 有，预检即拒绝不匹配 |
 
-桌面端四个二进制均为纯 Go（`CGO_ENABLED=0`）。Flatpak 构建需要目标架构的 SDK
+桌面端四个二进制均为纯 Go（`CGO_ENABLED=0`），macOS 的 `arm64` / `amd64` /
+`universal` 同理可在任一 macOS runner 上编译后用 `lipo` 合并。Flatpak 构建需要目标架构的 SDK
 作为 `flatpak-builder` 构建环境，但不再用它生成 sysroot，也不需要 C/C++ 编译器。
 Linux 的 `.deb` / `.rpm` / Arch 包由 `scripts/package_linux.sh` 按 `--arch`
 交叉编译并封装，不依赖目标架构的构建环境。
@@ -109,6 +112,20 @@ Go 在临时副本中执行 `go mod vendor`，再把 `go.mod` 与 `vendor/module
 `lgdm-<版本>-1-loong64.pkg.tar.zst`（Arch Linux LoongArch 是新世界 ABI 2.0，
 旧世界不提供 Arch 包）。`v*` tag 时全部包与其他平台产物一起发布到 Release。
 
+## macOS 安装包（DMG / ZIP / PKG）
+
+`macos.yml` 的两个 job 分别在原生 Apple Silicon（`macos-14`）与 Intel（`macos-13`）
+runner 上运行 `scripts/package_macos.sh`，一次生成 DMG、ZIP 与 PKG 三种产物：
+
+| arch | Go | 产物 |
+| --- | --- | --- |
+| arm64 | arm64 | `lgdm-<版本>-arm64.{dmg,zip,pkg}` |
+| amd64 | amd64 | `lgdm-<版本>-amd64.{dmg,zip,pkg}` |
+
+默认使用 ad-hoc 代码签名（保证 bundle 封包签名完整，首次在其他 Mac 打开需右键
+「打开」放行）；`universal` 胖二进制可用 `--arch universal` 在本地单独构建。
+签名、公证与本地排错见 [macOS 安装包](../../docs/macos/README.md)。
+
 ## 已知限制
 
 - `ubuntu-24.04-arm` 和 `windows-11-arm` 这两个 arm64 runner 只在公开仓库可用。
@@ -117,5 +134,7 @@ Go 在临时副本中执行 `go mod vendor`，再把 `go.mod` 与 `vendor/module
 - Linux x86_64 Flatpak job 与本地原生脚本路径一致，已实测。
 - Linux `.deb` / `.rpm` / Arch 包与龙芯包已在 x86_64 本地验证包结构、元数据和
   ELF 架构/ABI，但尚未在对应目标架构的发行版或龙芯系统上实际安装运行。
+- macOS 包默认 ad-hoc 签名、未做 Apple 公证；`macos-13`（amd64）job 尚未在真实
+  GitHub runner 上运行验证，首次运行即为其验证。
 - 扩展包版本号取 tag 去掉 `v`。`CHROME_EXTENSION_KEY`、`AMO_API_KEY`、
   `AMO_API_SECRET` 的语义见 [扩展 README](../../lgom-extension/README.md)。

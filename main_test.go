@@ -231,6 +231,28 @@ func TestIsOpenArgAcceptsLocalTorrentSources(t *testing.T) {
 	}
 }
 
+func TestOpenArgDeduperSkipsInitialLaunchArgsOnce(t *testing.T) {
+	u := "lgom://download?url=https%3A%2F%2Fexample.com%2Fa.zip"
+	tor := filepath.Join(t.TempDir(), "seed.torrent")
+	d := newOpenArgDeduper([]string{u, tor, u})
+
+	// 初始参数重复出现几次，就只各去重几次。
+	if !d.skip(u) || !d.skip(u) || !d.skip(tor) {
+		t.Fatal("initial launch args should each be skipped once")
+	}
+	// 之后的同一 URL/文件事件（用户再次点击）必须放行。
+	if d.skip(u) {
+		t.Error("subsequent identical URL click was swallowed")
+	}
+	if d.skip(tor) {
+		t.Error("subsequent .torrent open event was swallowed")
+	}
+	// 非初始参数不拦截。
+	if d.skip("lgom://download?url=https%3A%2F%2Fexample.com%2Fb.zip") {
+		t.Error("unrelated URL was skipped")
+	}
+}
+
 func mainTestFileURL(path string) string {
 	p := filepath.ToSlash(path)
 	if !strings.HasPrefix(p, "/") {

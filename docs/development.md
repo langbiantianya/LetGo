@@ -7,8 +7,9 @@
   `CGO_ENABLED=0` 即可构建，不需要 C/C++ 工具链。
 - BitTorrent 使用纯 Go 的 `github.com/anacrolix/torrent`，同样无 C 依赖。
 
-Flatpak 与 Windows 打包均以 `CGO_ENABLED=0` 按目标架构构建；打包说明见
-[Flatpak 安装包](../flatpak/README.md) 与 [Windows 安装包](../installer/README.md)。
+Flatpak、Windows 与 macOS 打包均以 `CGO_ENABLED=0` 按目标架构构建；打包说明见
+[Flatpak 安装包](../flatpak/README.md)、[Windows 安装包](../installer/README.md) 与
+[macOS 安装包](macos/README.md)。
 Linux 的 `.deb` / `.rpm` / Arch `.pkg.tar.zst` 由 `scripts/package_linux.sh`
 生成：x86_64、aarch64 与 armv7 使用 Go 交叉编译，龙芯 LoongArch 使用官方 Go
 工具链；`scripts/package_loong64.sh` 是龙芯的兼容入口。
@@ -69,10 +70,25 @@ pwsh -File scripts\package.ps1
 时可用 `--toolchain-tar` 跳过下载；打包依赖 `rpmbuild`、`zstd`、`python3`、
 `readelf` 与 `dpkg-deb`（或 `ar`/`tar`/`xz`）。
 
+### macOS 安装包（DMG / ZIP / PKG）
+
+```sh
+./scripts/package_macos.sh --arch arm64                 # Apple Silicon DMG（默认）
+./scripts/package_macos.sh --arch amd64 --format dmg,zip # Intel DMG + ZIP
+./scripts/package_macos.sh --arch universal --format all # universal DMG + ZIP + PKG
+```
+
+脚本生成 `LGDM.app` 并把 `lgdm`、`lgdm-ui`、`lgdm-engine`、`lgdm-tui` 四个二进制
+全部放进 `Contents/MacOS/`（保持主进程按可执行文件同目录查找子进程的逻辑不变），
+声明 `org.langbiantianya.LGDM`、`lgom://` URL scheme 与 `.torrent` 文档关联。默认使用
+ad-hoc 签名；传 `--sign` 与 `--notarize-profile` 可启用 Developer ID 签名与公证。
+在 Linux 等非 macOS 主机上可加 `--stage-only` 交叉编译并验证 `.app` 结构。完整说明
+见 [macOS 安装包](macos/README.md)。
+
 ## 版本元数据
 
 `internal/version` 提供 `Version`、`Commit`、`Date` 三个变量，默认是开发期占位符。
-Windows 与 Linux 打包脚本会通过 `go build -ldflags -X` 注入 `git describe`、
+Windows、Linux 与 macOS 打包脚本会通过 `go build -ldflags -X` 注入 `git describe`、
 短提交号和 UTC 构建时间。手工构建也可以传入同样的链接参数。
 
 启动时日志会打印版本信息（托盘与引擎都会输出，格式如下）：

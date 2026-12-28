@@ -425,6 +425,32 @@ func main() {
 		defer hs.Close()
 	}
 
+	// macOS 的 LaunchServices 对 .app bundle 通过 AppleEvent（而非 argv）投递
+	// lgom:// URL（CFBundleURLTypes）与双击打开的 .torrent 文件
+	//（CFBundleDocumentTypes），mygo 收到 application:openURLs: /
+	// application:openFiles: 后分别回调 OnOpenURL / OnOpenFiles。其余平台的
+	// 外部打开走 argv 与本地转发服务，不挂这两个回调以免重复处理。
+	// 回调在 AppKit 主线程上触发，而 handleDownloadURL 会拉起引擎与 UI，
+	// 必须放到 goroutine 执行；mygo 的 launchArgs 也可能把 argv 中属于
+	// packageURLSchemes 的 URL 再投递一次，用 initialDedup 按出现次数去重。
+	initialDedup := newOpenArgDeduper(urls)
+	if runtime.GOOS == "darwin" {
+		mygo.App.OnOpenURL(func(raw string) {
+			if initialDedup.skip(raw) {
+				return
+			}
+			go handleDownloadURL(raw)
+		})
+		mygo.App.OnOpenFiles(func(paths []string) {
+			for _, p := range paths {
+				if !isOpenArg(p) || initialDedup.skip(p) {
+					continue
+				}
+				go handleDownloadURL(p)
+			}
+		})
+	}
+
 	// 处理通过 --open-url / 位置参数传入的 URL（主进程本地触发）。
 	for _, u := range urls {
 		handleDownloadURL(u)
@@ -899,6 +925,34 @@ func normalizeOpenArg(raw string) string {
 		return path
 	}
 	return trimmed
+}
+
+// openArgDeduper 记录启动时由命令行参数显式传入的外部下载来源，用于过滤
+// mygo launchArgs 在启动就绪时重复投递给 OnOpenURL / OnOpenFiles 的同一批参数。
+// 每个初始参数只去重一次，之后用户再次点击同一链接不会被吞掉。
+type openArgDeduper struct {
+	mu        sync.Mutex
+	remaining map[string]int
+}
+
+func newOpenArgDeduper(initial []string) *openArgDeduper {
+	d := &openArgDeduper{remaining: make(map[string]int, len(initial))}
+	for _, raw := range initial {
+		d.remaining[normalizeOpenArg(raw)]++
+	}
+	return d
+}
+
+// skip 报告该回调参数是否属于已由启动参数处理过的条目。
+func (d *openArgDeduper) skip(raw string) bool {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	key := normalizeOpenArg(raw)
+	if d.remaining[key] > 0 {
+		d.remaining[key]--
+		return true
+	}
+	return false
 }
 
 // downloadRequestFromArg 把命令行/单实例转发收到的参数解析成下载请求。
