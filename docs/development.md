@@ -115,7 +115,7 @@ go test -race \
 | `internal/rpc` | 契约/OpenAPI 一致性、gRPC 与 HTTP 传输、单协议恢复与重连 |
 | `internal/uimgr` / `internal/enginemgr` | UI 会话与引擎子进程生命周期、转发、空闲释放、EOF 退出与重启 |
 | `cmd/lgdm-engine` / `cmd/lgdm-ui` / `cmd/lgdm-tui` | 进程入口、依赖边界与同目录可执行文件解析 |
-| `internal/ui` | mygo 无头 Tester 的交互与渲染；`chunk_details_e2e_test.go` 覆盖无 Range 回退 |
+| `internal/ui` | mygo 无头 Tester 的交互与渲染、任务详情与设置页 |
 | `internal/handoff` | 扩展来源策略、候选端口顺延、回环绑定、请求校验与发现文件 |
 | `internal/bittorrent` | 种子解析、元数据缓存、本机做种端到端下载、每任务限速器 |
 | `internal/store` / `internal/settings` | 字段迁移与往返、设置默认值/归一/夹取 |
@@ -133,7 +133,6 @@ go test -race \
   事件/设置转发、无 UI 且无活动任务时的空闲释放、异常退出后重启。
 - `internal/bittorrent.TestDownloadFromLoopbackPeer`：本机做种端下载并验证文件内容、
   `.part` 重命名和真实上传。
-- `internal/ui/chunk_details_e2e_test.go`：单流回退路径上每条分片进度条最终完成。
 
 需要监听回环端口的测试（BT 端到端、`internal/handoff`、部分 engine 用例）在受限
 沙箱中会自动跳过。`internal/engine.TestRealDownload` 依赖外部网络，离线环境可能

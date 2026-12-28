@@ -155,12 +155,12 @@ func TestSettingsResetSourceProfilesRequiresConfirmation(t *testing.T) {
 
 	tt := ui.NewTester(func() { buildSettingsContent(svc, nil, nil, nil) }, 900, 1200)
 	tt.Frame()
-	if err := tt.Click(locales.SettingsTabAdaptive()); err != nil {
-		t.Fatalf("click adaptive tab: %v", err)
+	if err := tt.Click(locales.SettingsTabDownload()); err != nil {
+		t.Fatalf("click download tab: %v", err)
 	}
 	tt.Frame()
 	if !tt.HasText(locales.SettingsLabelResetSourceProfiles()) {
-		t.Fatalf("adaptive pane is missing %q", locales.SettingsLabelResetSourceProfiles())
+		t.Fatalf("merged download pane is missing %q", locales.SettingsLabelResetSourceProfiles())
 	}
 
 	// 用户点「取消」：不得触发重置。

@@ -33,7 +33,7 @@ const btPollInterval = 2 * time.Second
 //
 // 字段组织参照 qBittorrent / aria2 的 BT 信息面板:种子哈希、分片大小与
 // 数量、上下行速度、已连接 peer 的构成(做种 / 下载)、做种状态、tracker
-// 列表与文件清单。HTTP 任务走的是另一套布局(通用字段 + 分块马赛克),
+// 列表与文件清单。HTTP 任务走的是另一套布局(通用字段与续传/校验信息),
 // 见 chunk_details.go。
 //
 // 面板内容来自 rpc.Client.BTTaskDetail 的实时快照:这些数据每秒都在变,
@@ -72,8 +72,8 @@ type btDetailsPanel struct {
 	trackers      *ui.Signal[[]*btTrackerRow]
 	trackersEmpty *ui.Signal[bool]
 
-	// mosaic 是分片热力图:把分片级完成度画成马赛克,和 HTTP 面板的
-	// 字节马赛克同一套视觉语言。它只能在视图里创建(元素不能在视图外
+	// mosaic 是分片热力图:把分片级完成度画成马赛克(小方块 + 一格缝
+	// 的视觉语言)。它只能在视图里创建(元素不能在视图外
 	// 构造),所以视图第一次运行时才赋值;之前到达的分片数据先存进
 	// buckets,视图建好后再补喂一次。
 	mosaic *pieceMosaic
@@ -149,9 +149,9 @@ type btTrackerRow struct {
 
 // showBTDetails 打开 BT 任务的详情窗口。
 //
-// 与 showChunkDetails 的 HTTP 版布局完全不同:这里不放「字节区间马赛克」
-// (BT 没有字节区间分片的概念),而是给出种子特有的实时信息,并且按分片
-// 画一张热力马赛克图(参见 piece_mosaic.go)——分片是 BT 真正的进度单位。
+// 与 showChunkDetails 的 HTTP 版布局完全不同:这里给出种子特有的实时
+// 信息,并且按分片画一张热力马赛克图(参见 piece_mosaic.go)——分片是 BT
+// 真正的进度单位。
 //
 // 一个任务只开一个详情窗口:已经开着的把老窗口置前(参见
 // details_window.go),不再新开一个。

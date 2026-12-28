@@ -61,13 +61,15 @@ Web 独有的表单分区标题）才写进 `locales/<lang>.json` 并以 `web` �
 
 `settings.js` 的 `TABS` 与 `FIELDS` 对齐桌面端 `internal/ui/settings_dialog.go`
 的 `generalPane` / `downloadPane` / `limitPane` / `networkPane` / `bittorrentPane` /
-`adaptivePane` / `remotePane` / `aboutPane`：页签集合与顺序、字段归属、字段顺序、
-`label`/`placeholder`/`hint`/`unit`、`min`/`max`/`step`、下拉取值都取自桌面同一套配置。
-改动桌面设置项时同步这张表，不要复制出新的文案 key。
+`remotePane` / `aboutPane`（自适应已并入 `downloadPane`，不再单独占一个页签）：
+页签集合与顺序、字段归属、字段顺序、`label`/`placeholder`/`hint`/`unit`、
+`min`/`max`/`step`、下拉取值都取自桌面同一套配置。改动桌面设置项时同步这张表，
+不要复制出新的文案 key。
 
 字段表里的 `when(values)` 对应桌面端 `ui.Show(...)` 的条件显隐（例如代理地址只在
 `proxy_mode === 'manual'` 时显示、脚本路径只在完成后动作为 `run_script` 时显示、
-时段限速只在自适应与带宽预算同时开启时显示）。隐藏的控件只设 `row.hidden`，
+时段限速只在自适应与带宽预算同时开启时显示、固定并发线程数与最大重试次数分别在
+自适应并发与智能重试开启时隐藏）。隐藏的控件只设 `row.hidden`，
 不销毁也不移出 `inputs`，`save_settings` 整体提交时不会把未展示字段清零。
 `ui.buildField` 对 checkbox 同样渲染 `hint` 说明，所以「启用限速」
 `limit_enabled` 直接作为字段表一行，不需要单独手写构造。
@@ -107,7 +109,7 @@ Web 端的时间/日期输入统一使用 `dist/js/picker.js`（自绘原生组�
 浏览器测试（需本机 `google-chrome` 与 Node 22+，无 npm 依赖）：
 
 ```sh
-node --test internal/webassets/tests/picker.browser.test.mjs
+node --test internal/webassets/tests/*.browser.test.mjs
 ```
 
 ## 主题

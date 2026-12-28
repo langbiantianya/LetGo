@@ -887,6 +887,9 @@ func buildSettingsContent(svc rpc.Client, onChange func(), suppressPersist func(
 	adaptiveConcurrencyOn := func() bool {
 		return adaptiveEnabled.Get() && adaptiveConcurrency.Get()
 	}
+	adaptiveRetryOn := func() bool {
+		return adaptiveEnabled.Get() && adaptiveRetry.Get()
+	}
 	budgetOn := func() bool {
 		return adaptiveEnabled.Get() && bandwidthBroker.Get()
 	}
@@ -980,8 +983,46 @@ func buildSettingsContent(svc rpc.Client, onChange func(), suppressPersist func(
 		})
 	}
 
+	// 下载与自适应合并为一页：固定并发线程数在自适应并发开启时被 AIMD
+	// 接管、固定最大重试次数在智能重试开启时由重试预算/熔断接管，这两项
+	// 在对应子开关开启时隐藏；关闭子开关后恢复生效并重新显示。
 	downloadPane := func() {
 		ui.Form(func() {
+			ui.Field(locales.SettingsLabelAdaptiveEnabled(), func() {
+				ui.Switch(adaptiveEnabled, "")
+			})
+			ui.Show(adaptiveOn, func() {
+				ui.Field(locales.SettingsLabelAdaptiveConcurrency(), func() {
+					ui.Switch(adaptiveConcurrency, "")
+				})
+				ui.Show(adaptiveConcurrencyOn, func() {
+					ui.Field(locales.SettingsLabelAdaptiveMinConcurrency(), func() {
+						ui.TextInput(adaptiveMin).Placeholder(locales.SettingsAdaptiveMinPlaceholder())
+					})
+					ui.Field(locales.SettingsLabelAdaptiveMaxConcurrency(), func() {
+						ui.TextInput(adaptiveMax).Placeholder(locales.SettingsAdaptiveMaxPlaceholder())
+					})
+				})
+				ui.Field(locales.SettingsLabelAdaptiveRetry(), func() {
+					ui.Switch(adaptiveRetry, "")
+				})
+				ui.Field(locales.SettingsLabelMultiSource(), func() {
+					ui.Switch(multiSource, "")
+				})
+				ui.Field(locales.SettingsLabelResetSourceProfiles(), func() {
+					ui.Button(locales.SettingsResetSourceProfilesBtn()).OnClick(func() {
+						showConfirmDialog(globalWin,
+							locales.SettingsResetSourceProfilesConfirmTitle(),
+							locales.SettingsResetSourceProfilesConfirmMessage(),
+							locales.SettingsResetSourceProfilesBtn(),
+							func() {
+								if err := svc.ResetSourceProfiles(); err != nil {
+									showError(globalWin, err)
+								}
+							})
+					})
+				})
+			})
 			ui.Field(locales.SettingsLabelSaveDir(), func() {
 				ui.Row().Style(s.Gap(8), s.Align(s.Center)).Children(func() {
 					// 输入框必须在本行的 Children 里创建:mygo 的元素一创建
@@ -993,8 +1034,10 @@ func buildSettingsContent(svc rpc.Client, onChange func(), suppressPersist func(
 					})
 				})
 			})
-			ui.Field(locales.SettingsLabelThreads(), func() {
-				ui.TextInput(threads)
+			ui.Show(func() bool { return !adaptiveConcurrencyOn() }, func() {
+				ui.Field(locales.SettingsLabelThreads(), func() {
+					ui.TextInput(threads)
+				})
 			})
 			ui.Field(locales.SettingsLabelMaxConcurrent(), func() {
 				ui.TextInput(maxConc)
@@ -1002,10 +1045,12 @@ func buildSettingsContent(svc rpc.Client, onChange func(), suppressPersist func(
 			ui.Field(locales.SettingsLabelMinChunk(), func() {
 				unitRow(chunk, locales.SettingsLabelMinChunkUnit())
 			})
-			ui.Field(locales.SettingsLabelMaxRetries(), func() {
-				ui.TextInput(maxRetries)
-			}).Description(func() string {
-				return locales.SettingsMaxRetriesDesc()
+			ui.Show(func() bool { return !adaptiveRetryOn() }, func() {
+				ui.Field(locales.SettingsLabelMaxRetries(), func() {
+					ui.TextInput(maxRetries)
+				}).Description(func() string {
+					return locales.SettingsMaxRetriesDesc()
+				})
 			})
 			ui.Field(locales.SettingsLabelStallTimeout(), func() {
 				ui.TextInput(stallTimeout)
@@ -1425,46 +1470,6 @@ func buildSettingsContent(svc rpc.Client, onChange func(), suppressPersist func(
 		})
 	}
 
-	adaptivePane := func() {
-		ui.Form(func() {
-			ui.Field(locales.SettingsLabelAdaptiveEnabled(), func() {
-				ui.Switch(adaptiveEnabled, "")
-			})
-			ui.Show(adaptiveOn, func() {
-				ui.Field(locales.SettingsLabelAdaptiveConcurrency(), func() {
-					ui.Switch(adaptiveConcurrency, "")
-				})
-				ui.Show(adaptiveConcurrencyOn, func() {
-					ui.Field(locales.SettingsLabelAdaptiveMinConcurrency(), func() {
-						ui.TextInput(adaptiveMin).Placeholder(locales.SettingsAdaptiveMinPlaceholder())
-					})
-					ui.Field(locales.SettingsLabelAdaptiveMaxConcurrency(), func() {
-						ui.TextInput(adaptiveMax).Placeholder(locales.SettingsAdaptiveMaxPlaceholder())
-					})
-				})
-				ui.Field(locales.SettingsLabelAdaptiveRetry(), func() {
-					ui.Switch(adaptiveRetry, "")
-				})
-				ui.Field(locales.SettingsLabelMultiSource(), func() {
-					ui.Switch(multiSource, "")
-				})
-				ui.Field(locales.SettingsLabelResetSourceProfiles(), func() {
-					ui.Button(locales.SettingsResetSourceProfilesBtn()).OnClick(func() {
-						showConfirmDialog(globalWin,
-							locales.SettingsResetSourceProfilesConfirmTitle(),
-							locales.SettingsResetSourceProfilesConfirmMessage(),
-							locales.SettingsResetSourceProfilesBtn(),
-							func() {
-								if err := svc.ResetSourceProfiles(); err != nil {
-									showError(globalWin, err)
-								}
-							})
-					})
-				})
-			})
-		})
-	}
-
 	return ui.Column().Style(s.Gap(12)).Children(func() {
 		ui.Tabs(tab,
 			locales.SettingsTabGeneral(),
@@ -1472,13 +1477,12 @@ func buildSettingsContent(svc rpc.Client, onChange func(), suppressPersist func(
 			locales.SettingsTabLimit(),
 			locales.SettingsTabNetwork(),
 			locales.SettingsTabBittorrent(),
-			locales.SettingsTabAdaptive(),
 			locales.SettingsTabRemote(),
 			locales.SettingsTabAbout(),
 		)
 		ui.ScrollView().Style(s.Grow(1), s.MinHeight(360)).Children(func() {
 			ui.TabPanels(tab, generalPane, downloadPane, limitPane, networkPane, bittorrentPane,
-				adaptivePane, remotePane, aboutPane)
+				remotePane, aboutPane)
 		})
 	})
 }

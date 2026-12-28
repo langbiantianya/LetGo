@@ -21,7 +21,6 @@ const SettingsPage = (() => {
     { id: 'limit', labelKey: 'settingsTabLimit' },
     { id: 'network', labelKey: 'settingsTabNetwork' },
     { id: 'bittorrent', labelKey: 'settingsTabBittorrent' },
-    { id: 'adaptive', labelKey: 'settingsTabAdaptive' },
     { id: 'remote', labelKey: 'settingsTabRemote' },
     { id: 'about', labelKey: 'settingsTabAbout' },
   ];
@@ -50,12 +49,33 @@ const SettingsPage = (() => {
     },
     { key: 'task_sort', type: 'select', tab: 'general', label: 'settingsLabelSort', options: OPT.sorts },
 
-    // 下载
+    // 下载（自适应已并入本页：自适应并发接管后隐藏固定并发线程数，
+    // 智能重试接管后隐藏固定最大重试次数；字段顺序与桌面 downloadPane 一致）
+    { key: 'adaptive_enabled', type: 'checkbox', tab: 'download', label: 'settingsLabelAdaptiveEnabled' },
+    { key: 'adaptive_concurrency', type: 'checkbox', tab: 'download', label: 'settingsLabelAdaptiveConcurrency', when: (v) => !!v.adaptive_enabled },
+    {
+      key: 'adaptive_min_concurrency', type: 'number', tab: 'download', label: 'settingsLabelAdaptiveMinConcurrency',
+      placeholder: 'settingsAdaptiveMinPlaceholder', min: 1, max: 64,
+      when: (v) => !!(v.adaptive_enabled && v.adaptive_concurrency),
+    },
+    {
+      key: 'adaptive_max_concurrency', type: 'number', tab: 'download', label: 'settingsLabelAdaptiveMaxConcurrency',
+      placeholder: 'settingsAdaptiveMaxPlaceholder', min: 1, max: 64,
+      when: (v) => !!(v.adaptive_enabled && v.adaptive_concurrency),
+    },
+    { key: 'adaptive_retry', type: 'checkbox', tab: 'download', label: 'settingsLabelAdaptiveRetry', when: (v) => !!v.adaptive_enabled },
+    { key: 'multi_source', type: 'checkbox', tab: 'download', label: 'settingsLabelMultiSource', when: (v) => !!v.adaptive_enabled },
     { key: 'default_save_dir', type: 'text', tab: 'download', label: 'settingsLabelSaveDir' },
-    { key: 'default_threads', type: 'number', tab: 'download', label: 'settingsLabelThreads', min: 1, max: 64 },
+    {
+      key: 'default_threads', type: 'number', tab: 'download', label: 'settingsLabelThreads', min: 1, max: 64,
+      when: (v) => !(v.adaptive_enabled && v.adaptive_concurrency),
+    },
     { key: 'max_concurrent', type: 'number', tab: 'download', label: 'settingsLabelMaxConcurrent', min: 1, max: 64 },
     { key: 'min_chunk_size', type: 'number', tab: 'download', label: 'settingsLabelMinChunk', unit: 'settingsLabelMinChunkUnit', min: 1, max: 1024, scale: 1048576 },
-    { key: 'max_retries', type: 'number', tab: 'download', label: 'settingsLabelMaxRetries', hint: 'settingsMaxRetriesDesc', min: 1, max: 32 },
+    {
+      key: 'max_retries', type: 'number', tab: 'download', label: 'settingsLabelMaxRetries', hint: 'settingsMaxRetriesDesc', min: 1, max: 32,
+      when: (v) => !(v.adaptive_enabled && v.adaptive_retry),
+    },
     { key: 'stall_timeout_sec', type: 'number', tab: 'download', label: 'settingsLabelStallTimeout', hint: 'settingsStallTimeoutDesc', min: 5, max: 3600 },
     { key: 'ftp_passive', type: 'checkbox', tab: 'download', label: 'settingsLabelFtp' },
     { key: 'prealloc', type: 'checkbox', tab: 'download', label: 'settingsLabelPrealloc' },
@@ -110,22 +130,6 @@ const SettingsPage = (() => {
     { key: 'bt_seed_ratio', type: 'number', tab: 'bittorrent', label: 'settingsLabelBtSeeding', placeholder: 'settingsBtSeedingPlaceholder', min: 0, step: '0.01' },
     { key: 'bt_seed_time_limit_min', type: 'number', tab: 'bittorrent', label: 'settingsLabelBtSeedTimeLimit', placeholder: 'settingsBtSeedTimeLimitPlaceholder', min: 0, max: 525600 },
     { key: 'bt_trackers', type: 'textarea', tab: 'bittorrent', label: 'settingsLabelBtTrackers', placeholder: 'settingsBtTrackersPlaceholder' },
-
-    // 自适应
-    { key: 'adaptive_enabled', type: 'checkbox', tab: 'adaptive', label: 'settingsLabelAdaptiveEnabled' },
-    { key: 'adaptive_concurrency', type: 'checkbox', tab: 'adaptive', label: 'settingsLabelAdaptiveConcurrency', when: (v) => !!v.adaptive_enabled },
-    {
-      key: 'adaptive_min_concurrency', type: 'number', tab: 'adaptive', label: 'settingsLabelAdaptiveMinConcurrency',
-      placeholder: 'settingsAdaptiveMinPlaceholder', min: 1, max: 64,
-      when: (v) => !!(v.adaptive_enabled && v.adaptive_concurrency),
-    },
-    {
-      key: 'adaptive_max_concurrency', type: 'number', tab: 'adaptive', label: 'settingsLabelAdaptiveMaxConcurrency',
-      placeholder: 'settingsAdaptiveMaxPlaceholder', min: 1, max: 64,
-      when: (v) => !!(v.adaptive_enabled && v.adaptive_concurrency),
-    },
-    { key: 'adaptive_retry', type: 'checkbox', tab: 'adaptive', label: 'settingsLabelAdaptiveRetry', when: (v) => !!v.adaptive_enabled },
-    { key: 'multi_source', type: 'checkbox', tab: 'adaptive', label: 'settingsLabelMultiSource', when: (v) => !!v.adaptive_enabled },
 
     // 远程服务
     { key: 'remote_enabled', type: 'checkbox', tab: 'remote', label: 'settingsRemoteEnableLabel' },
@@ -203,7 +207,7 @@ const SettingsPage = (() => {
         pane.appendChild(resetBox());
       }
       if (tab.id === 'limit') pane.appendChild(bandwidthScheduleBox());
-      if (tab.id === 'adaptive') pane.appendChild(adaptiveExtras());
+      if (tab.id === 'download') pane.appendChild(adaptiveExtras());
       if (tab.id === 'about') pane.appendChild(aboutBox());
       if (tab.id === 'remote') {
         pane.appendChild(remoteAccountBox());
@@ -276,6 +280,9 @@ const SettingsPage = (() => {
     // 时段限速编辑器与带宽权重同条件（自适应 + 带宽代理都开才显示）。
     const sched = UI.$('bw-schedule-box');
     if (sched) sched.hidden = !(values.adaptive_enabled && values.bandwidth_broker);
+    // 源画像重置入口随自适应总开关显隐（对应桌面 downloadPane 的 ui.Show(adaptiveOn)）。
+    const extras = UI.$('adaptive-extras-box');
+    if (extras) extras.hidden = !values.adaptive_enabled;
   }
 
   // onLiveChange 处理「改了立刻生效」的字段（目前只有语言）。
@@ -290,7 +297,7 @@ const SettingsPage = (() => {
   }
 
   function adaptiveExtras() {
-    const box = UI.el('div', { class: 'group' }, [UI.el('h4', { text: I18n.t('settingsLabelResetSourceProfiles') })]);
+    const box = UI.el('div', { class: 'group', id: 'adaptive-extras-box' }, [UI.el('h4', { text: I18n.t('settingsLabelResetSourceProfiles') })]);
     const btn = UI.el('button', {
       type: 'button', class: 'btn', text: I18n.t('settingsResetSourceProfilesBtn'),
       onclick: async () => {

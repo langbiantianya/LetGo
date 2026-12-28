@@ -31,34 +31,47 @@ func renderSettingsTab(t *testing.T, s api.Settings, tab func() string) *ui.Test
 }
 
 // TestSettingsTabs_ClassifyLimitsAndAdaptive 锁定设置页的新分类：
-//   - 「下载」页保留通用下载项与合并后的同时下载任务数；
+//   - 「下载」页合并承载自适应配置与通用下载项（独立「自适应」页签移除）；
 //   - 「限速」页集中所有 HTTP/BT 限速与带宽预算参数；
-//   - 「BitTorrent」页只保留 BT 专属配置；
-//   - 「自适应」页集中自适应总开关与各阶段选项。
+//   - 「BitTorrent」页只保留 BT 专属配置。
 func TestSettingsTabs_ClassifyLimitsAndAdaptive(t *testing.T) {
 	s := api.Settings{
 		DefaultSaveDir:      "/tmp",
 		AdaptiveEnabled:     true,
 		AdaptiveConcurrency: true,
+		AdaptiveRetry:       true,
 		BandwidthBroker:     true,
 	}
 
 	download := renderSettingsTab(t, s, locales.SettingsTabDownload)
+	if download.HasExactText(locales.SettingsTabAdaptive()) {
+		t.Errorf("standalone adaptive tab %q still exists", locales.SettingsTabAdaptive())
+	}
 	for _, label := range []func() string{
 		locales.SettingsLabelSaveDir,
-		locales.SettingsLabelThreads,
 		locales.SettingsLabelMaxConcurrent,
 		locales.SettingsLabelMinChunk,
+		locales.SettingsLabelAdaptiveEnabled,
+		locales.SettingsLabelAdaptiveConcurrency,
+		locales.SettingsLabelAdaptiveMinConcurrency,
+		locales.SettingsLabelAdaptiveMaxConcurrency,
+		locales.SettingsLabelAdaptiveRetry,
+		locales.SettingsLabelMultiSource,
+		locales.SettingsLabelResetSourceProfiles,
 	} {
 		if !download.HasText(label()) {
-			t.Errorf("download pane is missing %q", label())
+			t.Errorf("merged download pane is missing %q", label())
 		}
 	}
-	if download.HasText(locales.SettingsLabelDownloadLimit()) {
-		t.Errorf("download pane still shows %q", locales.SettingsLabelDownloadLimit())
-	}
-	if download.HasText(locales.SettingsLabelAdaptiveEnabled()) {
-		t.Errorf("download pane still shows %q", locales.SettingsLabelAdaptiveEnabled())
+	// 自适应并发与智能重试开启时，固定线程数与固定重试次数失效隐藏。
+	for _, label := range []func() string{
+		locales.SettingsLabelThreads,
+		locales.SettingsLabelMaxRetries,
+		locales.SettingsLabelDownloadLimit,
+	} {
+		if download.HasText(label()) {
+			t.Errorf("download pane should hide %q while adaptive sub-options are on", label())
+		}
 	}
 
 	limit := renderSettingsTab(t, s, locales.SettingsTabLimit)
@@ -110,31 +123,18 @@ func TestSettingsTabs_ClassifyLimitsAndAdaptive(t *testing.T) {
 	if got := exactTextCount(bt, locales.SettingsLabelMaxConcurrent()); got != want {
 		t.Errorf("BT pane shows %q %d times, want %d (single field)", locales.SettingsLabelMaxConcurrent(), got, want)
 	}
-
-	adaptive := renderSettingsTab(t, s, locales.SettingsTabAdaptive)
-	for _, label := range []func() string{
-		locales.SettingsLabelAdaptiveEnabled,
-		locales.SettingsLabelAdaptiveConcurrency,
-		locales.SettingsLabelAdaptiveMinConcurrency,
-		locales.SettingsLabelAdaptiveMaxConcurrency,
-		locales.SettingsLabelAdaptiveRetry,
-		locales.SettingsLabelMultiSource,
-		locales.SettingsLabelResetSourceProfiles,
-	} {
-		if !adaptive.HasText(label()) {
-			t.Errorf("adaptive pane is missing %q", label())
-		}
-	}
 }
 
-// TestSettingsTabs_HideIneffectiveAdaptiveOptions 锁定自适应配置的显隐：
-// 总开关关闭时所有子选项/带宽预算配置都隐藏；自适应并发关闭时并发
-// 上下限隐藏；带宽预算关闭时权重与时段限速表隐藏。
+// TestSettingsTabs_HideIneffectiveAdaptiveOptions 锁定合并后下载页与限速页的显隐：
+//   - 自适应总开关关闭时所有自适应子选项/带宽预算配置隐藏，手动线程数与重试次数显示；
+//   - 自适应并发关闭时并发上下限隐藏，但手动线程数恢复显示；
+//   - 智能重试关闭时手动最大重试次数显示，开启时隐藏；
+//   - 带宽预算关闭时权重与时段限速表隐藏。
 func TestSettingsTabs_HideIneffectiveAdaptiveOptions(t *testing.T) {
 	t.Run("adaptive off", func(t *testing.T) {
 		s := api.Settings{DefaultSaveDir: "/tmp"}
-		adaptive := renderSettingsTab(t, s, locales.SettingsTabAdaptive)
-		if !adaptive.HasText(locales.SettingsLabelAdaptiveEnabled()) {
+		download := renderSettingsTab(t, s, locales.SettingsTabDownload)
+		if !download.HasText(locales.SettingsLabelAdaptiveEnabled()) {
 			t.Error("adaptive total switch should stay visible when off")
 		}
 		for _, label := range []func() string{
@@ -145,8 +145,16 @@ func TestSettingsTabs_HideIneffectiveAdaptiveOptions(t *testing.T) {
 			locales.SettingsLabelMultiSource,
 			locales.SettingsLabelResetSourceProfiles,
 		} {
-			if adaptive.HasText(label()) {
-				t.Errorf("adaptive pane shows ineffective option %q while adaptive is off", label())
+			if download.HasText(label()) {
+				t.Errorf("download pane shows ineffective adaptive option %q while adaptive is off", label())
+			}
+		}
+		for _, label := range []func() string{
+			locales.SettingsLabelThreads,
+			locales.SettingsLabelMaxRetries,
+		} {
+			if !download.HasText(label()) {
+				t.Errorf("manual option %q should stay visible while adaptive is off", label())
 			}
 		}
 
@@ -171,30 +179,33 @@ func TestSettingsTabs_HideIneffectiveAdaptiveOptions(t *testing.T) {
 		}
 	})
 
-	t.Run("adaptive on concurrency off broker off", func(t *testing.T) {
+	t.Run("adaptive on concurrency off retry off broker off", func(t *testing.T) {
 		s := api.Settings{
 			DefaultSaveDir:      "/tmp",
 			AdaptiveEnabled:     true,
 			AdaptiveConcurrency: false,
+			AdaptiveRetry:       false,
 			BandwidthBroker:     false,
 		}
-		adaptive := renderSettingsTab(t, s, locales.SettingsTabAdaptive)
+		download := renderSettingsTab(t, s, locales.SettingsTabDownload)
 		for _, label := range []func() string{
 			locales.SettingsLabelAdaptiveConcurrency,
 			locales.SettingsLabelAdaptiveRetry,
 			locales.SettingsLabelMultiSource,
 			locales.SettingsLabelResetSourceProfiles,
+			locales.SettingsLabelThreads,
+			locales.SettingsLabelMaxRetries,
 		} {
-			if !adaptive.HasText(label()) {
-				t.Errorf("adaptive pane is missing %q", label())
+			if !download.HasText(label()) {
+				t.Errorf("merged download pane is missing %q", label())
 			}
 		}
 		for _, label := range []func() string{
 			locales.SettingsLabelAdaptiveMinConcurrency,
 			locales.SettingsLabelAdaptiveMaxConcurrency,
 		} {
-			if adaptive.HasText(label()) {
-				t.Errorf("adaptive pane shows %q while adaptive concurrency is off", label())
+			if download.HasText(label()) {
+				t.Errorf("download pane shows %q while adaptive concurrency is off", label())
 			}
 		}
 
@@ -209,6 +220,35 @@ func TestSettingsTabs_HideIneffectiveAdaptiveOptions(t *testing.T) {
 		} {
 			if limit.HasText(label()) {
 				t.Errorf("limit pane shows %q while bandwidth broker is off", label())
+			}
+		}
+	})
+
+	t.Run("toggle adaptive switch hides manual fields dynamically", func(t *testing.T) {
+		s := api.Settings{
+			DefaultSaveDir:      "/tmp",
+			AdaptiveEnabled:     false,
+			AdaptiveConcurrency: true,
+			AdaptiveRetry:       true,
+		}
+		download := renderSettingsTab(t, s, locales.SettingsTabDownload)
+		if !download.HasText(locales.SettingsLabelThreads()) || !download.HasText(locales.SettingsLabelMaxRetries()) {
+			t.Fatal("manual threads/retries should be visible before enabling adaptive")
+		}
+		if err := download.Click(locales.SettingsLabelAdaptiveEnabled()); err != nil {
+			t.Fatalf("click adaptive switch: %v", err)
+		}
+		download.Frame()
+		download.Frame()
+		if !GlobalSettings.AdaptiveEnabled {
+			t.Fatal("clicking adaptive switch did not enable AdaptiveEnabled")
+		}
+		for _, label := range []func() string{
+			locales.SettingsLabelThreads,
+			locales.SettingsLabelMaxRetries,
+		} {
+			if download.HasText(label()) {
+				t.Errorf("option %q should be hidden after enabling adaptive", label())
 			}
 		}
 	})

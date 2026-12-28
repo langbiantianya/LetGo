@@ -995,31 +995,6 @@ const DetailDialog = (() => {
     return UI.el('span', { class: 'chip ' + UI.statusClass(status), text: UI.statusText(status) });
   }
 
-  // chunkMap 画 HTTP 分块进度：一格 = 一个引擎实际分块（与桌面端一致）。
-  // chunk_ranges 是闭区间 [start, end] 的成对数组，且必须从 0 连续覆盖。
-  function chunkMap(task) {
-    const progress = task.chunk_progress || [];
-    if (!progress.length) return null;
-    const ranges = task.chunk_ranges || [];
-    const useRanges = ranges.length === progress.length * 2 && ranges[0] === 0 &&
-      progress.every((_, i) => i === 0 || ranges[i * 2] === ranges[i * 2 - 1] + 1);
-    const total = task.total_size || 0;
-    const wrap = UI.el('div', { class: 'chunks' });
-    progress.forEach((done, i) => {
-      let span = 0;
-      if (useRanges) span = ranges[i * 2 + 1] - ranges[i * 2] + 1;
-      else if (total > 0) span = total / progress.length;
-      const ratio = span > 0 ? Math.min(1, Math.max(0, done / span)) : 0;
-      const cell = UI.el('i', {
-        class: 'chunk' + (ratio >= 1 ? ' done' : ''),
-        title: '#' + (i + 1) + ' · ' + (ratio * 100).toFixed(1) + '%',
-      });
-      cell.style.opacity = ratio >= 1 ? '1' : String(0.25 + 0.75 * ratio);
-      wrap.appendChild(cell);
-    });
-    return wrap;
-  }
-
   // 与桌面端 pieceMosaic 一致：基准格子 16 DIP、缝隙取步距的 1/5、高度上限 180px。
   const PIECE_BASE_CELL = 16;
   const PIECE_MAX_HEIGHT = 180;
@@ -1344,8 +1319,6 @@ const DetailDialog = (() => {
         pairs.push([I18n.t('webTaskSpeed'), UI.fmtSpeed(currentSpeed)]);
         pairs.push([I18n.t('webTaskEta'), task.eta_seconds > 0 ? UI.fmtDuration(task.eta_seconds) : I18n.t('taskRowEtaUnknown')]);
       }
-      pairs.push([I18n.t('webLabelChunks'), String(task.chunk_count || (task.chunk_progress || []).length || 0)]);
-      pairs.push([I18n.t('webLabelMinChunk'), task.min_chunk_size > 0 ? UI.fmtBytes(task.min_chunk_size) : '-']);
       pairs.push([I18n.t('webLabelResume'), task.support_range ? I18n.t('detailsYes') : I18n.t('detailsNo')]);
       if (task.digest) pairs.push([I18n.t('webLabelDigest'), task.digest_algorithm + ':' + task.digest]);
       if (task.last_modified) pairs.push([I18n.t('webLabelLastModified'), task.last_modified]);
@@ -1365,15 +1338,8 @@ const DetailDialog = (() => {
     if (task.error_message) {
       pairs.push([I18n.t('webError'), UI.el('span', { class: 'error-text', text: task.error_message })]);
     }
+    // 引擎内部的分块布局（分块数、最小分块与分块热力图）不向用户展示。
     frag.appendChild(kv(pairs));
-
-    if (!bt) {
-      const map = chunkMap(task);
-      if (map) {
-        frag.appendChild(sectionTitle(I18n.t('webChunkMap')));
-        frag.appendChild(map);
-      }
-    }
     return frag;
   }
 
