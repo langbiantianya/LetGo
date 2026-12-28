@@ -7,6 +7,9 @@
 package tray
 
 import (
+	"bytes"
+	"image/png"
+	"runtime"
 	"testing"
 
 	"github.com/egoist/mygo"
@@ -173,5 +176,52 @@ func TestTrayIconForPlatform(t *testing.T) {
 	// PNG 魔数：托盘图标统一走 PNG，不再按平台分 .ico。
 	if string(icon[:8]) != "\x89PNG\r\n\x1a\n" {
 		t.Fatalf("tray icon is not a PNG (first bytes %q)", icon[:8])
+	}
+}
+
+// TestTrayIconsHaveTransparentBackground 防止不透明底图回归：托盘图标
+// 必须是透明背景，否则在 Linux 上既可能变成深色方块，也可能在模板模式
+// 下被整片涂白而看不出字形。
+func TestTrayIconsHaveTransparentBackground(t *testing.T) {
+	for name, raw := range map[string][]byte{
+		"tray-22": trayIcon22,
+		"tray-32": trayIcon32,
+		"tray-64": trayIcon64,
+	} {
+		img, err := png.Decode(bytes.NewReader(raw))
+		if err != nil {
+			t.Fatalf("%s: 不是合法 PNG: %v", name, err)
+		}
+		b := img.Bounds()
+		for _, pt := range [][2]int{{0, 0}, {b.Dx() - 1, 0}, {0, b.Dy() - 1}, {b.Dx() - 1, b.Dy() - 1}} {
+			_, _, _, a := img.At(pt[0], pt[1]).RGBA()
+			if a != 0 {
+				t.Errorf("%s: 四角背景必须透明，角点 (%d,%d) alpha=%d", name, pt[0], pt[1], a)
+			}
+		}
+		transparent, opaque := 0, 0
+		for y := 0; y < b.Dy(); y++ {
+			for x := 0; x < b.Dx(); x++ {
+				_, _, _, a := img.At(x, y).RGBA()
+				if a == 0 {
+					transparent++
+				} else if a >= 0xf000 {
+					opaque++
+				}
+			}
+		}
+		if transparent == 0 || opaque == 0 {
+			t.Errorf("%s: 透明像素 %d / 不透明像素 %d，二者都必须非空", name, transparent, opaque)
+		}
+	}
+}
+
+// TestIconTemplateOnlyOnMac 锁定平台模板策略：Linux 的 SNI 模板模式会把
+// 图标涂成纯白，所以 Linux 与 Windows 都必须传 false。
+func TestIconTemplateOnlyOnMac(t *testing.T) {
+	got := tintedByDesktop()
+	want := runtime.GOOS == "darwin"
+	if got != want {
+		t.Errorf("tintedByDesktop() = %v, want %v (GOOS=%s)", got, want, runtime.GOOS)
 	}
 }

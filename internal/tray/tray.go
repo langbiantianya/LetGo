@@ -26,8 +26,9 @@ import (
 	"lgo_download_manager/locales"
 )
 
-// 嵌入托盘图标。mygo 的 TrayOptions.Icon 统一收 PNG 字节，
-// Windows 不再需要 .ico 的临时文件（旧实现给 LoadImageW 落盘 .ico）。
+// 嵌入托盘图标（透明背景的品牌字形 PNG）。mygo 的 TrayOptions.Icon 统一收
+// PNG 字节，Windows 不再需要 .ico 的临时文件。图标背景必须透明：不透明底图
+// 既会在浅色面板上成为一块深色方块，也无法在模板模式下被正确着色。
 //
 //go:embed assets/tray-22.png
 var trayIcon22 []byte
@@ -276,12 +277,17 @@ func Stop() {
 	}
 }
 
-// tintedByDesktop 报告是否让桌面按明暗主题给图标上色。
+// tintedByDesktop 报告是否让桌面按明暗主题给图标上色（模板图标）。
 //
-// Linux / macOS 用模板图标（深色主题下自动反白），Windows 保持原始配色：
-// 旧实现在 Windows 上走的是非模板 SetIconFromFilePath 路径，行为对齐。
+// 只在 macOS 开启模板图标：AppKit 只取 PNG 的 alpha 通道做遮罩再按菜单栏
+// 明暗反色。Windows 保持原始配色。
+//
+// Linux 不开模板：mygo 的 StatusNotifierItem 模板实现会把桌面深色模式下
+// 所有 alpha>0 的像素直接涂成纯白 (255,255,255)，单色模板效果只适合纯黑白
+// 剪影；彩色图标走模板会变成一块纯色方块。Linux 使用透明背景彩色图标，
+// 原色绘制在浅色与深色面板上都清晰可辨。
 func tintedByDesktop() bool {
-	return runtime.GOOS != "windows"
+	return runtime.GOOS == "darwin"
 }
 
 // trayIconForPlatform 返回最适合当前平台的托盘图标字节。

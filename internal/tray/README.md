@@ -15,18 +15,24 @@ Linux 上 mygo 把图标当作 `org.kde.StatusNotifierItem` 直接挂在会话�
 
 ## 图标
 
-三档尺寸的 PNG 通过 `go:embed` 内嵌：
+三档尺寸的透明背景 PNG 通过 `go:embed` 内嵌：
 
 ```go
 //go:embed assets/tray-22.png
 //go:embed assets/tray-32.png
-//go:embed assets/tray-64.png
+//go:embed assets/tray.png
 ```
 
 mygo 的 `TrayOptions.Icon` 统一收 PNG 字节，Windows 不再需要 `.ico` 的临时文件
 （旧实现用 `LoadImageW` 落盘 `.ico`）。
 
-图标按状态切换（空闲 / 下载中 / 失败），ToolTip 展示下载数量与实时速度或失败数量。
+模板图标（`IconIsTemplate`）只在 macOS 开启（`tintedByDesktop()`）：AppKit 只取
+alpha 通道做遮罩并按菜单栏明暗反色。Linux 的 StatusNotifierItem 模板模式在深色
+主题下会把所有非透明像素涂成纯白，因此 Linux 必须传 `IconIsTemplate: false` 并
+配透明背景彩色图标，否则会渲染成纯色方块。
+
+图标按状态切换（空闲 / 下载中 / 失败，右下角圆点徽标），ToolTip 展示下载数量与
+实时速度或失败数量。
 
 ## `Callbacks`
 
