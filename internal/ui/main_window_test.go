@@ -412,13 +412,13 @@ func TestStatusBarLayout(t *testing.T) {
 	if diff := midCenter - width/2; diff < -3 || diff > 3 {
 		t.Errorf("速度组中心 = %.1f, want %.1f（偏差 %.1f）", midCenter, width/2, diff)
 	}
-	// 任务统计贴右端（状态栏左右内边距各 12）。
-	if diff := (width - 12) - byName["TASK-STATS"].right; diff < -3 || diff > 3 {
-		t.Errorf("任务统计右边缘 = %.1f, want %.1f（偏差 %.1f）", byName["TASK-STATS"].right, width-12, diff)
+	// 任务统计贴右端（窗口外边距 12 + 状态栏左右内边距 14）。
+	if diff := (width - 26) - byName["TASK-STATS"].right; diff < -3 || diff > 3 {
+		t.Errorf("任务统计右边缘 = %.1f, want %.1f（偏差 %.1f）", byName["TASK-STATS"].right, width-26, diff)
 	}
 	// 累计流量贴左端。
-	if byName["TOTAL-DOWN"].x > 16 {
-		t.Errorf("下载总量 x = %.1f, want 靠左（<=16）", byName["TOTAL-DOWN"].x)
+	if byName["TOTAL-DOWN"].x > 30 {
+		t.Errorf("下载总量 x = %.1f, want 靠左（<=30）", byName["TOTAL-DOWN"].x)
 	}
 }
 

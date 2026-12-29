@@ -296,10 +296,10 @@ func (f *editTaskForm) view() {
 
 func (f *editTaskForm) viewContent() {
 	ui.Column().
-		Style(s.Of(s.Width(s.Fill), s.Height(s.Fill), s.Padding(s.Pad(8, 12)), s.Gap(12))).
+		Style(s.Of(s.Width(s.Fill), s.Height(s.Fill), s.Padding(s.Pad(12, 16)), s.Gap(16))).
 		Children(func() {
 			ui.ScrollView().Style(s.Grow(1)).Children(func() {
-				ui.Form(func() {
+				glassForm(func() {
 					pathLabel := locales.AddTaskSavePathLabel()
 					if f.isBT {
 						pathLabel = locales.AddTaskSaveDirLabel()

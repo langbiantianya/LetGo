@@ -455,8 +455,7 @@ func (p *btDetailsPanel) infoView() {
 		})
 		ui.Show(func() bool { return !p.peersEmpty.Get() }, func() {
 			ui.List(p.peersList, func(r *btPeerRow) *btPeerRow { return r }, func(r *btPeerRow, _ ui.ListRow) {
-				row := ui.Column().Style(s.Of(s.Gap(2), s.Padding(2, 0)))
-				applyGlassRadius(row, 0.45, false, 8)
+				row := ui.Column().Style(s.Of(s.Gap(4), s.Padding(s.Pad(8, 8))))
 				row.Children(func() {
 					ui.Text(r.addr).Style(s.Of(s.FontSize(12), s.FontWeight(s.Bold), s.SingleLine(true)))
 					ui.Text(r.info).Style(s.Of(s.FontSize(12), s.TextColor(s.Palette.TextMuted), s.SingleLine(true)))
@@ -472,8 +471,7 @@ func (p *btDetailsPanel) infoView() {
 		})
 		ui.Show(func() bool { return !p.trackersEmpty.Get() }, func() {
 			ui.List(p.trackers, func(r *btTrackerRow) *btTrackerRow { return r }, func(r *btTrackerRow, _ ui.ListRow) {
-				row := ui.Column().Style(s.Of(s.Gap(2), s.Padding(2, 0)))
-				applyGlassRadius(row, 0.45, false, 8)
+				row := ui.Column().Style(s.Of(s.Gap(4), s.Padding(s.Pad(8, 8))))
 				row.Children(func() {
 					ui.Text(r.url).Style(s.Of(s.FontSize(12), s.FontWeight(s.Bold), s.SingleLine(true)))
 					ui.Text(r.status).Style(s.Of(s.FontSize(12), s.TextColor(s.Palette.TextMuted), s.SingleLine(true)))
@@ -485,8 +483,7 @@ func (p *btDetailsPanel) infoView() {
 		btSectionLabel(locales.DetailsBtSectionFiles())
 		// 文件清单用原生虚拟化列表;运行中可通过复选框切换选择性下载。
 		ui.List(p.files, func(r *btFileRow) *btFileRow { return r }, func(r *btFileRow, _ ui.ListRow) {
-			row := ui.Row().Style(s.Of(s.Gap(6), s.Align(s.Center), s.Padding(2, 0)))
-			applyGlassRadius(row, 0.45, false, 8)
+			row := ui.Row().Style(s.Of(s.Gap(10), s.Align(s.Center), s.Padding(s.Pad(8, 8))))
 			row.Children(func() {
 				glassCheckbox(r.selected, "").
 					Disabled(func() bool { return !p.canSelectFiles.Get() }).

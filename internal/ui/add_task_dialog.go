@@ -426,12 +426,12 @@ func (f *addTaskForm) viewContent() {
 		Style(s.Of(
 			s.Width(s.Fill),
 			s.Height(s.Fill),
-			s.Padding(s.Pad(8, 12)),
-			s.Gap(12),
+			s.Padding(s.Pad(12, 16)),
+			s.Gap(16),
 		)).
 		Children(func() {
 			ui.ScrollView().Style(s.Grow(1)).Children(func() {
-				ui.Form(func() {
+				glassForm(func() {
 					ui.Field(locales.AddTaskUrlLabel(), func() {
 						ui.Row().Style(s.Gap(8), s.Align(s.Start)).Children(func() {
 							glassTextArea(f.url).

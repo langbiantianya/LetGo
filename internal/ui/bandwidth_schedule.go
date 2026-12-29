@@ -180,8 +180,7 @@ func (e *bandwidthScheduleEditor) rowView(r *bandwidthScheduleRow) {
 				e.onChanged()
 			})
 	}
-	row := ui.Row().Style(s.Of(s.Gap(6), s.Align(s.Center), s.Padding(s.Pad(2, 0))))
-	applyGlassRadius(row, 0.35, false, 8)
+	row := ui.Row().Style(s.Of(s.Gap(10), s.Align(s.Center), s.Padding(s.Pad(8, 4))))
 	row.Children(func() {
 		hourInput(r.start, locales.SettingsBandwidthScheduleStart())
 		ui.Text("~").Style(s.Of(s.TextColor(s.Palette.TextMuted), s.NoShrink(true)))

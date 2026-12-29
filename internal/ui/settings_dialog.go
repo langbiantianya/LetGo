@@ -907,7 +907,7 @@ func buildSettingsContent(svc rpc.Client, onChange func(), suppressPersist func(
 	}
 
 	generalPane := func() {
-		ui.Form(func() {
+		glassForm(func() {
 			ui.Field(locales.SettingsLabelLanguage(), func() {
 				buildLanguageSelect(persist)
 			})
@@ -999,7 +999,7 @@ func buildSettingsContent(svc rpc.Client, onChange func(), suppressPersist func(
 	// 接管、固定最大重试次数在智能重试开启时由重试预算/熔断接管，这两项
 	// 在对应子开关开启时隐藏；关闭子开关后恢复生效并重新显示。
 	downloadPane := func() {
-		ui.Form(func() {
+		glassForm(func() {
 			ui.Field(locales.SettingsLabelAdaptiveEnabled(), func() {
 				glassSwitch(adaptiveEnabled, "")
 			})
@@ -1079,7 +1079,7 @@ func buildSettingsContent(svc rpc.Client, onChange func(), suppressPersist func(
 	}
 
 	limitPane := func() {
-		ui.Form(func() {
+		glassForm(func() {
 			ui.Field(locales.TrayMenuLimit(), func() {
 				glassSwitch(limitSwitch, "")
 			}).Description(func() string {
@@ -1110,7 +1110,7 @@ func buildSettingsContent(svc rpc.Client, onChange func(), suppressPersist func(
 	}
 
 	networkPane := func() {
-		ui.Form(func() {
+		glassForm(func() {
 			ui.Field(locales.SettingsLabelUa(), func() {
 				glassTextInput(ua).Placeholder(locales.SettingsUaPlaceholder())
 			})
@@ -1137,7 +1137,7 @@ func buildSettingsContent(svc rpc.Client, onChange func(), suppressPersist func(
 	}
 
 	bittorrentPane := func() {
-		ui.Form(func() {
+		glassForm(func() {
 			ui.Field(locales.SettingsLabelBtPort(), func() {
 				ui.Column().Style(s.Gap(2)).Children(func() {
 					glassTextInput(btPort).Placeholder(locales.SettingsBtPortPlaceholder())
@@ -1256,7 +1256,7 @@ func buildSettingsContent(svc rpc.Client, onChange func(), suppressPersist func(
 			logTail.Set(readLogTail(filepath.Join(logDir, "letgo.log"), 200))
 		}
 		refreshLog()
-		ui.Form(func() {
+		glassForm(func() {
 			ui.Field(locales.SettingsLogLevelLabel(), func() {
 				glassSelect(logLevelSig, logLevelOpts)
 			})
@@ -1330,7 +1330,7 @@ func buildSettingsContent(svc rpc.Client, onChange func(), suppressPersist func(
 	}
 
 	labPane := func() {
-		ui.Form(func() {
+		glassForm(func() {
 			ui.Field(locales.SettingsLabelLiquidGlass(), func() {
 				glassSwitch(liquidGlass, "")
 			}).Description(func() string {
@@ -1340,7 +1340,7 @@ func buildSettingsContent(svc rpc.Client, onChange func(), suppressPersist func(
 	}
 
 	remotePane := func() {
-		ui.Form(func() {
+		glassForm(func() {
 			ui.Field(locales.SettingsRemoteEnableLabel(), func() {
 				glassSwitch(remoteEnabled, "")
 			})

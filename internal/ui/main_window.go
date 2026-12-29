@@ -281,35 +281,26 @@ func (m *MainWindow) viewMain() {
 	ui.Shortcut(0, ui.KeyEscape, func() {
 		m.handleEscape()
 	})
-	if m.glassOn() {
-		ui.Box().Style(s.Of(s.Width(s.Fill), s.Height(s.Fill))).Children(func() {
-			ui.Column().Style(s.Of(s.Width(s.Fill), s.Height(s.Fill), s.Padding(8))).Children(func() {
-				ui.Column().
-					Style(s.Of(s.Width(s.Fill), s.Height(s.Fill), s.Gap(8), s.Radius(16), s.Overflow(s.Clip))).
-					Material(glass.Glass{Clarity: 0.15}).
-					Children(func() { m.viewMainBody() })
-			})
-		})
-		return
-	}
-	m.viewMainBody()
+	ui.Column().Style(s.Of(s.Width(s.Fill), s.Height(s.Fill), s.Padding(12), s.Gap(12))).Children(func() {
+		m.viewMainBody()
+	})
 }
 
 // viewMainBody 渲染主视图的内容：工具栏 + 侧边栏/任务列表 + 状态栏。
 func (m *MainWindow) viewMainBody() {
 	m.viewToolbar()
 	if m.glassOn() {
-		ui.Row().Style(s.Of(s.Grow(1), s.Width(s.Fill), s.Gap(8))).Children(func() {
+		ui.Row().Style(s.Of(s.Grow(1), s.Width(s.Fill), s.Gap(12))).Children(func() {
 			m.viewSidebar()
 			ui.Column().
-				Style(s.Of(s.Grow(1), s.Height(s.Fill), s.Radius(16), s.Overflow(s.Clip))).
-				Material(glass.Glass{Clarity: 0.25}).
+				Style(s.Of(s.Grow(1), s.Height(s.Fill), s.Padding(8), s.Radius(16), s.Overflow(s.Clip))).
+				Material(glass.Glass{}).
 				Children(func() {
 					m.taskList.view()
 				})
 		})
 	} else {
-		ui.Row().Style(s.Of(s.Grow(1), s.Width(s.Fill))).Children(func() {
+		ui.Row().Style(s.Of(s.Grow(1), s.Width(s.Fill), s.Gap(12))).Children(func() {
 			m.viewSidebar()
 			ui.Column().Style(s.Of(s.Grow(1), s.Height(s.Fill))).Children(func() {
 				m.taskList.view()
@@ -318,7 +309,7 @@ func (m *MainWindow) viewMainBody() {
 	}
 	if m.glassOn() {
 		ui.Row().
-			Style(s.Of(s.Width(s.Fill), s.Padding(s.Pad(6, 12)), s.Align(s.Center),
+			Style(s.Of(s.Width(s.Fill), s.Padding(s.Pad(8, 14)), s.Align(s.Center),
 				s.Radius(14), s.Overflow(s.Clip))).
 			Material(glass.Glass{}).
 			Children(func() { m.viewStatusBar() })
@@ -326,7 +317,7 @@ func (m *MainWindow) viewMainBody() {
 		// 状态栏：左侧是全局累计流量（下载总量/上传总量），中间是全局上下行
 		// 速度，右侧是任务统计（共 x · 下载中 y · 已完成 z）。
 		ui.Divider()
-		ui.Row().Style(s.Of(s.Width(s.Fill), s.Padding(s.Pad(4, 12)), s.Align(s.Center))).
+		ui.Row().Style(s.Of(s.Width(s.Fill), s.Padding(s.Pad(8, 14)), s.Align(s.Center))).
 			Children(func() { m.viewStatusBar() })
 	}
 }
@@ -437,10 +428,9 @@ func (m *MainWindow) viewToolbar() {
 		iconButton(iconSettings, locales.MainToolbarSettings(), locales.MainToolbarSettings(), func() {
 			m.openSettings()
 		})
-	}).Label(locales.MainWindowTitle()).Style(s.Width(s.Fill))
+	}).Label(locales.MainWindowTitle()).Style(s.Width(s.Fill), s.Gap(8), s.Padding(s.Pad(8, 12)))
 	if m.glassOn() {
-		tb.Style(s.Of(s.Radius(14), s.Padding(s.Pad(6, 10)), s.Overflow(s.Clip))).
-			Material(glass.Glass{})
+		tb.Style(s.Of(s.Radius(14), s.Overflow(s.Clip))).Material(glass.Glass{})
 	}
 }
 
@@ -592,8 +582,8 @@ func (m *MainWindow) viewSidebar() {
 
 	sidebar := ui.Column()
 	if m.glassOn() {
-		sidebar.Style(s.Of(s.Width(200), s.Height(s.Fill), s.Radius(14), s.Overflow(s.Clip))).
-			Material(glass.Glass{Clarity: 0.35})
+		sidebar.Style(s.Of(s.Width(220), s.Height(s.Fill), s.Radius(16), s.Overflow(s.Clip))).
+			Material(glass.Glass{})
 	} else {
 		sidebar.Style(s.Of(s.Width(200), s.Height(s.Fill), s.Background(s.Palette.Surface)))
 	}
@@ -605,7 +595,7 @@ func (m *MainWindow) viewSidebar() {
 				}
 			})
 		}).Label(locales.MainSidebarHeader()).
-			Style(s.Of(s.Width(s.Fill), s.NoShrink(true), s.Padding(s.Pad(10, 10, 2, 10))))
+			Style(s.Of(s.Width(s.Fill), s.NoShrink(true), s.Padding(s.Pad(12, 12, 6, 12))))
 
 		glassSidebar(m.groupFilter, func() {
 			ui.SidebarSection(locales.MainSidebarGroups(), nil, func() {
@@ -618,7 +608,7 @@ func (m *MainWindow) viewSidebar() {
 				})
 			})
 		}).Label(locales.MainSidebarGroups()).
-			Style(s.Of(s.Width(s.Fill), s.Grow(1), s.Shrink(1), s.MinHeight(0), s.Padding(s.Pad(2, 10, 10, 10))))
+			Style(s.Of(s.Width(s.Fill), s.Grow(1), s.Shrink(1), s.MinHeight(0), s.Padding(s.Pad(6, 12, 12, 12))))
 	})
 	// 任一筛选变化后都必须重新取数：两者都参与 filterKey。
 	// 用 Watch 而不是 Effect：apply 里才允许写信号（refresh 会写 items）。
@@ -633,17 +623,9 @@ func (m *MainWindow) viewSidebar() {
 func (m *MainWindow) viewSettings() {
 	on := func() bool { return m.glassOn() }
 	ui.Box().Style(s.Of(s.Width(s.Fill), s.Height(s.Fill))).Children(func() {
-		ui.Column().Style(
-			s.Of(s.Width(s.Fill), s.Height(s.Fill)),
-			s.Dynamic(func() s.Attr {
-				if on() {
-					return s.Padding(8)
-				}
-				return s.Padding(0)
-			}),
-		).Children(func() {
+		ui.Column().Style(s.Of(s.Width(s.Fill), s.Height(s.Fill), s.Padding(12))).Children(func() {
 			ui.Column().Style(
-				s.Of(s.Width(s.Fill), s.Height(s.Fill), s.Gap(8), s.Padding(12)),
+				s.Of(s.Width(s.Fill), s.Height(s.Fill), s.Gap(12), s.Padding(16)),
 				s.Dynamic(func() s.Attr {
 					if on() {
 						return s.Of(s.Radius(16), s.Overflow(s.Clip))
