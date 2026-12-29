@@ -50,7 +50,7 @@ sudo pacman -U letgo-linux-<版本>-1-armv7h.pkg.tar.zst    # Arch Linux ARM 32 
 ```sh
 sudo apt install ./letgo-linux-<版本>-loong64-abi2.0.deb              # Debian/Ubuntu 新世界
 sudo rpm -Uvh letgo-linux-<版本>-loongarch64-abi2.0.rpm               # RPM 系发行版新世界
-sudo pacman -U letgo-linux-<版本>-1-loong64.pkg.tar.zst               # Arch Linux LoongArch
+sudo pacman -U letgo-linux-<版本>-1-loong64-abi2.0.pkg.tar.zst       # Arch Linux LoongArch
 ```
 
 ## 命令行参数

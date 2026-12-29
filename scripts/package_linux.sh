@@ -27,7 +27,7 @@
 # 产物:
 #   dist/letgo-linux-<版本>-<deb架构>[-abi<ABI>].deb
 #   dist/letgo-linux-<版本>-<rpm架构>[-abi<ABI>].rpm
-#   dist/letgo-<版本>-1-<Arch架构>.pkg.tar.zst
+#   dist/letgo-linux-<版本>-1-<Arch架构>[-abi<ABI>].pkg.tar.zst
 #
 # 架构与 ABI:
 #   x86_64:  Go amd64，deb amd64，rpm x86_64，Arch x86_64
@@ -754,7 +754,7 @@ EOF
     find "$arch_root" -exec touch -h -d "@${BUILD_DATE_EPOCH}" {} +
     python3 "${SCRIPT_DIR}/gen_arch_mtree.py" "$arch_root" > "$arch_root/.MTREE"
 
-    local out_pkg="${OUTPUT_DIR}/letgo-linux-${ARCH_PKGVER}-1-${ARCH_PKG_ARCH}.pkg.tar.zst"
+    local out_pkg="${OUTPUT_DIR}/letgo-linux-${ARCH_PKGVER}-1-${ARCH_PKG_ARCH}${WORLD_TAG:+-${WORLD_TAG}}.pkg.tar.zst"
     rm -f "$out_pkg"
     tar --zstd -cf "$out_pkg" \
         --sort=name --owner=0 --group=0 --numeric-owner \

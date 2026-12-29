@@ -76,9 +76,9 @@ flathub 使用 `https://dl.flathub.org/repo/flathub.flatpakrepo` 的未过滤 UR
 
 | arch | Go | deb 架构 | rpm 架构 | Arch 架构 | 产物 |
 | --- | --- | --- | --- | --- | --- |
-| x86_64 | amd64 | amd64 | x86_64 | x86_64 | `letgo-<版本>-amd64.deb`、`letgo-<版本>-x86_64.rpm`、`letgo-<版本>-1-x86_64.pkg.tar.zst` |
-| aarch64 | arm64 | arm64 | aarch64 | aarch64 | `letgo-<版本>-arm64.deb`、`letgo-<版本>-aarch64.rpm`、`letgo-<版本>-1-aarch64.pkg.tar.zst` |
-| armv7 | arm（`GOARM=7`） | armhf | armv7hl | armv7h | `letgo-<版本>-armhf.deb`、`letgo-<版本>-armv7hl.rpm`、`letgo-<版本>-1-armv7h.pkg.tar.zst` |
+| x86_64 | amd64 | amd64 | x86_64 | x86_64 | `letgo-linux-<版本>-amd64.deb`、`letgo-linux-<版本>-x86_64.rpm`、`letgo-linux-<版本>-1-x86_64.pkg.tar.zst` |
+| aarch64 | arm64 | arm64 | aarch64 | aarch64 | `letgo-linux-<版本>-arm64.deb`、`letgo-linux-<版本>-aarch64.rpm`、`letgo-linux-<版本>-1-aarch64.pkg.tar.zst` |
+| armv7 | arm（`GOARM=7`） | armhf | armv7hl | armv7h | `letgo-linux-<版本>-armhf.deb`、`letgo-linux-<版本>-armv7hl.rpm`、`letgo-linux-<版本>-1-armv7h.pkg.tar.zst` |
 
 deb 缺失 `dpkg-deb` 时脚本回退到 `ar` + `tar` + `xz`；rpm 使用 `rpmbuild
 --target`；Arch 包使用 `tar --zstd` 手工封装，内部生成标准 `.PKGINFO`、
@@ -108,8 +108,8 @@ Go 在临时副本中执行 `go mod vendor`，再把 `go.mod` 与 `vendor/module
 `go.mod` 不会被修改。
 
 产物上传为 `letgo-loong64-old` / `letgo-loong64-new`。deb/rpm 文件名形如
-`letgo-<版本>-<架构>-abi<ABI>.{deb,rpm}`；新世界 Arch 包为
-`letgo-<版本>-1-loong64.pkg.tar.zst`（Arch Linux LoongArch 是新世界 ABI 2.0，
+`letgo-linux-<版本>-<架构>-abi<ABI>.{deb,rpm}`；新世界 Arch 包为
+`letgo-linux-<版本>-1-loong64-abi2.0.pkg.tar.zst`（Arch Linux LoongArch 是新世界 ABI 2.0，
 旧世界不提供 Arch 包）。`v*` tag 时全部包与其他平台产物一起发布到 Release。
 
 ## macOS 安装包（DMG / ZIP / PKG）
