@@ -25,12 +25,12 @@ func TestDetectTaskFormFeatures(t *testing.T) {
 		{
 			"WebDAV",
 			[]string{"webdav://nas.local/share/a.bin"},
-			TaskFormFeatures{Credentials: true, HTTPHeaders: true, InsecureTLS: true},
+			TaskFormFeatures{Credentials: true, InlineCredentials: true, HTTPHeaders: true, InsecureTLS: true},
 		},
 		{
 			"FTP只要账号密码",
 			[]string{"ftp://example.com/pub/a.zip"},
-			TaskFormFeatures{Credentials: true},
+			TaskFormFeatures{Credentials: true, InlineCredentials: true},
 		},
 		{
 			"磁力链接",

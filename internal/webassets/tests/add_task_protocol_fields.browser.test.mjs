@@ -1,6 +1,6 @@
-// Web 新建任务表单按协议显隐字段的端到端测试。
-// 验证刚打开时只显示基础字段（含镜像地址、保存路径），认证/TLS/BT 选项在识别
-// 到对应协议后才出现；切换到未知协议或 BT 时隐藏的认证分区外框一并收起。
+// Web 新建任务表单按协议显隐字段与高级选项折叠的端到端测试。
+// 验证刚打开时只显示基础字段（URL、大小、保存路径、优先级、立即开始），定时、分组、
+// 限速、镜像与协议专属字段收在默认闭合的高级选项里；展开后按协议显示专属选项。
 //
 // 运行方式：node --test internal/webassets/tests/add_task_protocol_fields.browser.test.mjs
 
@@ -121,7 +121,11 @@ async function visibleState(urlValue) {
     });
     const labels = Array.from(document.querySelectorAll('#task-fields label, #task-fields legend'))
       .filter((el) => el.offsetParent !== null).map((el) => el.textContent);
+    const advDetails = document.querySelector('#task-fields details.advanced-options');
     return {
+      hasAdvancedDetails: !!advDetails,
+      advancedOpen: !!(advDetails && advDetails.open),
+      advancedSummary: advDetails ? advDetails.querySelector('summary').textContent : '',
       url: vis('url'),
       priority: vis('priority'),
       startNow: vis('start_now'),
@@ -143,7 +147,7 @@ async function visibleState(urlValue) {
       headers: vis('auth.headers'),
       insecure: vis('auth.insecure_skip_verify'),
       btSeq: vis('bt_sequential'),
-      btBox: (() => { const b = document.getElementById('bt-preview'); return !!(b && !b.hidden); })(),
+      btBox: (() => { const b = document.getElementById('bt-preview'); return !!(b && !b.hidden && b.offsetParent !== null); })(),
       authBoxHidden: authSet ? authSet.hidden : null,
       labels,
     };
@@ -225,24 +229,39 @@ test.after(async () => {
   }
 });
 
-test('新建任务表单初始只显示基础字段，识别协议后按需显示专属选项', async () => {
+test('新建任务表单默认折叠高级选项，展开后识别协议按需显示专属选项', async () => {
   await cdp.eval(`(() => { TaskDialog.open('add'); return true; })()`);
   await new Promise((r) => setTimeout(r, 80));
 
   const baseOnly = (s) => {
-    assert.ok(s.url && s.priority && s.startNow && s.schedStart && s.schedStop && s.group, '基础字段缺失');
-    assert.ok(s.dlim && s.ulim && s.mirrors && s.savePath && s.sizeShown && s.pickTorrent, '基础字段（含镜像/大小/种子按钮）缺失');
+    assert.ok(s.url && s.priority && s.startNow && s.savePath, '基础字段缺失');
+    assert.ok(s.sizeShown && s.pickTorrent, '大小预览/种子按钮缺失');
     assert.ok(s.sizeBeforePriority, '文件大小应在优先级上方');
+    assert.ok(s.hasAdvancedDetails && !s.advancedOpen, '高级选项应默认闭合');
+    assert.ok(!s.schedStart && !s.schedStop && !s.group && !s.dlim && !s.ulim && !s.mirrors, '高级通用字段初始不应显示');
     assert.ok(!s.username && !s.password && !s.ua && !s.cookies && !s.referer && !s.headers && !s.insecure, '协议认证字段不应显示');
     assert.ok(!s.btSeq && !s.btBox, 'BT 字段不应显示');
-    assert.equal(s.authBoxHidden, true, '空认证分区应隐藏');
   };
 
-  baseOnly(await visibleState(null));
+  const initial = await visibleState(null);
+  assert.equal(initial.advancedSummary, await cdp.eval(`I18n.t('addTaskAdvancedLabel')`));
+  baseOnly(initial);
+  assert.equal(initial.authBoxHidden, true, '初始认证分区应隐藏');
 
-  const http = await visibleState('http://example.com/a.bin');
+  // 识别出 HTTP 协议但高级选项仍折叠时，协议字段与镜像也不显示。
+  const httpCollapsed = await visibleState('http://example.com/a.bin');
+  assert.equal(httpCollapsed.advancedOpen, false);
+  assert.ok(!httpCollapsed.username && !httpCollapsed.mirrors && !httpCollapsed.schedStart, '折叠时输入 URL 不应展开高级区');
+  assert.equal(httpCollapsed.authBoxHidden, false, '内部认证字段按协议匹配但不等于外层折叠展开');
+
+  // 点击 summary 展开高级选项：高级通用字段与 HTTP 专属字段出现。
+  await cdp.eval(`document.querySelector('#task-fields details.advanced-options summary').click()`);
+  await new Promise((r) => setTimeout(r, 50));
+  const http = await visibleState(null);
+  assert.equal(http.advancedOpen, true, '点击标题应展开高级选项');
+  assert.ok(http.schedStart && http.schedStop && http.group && http.dlim && http.ulim && http.mirrors, '展开后高级通用字段应显示');
   assert.ok(http.username && http.password && http.ua && http.cookies && http.referer && http.headers);
-  assert.ok(http.mirrors && http.savePath && !http.btSeq);
+  assert.ok(http.savePath && !http.btSeq);
   assert.equal(http.insecure, false, '纯 http 不显示忽略 HTTPS 证书错误');
   assert.equal(http.authBoxHidden, false);
 
@@ -253,20 +272,45 @@ test('新建任务表单初始只显示基础字段，识别协议后按需显�
   const ftp = await visibleState('ftp://example.com/pub/a.bin');
   assert.ok(ftp.username && ftp.password);
   assert.ok(!ftp.ua && !ftp.cookies && !ftp.referer && !ftp.headers && !ftp.insecure);
-  assert.equal(ftp.mirrors, true, 'FTP 下镜像地址仍作为基础字段显示');
+  assert.equal(ftp.mirrors, true, 'FTP 下展开高级选项后镜像地址可见');
+
+  // 收起高级选项后，FTP 与 WebDAV 的用户名密码仍在基础区直接显示。
+  await cdp.eval(`document.querySelector('#task-fields details.advanced-options summary').click()`);
+  await new Promise((r) => setTimeout(r, 50));
+  const ftpCollapsed = await visibleState(null);
+  assert.equal(ftpCollapsed.advancedOpen, false);
+  assert.ok(ftpCollapsed.username && ftpCollapsed.password, 'FTP 折叠高级选项时也必须显示用户名密码');
+  assert.ok(!ftpCollapsed.mirrors && !ftpCollapsed.ua, 'FTP 折叠时其余高级项不显示');
+  assert.equal(ftpCollapsed.authBoxHidden, true, 'FTP 下认证外框应为隐藏');
+
+  const webdavCollapsed = await visibleState('webdav://nas.local/share/a.bin');
+  assert.ok(webdavCollapsed.username && webdavCollapsed.password, 'WebDAV 折叠高级选项时也必须显示用户名密码');
+  assert.ok(!webdavCollapsed.ua && !webdavCollapsed.cookies && !webdavCollapsed.insecure && !webdavCollapsed.mirrors, 'WebDAV 其余选项仍折叠在高级区内');
+
+  // 重新展开后再验证 BT。
+  await cdp.eval(`document.querySelector('#task-fields details.advanced-options summary').click()`);
+  await new Promise((r) => setTimeout(r, 50));
 
   const bt = await visibleState('magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567');
-  assert.ok(bt.btSeq, '磁力链接应显示 BT 顺序下载');
+  assert.ok(bt.btSeq, '展开时磁力链接应显示 BT 顺序下载');
   assert.ok(!bt.username && !bt.password && !bt.ua && !bt.insecure);
   assert.equal(bt.authBoxHidden, true, 'BT 下认证分区应整体隐藏');
   assert.equal(bt.mirrors, true);
 
+  // 再次点击标题收起：即使 URL 是磁力链接，高级区与 BT 字段也重新隐藏。
+  await cdp.eval(`document.querySelector('#task-fields details.advanced-options summary').click()`);
+  await new Promise((r) => setTimeout(r, 50));
+  baseOnly(await visibleState(null));
+
+  await cdp.eval(`(() => { document.getElementById('dlg-task').close(); TaskDialog.open('add'); return true; })()`);
+  await new Promise((r) => setTimeout(r, 60));
   baseOnly(await visibleState(''));
 
-  // 编辑态不受新建态显隐影响：非 BT 任务仍显示镜像与认证信息。
+  // 编辑态不受新建态折叠与显隐影响：不渲染高级折叠框，仍显示镜像与认证信息。
   await cdp.eval(`(() => { document.getElementById('dlg-task').close(); TaskDialog.open('edit', { id: '1', url: 'http://a/b', save_path: '/tmp/b', status: 'Pending' }); return true; })()`);
   await new Promise((r) => setTimeout(r, 60));
   const editVis = await visibleState(null);
+  assert.equal(editVis.hasAdvancedDetails, false, '编辑态不应出现新建态高级折叠框');
   assert.ok(editVis.mirrors && editVis.username && editVis.ua, '编辑态原有字段显隐保持不变');
   await cdp.eval(`document.getElementById('dlg-task').close()`);
 });

@@ -178,8 +178,15 @@ func TestAddTaskDialog_BTAdvancedOptions(t *testing.T) {
 	tt := ui.NewTester(f.view, 800, 700)
 	tt.Frame()
 
+	if tt.HasText(locales.AddTaskBtSequentialCheck()) {
+		t.Errorf("高级选项默认折叠，不应直接显示顺序下载复选框; texts = %q", tt.Texts())
+	}
+	if err := tt.Click(locales.AddTaskAdvancedLabel()); err != nil {
+		t.Fatalf("展开高级选项: %v", err)
+	}
+	tt.Frame()
 	if !tt.HasText(locales.AddTaskBtSequentialCheck()) {
-		t.Errorf("顺序下载复选框未显示; texts = %q", tt.Texts())
+		t.Errorf("展开高级选项后顺序下载复选框未显示; texts = %q", tt.Texts())
 	}
 	if !tt.HasText(locales.AddTaskBtFilesLabel()) {
 		t.Errorf("选择性下载字段未显示; texts = %q", tt.Texts())
@@ -208,6 +215,9 @@ func TestAddTaskDialog_BTAdvancedOptions(t *testing.T) {
 	svc2 := &addTaskTestSvc{}
 	f2 := newAddTaskTestForm(t, svc2, addTaskPreset{})
 	tt2 := ui.NewTester(f2.view, 800, 700)
+	if err := tt2.Click(locales.AddTaskAdvancedLabel()); err != nil {
+		t.Fatalf("展开普通任务高级选项: %v", err)
+	}
 	f2.url.Set("https://example.com/plain.bin")
 	tt2.Frame()
 	tt2.Frame()

@@ -134,6 +134,7 @@
   "settingsRpcRestartHint": "已保存，重新启动界面或应用后生效",
   "settingsBrowse": "浏览...",
   "addTaskWindowTitle": "新建下载任务",
+  "addTaskAdvancedLabel": "高级选项",
   "addTaskUrlLabel": "下载链接 (URL)",
   "addTaskUrlPlaceholder": "https://...",
   "addTaskPickTorrent": "选择本地种子...",

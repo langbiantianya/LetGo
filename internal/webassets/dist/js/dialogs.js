@@ -31,22 +31,22 @@ const TaskDialog = (() => {
   ];
 
   // ADD_FIELDS 是「新建任务」对话框的字段：基础字段（URL、种子选择器、大小
-  // 预览、优先级、添加后、定时开始/暂停、分组、上下行限速、镜像地址、保存
-  // 路径）始终显示；认证/HTTP 头/TLS/BT 等协议专属字段先隐藏，识别出协议后
-  // 再由 fieldVisible 按需显示。
+  // 预览、保存路径、优先级、添加后立即开始）始终显示；advanced 标记的通用
+  // 字段与全部协议专属字段收进默认折叠的「高级选项」，协议专属字段在展开后
+  // 再由 fieldVisible 按协议按需显示。
   const ADD_FIELDS = [
     { key: 'url', type: 'textarea', label: 'addTaskUrlLabel', placeholder: 'addTaskUrlPlaceholder', rows: 3 },
+    { key: 'save_path', type: 'text', label: 'addTaskSavePathLabel' },
     { key: 'priority', type: 'select', label: 'addTaskPriorityLabel', options: PRIORITIES },
     { key: 'start_now', type: 'checkbox', label: 'addTaskStartNowCheck', hint: 'addTaskStartNowLabel' },
-    { key: 'scheduled_start_at', type: 'datetime', label: 'addTaskScheduleStartLabel', hint: 'addTaskSchedulePickerHint' },
-    { key: 'scheduled_stop_at', type: 'datetime', label: 'addTaskScheduleStopLabel', defaultValue: defaultScheduleStop },
-    { key: 'group', type: 'text', label: 'addTaskGroupLabel', placeholder: 'addTaskGroupPlaceholder' },
-    { key: 'download_limit_kib', type: 'number', label: 'addTaskDownloadLimitLabel', placeholder: 'addTaskLimitPlaceholder', unit: 'settingsDownloadLimitUnit' },
-    { key: 'upload_limit_kib', type: 'number', label: 'addTaskUploadLimitLabel', placeholder: 'addTaskLimitPlaceholder', unit: 'settingsDownloadLimitUnit', hint: 'addTaskLimitHint' },
-    { key: 'mirrors', type: 'textarea', label: 'addTaskMirrorsLabel', placeholder: 'addTaskMirrorsPlaceholder', rows: 2 },
-    { key: 'save_path', type: 'text', label: 'addTaskSavePathLabel' },
-    { key: 'bt_sequential', type: 'checkbox', label: 'addTaskBtSequentialCheck' },
-    { key: 'bt_files', type: 'textarea', label: 'addTaskBtFilesLabel', placeholder: 'addTaskBtFilesPlaceholder', rows: 2 },
+    { key: 'scheduled_start_at', type: 'datetime', label: 'addTaskScheduleStartLabel', hint: 'addTaskSchedulePickerHint', advanced: true },
+    { key: 'scheduled_stop_at', type: 'datetime', label: 'addTaskScheduleStopLabel', defaultValue: defaultScheduleStop, advanced: true },
+    { key: 'group', type: 'text', label: 'addTaskGroupLabel', placeholder: 'addTaskGroupPlaceholder', advanced: true },
+    { key: 'download_limit_kib', type: 'number', label: 'addTaskDownloadLimitLabel', placeholder: 'addTaskLimitPlaceholder', unit: 'settingsDownloadLimitUnit', advanced: true },
+    { key: 'upload_limit_kib', type: 'number', label: 'addTaskUploadLimitLabel', placeholder: 'addTaskLimitPlaceholder', unit: 'settingsDownloadLimitUnit', hint: 'addTaskLimitHint', advanced: true },
+    { key: 'mirrors', type: 'textarea', label: 'addTaskMirrorsLabel', placeholder: 'addTaskMirrorsPlaceholder', rows: 2, advanced: true },
+    { key: 'bt_sequential', type: 'checkbox', label: 'addTaskBtSequentialCheck', advanced: true },
+    { key: 'bt_files', type: 'textarea', label: 'addTaskBtFilesLabel', placeholder: 'addTaskBtFilesPlaceholder', rows: 2, advanced: true },
     { key: 'auth.user_agent', type: 'text', label: 'editTaskUserAgentLabel' },
     { key: 'auth.cookies', type: 'text', label: 'editTaskCookiesLabel' },
     { key: 'auth.username', type: 'text', label: 'taskAuthUsernameLabel' },
@@ -105,11 +105,13 @@ const TaskDialog = (() => {
   function addFormFeatures(urls) {
     const kinds = (urls || []).map(detectUrlProtocol).filter(Boolean);
     if (!kinds.length || kinds.length !== (urls || []).length) {
-      return { credentials: false, httpHeaders: false, insecureTls: false, bt: false };
+      return { credentials: false, inlineCredentials: false, httpHeaders: false, insecureTls: false, bt: false };
     }
     const allIn = (list) => kinds.every((k) => list.indexOf(k) !== -1);
+    const credentials = allIn(['HTTP', 'HTTPS', 'WEBDAV', 'FTP']);
     return {
-      credentials: allIn(['HTTP', 'HTTPS', 'WEBDAV', 'FTP']),
+      credentials: credentials,
+      inlineCredentials: credentials && allIn(['FTP', 'WEBDAV']),
       httpHeaders: allIn(['HTTP', 'HTTPS', 'WEBDAV']),
       insecureTls: allIn(['HTTPS', 'WEBDAV']),
       bt: kinds.length === 1 && kinds[0] === 'BT',
@@ -117,8 +119,9 @@ const TaskDialog = (() => {
   }
 
   // fieldVisible 判断某字段在当前形态下是否显示。
-  // 新建态：镜像地址属于基础字段始终显示；认证、HTTP 头、TLS、BT 选项需先
-  // 识别出对应协议才显示。编辑态保持原有按任务类型显隐的规则。
+  // 新建态：FTP/WebDAV 用户名密码放在基础区直接显示；HTTP/HTTPS 用户名密码在高级
+  // 选项展开且识别出协议时显示；镜像地址在高级选项内保持可见；其余认证、HTTP 头、
+  // TLS、BT 选项需先识别出对应协议才显示。编辑态保持原有按任务类型显隐的规则。
   function fieldVisible(key, ctx) {
     if (ctx.mode === 'add') {
       switch (key) {
@@ -129,7 +132,7 @@ const TaskDialog = (() => {
           return ctx.features.bt;
         case 'auth.username':
         case 'auth.password':
-          return ctx.features.credentials;
+          return ctx.features.credentials && (ctx.features.inlineCredentials || ctx.advancedOpen);
         case 'auth.user_agent':
         case 'auth.cookies':
         case 'auth.referer':
@@ -159,6 +162,8 @@ const TaskDialog = (() => {
   let fieldsHost = null;
   let footHost = null;
   let authFieldset = null;
+  let addAdvancedBody = null;
+  let addAdvancedDetails = null;
   let mode = 'add';
   let current = null;
   const inputs = {};
@@ -337,6 +342,8 @@ const TaskDialog = (() => {
     btPreview = null;
     sizeText = null;
     submitText = null;
+    addAdvancedBody = null;
+    addAdvancedDetails = null;
 
     const task = current || {};
     const specs = mode === 'add' ? ADD_FIELDS : EDIT_FIELDS;
@@ -344,14 +351,41 @@ const TaskDialog = (() => {
     const basic = specs.filter((s) => s.key.indexOf('auth.') !== 0);
     const auth = specs.filter((s) => s.key.indexOf('auth.') === 0);
 
+    let advancedDetails = null;
+    let advancedBody = null;
+    if (mode === 'add') {
+      advancedBody = UI.el('div', { class: 'advanced-body' });
+      advancedDetails = UI.el('details', {
+        class: 'advanced-options',
+        ontoggle: () => applyVisibility(),
+      }, [
+        UI.el('summary', { text: I18n.t('addTaskAdvancedLabel') }),
+        advancedBody,
+      ]);
+      addAdvancedBody = advancedBody;
+      addAdvancedDetails = advancedDetails;
+    }
+
     const basicBox = UI.el('fieldset', {}, [UI.el('legend', { text: I18n.t('webSectionBasic') })]);
     basic.forEach((spec) => {
       const built = buildField(spec, readTaskValue(task, spec.key));
       inputs[spec.key] = built.input;
       controls[spec.key] = built.setDisabled;
       rows[spec.key] = built.row;
-      basicBox.appendChild(built.row);
+      (mode === 'add' && spec.advanced ? advancedBody : basicBox).appendChild(built.row);
     });
+
+    // 新建态把用户名密码放在基础区：FTP/WebDAV 直接显示，HTTP 等在高级选项展开时显示。
+    if (mode === 'add') {
+      ['auth.username', 'auth.password'].forEach((key) => {
+        const spec = specs.find((s) => s.key === key);
+        const built = buildField(spec, readTaskValue(task, spec.key));
+        inputs[spec.key] = built.input;
+        controls[spec.key] = built.setDisabled;
+        rows[spec.key] = built.row;
+        basicBox.appendChild(built.row);
+      });
+    }
 
     // 「文件大小」是探测结果预览（桌面端 add_task_dialog 的 sizeText 行），
     // 放在 URL 输入框下方，与桌面端顺序一致。
@@ -371,6 +405,7 @@ const TaskDialog = (() => {
     const authBox = UI.el('fieldset', {}, [UI.el('legend', { text: I18n.t('webSectionAuth') })]);
     authFieldset = authBox;
     auth.forEach((spec) => {
+      if (mode === 'add' && (spec.key === 'auth.username' || spec.key === 'auth.password')) return;
       let initial = readTaskValue(task, spec.key);
       if (mode === 'add' && (spec.key === 'auth.user_agent' || spec.key === 'auth.cookies')) {
         const st = (App && App.getSettings && App.getSettings()) || {};
@@ -385,7 +420,12 @@ const TaskDialog = (() => {
     });
 
     fieldsHost.appendChild(basicBox);
-    fieldsHost.appendChild(authBox);
+    if (advancedDetails) {
+      advancedBody.appendChild(authBox);
+      fieldsHost.appendChild(advancedDetails);
+    } else {
+      fieldsHost.appendChild(authBox);
+    }
 
     // 底部按钮：取消 + 主按钮。主按钮的文案随「立即开始下载」与定时开始
     // 变化（桌面端 add_task_dialog 的 PrimaryButton 同一套规则）。
@@ -449,6 +489,7 @@ const TaskDialog = (() => {
     return {
       mode: mode,
       urlCount: urls.length,
+      advancedOpen: !!(addAdvancedDetails && addAdvancedDetails.open),
       features: addFormFeatures(urls),
       isBT: mode === 'add'
         ? (urls.length === 1 && isBTUrl(urls[0]))
@@ -466,7 +507,7 @@ const TaskDialog = (() => {
     });
     if (authFieldset) {
       const anyAuthVisible = Object.keys(rows).some(
-        (key) => key.indexOf('auth.') === 0 && !rows[key].hidden
+        (key) => authFieldset.contains(rows[key]) && !rows[key].hidden
       );
       authFieldset.hidden = !anyAuthVisible;
     }
@@ -662,7 +703,7 @@ const TaskDialog = (() => {
       box.appendChild(UI.el('div', { class: 'control' }, [input]));
       box.appendChild(UI.el('div', { class: 'desc', text: I18n.t('addTaskBtPreviewUnavailable') }));
       rows['bt_files'].hidden = true;
-      fieldsHost.appendChild(box);
+      (addAdvancedBody || fieldsHost).appendChild(box);
       return;
     }
 
@@ -699,7 +740,7 @@ const TaskDialog = (() => {
       UI.el('button', { type: 'button', class: 'btn', text: I18n.t('addTaskBtSelectNone'), onclick: () => setAll(false) }),
     ]));
     box.appendChild(list);
-    fieldsHost.appendChild(box);
+    (addAdvancedBody || fieldsHost).appendChild(box);
     sync();
   }
 

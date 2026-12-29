@@ -114,6 +114,7 @@
   "settingsRpcRestartHint": "Saved; takes effect after restarting the UI or app",
   "settingsBrowse": "Browse...",
   "addTaskWindowTitle": "New Download Task",
+  "addTaskAdvancedLabel": "Advanced Options",
   "addTaskUrlLabel": "Download URL",
   "addTaskUrlPlaceholder": "https://...",
   "addTaskPickTorrent": "Choose Torrent...",

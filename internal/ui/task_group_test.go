@@ -257,6 +257,10 @@ func TestAddTaskDialogGroupAndRowDisplay(t *testing.T) {
 	f := newAddTaskTestForm(t, svc, addTaskPreset{URL: "https://example.com/grouped.bin"})
 	tt := ui.NewTester(f.view, 640, 820)
 	tt.Frame()
+	if err := tt.Click(locales.AddTaskAdvancedLabel()); err != nil {
+		t.Fatalf("展开高级选项: %v", err)
+	}
+	tt.Frame()
 	if !tt.HasExactText(locales.AddTaskGroupLabel()) {
 		t.Fatal("新建任务表单缺少分组字段")
 	}

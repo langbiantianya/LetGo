@@ -1205,6 +1205,16 @@ func (msgs Messages) AddTaskWindowTitle() string {
 	return Catalog.Format(msgs.locale, "addTaskWindowTitle", nil)
 }
 
+// AddTaskAdvancedLabel says "高级选项"
+// in the language the app shows.
+func AddTaskAdvancedLabel() string { return In(i18n.Locale()).AddTaskAdvancedLabel() }
+
+// AddTaskAdvancedLabel says "高级选项"
+// in the language of msgs.
+func (msgs Messages) AddTaskAdvancedLabel() string {
+	return Catalog.Format(msgs.locale, "addTaskAdvancedLabel", nil)
+}
+
 // AddTaskUrlLabel says "下载链接 (URL)"
 // in the language the app shows.
 func AddTaskUrlLabel() string { return In(i18n.Locale()).AddTaskUrlLabel() }

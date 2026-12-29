@@ -368,6 +368,7 @@ test('TaskDialog 新建：选择器替代文本框、主按钮文案联动、提
     const openPromise = TaskDialog.open('add', null, null);
     document.querySelector('[data-key="url"]').value = 'https://example.com/a.bin';
     document.querySelector('input[data-key="save_path"]').value = '/tmp/a.bin';
+    document.querySelector('#task-fields details.advanced-options summary').click();
 
     const hasTextTimeInput = !!document.querySelector('input[type="text"][data-key="scheduled_start_at"]');
     const hasPicker = !!document.querySelector('#dlg-task .picker-dt');

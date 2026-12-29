@@ -863,8 +863,11 @@ func (m *tasksScreen) handleKey(msg tea.KeyMsg) tea.Cmd {
 			m.mode = tasksModeList
 			m.form = nil
 		})
-		if m.mode == tasksModeAdd && m.form != nil && m.addFormSourceSignature() != before {
-			return tea.Batch(cmd, m.onAddFormSourceChanged())
+		if m.mode == tasksModeAdd && m.form != nil {
+			if m.addFormSourceSignature() != before {
+				return tea.Batch(cmd, m.onAddFormSourceChanged())
+			}
+			m.syncAddFormFeatures()
 		}
 		return cmd
 	case tasksModeEdit:
@@ -1334,16 +1337,24 @@ func (m *tasksScreen) openAddForm() tea.Cmd {
 		return nil
 	}
 	defaults := m.env.cur
-	// 基础字段始终显示；协议专属字段（BT 选项、认证、HTTP 头、TLS）初始隐藏，
-	// 等 URL / 种子路径输入识别出协议后再由 syncAddFormFeatures 按需显示。
+	const advancedSection = "advanced_options"
 	fields := []*tuiFormField{
 		formTextAreaField("urls", tuiT("tuiFormUrlsLabel"), tuiT("tuiFormUrlsDesc"),
 			"https://example.com/file.zip\nmagnet:?xt=...", "", 4),
 		formTextField("torrent_path", tuiT("tuiFormTorrentPathLabel"), tuiT("tuiFormTorrentPathDesc"),
 			"/path/to/file.torrent", "", false),
 		formInfoField("size", locales.AddTaskSizeLabel(), ""),
+		formTextField("save_path", locales.AddTaskSavePathLabel(), tuiT("tuiFormSavePathDesc"),
+			tuiT("tuiFormSavePathPlaceholder"), "", false),
 		formChoiceField("priority", locales.AddTaskPriorityLabel(), tuiT("tuiFormPriorityDesc"), tuiPriorityLabels(), 0),
 		formBoolField("start_now", locales.AddTaskStartNowLabel(), tuiT("tuiFormStartNowDesc"), true),
+		formTextField("username", locales.TaskAuthUsernameLabel(), tuiT("tuiFormAuthUserDesc"), "", "", false),
+		formTextField("password", locales.TaskAuthPasswordLabel(), tuiT("tuiFormAuthPassDesc"), "", "", true),
+		formSectionField(advancedSection, locales.AddTaskAdvancedLabel()),
+	}
+	fields[6].hidden = true
+	fields[7].hidden = true
+	advanced := []*tuiFormField{
 		formTextField("scheduled_start_at", locales.AddTaskScheduleStartLabel(), tuiT("tuiFormScheduleDesc"),
 			"2006-01-02 15:04", "", false),
 		formTextField("scheduled_stop_at", locales.AddTaskScheduleStopLabel(), tuiT("tuiFormScheduleDesc"),
@@ -1352,19 +1363,19 @@ func (m *tasksScreen) openAddForm() tea.Cmd {
 		formTextField("download_limit_kib", locales.AddTaskDownloadLimitLabel(), tuiT("tuiFormDownloadLimitDesc"), locales.AddTaskLimitPlaceholder(), "", false),
 		formTextField("upload_limit_kib", locales.AddTaskUploadLimitLabel(), tuiT("tuiFormUploadLimitDesc"), locales.AddTaskLimitPlaceholder(), "", false),
 		formTextAreaField("mirrors", locales.AddTaskMirrorsLabel(), tuiT("tuiFormMirrorsDesc"), locales.AddTaskMirrorsPlaceholder(), "", 2),
-		formTextField("save_path", locales.AddTaskSavePathLabel(), tuiT("tuiFormSavePathDesc"),
-			tuiT("tuiFormSavePathPlaceholder"), "", false),
 		formBoolField("bt_sequential", locales.AddTaskBtSequentialLabel(), tuiT("tuiFormBtSequentialDesc"), false),
 		formTextAreaField("bt_files", locales.AddTaskBtFilesLabel(), "", locales.AddTaskBtFilesPlaceholder(), "", 2),
-		formTextField("username", locales.TaskAuthUsernameLabel(), tuiT("tuiFormAuthUserDesc"), "", "", false),
-		formTextField("password", locales.TaskAuthPasswordLabel(), tuiT("tuiFormAuthPassDesc"), "", "", true),
 		formTextField("user_agent", locales.EditTaskUserAgentLabel(), tuiT("tuiFormAddUADesc"), "User-Agent", defaults.UserAgent, false),
 		formTextAreaField("cookies", locales.EditTaskCookiesLabel(), tuiT("tuiFormAddCookiesDesc"), "", defaults.Cookies, 2),
 		formTextField("referer", locales.TaskAuthRefererLabel(), tuiT("tuiFormRefererDesc"), "", "", false),
 		formTextAreaField("headers", locales.TaskAuthHeadersLabel(), tuiT("tuiFormHeadersDesc"), locales.TaskAuthHeadersPlaceholder(), "", 3),
 		formBoolField("insecure_skip_verify", locales.TaskAuthInsecureTLSLabel(), tuiT("tuiFormAddInsecureDesc"), false),
 	}
-	m.form = newTUIForm(locales.AddTaskWindowTitle(), fields)
+	for _, ef := range advanced {
+		ef.section = advancedSection
+		ef.folded = true
+	}
+	m.form = newTUIForm(locales.AddTaskWindowTitle(), append(fields, advanced...))
 	m.mode = tasksModeAdd
 	m.addProbeSeq = 0
 	m.form.fit(m.width, m.height)
@@ -1417,8 +1428,9 @@ func (m *tasksScreen) syncAddFormFeatures() {
 	f := m.form
 	f.setHidden("bt_sequential", !feat.BT)
 	f.setHidden("bt_files", !feat.BT)
-	f.setHidden("username", !feat.Credentials)
-	f.setHidden("password", !feat.Credentials)
+	showCred := feat.Credentials && (feat.InlineCredentials || f.sectionExpanded("advanced_options"))
+	f.setHidden("username", !showCred)
+	f.setHidden("password", !showCred)
 	f.setHidden("user_agent", !feat.HTTPHeaders)
 	f.setHidden("cookies", !feat.HTTPHeaders)
 	f.setHidden("referer", !feat.HTTPHeaders)

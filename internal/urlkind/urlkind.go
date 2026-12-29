@@ -225,6 +225,9 @@ func IsBitTorrent(raw string) bool {
 type TaskFormFeatures struct {
 	// Credentials 控制用户名、密码（HTTP Basic / FTP / WebDAV 登录）。
 	Credentials bool
+	// InlineCredentials 为真时用户名密码直接放在基础区显示（FTP/WebDAV），
+	// 否则放在高级选项折叠区内（HTTP/HTTPS 等）。
+	InlineCredentials bool
 	// HTTPHeaders 控制 User-Agent、Cookies、Referer、自定义请求头（HTTP/HTTPS/WebDAV）。
 	HTTPHeaders bool
 	// InsecureTLS 控制「忽略 HTTPS 证书错误」（HTTPS / WebDAV）。
@@ -270,6 +273,14 @@ func DetectTaskFormFeatures(urls []string) TaskFormFeatures {
 		}
 	}
 	out.BT = len(kinds) == 1 && kinds[0] == ProtoBT
+	inlineCred := true
+	for _, kind := range kinds {
+		if kind != ProtoFTP && kind != ProtoWebDAV {
+			inlineCred = false
+			break
+		}
+	}
+	out.InlineCredentials = out.Credentials && inlineCred
 	return out
 }
 

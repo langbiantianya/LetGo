@@ -94,6 +94,10 @@ func newPreviewTestForm(t *testing.T, svc *addTaskTestSvc, url string) (*addTask
 	drain := func() { drainProbes(t, f, &queue, &mu) }
 	tt := ui.NewTester(f.view, 800, 1200)
 	tt.Frame()
+	if err := tt.Click(locales.AddTaskAdvancedLabel()); err != nil {
+		t.Fatalf("展开高级选项: %v", err)
+	}
+	tt.Advance(time.Second)
 	return f, tt, drain
 }
 

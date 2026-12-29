@@ -1143,41 +1143,72 @@ func TestTUIAddFormProtocolVisibilityAndSubmit(t *testing.T) {
 	f := m.form
 
 	baseKeys := []string{
-		"urls", "torrent_path", "size", "priority", "start_now",
+		"urls", "torrent_path", "size", "save_path", "priority", "start_now",
+	}
+	advancedGeneralKeys := []string{
 		"scheduled_start_at", "scheduled_stop_at", "group",
-		"download_limit_kib", "upload_limit_kib", "mirrors", "save_path",
+		"download_limit_kib", "upload_limit_kib", "mirrors",
 	}
 	protoKeys := []string{
-		"bt_sequential", "bt_files", "username", "password",
+		"bt_sequential", "bt_files",
 		"user_agent", "cookies", "referer", "headers", "insecure_skip_verify",
 	}
 	for _, k := range baseKeys {
-		if f.field(k) == nil || f.field(k).hidden {
+		if f.field(k) == nil || f.field(k).hidden || f.field(k).folded {
 			t.Errorf("基础字段 %s 初始应可见", k)
 		}
 	}
-	for _, k := range protoKeys {
-		if f.field(k) == nil || !f.field(k).hidden {
-			t.Errorf("协议字段 %s 初始应隐藏", k)
+	for _, k := range advancedGeneralKeys {
+		if ef := f.field(k); ef == nil || ef.hidden || !ef.folded || ef.isFocusable() {
+			t.Errorf("高级通用字段 %s 初始应在折叠区内隐藏", k)
 		}
 	}
-	viewText := m.view()
-	if strings.Contains(viewText, locales.TaskAuthUsernameLabel()) || strings.Contains(viewText, locales.AddTaskBtSequentialLabel()) {
-		t.Errorf("初始渲染不应包含协议字段标签: %q", viewText)
+	for _, k := range protoKeys {
+		if ef := f.field(k); ef == nil || !ef.hidden || !ef.folded {
+			t.Errorf("协议字段 %s 初始应隐藏且折叠", k)
+		}
 	}
-	if strings.Contains(viewText, locales.TaskAuthInsecureTLSLabel()) {
-		t.Errorf("初始渲染不应包含忽略证书标签: %q", viewText)
+	for _, k := range []string{"username", "password"} {
+		if ef := f.field(k); ef == nil || !ef.hidden || ef.folded {
+			t.Errorf("账号密码字段 %s 初始应隐藏但不在折叠组内", k)
+		}
+	}
+	sectionIdx := -1
+	for i, ef := range f.fields {
+		if ef.key == "advanced_options" {
+			sectionIdx = i
+		}
+	}
+	if sectionIdx < 0 || f.fields[sectionIdx].kind != tuiFormSection || f.fields[sectionIdx].expanded {
+		t.Fatalf("缺少默认折叠的高级选项分组行: idx=%d", sectionIdx)
+	}
+	viewText := m.view()
+	if !strings.Contains(viewText, locales.AddTaskAdvancedLabel()) {
+		t.Errorf("初始渲染应包含高级选项折叠入口: %q", viewText)
+	}
+	for _, l := range []string{
+		locales.TaskAuthUsernameLabel(), locales.AddTaskBtSequentialLabel(),
+		locales.TaskAuthInsecureTLSLabel(), locales.AddTaskScheduleStartLabel(),
+		locales.AddTaskMirrorsLabel(),
+	} {
+		if strings.Contains(viewText, l) {
+			t.Errorf("初始渲染不应包含折叠区标签 %q: %q", l, viewText)
+		}
 	}
 
-	// 焦点在 urls(0) 按一次 Tab 应跳到 torrent_path(1)，再跳一次跳过只读的 size 到 priority(3)。
+	// 焦点在 urls(0)：Tab 到 torrent_path，再跳过只读 size 到 save_path，再到 priority。
 	f.focusCurrent()
 	f.moveFocus(1)
 	if f.fields[f.focus].key != "torrent_path" {
 		t.Fatalf("第一次 Tab 应到 torrent_path, got %s", f.fields[f.focus].key)
 	}
 	f.moveFocus(1)
+	if f.fields[f.focus].key != "save_path" {
+		t.Fatalf("第二次 Tab 应跳过只读 size 到 save_path, got %s", f.fields[f.focus].key)
+	}
+	f.moveFocus(1)
 	if f.fields[f.focus].key != "priority" {
-		t.Fatalf("第二次 Tab 应跳过只读 size 到 priority, got %s", f.fields[f.focus].key)
+		t.Fatalf("第三次 Tab 应到 priority, got %s", f.fields[f.focus].key)
 	}
 	for i := 0; i < 40; i++ {
 		f.moveFocus(1)
@@ -1185,6 +1216,25 @@ func TestTUIAddFormProtocolVisibilityAndSubmit(t *testing.T) {
 			t.Fatalf("焦点循环落在了不可聚焦字段 %s", f.fields[f.focus].key)
 		}
 	}
+
+	// 折叠分组行支持 Enter/Space 展开与收起，收起后组内字段不进焦点循环。
+	f.focus = sectionIdx
+	f.blurAll()
+	f.HandleKey(tea.KeyMsg{Type: tea.KeyEnter})
+	if !f.fields[sectionIdx].expanded {
+		t.Fatal("Enter 应展开高级选项")
+	}
+	for _, k := range advancedGeneralKeys {
+		if !f.field(k).isFocusable() {
+			t.Errorf("展开后 %s 应可聚焦", k)
+		}
+	}
+	f.HandleKey(tea.KeyMsg{Type: tea.KeySpace})
+	if f.fields[sectionIdx].expanded || f.field("group").isFocusable() {
+		t.Fatal("Space 应再次收起高级选项并移出组内字段焦点")
+	}
+	f.setSectionExpanded("advanced_options", true)
+	m.syncAddFormFeatures()
 
 	hiddenFor := func(keys []string) {
 		for _, k := range keys {
@@ -1218,11 +1268,21 @@ func TestTUIAddFormProtocolVisibilityAndSubmit(t *testing.T) {
 		t.Errorf("文件大小预览 = %q, want 12.5 MB", f.value("size"))
 	}
 
-	// FTP：只显示账号密码。
+	// HTTPS 收起高级选项后账号密码也隐藏。
+	f.setSectionExpanded("advanced_options", false)
+	m.syncAddFormFeatures()
+	shownHidden([]string{"username", "password"})
+
+	// FTP：即使高级选项收起，账号密码也在基础区显示。
 	f.setValue("urls", "ftp://example.com/pub/a.bin")
 	m.onAddFormSourceChanged()
 	hiddenFor([]string{"username", "password"})
+	if f.field("username").folded || f.field("password").folded {
+		t.Error("FTP 用户名密码不应随高级选项折叠")
+	}
 	shownHidden([]string{"user_agent", "cookies", "referer", "headers", "insecure_skip_verify", "bt_sequential"})
+	f.setSectionExpanded("advanced_options", true)
+	m.syncAddFormFeatures()
 
 	// 清空 URLs 改填本地种子路径：识别为单条 BT，显示 BT 选项。
 	f.setValue("urls", "")

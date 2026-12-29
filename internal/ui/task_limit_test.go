@@ -51,6 +51,10 @@ func TestAddTaskDialogTaskLimit(t *testing.T) {
 	f := newAddTaskTestForm(t, svc, addTaskPreset{URL: "https://example.com/limited.bin"})
 	tt := ui.NewTester(f.view, 640, 820)
 	tt.Frame()
+	if err := tt.Click(locales.AddTaskAdvancedLabel()); err != nil {
+		t.Fatalf("展开高级选项: %v", err)
+	}
+	tt.Frame()
 	for _, label := range []func() string{
 		locales.AddTaskDownloadLimitLabel,
 		locales.AddTaskUploadLimitLabel,

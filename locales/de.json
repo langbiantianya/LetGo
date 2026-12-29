@@ -114,6 +114,7 @@
   "settingsRpcRestartHint": "Gespeichert; wird nach Neustart der Oberfläche oder der App wirksam",
   "settingsBrowse": "Durchsuchen…",
   "addTaskWindowTitle": "Neuer Download",
+  "addTaskAdvancedLabel": "Erweiterte Optionen",
   "addTaskUrlLabel": "Download-URL",
   "addTaskUrlPlaceholder": "https://...",
   "addTaskPickTorrent": "Torrent-Datei wählen…",

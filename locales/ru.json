@@ -114,6 +114,7 @@
   "settingsRpcRestartHint": "Сохранено; вступит в силу после перезапуска интерфейса или приложения",
   "settingsBrowse": "Обзор...",
   "addTaskWindowTitle": "Новая загрузка",
+  "addTaskAdvancedLabel": "Дополнительные параметры",
   "addTaskUrlLabel": "URL загрузки",
   "addTaskUrlPlaceholder": "https://...",
   "addTaskPickTorrent": "Выбрать локальный torrent...",

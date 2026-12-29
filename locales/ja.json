@@ -114,6 +114,7 @@
   "settingsRpcRestartHint": "保存しました。UI またはアプリを再起動すると有効になります",
   "settingsBrowse": "参照...",
   "addTaskWindowTitle": "新規ダウンロード",
+  "addTaskAdvancedLabel": "詳細設定",
   "addTaskUrlLabel": "ダウンロード URL",
   "addTaskUrlPlaceholder": "https://...",
   "addTaskPickTorrent": "ローカル torrent を選択...",

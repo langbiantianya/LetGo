@@ -24,6 +24,7 @@ const (
 	tuiFormBool
 	tuiFormChoice
 	tuiFormInfo
+	tuiFormSection
 )
 
 type tuiFormField struct {
@@ -37,13 +38,16 @@ type tuiFormField struct {
 	boolVal   bool
 	staticVal string
 	hidden    bool
+	section   string
+	folded    bool
+	expanded  bool
 
 	input textinput.Model
 	area  textarea.Model
 }
 
 func (f *tuiFormField) isFocusable() bool {
-	return f != nil && !f.hidden && f.kind != tuiFormInfo
+	return f != nil && !f.hidden && !f.folded && f.kind != tuiFormInfo
 }
 
 // formTextField 构造单行文本字段。secret 为真时输入内容以星号显示。
@@ -121,6 +125,14 @@ func formInfoField(key, label, initial string) *tuiFormField {
 		label:     label,
 		kind:      tuiFormInfo,
 		staticVal: initial,
+	}
+}
+
+func formSectionField(key, label string) *tuiFormField {
+	return &tuiFormField{
+		key:   key,
+		label: label,
+		kind:  tuiFormSection,
 	}
 }
 
@@ -238,6 +250,25 @@ func (f *tuiForm) setHidden(key string, hidden bool) {
 	}
 }
 
+func (f *tuiForm) sectionExpanded(key string) bool {
+	sf := f.field(key)
+	return sf != nil && sf.kind == tuiFormSection && sf.expanded
+}
+
+func (f *tuiForm) setSectionExpanded(key string, expanded bool) {
+	sf := f.field(key)
+	if sf == nil || sf.kind != tuiFormSection || sf.expanded == expanded {
+		return
+	}
+	sf.expanded = expanded
+	for _, ef := range f.fields {
+		if ef.section == key {
+			ef.folded = !expanded
+		}
+	}
+	f.sync()
+}
+
 func (f *tuiForm) blurAll() {
 	for _, ef := range f.fields {
 		ef.blur()
@@ -320,6 +351,14 @@ func (f *tuiForm) renderField(i int) string {
 		marker = "▸ "
 		labelStyle = tuiLabelStyle
 	}
+	if ef.kind == tuiFormSection {
+		arrow := "▸ "
+		if ef.expanded {
+			arrow = "▾ "
+		}
+		text := tuiTruncate(marker+arrow+ef.label+"  "+tuiT("tuiFormToggleHint"), f.width)
+		return labelStyle.Render(text)
+	}
 	lines := []string{labelStyle.Render(tuiTruncate(marker+ef.label, f.width))}
 	if ef.desc != "" {
 		lines = append(lines, tuiDimStyle.Render(tuiTruncate("  "+ef.desc, f.width)))
@@ -365,7 +404,7 @@ func (f *tuiForm) sync() {
 	ends := make([]int, len(f.fields))
 	line := 0
 	for i := range f.fields {
-		if f.fields[i].hidden {
+		if f.fields[i].hidden || f.fields[i].folded {
 			continue
 		}
 		if len(blocks) > 0 {
@@ -474,6 +513,20 @@ func (f *tuiForm) HandleKey(msg tea.KeyMsg) (tuiFormAction, tea.Cmd) {
 		return tuiFormContinue, nil
 	}
 	switch ef.kind {
+	case tuiFormSection:
+		switch msg.String() {
+		case " ", "enter":
+			f.setSectionExpanded(ef.key, !ef.expanded)
+		case "left", "h":
+			f.setSectionExpanded(ef.key, false)
+		case "right", "l":
+			f.setSectionExpanded(ef.key, true)
+		case "up":
+			return tuiFormContinue, f.moveFocus(-1)
+		case "down":
+			return tuiFormContinue, f.moveFocus(1)
+		}
+		return tuiFormContinue, nil
 	case tuiFormText:
 		if msg.String() == "enter" {
 			if !f.hasNextFocusable() {

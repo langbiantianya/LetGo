@@ -112,7 +112,7 @@ func downloadPathExists(path string) bool {
 }
 
 // showAddTaskDialog 打开"新建下载任务"窗口，并预填全局设置中的内容。
-// 这里只显示必要的字段；高级选项位于"设置"窗口中。
+// 默认只显示常用字段；定时、分组、限速、镜像与协议专属选项收纳在默认折叠的「高级选项」中。
 //
 // 弹出方式为独立窗口（与任务详情一致），用户可以同时与主窗口交互。
 // URL 变更时自动从路径末尾提取文件名填入保存路径，并异步请求业务进程
@@ -210,6 +210,8 @@ type addTaskForm struct {
 
 	// priority 是调度优先级下拉框的显示文案（本地化标签）。
 	priority *ui.Signal[string]
+
+	advancedOpen *ui.Signal[bool]
 
 	// startNow 控制提交后是否立即 Start；关闭时仅 AddTask 进入等待队列。
 	startNow *ui.Signal[bool]
@@ -324,6 +326,7 @@ func newAddTaskForm(parent *mygo.Window, svc rpc.Client, preset addTaskPreset) *
 		touched:       ui.NewSignal(false),
 		probe:         &debouncer{delay: probeDebounce},
 		priority:      ui.NewSignal(locales.AddTaskPriorityNormal()),
+		advancedOpen:  ui.NewSignal(false),
 		startNow:      ui.NewSignal(true),
 		scheduleStart: newTaskScheduleInput(time.Time{}, now.Add(time.Hour)),
 		scheduleStop:  newTaskScheduleInput(time.Time{}, now.Add(2*time.Hour)),
@@ -449,45 +452,6 @@ func (f *addTaskForm) view() {
 						ui.Text(f.sizeText).Style(s.TextColor(s.Palette.TextMuted), s.SingleLine(true))
 					})
 
-					ui.Field(locales.AddTaskPriorityLabel(), func() {
-						ui.Select(f.priority, []string{
-							locales.AddTaskPriorityNormal(),
-							locales.AddTaskPriorityHigh(),
-							locales.AddTaskPriorityUrgent(),
-						})
-					})
-
-					ui.Field(locales.AddTaskStartNowLabel(), func() {
-						ui.Checkbox(f.startNow, locales.AddTaskStartNowCheck())
-					})
-
-					ui.Field(locales.AddTaskScheduleStartLabel(), func() {
-						f.scheduleStart.view()
-					}).Description(func() string { return locales.AddTaskSchedulePickerHint() })
-					ui.Field(locales.AddTaskScheduleStopLabel(), func() {
-						f.scheduleStop.view()
-					})
-
-					ui.Field(locales.AddTaskGroupLabel(), func() {
-						ui.TextInput(f.group).
-							Placeholder(locales.AddTaskGroupPlaceholder())
-					})
-
-					ui.Field(locales.AddTaskDownloadLimitLabel(), func() {
-						ui.TextInput(f.downloadLimit).
-							Placeholder(locales.AddTaskLimitPlaceholder())
-					})
-					ui.Field(locales.AddTaskUploadLimitLabel(), func() {
-						ui.TextInput(f.uploadLimit).
-							Placeholder(locales.AddTaskLimitPlaceholder())
-					}).Description(func() string { return locales.AddTaskLimitHint() })
-
-					ui.Field(locales.AddTaskMirrorsLabel(), func() {
-						ui.TextArea(f.mirrors).
-							Placeholder(locales.AddTaskMirrorsPlaceholder()).
-							Lines(2, 4)
-					})
-
 					// 保存路径的标签会随 URL 形态切换:普通任务是「保存路径」
 					// (单个文件),BT 任务与批量任务是「保存目录」(其下落在
 					// 多个文件)。标签是 Field 的构造参数,只能在重建时改,
@@ -512,28 +476,21 @@ func (f *addTaskForm) view() {
 						})
 					})
 
-					// 协议专属选项：初始未识别出协议时不显示，识别出对应
-					// 协议后再按需挂载；切回未知协议时卸载但保留信号值。
+					ui.Field(locales.AddTaskPriorityLabel(), func() {
+						ui.Select(f.priority, []string{
+							locales.AddTaskPriorityNormal(),
+							locales.AddTaskPriorityHigh(),
+							locales.AddTaskPriorityUrgent(),
+						})
+					})
+
+					ui.Field(locales.AddTaskStartNowLabel(), func() {
+						ui.Checkbox(f.startNow, locales.AddTaskStartNowCheck())
+					})
+
+					// FTP / WebDAV 通常必须登录，账号密码直接放在基础区。
 					ui.DynamicOn(f.features.Get, func(feat urlkind.TaskFormFeatures) {
-						if feat.BT {
-							ui.Field(locales.AddTaskBtSequentialLabel(), func() {
-								ui.Checkbox(f.btSequential, locales.AddTaskBtSequentialCheck())
-							})
-							ui.Field(locales.AddTaskBtFilesLabel(), func() {
-								f.btFilesField()
-							})
-						}
-						if feat.HTTPHeaders {
-							ui.Field(locales.EditTaskUserAgentLabel(), func() {
-								ui.TextInput(f.userAgent).Style(s.Grow(1))
-							})
-							ui.Field(locales.EditTaskCookiesLabel(), func() {
-								ui.TextArea(f.cookies).
-									Placeholder(locales.SettingsCookiesPlaceholder()).
-									Lines(2, 4)
-							})
-						}
-						if feat.Credentials {
+						if feat.InlineCredentials {
 							ui.Field(locales.TaskAuthUsernameLabel(), func() {
 								ui.TextInput(f.username)
 							})
@@ -541,21 +498,81 @@ func (f *addTaskForm) view() {
 								ui.TextInput(f.password)
 							})
 						}
-						if feat.HTTPHeaders {
-							ui.Field(locales.TaskAuthRefererLabel(), func() {
-								ui.TextInput(f.referer)
-							})
-							ui.Field(locales.TaskAuthHeadersLabel(), func() {
-								ui.TextArea(f.headers).
-									Placeholder(locales.TaskAuthHeadersPlaceholder()).
-									Lines(4, 12)
-							})
-						}
-						if feat.InsecureTLS {
-							ui.Field(locales.TaskAuthInsecureTLSLabel(), func() {
-								ui.Switch(f.insecureSkip, "")
-							})
-						}
+					})
+
+					ui.Collapsible(locales.AddTaskAdvancedLabel(), f.advancedOpen, func() {
+						ui.Field(locales.AddTaskScheduleStartLabel(), func() {
+							f.scheduleStart.view()
+						}).Description(func() string { return locales.AddTaskSchedulePickerHint() })
+						ui.Field(locales.AddTaskScheduleStopLabel(), func() {
+							f.scheduleStop.view()
+						})
+
+						ui.Field(locales.AddTaskGroupLabel(), func() {
+							ui.TextInput(f.group).
+								Placeholder(locales.AddTaskGroupPlaceholder())
+						})
+
+						ui.Field(locales.AddTaskDownloadLimitLabel(), func() {
+							ui.TextInput(f.downloadLimit).
+								Placeholder(locales.AddTaskLimitPlaceholder())
+						})
+						ui.Field(locales.AddTaskUploadLimitLabel(), func() {
+							ui.TextInput(f.uploadLimit).
+								Placeholder(locales.AddTaskLimitPlaceholder())
+						}).Description(func() string { return locales.AddTaskLimitHint() })
+
+						ui.Field(locales.AddTaskMirrorsLabel(), func() {
+							ui.TextArea(f.mirrors).
+								Placeholder(locales.AddTaskMirrorsPlaceholder()).
+								Lines(2, 4)
+						})
+
+						// 协议专属选项：展开高级选项且识别出对应协议后再挂载；
+						// 折叠或切回未知协议时卸载但保留信号值。
+						ui.DynamicOn(f.features.Get, func(feat urlkind.TaskFormFeatures) {
+							if feat.BT {
+								ui.Field(locales.AddTaskBtSequentialLabel(), func() {
+									ui.Checkbox(f.btSequential, locales.AddTaskBtSequentialCheck())
+								})
+								ui.Field(locales.AddTaskBtFilesLabel(), func() {
+									f.btFilesField()
+								})
+							}
+							if feat.HTTPHeaders {
+								ui.Field(locales.EditTaskUserAgentLabel(), func() {
+									ui.TextInput(f.userAgent).Style(s.Grow(1))
+								})
+								ui.Field(locales.EditTaskCookiesLabel(), func() {
+									ui.TextArea(f.cookies).
+										Placeholder(locales.SettingsCookiesPlaceholder()).
+										Lines(2, 4)
+								})
+							}
+							if feat.Credentials && !feat.InlineCredentials {
+								ui.Field(locales.TaskAuthUsernameLabel(), func() {
+									ui.TextInput(f.username)
+								})
+								ui.Field(locales.TaskAuthPasswordLabel(), func() {
+									ui.TextInput(f.password)
+								})
+							}
+							if feat.HTTPHeaders {
+								ui.Field(locales.TaskAuthRefererLabel(), func() {
+									ui.TextInput(f.referer)
+								})
+								ui.Field(locales.TaskAuthHeadersLabel(), func() {
+									ui.TextArea(f.headers).
+										Placeholder(locales.TaskAuthHeadersPlaceholder()).
+										Lines(4, 12)
+								})
+							}
+							if feat.InsecureTLS {
+								ui.Field(locales.TaskAuthInsecureTLSLabel(), func() {
+									ui.Switch(f.insecureSkip, "")
+								})
+							}
+						})
 					})
 				})
 			})

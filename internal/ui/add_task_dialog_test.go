@@ -36,10 +36,12 @@ func TestAddTaskDialogProtocolFieldsVisibility(t *testing.T) {
 	baseLabels := []string{
 		locales.AddTaskUrlLabel(), locales.AddTaskPickTorrent(),
 		locales.AddTaskSizeLabel(), locales.AddTaskPriorityLabel(),
-		locales.AddTaskStartNowLabel(), locales.AddTaskScheduleStartLabel(),
-		locales.AddTaskScheduleStopLabel(), locales.AddTaskGroupLabel(),
-		locales.AddTaskDownloadLimitLabel(), locales.AddTaskUploadLimitLabel(),
-		locales.AddTaskMirrorsLabel(), locales.AddTaskSavePathLabel(),
+		locales.AddTaskStartNowLabel(), locales.AddTaskSavePathLabel(),
+	}
+	advancedLabels := []string{
+		locales.AddTaskScheduleStartLabel(), locales.AddTaskScheduleStopLabel(),
+		locales.AddTaskGroupLabel(), locales.AddTaskDownloadLimitLabel(),
+		locales.AddTaskUploadLimitLabel(), locales.AddTaskMirrorsLabel(),
 	}
 	protoLabels := []string{
 		locales.EditTaskUserAgentLabel(), locales.EditTaskCookiesLabel(),
@@ -49,27 +51,44 @@ func TestAddTaskDialogProtocolFieldsVisibility(t *testing.T) {
 	}
 	btLabels := []string{locales.AddTaskBtSequentialLabel(), locales.AddTaskBtFilesLabel()}
 
-	// 刚打开（URL 为空）：只显示基础字段，协议专属字段一律隐藏。
+	// 刚打开（URL 为空）：只显示基础字段与「高级选项」折叠入口，其余字段一律隐藏。
+	if f.advancedOpen.Peek() {
+		t.Error("高级选项初始应折叠")
+	}
 	for _, l := range baseLabels {
 		if !has(l) {
 			t.Errorf("初始应显示基础字段 %q", l)
 		}
 	}
-	for _, l := range append(append([]string(nil), protoLabels...), btLabels...) {
+	if !has(locales.AddTaskAdvancedLabel()) {
+		t.Error("初始应显示高级选项折叠入口")
+	}
+	for _, l := range append(append(append([]string(nil), advancedLabels...), protoLabels...), btLabels...) {
 		if has(l) {
-			t.Errorf("初始不应显示协议字段 %q", l)
+			t.Errorf("初始不应显示折叠区字段 %q", l)
 		}
 	}
 
-	// HTTPS：显示认证、HTTP 头与忽略证书，不显示 BT 选项。
+	// 输入 HTTPS 但未展开高级选项时，协议字段仍保持折叠隐藏。
 	f.url.Set("https://example.com/a.zip")
 	tt.Frame()
 	if !f.features.Peek().InsecureTLS || !f.features.Peek().HTTPHeaders {
 		t.Fatalf("HTTPS 未识别出 TLS/HTTP 特性: %+v", f.features.Peek())
 	}
 	for _, l := range protoLabels {
+		if has(l) {
+			t.Errorf("高级选项折叠时 HTTPS 不应显示协议字段 %q", l)
+		}
+	}
+
+	// 展开高级选项：显示高级通用字段；HTTPS 显示认证、HTTP 头与忽略证书，不显示 BT 选项。
+	if err := tt.Click(locales.AddTaskAdvancedLabel()); err != nil {
+		t.Fatalf("展开高级选项: %v", err)
+	}
+	tt.Frame()
+	for _, l := range append(append([]string(nil), advancedLabels...), protoLabels...) {
 		if !has(l) {
-			t.Errorf("HTTPS 应显示协议字段 %q", l)
+			t.Errorf("HTTPS 展开高级选项后应显示 %q", l)
 		}
 	}
 	for _, l := range btLabels {
@@ -78,25 +97,37 @@ func TestAddTaskDialogProtocolFieldsVisibility(t *testing.T) {
 		}
 	}
 
-	// FTP：只显示用户名/密码，隐藏 UA/Cookies/请求头/TLS 开关。
+	// FTP：即使高级选项折叠，用户名/密码也在基础区直接显示，其余协议项隐藏。
+	if err := tt.Click(locales.AddTaskAdvancedLabel()); err != nil {
+		t.Fatalf("收起高级选项: %v", err)
+	}
 	f.url.Set("ftp://example.com/pub/a.zip")
 	tt.Frame()
 	for _, l := range []string{locales.TaskAuthUsernameLabel(), locales.TaskAuthPasswordLabel()} {
 		if !has(l) {
-			t.Errorf("FTP 应显示 %q", l)
+			t.Errorf("FTP 折叠高级选项时也应显示 %q", l)
 		}
 	}
-	for _, l := range []string{
-		locales.EditTaskUserAgentLabel(), locales.EditTaskCookiesLabel(),
-		locales.TaskAuthRefererLabel(), locales.TaskAuthHeadersLabel(),
-		locales.TaskAuthInsecureTLSLabel(),
-	} {
+	for _, l := range append(append([]string(nil), advancedLabels...), locales.EditTaskUserAgentLabel(), locales.EditTaskCookiesLabel(), locales.TaskAuthRefererLabel(), locales.TaskAuthHeadersLabel(), locales.TaskAuthInsecureTLSLabel()) {
 		if has(l) {
-			t.Errorf("FTP 不应显示 %q", l)
+			t.Errorf("FTP 折叠高级选项时不应显示 %q", l)
 		}
 	}
 
-	// BT：显示 BT 选项，隐藏认证与 HTTP 头字段。
+	// WebDAV：账号密码同样直接显示在折叠区外。
+	f.url.Set("webdav://nas.local/share/a.zip")
+	tt.Frame()
+	if !has(locales.TaskAuthUsernameLabel()) || !has(locales.TaskAuthPasswordLabel()) {
+		t.Error("WebDAV 折叠高级选项时应直接显示用户名密码")
+	}
+	if has(locales.TaskAuthInsecureTLSLabel()) {
+		t.Error("WebDAV 忽略证书选项应收在高级选项内")
+	}
+
+	// 展开高级选项后切到 BT：显示 BT 选项，隐藏认证与 HTTP 头字段。
+	if err := tt.Click(locales.AddTaskAdvancedLabel()); err != nil {
+		t.Fatalf("重新展开高级选项: %v", err)
+	}
 	f.url.Set(testMagnetURL)
 	tt.Frame()
 	for _, l := range btLabels {
@@ -110,7 +141,21 @@ func TestAddTaskDialogProtocolFieldsVisibility(t *testing.T) {
 		}
 	}
 
-	// 清空 URL：重新隐藏全部协议字段，镜像地址仍在。
+	// 再次折叠：即使 URL 已识别为 BT，折叠区内容也全部收起。
+	if err := tt.Click(locales.AddTaskAdvancedLabel()); err != nil {
+		t.Fatalf("收起高级选项: %v", err)
+	}
+	tt.Frame()
+	for _, l := range append(append(append([]string(nil), advancedLabels...), protoLabels...), btLabels...) {
+		if has(l) {
+			t.Errorf("收起高级选项后不应显示 %q", l)
+		}
+	}
+
+	// 重新展开并清空 URL：重新隐藏全部协议字段，镜像地址仍在。
+	if err := tt.Click(locales.AddTaskAdvancedLabel()); err != nil {
+		t.Fatalf("再次展开高级选项: %v", err)
+	}
 	f.url.Set("")
 	tt.Frame()
 	for _, l := range append(append([]string(nil), protoLabels...), btLabels...) {
@@ -119,7 +164,7 @@ func TestAddTaskDialogProtocolFieldsVisibility(t *testing.T) {
 		}
 	}
 	if !has(locales.AddTaskMirrorsLabel()) {
-		t.Error("清空 URL 后仍应显示镜像地址")
+		t.Error("展开高级选项并清空 URL 后仍应显示镜像地址")
 	}
 }
 
