@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<title>LetGo</title>
+<link rel="icon" href="favicon.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<!-- ===================== 启动占位 ===================== -->
+<div id="boot" class="boot"><div class="spinner" aria-hidden="true"></div></div>
+
+<!-- ===================== 登录 ===================== -->
+<section id="view-login" class="login-view" hidden>
+  <form class="login-card" id="login-form" autocomplete="on">
+    <div class="login-mark" aria-hidden="true">&#8595;</div>
+    <h1 class="login-title" data-i18n="webLoginTitle">登录</h1>
+    <p class="login-sub" data-i18n="webLoginSubtitle"></p>
+
+    <label class="field">
+      <span class="field-label" data-i18n="taskAuthUsernameLabel"></span>
+      <input id="login-username" name="username" type="text" autocomplete="username" required>
+    </label>
+    <label class="field">
+      <span class="field-label" data-i18n="taskAuthPasswordLabel"></span>
+      <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+    </label>
+
+    <p id="login-error" class="login-error" role="alert" hidden></p>
+
+    <button class="btn primary block" id="login-submit" type="submit" data-i18n="webLoginBtn"></button>
+    <button class="btn block oauth" id="login-oauth" type="button" hidden></button>
+
+    <div class="login-foot">
+      <label class="checkline">
+        <input type="checkbox" id="login-remember" checked>
+        <span data-i18n="webRememberMe"></span>
+      </label>
+      <select id="login-lang" class="lang-mini" aria-label="language"></select>
+    </div>
+  </form>
+</section>
+
+<!-- ===================== 主界面 ===================== -->
+<section id="view-app" class="app-view" hidden>
+  <!-- 工具栏：与桌面端的 ui.Toolbar 对齐——左边是图标按钮，右边是搜索与
+       视图控制。图标由 js/icons.js 按桌面端同一套 Lucide 图形渲染。 -->
+  <header class="topbar">
+    <button class="icon-btn only-narrow" id="btn-sidebar" type="button" aria-label="menu"></button>
+    <div class="tb-actions" id="tb-actions"></div>
+    <div class="tb-spacer"></div>
+
+    <div class="search">
+      <input id="search-input" type="search" data-i18n-attr="placeholder:mainToolbarSearchPlaceholder" aria-label="search">
+      <button class="icon-btn" id="btn-search-clear" type="button" hidden aria-label="clear"></button>
+    </div>
+    <span id="search-count" class="search-count" hidden></span>
+
+    <div class="topbar-right">
+      <select id="sort-select" class="lang-mini" aria-label="sort"></select>
+      <select id="lang-select" class="lang-mini" aria-label="language"></select>
+      <button class="icon-btn" id="btn-theme" type="button" title="theme"></button>
+      <button class="icon-btn" id="btn-settings" type="button" data-i18n-attr="title:settingsHeaderTitle"></button>
+      <div class="user-menu">
+        <button class="icon-btn" id="btn-user" type="button" aria-haspopup="true" aria-expanded="false"></button>
+        <div class="menu" id="user-menu" hidden>
+          <div class="menu-head" id="user-menu-name"></div>
+          <button class="menu-item" id="btn-logout" type="button" data-i18n="webLogout"></button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="app-body">
+    <aside class="sidebar" id="sidebar">
+      <nav class="side-block">
+        <h2 class="side-title" data-i18n="mainSidebarHeader"></h2>
+        <ul class="side-list" id="filter-list"></ul>
+      </nav>
+      <nav class="side-block">
+        <h2 class="side-title" data-i18n="mainSidebarGroups"></h2>
+        <ul class="side-list" id="group-list"></ul>
+      </nav>
+    </aside>
+    <div class="sidebar-scrim" id="sidebar-scrim" hidden></div>
+
+    <main class="main">
+      <div class="table-wrap" id="table-wrap">
+        <table class="task-table">
+          <thead>
+            <tr>
+              <th class="col-name" data-i18n="taskListHeaderName"></th>
+              <th class="col-size" data-i18n="taskListHeaderSize"></th>
+              <th class="col-progress" data-i18n="webTaskProgress"></th>
+              <th class="col-speed" data-i18n="webTaskSpeed"></th>
+              <th class="col-eta" data-i18n="webTaskEta"></th>
+              <th class="col-status" data-i18n="taskListHeaderStatus"></th>
+              <th class="col-actions"></th>
+            </tr>
+          </thead>
+          <tbody id="task-body"></tbody>
+        </table>
+        <div class="empty-state" id="empty-state" hidden></div>
+      </div>
+
+      <!-- 状态栏：与桌面端一致，左侧连接状态与累计流量，中间是上下行速度，右侧是任务统计。 -->
+      <footer class="statusbar">
+        <div class="sb-left">
+          <span id="conn-state" class="conn"></span>
+          <span id="stat-total-down" class="stat"></span>
+          <span id="stat-total-up" class="stat"></span>
+        </div>
+        <div class="sb-middle">
+          <span id="stat-down" class="stat"></span>
+          <span id="stat-up" class="stat"></span>
+        </div>
+        <div class="sb-right">
+          <span id="task-stats" class="stat"></span>
+        </div>
+      </footer>
+    </main>
+  </div>
+</section>
+
+<!-- ===================== 设置页 ===================== -->
+<section id="view-settings" class="settings-view" hidden>
+  <header class="topbar">
+    <button class="icon-btn" id="btn-settings-back" type="button" aria-label="back"></button>
+    <div class="brand"><span class="brand-text" data-i18n="settingsHeaderTitle"></span></div>
+    <div class="tb-spacer"></div>
+  </header>
+  <div class="settings-body">
+    <nav class="settings-tabs" id="settings-tabs"></nav>
+    <div class="settings-panes" id="settings-panes"></div>
+  </div>
+</section>
+
+<!-- ===================== 任务编辑对话框 ===================== -->
+<dialog id="dlg-task" class="dlg">
+  <form method="dialog" class="dlg-form" id="task-form">
+    <h2 class="dlg-title" id="task-dlg-title"></h2>
+    <div class="dlg-body" id="task-fields"></div>
+    <footer class="dlg-foot">
+      <button class="btn" value="cancel" type="submit" data-i18n="commonCancel"></button>
+      <button class="btn primary" value="submit" type="submit" id="task-submit"></button>
+    </footer>
+  </form>
+</dialog>
+
+<!-- ===================== 任务详情 ===================== -->
+<dialog id="dlg-detail" class="dlg dlg-wide">
+  <div class="dlg-form">
+    <h2 class="dlg-title" id="detail-title"></h2>
+    <div class="dlg-body" id="detail-body"></div>
+    <footer class="dlg-foot">
+      <button class="btn" id="btn-detail-refresh" type="button" data-i18n="settingsLogViewerRefreshBtn"></button>
+      <button class="btn primary" id="btn-detail-close" type="button" data-i18n="webClose"></button>
+    </footer>
+  </div>
+</dialog>
+
+<!-- ===================== 通用确认框 ===================== -->
+<dialog id="dlg-confirm" class="dlg dlg-narrow">
+  <div class="dlg-form">
+    <h2 class="dlg-title" id="confirm-title"></h2>
+    <div class="dlg-body" id="confirm-body"></div>
+    <footer class="dlg-foot" id="confirm-foot"></footer>
+  </div>
+</dialog>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<!-- mock.js 必须最先加载：它在任何业务脚本之前覆盖 window.fetch，
+     拦截 /auth/*、/letgo.v1.DownloadService/* 等端点并返回本地假数据。 -->
+<script src="mock.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/api.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/picker.js"></script>
+<script src="js/dialogs.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

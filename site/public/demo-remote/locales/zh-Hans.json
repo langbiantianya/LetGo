@@ -1,0 +1,1342 @@
+{
+  "@@locale": "zh-Hans",
+  "langZhHans": "简体中文",
+  "langZhHant": "繁體中文",
+  "langEn": "English",
+  "langJa": "日本語",
+  "langDe": "Deutsch",
+  "langRu": "Русский",
+  "mainWindowTitle": "LetGo",
+  "mainToolbarNew": "新建任务",
+  "mainToolbarAddTorrent": "添加 Torrent 任务",
+  "mainToolbarPauseAll": "暂停全部",
+  "mainToolbarResumeAll": "恢复全部",
+  "mainToolbarRetryFailed": "重试失败",
+  "mainToolbarCleanup": "清理",
+  "mainToolbarClearFailed": "清除失败",
+  "mainToolbarClearFileLost": "清除文件丢失",
+  "mainToolbarSettings": "设置",
+  "mainToolbarSearchPlaceholder": "搜索 URL 或保存路径…",
+  "mainSidebarHeader": "任务筛选",
+  "mainSidebarGroups": "分组",
+  "mainFilterUngrouped": "未分组",
+  "mainFilterAll": "全部",
+  "mainFilterPending": "等待中",
+  "mainFilterDownloading": "下载中",
+  "mainFilterSeeding": "做种中",
+  "mainFilterPaused": "已暂停",
+  "mainFilterCompleted": "已完成",
+  "mainFilterFailed": "失败",
+  "mainFilterFilelost": "文件丢失",
+  "mainStatusDiskDetecting": "磁盘空间: 检测中...",
+  "mainStatusDiskUnavailable": "磁盘空间: 不可用",
+  "mainStatusDiskFormat": "磁盘空间: 可用 {free} / 总计 {total}",
+  "mainStatusDiskUnset": "未设置",
+  "mainStatusDiskError": "不可用 ({err})",
+  "mainStatusSpeedDownFormat": "下行 {speed}",
+  "mainStatusSpeedUpFormat": "上行 {speed}",
+  "mainStatusTotalDownFormat": "下载总量 {size}",
+  "mainStatusTotalUpFormat": "上传总量 {size}",
+  "settingsHeaderTitle": "设置",
+  "settingsHeaderBack": "返回",
+  "settingsTabGeneral": "通用",
+  "settingsTabDownload": "下载",
+  "settingsTabNetwork": "网络",
+  "settingsTabBittorrent": "BitTorrent",
+  "settingsTabLimit": "限速",
+  "settingsTabAdaptive": "自适应",
+  "settingsLabelSaveDir": "默认保存目录",
+  "settingsLabelThreads": "默认并发线程数",
+  "settingsLabelMaxConcurrent": "同时下载任务数",
+  "settingsLabelDownloadLimit": "全局下行限速",
+  "settingsLabelUploadLimit": "全局上行限速",
+  "settingsDownloadLimitPlaceholder": "0 表示不限速",
+  "settingsDownloadLimitUnit": "KiB/s",
+  "settingsLabelMinChunk": "最小分块大小",
+  "settingsLabelMinChunkUnit": "MB",
+  "settingsLabelMaxRetries": "最大重试次数",
+  "settingsMaxRetriesDesc": "单个分片连续失败的最大尝试次数（含首次），默认 8",
+  "settingsLabelStallTimeout": "连接空闲超时（秒）",
+  "settingsStallTimeoutDesc": "下载连接连续无新数据超过该时长后断开并重试，默认 60",
+  "settingsLabelUa": "默认 User-Agent",
+  "settingsUaPlaceholder": "可选，自定义 User-Agent",
+  "settingsLabelCookies": "默认 Cookie",
+  "settingsCookiesPlaceholder": "可选，Cookie 字符串",
+  "settingsLabelProxyMode": "HTTP/HTTPS 代理模式",
+  "settingsProxyModeSystem": "使用系统代理（默认）",
+  "settingsProxyModeDisabled": "不使用代理（始终直连）",
+  "settingsProxyModeManual": "手动设置代理",
+  "settingsLabelProxyURL": "代理地址",
+  "settingsProxyURLPlaceholder": "例如 http://127.0.0.1:7890 或 socks5://127.0.0.1:1080",
+  "settingsLabelProxyBypass": "代理绕过列表",
+  "settingsProxyBypassPlaceholder": "逗号分隔，例如 example.com,*.lan",
+  "settingsLabelProxyPAC": "PAC/WPAD 脚本地址",
+  "settingsProxyPACPlaceholder": "留空使用系统自动配置；填 wpad 自动发现",
+  "settingsLabelFtp": "FTP 模式",
+  "settingsFtpPasv": "启用 FTP PASV 被动模式",
+  "settingsLabelPrealloc": "磁盘预分配",
+  "settingsPreallocDesc": "下载时磁盘预分配（连续大文件更稳定）",
+  "settingsLabelLightMode": "轻量模式",
+  "settingsLightModeDesc": "轻量模式（关闭主窗口时退出 UI 进程并释放内存）",
+  "settingsLabelAutoStart": "开机自启",
+  "settingsLabelStartMinimized": "启动时最小化到托盘",
+  "settingsAutoStartDesc": "开机自启（静默拉起,不显示主窗口）",
+  "settingsLabelSort": "任务列表排序",
+  "settingsSortCreatedDesc": "添加时间 ↓",
+  "settingsSortCreatedAsc": "添加时间 ↑",
+  "settingsSortNameAsc": "文件名 A-Z",
+  "settingsSortNameDesc": "文件名 Z-A",
+  "settingsSortCompletedDesc": "完成时间 ↓",
+  "settingsSortCompletedAsc": "完成时间 ↑",
+  "settingsLabelTaskBackup": "任务列表导入/导出",
+  "settingsExportTasksBtn": "导出任务",
+  "settingsImportTasksBtn": "导入任务",
+  "settingsLabelConfigBackup": "配置导入/导出",
+  "settingsExportConfigBtn": "导出配置",
+  "settingsImportConfigBtn": "导入配置",
+  "settingsImportTasksConfirmTitle": "导入任务列表",
+  "settingsImportTasksConfirmMessage": "将导入 {count} 个任务，重复任务会自动跳过，是否继续？",
+  "settingsImportTasksConfirmBtn": "导入",
+  "settingsImportTasksDoneTitle": "导入完成",
+  "settingsImportTasksSummary": "已导入 {imported} 个任务，跳过 {skipped} 个重复任务，失败 {failed} 个。",
+  "settingsImportConfigConfirmTitle": "导入配置",
+  "settingsImportConfigConfirmMessage": "导入配置将覆盖当前所有设置，是否继续？",
+  "settingsImportConfigConfirmBtn": "导入",
+  "settingsImportConfigDoneTitle": "导入完成",
+  "settingsImportConfigDoneMessage": "配置已导入并生效。",
+  "backupJSONFilter": "JSON 文件",
+  "@settingsImportTasksConfirmMessage": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@settingsImportTasksSummary": {
+    "placeholders": {
+      "imported": {
+        "type": "String"
+      },
+      "skipped": {
+        "type": "String"
+      },
+      "failed": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsLabelLanguage": "语言",
+  "settingsLabelRpcTransport": "连接协议",
+  "settingsRpcGrpc": "gRPC（推荐）",
+  "settingsRpcHttp": "HTTP（JSON）",
+  "settingsRpcUsingGrpc": "实际连接：gRPC",
+  "settingsRpcUsingHTTP": "实际连接：HTTP",
+  "settingsRpcRestartHint": "已保存，重新启动界面或应用后生效",
+  "settingsBrowse": "浏览...",
+  "addTaskWindowTitle": "新建下载任务",
+  "addTaskAdvancedLabel": "高级选项",
+  "addTaskUrlLabel": "下载链接 (URL)",
+  "addTaskUrlPlaceholder": "https://...",
+  "addTaskPickTorrent": "选择本地种子...",
+  "addTaskTorrentFilter": "BitTorrent 种子 (*.torrent)",
+  "addTaskSizeLabel": "文件大小",
+  "addTaskSavePathLabel": "保存路径",
+  "addTaskBrowse": "浏览...",
+  "addTaskStart": "开始下载",
+  "addTaskCancel": "取消",
+  "addTaskRequired": "此项必填",
+  "addTaskSubmitting": "正在添加 {done}/{total}…",
+  "addTaskMultiple": "{count} 个链接（批量添加）",
+  "taskListEmpty": "暂无任务，点击「新建任务」开始",
+  "taskListEmptyFiltered": "没有匹配的任务",
+  "taskListLoadError": "加载任务列表失败：{err}",
+  "taskListHeaderName": "任务",
+  "taskListHeaderPriority": "优先级",
+  "taskListHeaderSize": "大小",
+  "taskListHeaderStatus": "状态",
+  "taskRowCreatedAtPrefix": "添加于: ",
+  "taskRowGroupPrefix": "分组: ",
+  "taskRowDownloadLimit": "下载限速 {limit}",
+  "@taskRowDownloadLimit": {
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "taskRowUploadLimit": "上传限速 {limit}",
+  "@taskRowUploadLimit": {
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "taskRowScheduledStart": "定时开始 {time}",
+  "@taskRowScheduledStart": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "taskRowScheduledStop": "定时暂停 {time}",
+  "@taskRowScheduledStop": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "taskRowSizeUnknown": "未知大小",
+  "taskRowStatusPreparing": "准备中",
+  "taskRowStatusPending": "等待中",
+  "taskRowStatusDownloading": "下载中",
+  "taskRowStatusPaused": "已暂停",
+  "taskRowStatusCompleted": "已完成",
+  "taskRowStatusSeeding": "做种中",
+  "taskRowStatusFailed": "失败",
+  "taskRowStatusFailedWith": "失败：{reason}",
+  "taskRowErrorDiskFull": "磁盘空间不足，请清理空间或更换保存目录",
+  "taskRowErrorChecksumMismatch": "内容校验失败，请重试或检查来源",
+  "taskRowErrorSourceStalled": "来源长时间无响应，请检查网络后重试",
+  "taskRowErrorTimeout": "连接超时，请检查网络或代理",
+  "taskRowErrorPermission": "没有文件写入权限，请更换保存目录",
+  "taskRowErrorResumeUnsupported": "来源不支持安全续传，请重试",
+  "taskRowErrorTlsCertificate": "TLS 证书无效，请检查系统时间或证书",
+  "taskRowErrorDns": "无法解析服务器地址，请检查 DNS 或网络",
+  "taskRowErrorTlsHandshake": "TLS 握手失败，请检查代理或服务器",
+  "taskRowErrorAuthentication": "认证失败，请检查用户名和密码",
+  "taskRowErrorForbidden": "服务器拒绝访问，请检查链接权限",
+  "taskRowErrorNotFound": "资源不存在或已删除，请检查链接",
+  "taskRowErrorRateLimited": "服务器限流，请稍后重试",
+  "taskRowErrorServerError": "服务器暂时故障，请稍后重试",
+  "taskRowErrorConnectionInterrupted": "连接中断，可点击重试续传",
+  "taskRowErrorNetwork": "网络连接失败，请检查网络或代理",
+  "taskRowErrorSourceChanged": "来源内容已变化，请重新开始任务",
+  "taskRowStatusFilelost": "文件丢失",
+  "taskRowSpeedNone": "--",
+  "taskRowEtaUnknown": "ETA --",
+  "taskRowEtaDone": "ETA 0 秒",
+  "taskRowEtaFormat": "剩余 {time}",
+  "taskRowActionStart": "开始",
+  "taskRowActionRedownload": "重新下载",
+  "taskRowActionPause": "暂停",
+  "taskRowActionResumeSeeding": "恢复做种",
+  "taskRowActionStopSeeding": "停止做种",
+  "taskRowActionDetails": "详情",
+  "taskRowActionDelete": "删除",
+  "taskRowActionCopyLink": "复制链接",
+  "taskRowActionCopyInfoHash": "复制 infohash",
+  "taskRowActionExportTorrent": "导出 .torrent",
+  "taskRowActionOpenFolder": "打开文件夹",
+  "taskRowActionOpenFile": "打开文件",
+  "detailsTitle": "任务详情: {name}",
+  "detailsUrl": "URL: {uRL}",
+  "detailsProtocol": "协议: {protocol}",
+  "detailsPath": "路径: {path}",
+  "detailsTotal": "总计: {size}",
+  "detailsCreatedAt": "添加时间: {time}",
+  "detailsCompletedAt": "下载完成时间: {time}",
+  "detailsSectionChunks": "文件分块详情",
+  "detailsUaUsed": "UA: {uA}",
+  "detailsUaDefault": "UA: Wget/1.21.3 (default)",
+  "trayMenuOpen": "显示窗口",
+  "trayMenuOpenTooltip": "显示主窗口",
+  "trayMenuNewTask": "新建任务",
+  "trayMenuNewTaskTooltip": "打开新建下载任务对话框",
+  "trayMenuPauseAll": "暂停全部",
+  "trayMenuPauseAllTooltip": "暂停所有正在下载的任务",
+  "trayMenuResumeAll": "恢复全部",
+  "trayMenuResumeAllTooltip": "恢复所有已暂停的任务",
+  "trayMenuLimit": "启用限速",
+  "trayMenuLimitTooltip": "启用或停用已配置的全局上下行限速（限速数值会持久化保留）",
+  "trayMenuSettings": "设置",
+  "trayMenuSettingsTooltip": "打开设置",
+  "trayMenuQuit": "退出",
+  "trayMenuQuitTooltip": "退出下载管理器",
+  "timeSeconds": "{n} 秒",
+  "timeMinutes": "{n} 分钟",
+  "timeHours": "{n} 小时",
+  "timeHoursMinutes": "{h} 小时 {m} 分",
+  "settingsLabelBtPort": "监听端口",
+  "settingsBtPortPlaceholder": "0 = 由系统随机分配",
+  "settingsLabelBtMaxConcurrent": "同时下载任务数",
+  "settingsBtMaxConcurrentPlaceholder": "默认 2",
+  "settingsLabelBtDownloadLimit": "下载限速",
+  "settingsLabelBtUploadLimit": "上传限速",
+  "settingsBtLimitPlaceholder": "0 = 不限速",
+  "settingsBtLimitUnit": "KiB/s",
+  "settingsLabelBtPeers": "每任务最大连接数",
+  "settingsBtPeersPlaceholder": "默认 50",
+  "settingsLabelBtMaxDownloadConns": "每任务最大下载连接数",
+  "settingsBtMaxDownloadConnsPlaceholder": "默认 50，范围 1–1000",
+  "settingsLabelBtMaxUploadConns": "每任务最大上传连接数",
+  "settingsBtMaxUploadConnsPlaceholder": "默认 50，范围 1–1000",
+  "settingsBtConnsPerfHint": "修改后即时生效：下载未完成时用下载上限，做种/上传时用上传上限。低性能设备建议 20–30 以降低 CPU/内存占用，高性能设备可调至 100–300。",
+  "settingsLabelBtMaxUnverified": "未校验数据上限 (MiB)",
+  "settingsBtMaxUnverifiedPlaceholder": "默认 32，范围 16–4096",
+  "settingsLabelBtMaxPeerReq": "每连接请求缓冲 (KiB)",
+  "settingsBtMaxPeerReqPlaceholder": "默认 256，范围 256–65536",
+  "settingsLabelBtPeersHighWater": "候选节点上限",
+  "settingsBtPeersHighWaterPlaceholder": "默认 200，范围 100–10000",
+  "settingsLabelBtDHT": "DHT 网络",
+  "settingsBtDHTDesc": "启用 DHT（磁力链接没有 tracker 时靠它找节点）",
+  "settingsLabelBtPEX": "节点交换（PEX）",
+  "settingsLabelBtEncryption": "协议混淆与加密",
+  "settingsBtEncryptionPreferred": "优先混淆/加密（兼容明文）",
+  "settingsBtEncryptionRequired": "强制混淆/加密（拒绝明文）",
+  "settingsBtEncryptionDisabled": "关闭混淆/加密（仅明文）",
+  "settingsLabelBtHTTPTracker": "启用 HTTP/HTTPS Tracker",
+  "settingsLabelBtUDPTracker": "启用 UDP Tracker",
+  "settingsLabelBtIPv6Mode": "IP 协议（IPv4 / IPv6）",
+  "settingsBtIPv6Dual": "IPv4 + IPv6 双栈",
+  "settingsBtIPv4Only": "仅 IPv4（禁用 IPv6）",
+  "settingsBtIPv6Only": "仅 IPv6（禁用 IPv4）",
+  "settingsLabelBtLSD": "启用本地服务发现（LSD）",
+  "settingsLabelBtUTP": "启用 uTP（UDP 传输）",
+  "settingsLabelBtUPnP": "启用 UPnP/NAT-PMP 端口转发",
+  "settingsBtNetworkRestartHint": "修改加密、协议或传输选项后，如无活动 BT 任务将立即重建客户端，否则在任务结束后生效",
+  "settingsBtPEXDesc": "启用节点交换（与 peer 互相交换可用节点）",
+  "settingsLabelBtSeeding": "做种分享率",
+  "settingsBtSeedingPlaceholder": "0 = 下载完成后不做种，默认 2",
+  "settingsLabelBtSeedTimeLimit": "做种时间上限（分钟）",
+  "settingsBtSeedTimeLimitPlaceholder": "0 = 不限制，默认 0",
+  "settingsLabelBtMaxSeeding": "同时做种任务数（自动）",
+  "settingsBtMaxSeedingPlaceholder": "默认 2，手动恢复做种不计入",
+  "settingsLabelBtMaxUploading": "同时上传的做种任务数",
+  "settingsBtMaxUploadingPlaceholder": "含手动恢复做种，默认 2",
+  "settingsLabelBtSeedRotate": "做种上传轮换间隔（分钟）",
+  "settingsBtSeedRotatePlaceholder": "0 = 关闭轮换，默认 10",
+  "settingsLabelBtSeedMinDwell": "做种最短驻留时间（分钟）",
+  "settingsBtSeedMinDwellPlaceholder": "0 = 不保护，默认 3",
+  "settingsLabelBtTrackers": "附加 Tracker",
+  "settingsBtTrackersPlaceholder": "每行一个，例如 udp://tracker.example.com:6969/announce",
+  "addTaskSaveDirLabel": "保存目录",
+  "addTaskBtHint": "BitTorrent 任务的保存路径是一个目录，种子内容会下载到该目录下（未完成的文件带 .part 后缀）。",
+  "detailsBtSection": "种子信息",
+  "detailsBtSectionPieces": "分片进度",
+  "detailsBtSectionTrackers": "Tracker",
+  "detailsBtSectionFiles": "文件",
+  "detailsBtInfoHash": "种子哈希",
+  "detailsBtTotal": "总大小",
+  "detailsBtDownloaded": "已下载",
+  "detailsBtUploaded": "已上传",
+  "detailsBtRatio": "分享率",
+  "detailsBtDownloadSpeed": "下载速度",
+  "detailsBtUploadSpeed": "上传速度",
+  "detailsBtPeers": "连接数",
+  "detailsBtTotalPeers": "节点总数",
+  "detailsBtSeeders": "做种者",
+  "detailsBtLeechers": "下载者",
+  "detailsBtPieceLength": "分片大小",
+  "detailsBtPieces": "分片数",
+  "detailsBtPiecesDone": "已完成分片",
+  "detailsBtState": "状态",
+  "detailsBtCreatedAt": "添加时间",
+  "detailsBtCompletedAt": "完成时间",
+  "detailsBtStateWaiting": "等待中",
+  "detailsBtStateDownloading": "下载中",
+  "detailsBtStateSeeding": "做种中",
+  "detailsBtStateComplete": "已完成",
+  "detailsBtStateInactive": "会话已结束",
+  "detailsBtTrackersEmpty": "（无）",
+  "detailsBtFileProgress": "{done} / {total} ({pct}%)",
+  "detailsBtNote": "提示: {err}",
+  "pickerTitle": "选择保存位置",
+  "commonCancel": "取消",
+  "taskRowDeleteTitle": "删除任务",
+  "taskRowDeleteConfirm": "确定删除任务「{name}」吗？请选择是否同时删除已下载的文件。",
+  "taskRowDeleteFileLostConfirm": "原下载文件已丢失，仅移除任务记录，不会删除磁盘上的任何现有文件。",
+  "taskRowDeleteConfirmBtn": "删除",
+  "taskRowDeleteKeepFilesBtn": "仅删除任务",
+  "taskRowDeleteWithFilesBtn": "同时删除文件",
+  "settingsBtPortBusy": "端口 {port} 已被占用，BT 客户端可能无法启动",
+  "commonOk": "确定",
+  "mainClearFailedConfirm": "确定清除所有失败任务吗？已下载的文件会保留。",
+  "mainClearFileLostConfirm": "确定清除所有文件丢失任务吗？仅移除任务记录。",
+  "mainClearConfirmBtn": "清除",
+  "commonRetry": "重试",
+  "commonError": "出错了",
+  "@mainStatusDiskFormat": {
+    "placeholders": {
+      "free": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "@mainStatusSpeedDownFormat": {
+    "placeholders": {
+      "speed": {
+        "type": "String"
+      }
+    }
+  },
+  "@mainStatusSpeedUpFormat": {
+    "placeholders": {
+      "speed": {
+        "type": "String"
+      }
+    }
+  },
+  "@mainStatusTotalDownFormat": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "@mainStatusTotalUpFormat": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "@mainStatusDiskError": {
+    "placeholders": {
+      "err": {
+        "type": "String"
+      }
+    }
+  },
+  "@addTaskSubmitting": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "@addTaskMultiple": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@taskRowStatusFailedWith": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "@taskRowEtaFormat": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "@detailsTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@detailsUrl": {
+    "placeholders": {
+      "uRL": {
+        "type": "String"
+      }
+    }
+  },
+  "@detailsProtocol": {
+    "placeholders": {
+      "protocol": {
+        "type": "String"
+      }
+    }
+  },
+  "@detailsPath": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "@detailsTotal": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "@detailsCreatedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "@detailsCompletedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "@detailsUaUsed": {
+    "placeholders": {
+      "uA": {
+        "type": "String"
+      }
+    }
+  },
+  "@timeSeconds": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "@timeMinutes": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "@timeHours": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "@timeHoursMinutes": {
+    "placeholders": {
+      "h": {
+        "type": "String"
+      },
+      "m": {
+        "type": "String"
+      }
+    }
+  },
+  "@detailsBtFileProgress": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "@detailsBtNote": {
+    "placeholders": {
+      "err": {
+        "type": "String"
+      }
+    }
+  },
+  "@taskRowDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@taskListLoadError": {
+    "placeholders": {
+      "err": {
+        "type": "String"
+      }
+    }
+  },
+  "@settingsBtPortBusy": {
+    "placeholders": {
+      "port": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsLabelAdaptiveEnabled": "自适应下载引擎",
+  "settingsLabelAdaptiveConcurrency": "自适应并发 (AIMD)",
+  "settingsLabelAdaptiveRetry": "智能重试与源级熔断",
+  "settingsLabelMultiSource": "多源镜像",
+  "settingsLabelBandwidthBroker": "全局带宽预算",
+  "settingsLabelAdaptiveMinConcurrency": "并发下限",
+  "settingsLabelAdaptiveMaxConcurrency": "并发上限",
+  "settingsAdaptiveMinPlaceholder": "默认 1",
+  "settingsAdaptiveMaxPlaceholder": "默认 32",
+  "settingsLabelResetSourceProfiles": "学习到的源画像",
+  "settingsResetSourceProfilesBtn": "重置",
+  "settingsResetSourceProfilesConfirmTitle": "重置学习到的源画像",
+  "settingsResetSourceProfilesConfirmMessage": "清空所有学习到的源性能数据与熔断状态？之后的下载会从头重新学习。",
+  "settingsLabelResetDefaults": "恢复默认设置",
+  "settingsResetDefaultsBtn": "恢复默认",
+  "settingsResetDefaultsConfirmTitle": "恢复默认设置",
+  "settingsResetDefaultsConfirmMessage": "将所有设置恢复为默认值？下载任务与已下载文件不会受影响。",
+  "settingsLabelBandwidthBTDownloadWeight": "BT 下载权重",
+  "settingsLabelBandwidthBTUploadWeight": "BT 上传权重",
+  "settingsLabelBandwidthSchedule": "时段限速表",
+  "settingsBandwidthSchedulePlaceholder": "JSON 条目：start_hour、end_hour、limit_kib（例如 0/7/0 表示夜间不限速）",
+  "settingsBandwidthScheduleStart": "开始（时）",
+  "settingsBandwidthScheduleEnd": "结束（时）",
+  "settingsBandwidthScheduleLimit": "限速 (KiB/s)",
+  "settingsBandwidthScheduleAdd": "添加时段",
+  "settingsBandwidthScheduleRemove": "移除",
+  "settingsBandwidthScheduleHint": "按本地时间生效；开始=结束表示全天，限速 0 表示不限速。",
+  "settingsBandwidthScheduleEmpty": "未配置时段限速",
+  "addTaskPriorityLabel": "优先级",
+  "addTaskPriorityNormal": "普通",
+  "addTaskPriorityHigh": "高",
+  "addTaskPriorityUrgent": "紧急",
+  "taskRowEtaRangeFormat": "剩余 {time}（{low}–{high}）",
+  "addTaskMirrorsLabel": "镜像地址（可选）",
+  "addTaskMirrorsPlaceholder": "每行一个或逗号分隔（须与主地址同协议）",
+  "addTaskBtSequentialLabel": "顺序下载",
+  "addTaskBtSequentialCheck": "按分片顺序下载（边下边播）",
+  "addTaskBtFilesLabel": "选择性下载文件（可选）",
+  "addTaskBtFilesPlaceholder": "每行一个种子内相对路径或逗号分隔；留空下载全部文件",
+  "addTaskBtPreviewLoading": "正在解析种子文件列表…",
+  "addTaskBtPreviewSummary": "共 {count} 个文件，合计 {size}",
+  "addTaskBtSelectAll": "全选",
+  "addTaskBtSelectNone": "全不选",
+  "addTaskBtPreviewUnavailable": "无法解析种子文件列表，可在下方手动输入要下载的文件路径。",
+  "addTaskBtFilesRequired": "请至少勾选一个要下载的文件",
+  "detailsBtSectionPiecesComplete": "完整分片（已校验）",
+  "detailsStatus": "状态: {status}",
+  "detailsProgress": "进度: {progress} ({downloaded} / {total})",
+  "detailsSpeed": "速度: {speed}",
+  "detailsEta": "剩余时间: {eta}",
+  "detailsChunksCount": "分块数: {count}",
+  "detailsMinChunk": "最小分块: {size}",
+  "detailsResume": "断点续传: {value}",
+  "detailsYes": "支持",
+  "detailsNo": "不支持",
+  "detailsDigest": "校验值: {value}",
+  "detailsLastModified": "最后修改: {value}",
+  "detailsError": "错误: {err}",
+  "detailsETag": "ETag: {etag}",
+  "@detailsStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "@detailsProgress": {
+    "placeholders": {
+      "progress": {
+        "type": "String"
+      },
+      "downloaded": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "@detailsSpeed": {
+    "placeholders": {
+      "speed": {
+        "type": "String"
+      }
+    }
+  },
+  "@detailsEta": {
+    "placeholders": {
+      "eta": {
+        "type": "String"
+      }
+    }
+  },
+  "@detailsChunksCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@detailsMinChunk": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "@detailsResume": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "@detailsDigest": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "@detailsLastModified": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "@detailsError": {
+    "placeholders": {
+      "err": {
+        "type": "String"
+      }
+    }
+  },
+  "@detailsETag": {
+    "placeholders": {
+      "etag": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsLabelResumeOnStartup": "启动时恢复未完成任务",
+  "settingsLabelConfirmBeforeExit": "退出前确认",
+  "exitConfirmTitle": "退出下载管理器",
+  "exitConfirmTrayMessage": "仍有 {count} 个任务正在下载，退出后将暂停这些任务。",
+  "exitConfirmQuitBtn": "仍要退出",
+  "exitConfirmDontAsk": "不再提示",
+  "@exitConfirmTrayMessage": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "addTaskDuplicateTitle": "任务已存在",
+  "addTaskDuplicateMessage": "该下载任务已存在：{name}",
+  "addTaskDuplicateResumeBtn": "续传已有",
+  "addTaskDuplicateOverwriteBtn": "覆盖",
+  "addTaskDuplicateSkipBtn": "跳过",
+  "addTaskFileExistsTitle": "文件已存在",
+  "addTaskFileExistsMessage": "目标文件已存在：{path}",
+  "addTaskFileConflictRenameBtn": "自动改名",
+  "addTaskFileConflictOverwriteBtn": "覆盖",
+  "addTaskFileConflictSkipBtn": "跳过",
+  "@addTaskDuplicateMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@addTaskFileExistsMessage": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "trayTooltipDownloading": "下载管理器 — {count} 个任务下载中（{speed}）",
+  "trayTooltipFailed": "下载管理器 — {count} 个任务失败",
+  "@trayTooltipDownloading": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "speed": {
+        "type": "String"
+      }
+    }
+  },
+  "@trayTooltipFailed": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsLabelDesktopNotifications": "桌面通知",
+  "settingsLabelClipboardWatch": "监视剪贴板",
+  "settingsClipboardWatchDesc": "复制下载链接或磁力链接后自动打开新建任务窗口",
+  "settingsLabelPostDownloadAction": "下载完成后动作",
+  "settingsPostDownloadActionNone": "无",
+  "settingsPostDownloadActionOpenFile": "打开文件",
+  "settingsPostDownloadActionOpenFolder": "打开文件夹",
+  "settingsPostDownloadActionRunScript": "运行脚本",
+  "settingsPostDownloadActionPlaySound": "播放提示音",
+  "settingsPostDownloadActionExit": "退出程序",
+  "settingsPostDownloadActionShutdown": "关闭计算机",
+  "settingsLabelPostDownloadScript": "脚本路径",
+  "settingsPostDownloadScriptPlaceholder": "脚本路径（接收文件/目录/名称/URL 参数与 LETGO_TASK_* 环境变量）",
+  "trayNotifyCompletedTitle": "下载完成",
+  "trayNotifyCompletedBody": "任务「{name}」已完成下载",
+  "trayNotifyFailedTitle": "下载失败",
+  "trayNotifyFailedBody": "任务「{name}」下载失败",
+  "trayNotifyFailedReasonBody": "任务「{name}」下载失败：{reason}",
+  "@trayNotifyCompletedBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@trayNotifyFailedBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@trayNotifyFailedReasonBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "taskRowActionSetPriority": "设置优先级",
+  "taskRowActionEdit": "编辑任务",
+  "editTaskTitle": "编辑任务",
+  "editTaskSave": "保存",
+  "editTaskThreadsLabel": "线程数",
+  "editTaskThreadsInvalid": "线程数必须为正整数",
+  "editTaskUserAgentLabel": "User-Agent",
+  "editTaskCookiesLabel": "Cookies",
+  "editTaskTrackersLabel": "任务 Tracker",
+  "editTaskTrackersPlaceholder": "每行一个 tracker 地址，留空表示不追加",
+  "taskAuthUsernameLabel": "用户名",
+  "taskAuthPasswordLabel": "密码",
+  "taskAuthRefererLabel": "来源页（Referer）",
+  "taskAuthHeadersLabel": "自定义请求头",
+  "taskAuthHeadersPlaceholder": "每行一个，例如 X-Token: abc",
+  "taskAuthInsecureTLSLabel": "忽略 HTTPS 证书错误",
+  "editTaskLockedHint": "任务运行中或已有下载进度，保存路径与线程数不可修改",
+  "editTaskScheduleStartLockedHint": "当前状态下不支持定时开始（仅等待中或暂停的任务可用）",
+  "editTaskScheduleStopLockedHint": "当前状态下不支持定时暂停（仅等待中、下载中、暂停中或做种中的任务可用）",
+  "editTaskEmptyPath": "保存路径不能为空",
+  "mainToolbarClearSearch": "清除搜索",
+  "mainToolbarSearchResults": "{count} 个结果",
+  "@mainToolbarSearchResults": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "addTaskStartNowLabel": "添加后",
+  "addTaskStartNowCheck": "立即开始下载",
+  "addTaskGroupLabel": "分组",
+  "addTaskGroupPlaceholder": "可选，例如 工作 / 电影",
+  "addTaskDownloadLimitLabel": "下载限速",
+  "addTaskUploadLimitLabel": "上传限速",
+  "addTaskLimitPlaceholder": "0 或留空表示不限速",
+  "addTaskLimitHint": "单任务限速（KiB/s）；留空或 0 不限速；上传限速仅对 BitTorrent 生效",
+  "taskLimitInvalid": "限速必须为非负整数（0 表示不限速）",
+  "addTaskScheduleStartLabel": "定时开始",
+  "addTaskScheduleStopLabel": "定时暂停",
+  "addTaskSchedulePlaceholder": "YYYY-MM-DD HH:MM（留空不启用）",
+  "addTaskScheduleHint": "本地时间，格式 YYYY-MM-DD HH:MM；设置后将在指定时间自动开始，不立即下载",
+  "addTaskScheduleEnable": "启用",
+  "addTaskSchedulePickerHint": "本地时间；勾选启用后，将在所选日期和时间自动开始，不立即下载",
+  "taskScheduleInvalidFormat": "定时时间格式无效，请使用 YYYY-MM-DD HH:MM",
+  "taskScheduleStartPast": "定时开始时间需晚于当前时间",
+  "taskScheduleStopPast": "定时暂停时间需晚于当前时间",
+  "taskScheduleStopBeforeStart": "定时暂停时间需晚于定时开始时间",
+  "settingsTabAbout": "关于",
+  "settingsAboutVersionLabel": "版本",
+  "settingsAboutCommitLabel": "提交",
+  "settingsAboutBuildDateLabel": "构建时间",
+  "settingsAboutCopyVersionBtn": "复制版本信息",
+  "settingsAboutCheckUpdatesBtn": "检查更新",
+  "settingsAboutLogDirLabel": "日志目录",
+  "settingsAboutOpenLogDirBtn": "打开日志目录",
+  "settingsAboutOpenLogFileBtn": "打开当前日志",
+  "settingsAboutLogUnavailable": "未配置日志目录（日志仅输出到标准错误）",
+  "settingsAboutUpdatesLabel": "更新",
+  "addTaskAddOnly": "仅添加",
+  "dropTorrentOnly": "仅支持拖入 .torrent 文件",
+  "taskListLoading": "加载中…",
+  "mainToolbarQueueStats": "运行中 {running} / 排队中 {pending} / 上限 {limit}",
+  "mainStatusTaskStats": "共 {total} · 下载中 {downloading} · 已完成 {completed}",
+  "@mainToolbarQueueStats": {
+    "placeholders": {
+      "running": {
+        "type": "String"
+      },
+      "pending": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "@mainStatusTaskStats": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "downloading": {
+        "type": "String"
+      },
+      "completed": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsLabelHandoff": "浏览器扩展本地通道",
+  "settingsHandoffRunning": "正在监听 127.0.0.1:{port}（PID {pid}）",
+  "@settingsHandoffRunning": {
+    "placeholders": {
+      "port": {
+        "type": "String"
+      },
+      "pid": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsHandoffStopped": "未运行（托盘主进程未监听本地端口）",
+  "settingsHandoffStale": "上次记录的端口 {port} 未响应（进程可能已退出）",
+  "@settingsHandoffStale": {
+    "placeholders": {
+      "port": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsHandoffHint": "扩展优先通过本地端口投递下载任务，未运行时回退到 letgo:// 协议；站点接管规则由扩展侧管理。",
+  "settingsLogLevelLabel": "日志级别",
+  "settingsLogLevelDebug": "调试",
+  "settingsLogLevelInfo": "信息",
+  "settingsLogLevelWarn": "警告",
+  "settingsLogLevelError": "错误",
+  "settingsLogViewerLabel": "最近日志",
+  "settingsLogViewerRefreshBtn": "刷新",
+  "settingsLogViewerEmpty": "暂无日志",
+  "detailsBtStateMetadata": "获取元数据中",
+  "detailsBtStateSearching": "寻找节点中",
+  "detailsBtStateStalled": "已停滞",
+  "detailsBtSectionPeers": "已连接节点",
+  "detailsBtPeersEmpty": "（无已连接节点）",
+  "detailsBtPeerInfo": "↓ {down} · ↑ {up} · 分片 {pieces}/{total} · {source}",
+  "@detailsBtPeerInfo": {
+    "placeholders": {
+      "down": {
+        "type": "String"
+      },
+      "up": {
+        "type": "String"
+      },
+      "pieces": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "detailsBtTrackerIdle": "等待 announce",
+  "detailsBtTrackerWorking": "正常（成功 {successes}，失败 {failures}）",
+  "@detailsBtTrackerWorking": {
+    "placeholders": {
+      "successes": {
+        "type": "String"
+      },
+      "failures": {
+        "type": "String"
+      }
+    }
+  },
+  "detailsBtTrackerError": "错误：{message}（成功 {successes}，失败 {failures}）",
+  "@detailsBtTrackerError": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      },
+      "successes": {
+        "type": "String"
+      },
+      "failures": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsTabRemote": "远程服务",
+  "settingsRemoteEnableLabel": "启用远程 HTTP 服务",
+  "settingsRemoteModeLabel": "服务模式",
+  "settingsRemoteModeAPI": "仅 API",
+  "settingsRemoteModeStatic": "API + 静态资源",
+  "settingsRemoteHostLabel": "监听地址",
+  "settingsRemotePortLabel": "监听端口",
+  "settingsRemoteStaticDirLabel": "静态资源目录",
+  "settingsRemotePortBusy": "端口 {port} 已被占用（旧监听保持不变）",
+  "settingsRemoteUserGroup": "内置用户（唯一，拥有全部功能）",
+  "settingsRemoteUsernameLabel": "用户名",
+  "settingsRemotePasswordLabel": "密码（留空表示不修改）",
+  "settingsRemoteSaveUserBtn": "保存内置用户",
+  "settingsRemoteUserSaved": "内置用户已保存",
+  "settingsRemoteUserMissing": "尚未配置内置用户",
+  "settingsRemoteUserConfigured": "已配置用户：{user}",
+  "settingsRemoteStatusLabel": "服务状态",
+  "settingsRemoteStatusRunning": "已启用（{addr}）",
+  "settingsRemoteStatusStopped": "已停止",
+  "settingsRemoteHint": "非回环地址请先配置内置用户；保存后自动重启监听。",
+  "settingsRemoteOAuthConfigLabel": "OAuth 登录",
+  "settingsRemoteOAuthEnableLabel": "启用 OAuth 登录",
+  "settingsRemoteOAuthProviderLabel": "Provider 标识",
+  "settingsRemoteOAuthIssuerLabel": "Issuer 地址",
+  "settingsRemoteOAuthIssuerHint": "OIDC 服务填 Issuer 即可自动发现端点；非标准 OAuth 服务需完整填写下方三个端点。",
+  "settingsRemoteOAuthClientIDLabel": "Client ID",
+  "settingsRemoteOAuthClientSecretLabel": "Client Secret",
+  "settingsRemoteOAuthScopesLabel": "Scopes（空格分隔）",
+  "settingsRemoteOAuthUsernameClaimLabel": "用户名 Claim",
+  "settingsRemoteOAuthEndpointsLabel": "自定义端点（可选）",
+  "settingsRemoteOAuthAuthEndpointLabel": "Authorization Endpoint",
+  "settingsRemoteOAuthTokenEndpointLabel": "Token Endpoint",
+  "settingsRemoteOAuthUserinfoEndpointLabel": "Userinfo Endpoint",
+  "settingsRemoteSaveOAuthBtn": "保存 OAuth 配置",
+  "settingsRemoteOAuthSaved": "OAuth 配置已保存",
+  "settingsRemoteOAuthCallbackHint": "OAuth 平台后台的回调地址（Redirect URI）请填写：{url}",
+  "settingsRemoteOAuthIssuerRequired": "启用 OAuth 需填写 Issuer 地址，或完整填写三个自定义端点",
+  "settingsRemoteOAuthClientIDRequired": "启用 OAuth 需填写 Client ID",
+  "@settingsRemoteOAuthCallbackHint": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsRemoteBindingsLabel": "OAuth 绑定",
+  "settingsRemoteBindingNone": "暂无绑定",
+  "settingsRemoteUnbindBtn": "解绑",
+  "settingsRemoteTrustProxyEnabled": "反代信任已启用",
+  "settingsRemoteTrustProxyDisabled": "反代信任未启用（需要 --remote-trust-proxy）",
+  "settingsRemoteNonLoopbackConfirmTitle": "绑定到非回环地址？",
+  "settingsRemoteNonLoopbackConfirmMessage": "该地址会把远程服务暴露到局域网或公网。请先配置内置用户，并确保前面有可信的反向代理或 TLS。",
+  "@settingsRemotePortBusy": {
+    "placeholders": {
+      "port": {
+        "type": "String"
+      }
+    }
+  },
+  "@settingsRemoteUserConfigured": {
+    "placeholders": {
+      "user": {
+        "type": "String"
+      }
+    }
+  },
+  "@settingsRemoteStatusRunning": {
+    "placeholders": {
+      "addr": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsRemoteStaticDirHint": "留空则托管内嵌的前端资源；填写后改用该目录（须为绝对路径且存在，不能指向系统目录）。找不到静态文件的无扩展名路径会回退到其中的 index.html（用于 SPA 前端路由）。",
+  "settingsRemoteTLSCertLabel": "TLS 证书文件（PEM）",
+  "settingsRemoteTLSKeyLabel": "TLS 私钥文件（PEM）",
+  "settingsRemoteTLSHint": "证书与私钥都填写后启用 HTTPS（TLS 1.2+）；两者留空保持明文 HTTP。修改后保存会自动热重启监听。",
+  "webPickerToday": "今天",
+  "webPickerPrevMonth": "上个月",
+  "webPickerNextMonth": "下个月",
+  "webPickerHours": "小时",
+  "webPickerMinutes": "分钟",
+  "webLoginTitle": "登录",
+  "webLoginSubtitle": "使用远程服务账号登录",
+  "webRememberMe": "记住我",
+  "webLoginBtn": "登录",
+  "webLoggingIn": "正在登录…",
+  "webOauthLogin": "使用 {provider} 登录",
+  "webSessionExpired": "会话已过期，请重新登录",
+  "webLogout": "退出登录",
+  "webLoggedInAs": "已登录：{user}",
+  "webTheme": "主题",
+  "webThemeAuto": "跟随系统",
+  "webThemeLight": "浅色",
+  "webThemeDark": "深色",
+  "webConnectionLost": "连接已断开，正在重连…",
+  "webConnectionOk": "已连接",
+  "webProtocol": "协议",
+  "webClose": "关闭",
+  "webSettingsSaved": "设置已保存",
+  "webCopied": "已复制",
+  "webCopyFailed": "复制失败",
+  "webChunkMap": "分块进度",
+  "webError": "错误",
+  "webSuccess": "成功",
+  "webTaskSpeed": "速度",
+  "webTaskEta": "剩余时间",
+  "webTaskProgress": "进度",
+  "webTaskAdded": "任务已添加",
+  "webTaskDeleted": "任务已删除",
+  "webSectionBasic": "基本信息",
+  "webSectionAuth": "认证与网络",
+  "webLabelUrl": "URL",
+  "webLabelPath": "路径",
+  "webLabelTotal": "总计",
+  "webLabelChunks": "分块数",
+  "webLabelMinChunk": "最小分块",
+  "webLabelResume": "断点续传",
+  "webLabelCreatedAt": "添加时间",
+  "webLabelCompletedAt": "完成时间",
+  "webLabelDigest": "校验值",
+  "webLabelLastModified": "最后修改",
+  "webBtNotActive": "任务未在运行，暂无种子详情",
+  "webTaskRedownloadConfirm": "重新下载会清除已下载进度并从头开始，确定继续？",
+  "webLabelETag": "ETag",
+  "tuiBadgeDisconnected": "× 连接中断",
+  "tuiBadgeLive": "● 实时 RPC",
+  "tuiBadgeOffline": "○ 离线 SQLite",
+  "tuiBindingsEmpty": "（暂无 OAuth 绑定）",
+  "tuiBindingsHint": "↑/↓ 选择 · d 解绑 · r 刷新 · Esc 关闭",
+  "tuiBindingsLoadFailed": "读取 OAuth 绑定失败: {err}",
+  "tuiBindingsNoneToUnbind": "暂无绑定可解绑",
+  "tuiBindingsSubtitle": "已绑定到远程服务内置用户的 OAuth 身份",
+  "tuiBindingsTitle": "OAuth 身份绑定",
+  "tuiBindingsUnbindFailed": "解绑失败: {err}",
+  "tuiBindingsUnbound": "已解绑 {provider} / {subject}",
+  "tuiBoolNo": "否",
+  "tuiBoolYes": "是",
+  "tuiCategoryRemoteUser": "内置用户",
+  "tuiChoiceEmpty": "（无 / 空）",
+  "tuiConfirmHint": "y 确认 · n / Esc 取消",
+  "tuiConfirmProfilesBody": "将清除自适应策略学习到的源画像与熔断冷却状态。",
+  "tuiConfirmProfilesTitle": "确认清空源画像",
+  "tuiConfirmResetBody": "将把所有配置项恢复为默认值；远程服务内置用户与 OAuth 绑定不受影响。",
+  "tuiConfirmResetTitle": "确认恢复默认设置",
+  "tuiDeleteConfirmHint": "y 仅移除任务（保留文件） · f 同时删除文件 · n / Esc 取消",
+  "tuiDescBandwidthBroker": "启用自适应带宽预算分配（权重与时段表）",
+  "tuiDescBtConcurrent": "BT 任务专用同时下载上限",
+  "tuiDescBtEncryption": "BT 协议混淆/加密策略",
+  "tuiDescBtHTTPTracker": "启用 HTTP(S) tracker 公告",
+  "tuiDescBtIPv6": "BT IP 协议模式",
+  "tuiDescBtSeedRatio": "做种分享率上限；0 表示下载完成后不做种",
+  "tuiDescBtSeedTimeLimit": "单个任务自下载完成起最长做种时长（分钟，0 表示不限制）",
+  "tuiDescBtSeeding": "自动做种可占用的上传名额上限",
+  "tuiDescBtUDPTracker": "启用 UDP tracker 公告",
+  "tuiDescBtUPnP": "通过 UPnP/NAT-PMP 在网关开放入站端口",
+  "tuiDescBtUTP": "使用 uTP 作为 peer 传输",
+  "tuiDescBtUploading": "同时上传的做种任务数上限（含手动恢复做种）",
+  "tuiDescConfirmBeforeExit": "仍有活动任务时退出前弹确认",
+  "tuiDescCookies": "默认 Cookie 请求头",
+  "tuiDescDefaultSaveDir": "默认保存目录（不能为空）",
+  "tuiDescDefaultThreads": "单任务最大并发连接数",
+  "tuiDescDesktopNotifications": "任务完成/失败时发送系统桌面通知",
+  "tuiDescFtpPassive": "FTP 被动模式；关闭后使用主动模式",
+  "tuiDescGlobalLimit": "KiB/s，0 表示不限速",
+  "tuiDescLanguage": "界面语言；留空表示跟随系统",
+  "tuiDescLimitEnabled": "启用全局限速（只决定是否应用已配置的上下行限速数值）",
+  "tuiDescLogLevel": "运行期日志级别",
+  "tuiDescMaxConcurrent": "同时下载任务数上限",
+  "tuiDescMinChunkSize": "分片尺寸下限（MiB，1–1024）",
+  "tuiDescPostDownloadAction": "任务完成后执行的动作",
+  "tuiDescProxyMode": "代理模式",
+  "tuiDescRemoteUserDisabled": "禁用时会撤销该用户的全部会话",
+  "tuiDescResumeOnStartup": "启动时自动恢复上次未完成的下载",
+  "tuiDescRpcTransport": "托盘与 UI 子进程的连接协议（下次打开界面生效）",
+  "tuiDescStartMinimized": "启动时只保留托盘与后台任务，不拉起主窗口",
+  "tuiDescTaskSort": "任务列表默认排序",
+  "tuiDescUserAgent": "默认请求 User-Agent（任务可覆盖）",
+  "tuiEditHintMultiline": "Ctrl+S 保存 · Enter 换行 · Esc 取消",
+  "tuiEditHintOAuthKeep": "client_secret 保持 *** 会保留原密钥 · {hint}",
+  "tuiEditHintSingle": "Enter 保存 · Esc 取消",
+  "tuiEditTaskTitleName": "编辑任务: {name}",
+  "tuiEditTitle": "编辑 {key}",
+  "tuiErrAddedStartFailed": "已添加但启动失败: {err}",
+  "tuiErrDeleteFailed": "删除失败: {err}",
+  "tuiErrEmptyOutputPath": "请输入输出路径",
+  "tuiErrExportFailed": "导出失败: {err}",
+  "tuiErrField": "{field}: {err}",
+  "tuiErrLimitNonNeg": "限速必须是非负整数（KiB/s）",
+  "tuiErrLimitTooLarge": "限速不能超过 {max} KiB/s",
+  "tuiErrNoURLs": "请输入至少一个下载地址",
+  "tuiErrNotConnectedAdd": "未连接引擎，无法添加任务",
+  "tuiErrNotConnectedExport": "未连接引擎，无法导出种子",
+  "tuiErrNotConnectedSave": "未连接引擎，无法保存任务修改",
+  "tuiErrPauseFailed": "暂停失败: {err}",
+  "tuiErrReadTasksPrefix": "读取任务列表",
+  "tuiErrResetFailed": "重置失败: {err}",
+  "tuiErrResumeSeedingFailed": "恢复做种失败: {err}",
+  "tuiErrSaveRemoteUserPrefix": "保存远程服务内置用户",
+  "tuiErrSetPriorityFailed": "设置优先级失败: {err}",
+  "tuiErrStart": "启动 TUI: {err}",
+  "tuiErrStartFailed": "开始失败: {err}",
+  "tuiErrStartFailedStatus": "启动失败: {err}",
+  "tuiErrTaskExists": "任务已存在（{name}）",
+  "tuiErrThreadsRange": "并发连接数必须是 1..{max} 的整数",
+  "tuiErrWriteFailed": "写入文件失败: {err}",
+  "tuiEtaDone": "完成",
+  "tuiEventStreamClosed": "引擎事件流已断开，按 r 重新连接",
+  "tuiExportPathDesc": "导出的 .torrent 保存位置；没有扩展名会自动补全",
+  "tuiExportPathLabel": "输出路径",
+  "tuiExportTitle": "导出种子文件: {name}",
+  "tuiFormAddCookiesDesc": "请求 Cookie 头；已预填当前全局值",
+  "tuiFormAddInsecureDesc": "仅对当前任务生效，请谨慎使用",
+  "tuiFormAddUADesc": "留空使用全局设置；已预填当前全局值",
+  "tuiFormAuthPassDesc": "HTTP Basic / FTP 密码；也可直接写在 URL 中",
+  "tuiFormAuthPassShortDesc": "HTTP Basic / FTP 密码",
+  "tuiFormAuthUserDesc": "HTTP Basic / FTP 用户名；也可直接写在 URL 中",
+  "tuiFormAuthUserShortDesc": "HTTP Basic / FTP 用户名",
+  "tuiFormBtSequentialDesc": "仅单条 BT 任务生效；按文件顺序下载（边下边播）",
+  "tuiFormChoiceHint": "（←/→ 或 Space 切换）",
+  "tuiFormCookiesDesc": "请求 Cookie 头",
+  "tuiFormDownloadLimitDesc": "单任务下载限速，0 或留空不限速",
+  "tuiFormEditSavePathDesc": "保存路径；BT 任务为任务目录；已有下载进度或运行中的任务可能被引擎拒绝修改",
+  "tuiFormEditTrackersDesc": "每行或逗号分隔；留空使用全局设置",
+  "tuiFormEditUADesc": "留空使用全局设置",
+  "tuiFormGroupDesc": "可选的任务分组/分类名",
+  "tuiFormHeadersDesc": "每行一个 Name: value",
+  "tuiFormHint": "Tab/Shift+Tab 切换字段 · Ctrl+S 保存 · Esc 取消",
+  "tuiFormInsecureDesc": "仅对当前任务生效",
+  "tuiFormMirrorsDesc": "每行或逗号分隔；仅单条非 BT 任务生效",
+  "tuiFormMirrorsSimple": "每行或逗号分隔",
+  "tuiFormPriorityDesc": "任务调度优先级",
+  "tuiFormRefererDesc": "请求 Referer",
+  "tuiFormSavePathDesc": "留空按默认保存目录自动生成；批量任务填目录；BT 任务为任务目录",
+  "tuiFormSavePathPlaceholder": "留空自动生成：例如 /downloads/file.zip",
+  "tuiFormScheduleDesc": "本地时间，格式 YYYY-MM-DD HH:MM；留空不设置",
+  "tuiFormStartNowDesc": "添加成功后立即开始下载",
+  "tuiFormThreadsDesc": "单任务并发连接数",
+  "tuiFormToggleHint": "（Space/Enter 切换）",
+  "tuiFormTorrentPathDesc": "可选：填写 .torrent 文件路径，提交时并入下载地址",
+  "tuiFormTorrentPathLabel": "本地种子文件",
+  "tuiFormUploadLimitDesc": "单任务上传限速，仅 BT 上传/做种生效；0 或留空不限速",
+  "tuiFormUrlsDesc": "支持 HTTP/HTTPS/FTP/WebDAV、磁力链接与本地 .torrent 路径；重复链接自动去重",
+  "tuiFormUrlsLabel": "下载地址（每行一个）",
+  "tuiHelpBack": "按 ? 或 Esc 返回",
+  "tuiHelpGlobal": "全局: 1 任务 · 2 设置 · r 刷新/重连 · q 退出 · Ctrl+C 任一界面退出",
+  "tuiKeyAddTask": "添加任务",
+  "tuiKeyBindings": "OAuth 绑定",
+  "tuiKeyDeleteTask": "删除任务",
+  "tuiKeyDown": "下移",
+  "tuiKeyEditSwitch": "编辑/切换",
+  "tuiKeyEditTask": "编辑任务",
+  "tuiKeyExportTorrent": "导出 .torrent",
+  "tuiKeyFilter": "过滤",
+  "tuiKeyFilterTask": "切换状态筛选",
+  "tuiKeyHelp": "帮助",
+  "tuiKeyNextCategory": "下一分类",
+  "tuiKeyPageDown": "下一页",
+  "tuiKeyPageUp": "上一页",
+  "tuiKeyPause": "暂停/停止做种",
+  "tuiKeyPrevCategory": "上一分类",
+  "tuiKeyPriority": "切换优先级",
+  "tuiKeyProfiles": "清空源画像",
+  "tuiKeyQuit": "退出",
+  "tuiKeyRedownload": "重新下载",
+  "tuiKeyReload": "刷新/重连",
+  "tuiKeyReset": "恢复默认",
+  "tuiKeyResumeSeed": "恢复做种",
+  "tuiKeySearch": "搜索任务",
+  "tuiKeySecrets": "显示/隐藏敏感值",
+  "tuiKeySmart": "开始/暂停",
+  "tuiKeySort": "切换排序",
+  "tuiKeyStart": "开始/继续",
+  "tuiKeyToggle": "切换",
+  "tuiKeyUp": "上移",
+  "tuiLabelSearch": "搜索:",
+  "tuiNoEngineSettingsOffline": "未检测到运行中的引擎，已切换为离线模式（下次启动生效）",
+  "tuiNoEngineTasksOffline": "未检测到运行中的引擎，任务功能不可用；设置可离线编辑",
+  "tuiNoTaskSelected": "未选择任务（按 a 添加任务，按 / 搜索，按 f 切换筛选）",
+  "tuiPickerEmpty": "（没有可选值）",
+  "tuiPickerHint": "↑/↓ 选择 · Enter 确认 · Esc 取消",
+  "tuiPickerTitle": "选择枚举值",
+  "tuiPickerTitleKey": "选择 {key}",
+  "tuiPlaceholderNewPassword": "输入新密码（留空取消）",
+  "tuiPlaceholderNewValue": "输入新值（留空表示空串）",
+  "tuiProfilesDone": "已清空源画像（{note}）",
+  "tuiProfilesFailed": "清空源画像失败: {err}",
+  "tuiReconnected": "已重新连接引擎并刷新数据",
+  "tuiRedownloadConfirmBody": "确认重新下载任务「{name}」吗？\n进度将清零并立即重新开始下载。",
+  "tuiRedownloadConfirmHint": "y 确认重新下载 · n / Esc 取消",
+  "tuiRedownloadConfirmTitle": "重新下载任务",
+  "tuiRefreshFailed": "刷新失败: {err}",
+  "tuiResetDone": "已恢复默认设置（{note}）",
+  "tuiResetFailed": "恢复默认设置失败: {err}",
+  "tuiSearchPlaceholder": "名称 / URL / 分组",
+  "tuiSettingsFilterPlaceholder": "过滤配置项",
+  "tuiSettingsHelpActions": "OAuth: b 查看绑定，d 解绑；P 清空源画像；R 恢复默认设置",
+  "tuiSettingsHelpEdit": "编辑: 布尔项直接切换；枚举项列表选择；多行字段 Enter 换行、Ctrl+S 保存",
+  "tuiSettingsHelpList": "列表: ↑/↓ 或 j/k 移动，/ 过滤当前分类，Enter 应用过滤，Esc 清除过滤",
+  "tuiSettingsHelpSecrets": "敏感值: 默认打码，S 切换显示；remote_oauth_config 保持 *** 会保留原密钥",
+  "tuiSettingsHelpTitle": "配置界面帮助",
+  "tuiSettingsLabelLimitEnabled": "启用全局限速",
+  "tuiSettingsLabelRemoteUserDisabled": "禁用内置用户",
+  "tuiStateResumedSeeding": "已恢复做种",
+  "tuiStateStarted": "已开始",
+  "tuiStateStoppedSeeding": "已停止做种",
+  "tuiStatusActionFailed": "操作失败: {err}",
+  "tuiStatusAddedTasks": "已添加 {count} 个任务",
+  "tuiStatusAddedTasksStartFailed": "已添加 {count} 个任务，但部分启动失败: {errors}",
+  "tuiStatusBTOnlyExport": "只有 BT 任务可以导出 .torrent 文件",
+  "tuiStatusBTOnlyResume": "只有 BT 任务可以恢复做种",
+  "tuiStatusCategory": "分类: {name}",
+  "tuiStatusDeletedKeepFiles": "已移除任务（保留已下载文件）",
+  "tuiStatusDeletedWithFiles": "已删除任务并删除已下载文件",
+  "tuiStatusExported": "已导出种子到 {path}",
+  "tuiStatusFilterChanged": "筛选: {label}",
+  "tuiStatusLiveMode": "实时模式：修改通过本地 RPC 立即生效",
+  "tuiStatusLiveTasks": "实时模式：任务事件通过本地 RPC 同步",
+  "tuiStatusLoadTasksFailed": "读取任务列表失败: {err}",
+  "tuiStatusNoEngine": "未连接引擎",
+  "tuiStatusNoSelectedTask": "没有选中的任务",
+  "tuiStatusNoSettingSelected": "没有选中的配置项",
+  "tuiStatusNotBool": "配置项 {key} 不是布尔值",
+  "tuiStatusNotConnectedPrompt": "未连接引擎：请先启动 letgo，然后按 r 重新连接",
+  "tuiStatusNotConnectedTasks": "未连接引擎：任务功能不可用，请启动 letgo 后按 r 重试",
+  "tuiStatusOfflineMode": "离线模式：修改写入配置数据库，将在下次启动 letgo 时生效",
+  "tuiStatusOfflineTasks": "离线模式：未连接引擎，任务功能不可用",
+  "tuiStatusPauseUnsupported": "只有下载中/等待中/做种中的任务可以暂停或停止做种",
+  "tuiStatusPriorityChanged": "{name} 优先级 → {priority}",
+  "tuiStatusReadFailed": "读取 {key} 失败: {err}",
+  "tuiStatusReadOnly": "配置项 {key} 是只读的",
+  "tuiStatusRedownloaded": "已重置并重新开始下载",
+  "tuiStatusRefreshTasksFailed": "刷新任务失败: {err}",
+  "tuiStatusSaveFailed": "保存 {key} 失败: {err}",
+  "tuiStatusSavedLive": "实时生效",
+  "tuiStatusSavedNextStart": "下次启动生效",
+  "tuiStatusSecretsHidden": "已隐藏敏感字段",
+  "tuiStatusSecretsShown": "已显示敏感字段明文",
+  "tuiStatusSortChanged": "排序: {label}",
+  "tuiStatusStartUnsupported": "只有已暂停/失败/文件丢失/等待中的任务可以开始",
+  "tuiStatusTaskAction": "{name} {state}",
+  "tuiStatusTaskCompletedHint": "任务已完成；按 R 可重新下载，按 e 可编辑",
+  "tuiStatusTaskEdited": "已保存任务修改",
+  "tuiStatusUnsupportedAction": "当前状态不支持快捷操作",
+  "tuiStatusUpdated": "已更新 {key} = {value}（{note}）",
+  "tuiStatusUpdatedSimple": "已更新 {key}（{note}）",
+  "tuiTaskDetailExtras": "附加: {extras}",
+  "tuiTaskDetailMain": "名称: {name} · 协议: {protocol} · 优先级: {priority} · 分组: {group}",
+  "tuiTaskDetailProgress": "进度: {downloaded}/{total} ({percent}) · 状态: {status} · 速度: {speed} · ETA: {eta}",
+  "tuiTaskDetailSave": "保存: {path}",
+  "tuiTaskDetailSource": "来源: {url}",
+  "tuiTaskExtraBT": "上传: {uploaded} · 分享率: {ratio}",
+  "tuiTaskExtraDownloadLimit": "下行限速: {limit} KiB/s",
+  "tuiTaskExtraUploadLimit": "上行限速: {limit} KiB/s",
+  "tuiTasksHelpAdd": "添加: a 新建任务，支持多行 URL、磁力链接与本地 .torrent 路径；Ctrl+S 提交",
+  "tuiTasksHelpDelete": "删除弹窗: y 只移除任务保留文件；f 同时删除已下载文件；Esc 取消",
+  "tuiTasksHelpFilter": "筛选: f 循环状态筛选；o 循环排序；/ 搜索，Esc 清除搜索；Esc 清空后退出弹窗",
+  "tuiTasksHelpManage": "管理: e 编辑；P 循环切换优先级（普通/高/紧急）；x 导出 BT 种子；R 重下；d 删除",
+  "tuiTasksHelpPlay": "播放: Enter/Space 智能开始/暂停/停止做种；p 暂停；s 开始；u 恢复做种",
+  "tuiTasksHelpTitle": "任务界面帮助",
+  "tuiToolbarSearchSuffix": " · 搜索: {query}",
+  "tuiToolbarSummary": "筛选: {filter} (f) · 排序: {sort} (o) · {visible}/{total} 个任务",
+  "tuiUnknown": "未知",
+  "tuiColumnName": "名称",
+  "tuiAppStartFailedTasks": "未连接引擎：启动完整程序 letgo 失败（{err}），任务功能不可用；设置可离线编辑",
+  "tuiAppStartFailedSettings": "离线模式：启动完整程序 letgo 失败（{err}），修改将在下次启动 letgo 时生效"
+}
