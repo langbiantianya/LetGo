@@ -92,7 +92,7 @@ func newPreviewTestForm(t *testing.T, svc *addTaskTestSvc, url string) (*addTask
 		mu.Unlock()
 	}
 	drain := func() { drainProbes(t, f, &queue, &mu) }
-	tt := ui.NewTester(f.view, 800, 700)
+	tt := ui.NewTester(f.view, 800, 1200)
 	tt.Frame()
 	return f, tt, drain
 }

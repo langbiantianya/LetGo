@@ -17,6 +17,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/charmbracelet/bubbles/help"
 	"github.com/charmbracelet/bubbles/key"
@@ -172,6 +173,9 @@ type tasksScreen struct {
 	exportTaskID  string
 	confirmTaskID string
 	confirmErr    string
+
+	// addProbeSeq 给新建表单里的大小探测编号，只有最后一次请求的结果会被采纳。
+	addProbeSeq uint64
 }
 
 func newTasksScreen(e *env) *tasksScreen {
@@ -785,13 +789,60 @@ func (m *tasksScreen) view() string {
 	)
 }
 
+const addTaskProbeDebounce = 400 * time.Millisecond
+
+type addTaskProbeTickMsg struct{ seq uint64 }
+type addTaskProbeResultMsg struct {
+	seq  uint64
+	size string
+}
+
 func (m *tasksScreen) handleMsg(msg tea.Msg) tea.Cmd {
+	switch ev := msg.(type) {
+	case addTaskProbeTickMsg:
+		if m.mode != tasksModeAdd || m.form == nil || ev.seq != m.addProbeSeq {
+			return nil
+		}
+		urls := m.addFormSourceURLs()
+		if len(urls) != 1 {
+			return nil
+		}
+		cli := m.env.engineClient()
+		if cli == nil {
+			return nil
+		}
+		seq := ev.seq
+		url := normalizeTaskSource(urls[0])
+		return func() tea.Msg {
+			info, err := cli.Probe(url)
+			size := ""
+			if err == nil && info != nil && info.TotalSize > 0 {
+				size = tuiHumanBytes(info.TotalSize)
+			}
+			return addTaskProbeResultMsg{seq: seq, size: size}
+		}
+	case addTaskProbeResultMsg:
+		if m.mode != tasksModeAdd || m.form == nil || ev.seq != m.addProbeSeq {
+			return nil
+		}
+		m.form.setValue("size", ev.size)
+		return nil
+	}
 	switch m.mode {
 	case tasksModeSearch:
 		var cmd tea.Cmd
 		m.searchInput, cmd = m.searchInput.Update(msg)
 		return cmd
-	case tasksModeAdd, tasksModeEdit, tasksModeExport:
+	case tasksModeAdd:
+		if m.form != nil {
+			before := m.addFormSourceSignature()
+			cmd := m.form.HandleMsg(msg)
+			if m.mode == tasksModeAdd && m.form != nil && m.addFormSourceSignature() != before {
+				return tea.Batch(cmd, m.onAddFormSourceChanged())
+			}
+			return cmd
+		}
+	case tasksModeEdit, tasksModeExport:
 		if m.form != nil {
 			return m.form.HandleMsg(msg)
 		}
@@ -804,10 +855,18 @@ func (m *tasksScreen) handleKey(msg tea.KeyMsg) tea.Cmd {
 	case tasksModeSearch:
 		return m.updateSearchKey(msg)
 	case tasksModeAdd:
-		return m.updateFormKey(msg, m.submitAddForm, func() {
+		before := ""
+		if m.form != nil {
+			before = m.addFormSourceSignature()
+		}
+		cmd := m.updateFormKey(msg, m.submitAddForm, func() {
 			m.mode = tasksModeList
 			m.form = nil
 		})
+		if m.mode == tasksModeAdd && m.form != nil && m.addFormSourceSignature() != before {
+			return tea.Batch(cmd, m.onAddFormSourceChanged())
+		}
+		return cmd
 	case tasksModeEdit:
 		return m.updateFormKey(msg, m.submitEditForm, func() {
 			m.mode = tasksModeList
@@ -1275,18 +1334,28 @@ func (m *tasksScreen) openAddForm() tea.Cmd {
 		return nil
 	}
 	defaults := m.env.cur
+	// 基础字段始终显示；协议专属字段（BT 选项、认证、HTTP 头、TLS）初始隐藏，
+	// 等 URL / 种子路径输入识别出协议后再由 syncAddFormFeatures 按需显示。
 	fields := []*tuiFormField{
 		formTextAreaField("urls", tuiT("tuiFormUrlsLabel"), tuiT("tuiFormUrlsDesc"),
-			"https://example.com/file.zip\nmagnet:?xt=...\n/path/to/file.torrent", "", 4),
-		formTextField("save_path", locales.AddTaskSavePathLabel(), tuiT("tuiFormSavePathDesc"),
-			tuiT("tuiFormSavePathPlaceholder"), "", false),
+			"https://example.com/file.zip\nmagnet:?xt=...", "", 4),
+		formTextField("torrent_path", tuiT("tuiFormTorrentPathLabel"), tuiT("tuiFormTorrentPathDesc"),
+			"/path/to/file.torrent", "", false),
+		formInfoField("size", locales.AddTaskSizeLabel(), ""),
 		formChoiceField("priority", locales.AddTaskPriorityLabel(), tuiT("tuiFormPriorityDesc"), tuiPriorityLabels(), 0),
 		formBoolField("start_now", locales.AddTaskStartNowLabel(), tuiT("tuiFormStartNowDesc"), true),
+		formTextField("scheduled_start_at", locales.AddTaskScheduleStartLabel(), tuiT("tuiFormScheduleDesc"),
+			"2006-01-02 15:04", "", false),
+		formTextField("scheduled_stop_at", locales.AddTaskScheduleStopLabel(), tuiT("tuiFormScheduleDesc"),
+			"2006-01-02 15:04", "", false),
 		formTextField("group", locales.AddTaskGroupLabel(), tuiT("tuiFormGroupDesc"), locales.AddTaskGroupPlaceholder(), "", false),
 		formTextField("download_limit_kib", locales.AddTaskDownloadLimitLabel(), tuiT("tuiFormDownloadLimitDesc"), locales.AddTaskLimitPlaceholder(), "", false),
 		formTextField("upload_limit_kib", locales.AddTaskUploadLimitLabel(), tuiT("tuiFormUploadLimitDesc"), locales.AddTaskLimitPlaceholder(), "", false),
 		formTextAreaField("mirrors", locales.AddTaskMirrorsLabel(), tuiT("tuiFormMirrorsDesc"), locales.AddTaskMirrorsPlaceholder(), "", 2),
+		formTextField("save_path", locales.AddTaskSavePathLabel(), tuiT("tuiFormSavePathDesc"),
+			tuiT("tuiFormSavePathPlaceholder"), "", false),
 		formBoolField("bt_sequential", locales.AddTaskBtSequentialLabel(), tuiT("tuiFormBtSequentialDesc"), false),
+		formTextAreaField("bt_files", locales.AddTaskBtFilesLabel(), "", locales.AddTaskBtFilesPlaceholder(), "", 2),
 		formTextField("username", locales.TaskAuthUsernameLabel(), tuiT("tuiFormAuthUserDesc"), "", "", false),
 		formTextField("password", locales.TaskAuthPasswordLabel(), tuiT("tuiFormAuthPassDesc"), "", "", true),
 		formTextField("user_agent", locales.EditTaskUserAgentLabel(), tuiT("tuiFormAddUADesc"), "User-Agent", defaults.UserAgent, false),
@@ -1297,8 +1366,130 @@ func (m *tasksScreen) openAddForm() tea.Cmd {
 	}
 	m.form = newTUIForm(locales.AddTaskWindowTitle(), fields)
 	m.mode = tasksModeAdd
+	m.addProbeSeq = 0
+	m.form.fit(m.width, m.height)
+	m.syncAddFormFeatures()
 	m.form.fit(m.width, m.height)
 	return m.form.focusCurrent()
+}
+
+// splitLinesOrCommas 按换行或逗号拆分输入（保留字段内空格，适合路径列表）。
+func splitLinesOrCommas(raw string) []string {
+	var out []string
+	for _, part := range strings.FieldsFunc(raw, func(r rune) bool {
+		return r == '\n' || r == '\r' || r == ','
+	}) {
+		if s := strings.TrimSpace(part); s != "" {
+			out = append(out, s)
+		}
+	}
+	return out
+}
+
+func (m *tasksScreen) addFormSourceSignature() string {
+	if m.form == nil {
+		return ""
+	}
+	return m.form.value("urls") + "\x00" + m.form.value("torrent_path")
+}
+
+// addFormSourceURLs 合并 URL 文本域与「本地种子文件」字段里的候选链接。
+func (m *tasksScreen) addFormSourceURLs() []string {
+	if m.form == nil {
+		return nil
+	}
+	urls := parseTaskURLs(m.form.value("urls"))
+	extra := splitLinesOrCommas(m.form.value("torrent_path"))
+	if len(extra) == 0 {
+		return urls
+	}
+	merged := strings.Join(append(urls, strings.Join(extra, "\n")), "\n")
+	return parseTaskURLs(merged)
+}
+
+// syncAddFormFeatures 按当前输入识别出的协议刷新协议专属字段的显隐。
+func (m *tasksScreen) syncAddFormFeatures() {
+	if m.form == nil {
+		return
+	}
+	urls := m.addFormSourceURLs()
+	feat := urlkind.DetectTaskFormFeatures(urls)
+	f := m.form
+	f.setHidden("bt_sequential", !feat.BT)
+	f.setHidden("bt_files", !feat.BT)
+	f.setHidden("username", !feat.Credentials)
+	f.setHidden("password", !feat.Credentials)
+	f.setHidden("user_agent", !feat.HTTPHeaders)
+	f.setHidden("cookies", !feat.HTTPHeaders)
+	f.setHidden("referer", !feat.HTTPHeaders)
+	f.setHidden("headers", !feat.HTTPHeaders)
+	f.setHidden("insecure_skip_verify", !feat.InsecureTLS)
+	switch {
+	case len(urls) == 0:
+		f.setValue("size", "")
+	case len(urls) > 1:
+		f.setValue("size", locales.AddTaskMultiple(strconv.Itoa(len(urls))))
+	}
+	f.sync()
+}
+
+// onAddFormSourceChanged 在 URL 或种子路径变化后刷新显隐并安排防抖探测。
+func (m *tasksScreen) onAddFormSourceChanged() tea.Cmd {
+	m.syncAddFormFeatures()
+	m.addProbeSeq++
+	seq := m.addProbeSeq
+	if len(m.addFormSourceURLs()) != 1 {
+		return nil
+	}
+	m.form.setValue("size", "")
+	return tea.Tick(addTaskProbeDebounce, func(time.Time) tea.Msg {
+		return addTaskProbeTickMsg{seq: seq}
+	})
+}
+
+const tuiTaskScheduleLayout = "2006-01-02 15:04"
+
+func parseTUITaskSchedule(raw string) (time.Time, error) {
+	raw = strings.TrimSpace(raw)
+	if raw == "" {
+		return time.Time{}, nil
+	}
+	for _, layout := range []string{
+		tuiTaskScheduleLayout,
+		"2006-01-02 15:04:05",
+		"2006/01/02 15:04",
+		"2006-01-02T15:04",
+	} {
+		if t, err := time.ParseInLocation(layout, raw, time.Local); err == nil {
+			return t.UTC(), nil
+		}
+	}
+	if t, err := time.Parse(time.RFC3339, raw); err == nil {
+		return t.UTC(), nil
+	}
+	return time.Time{}, errors.New(locales.TaskScheduleInvalidFormat())
+}
+
+// parseTUITaskScheduleFields 与桌面端 parseTaskScheduleFields 校验规则一致。
+func parseTUITaskScheduleFields(startRaw, stopRaw string, now time.Time) (time.Time, time.Time, error) {
+	start, err := parseTUITaskSchedule(startRaw)
+	if err != nil {
+		return time.Time{}, time.Time{}, err
+	}
+	stop, err := parseTUITaskSchedule(stopRaw)
+	if err != nil {
+		return time.Time{}, time.Time{}, err
+	}
+	if !start.IsZero() && !start.After(now) {
+		return time.Time{}, time.Time{}, errors.New(locales.TaskScheduleStartPast())
+	}
+	if !stop.IsZero() && !stop.After(now) {
+		return time.Time{}, time.Time{}, errors.New(locales.TaskScheduleStopPast())
+	}
+	if !start.IsZero() && !stop.IsZero() && !stop.After(start) {
+		return time.Time{}, time.Time{}, errors.New(locales.TaskScheduleStopBeforeStart())
+	}
+	return start, stop, nil
 }
 
 func decodeTaskAuth(blob string) api.AuthOptions {
@@ -1619,9 +1810,15 @@ func (m *tasksScreen) submitAddForm() {
 		f.setError(tuiT("tuiErrNotConnectedAdd"))
 		return
 	}
-	urls := parseTaskURLs(f.value("urls"))
+	urls := m.addFormSourceURLs()
 	if len(urls) == 0 {
 		f.setError(tuiT("tuiErrNoURLs"))
+		return
+	}
+	scheduledStart, scheduledStop, err := parseTUITaskScheduleFields(
+		f.value("scheduled_start_at"), f.value("scheduled_stop_at"), time.Now())
+	if err != nil {
+		f.setError(err.Error())
 		return
 	}
 	dlim, err := parseTaskLimit(f.value("download_limit_kib"))
@@ -1635,10 +1832,12 @@ func (m *tasksScreen) submitAddForm() {
 		return
 	}
 	priority := tuiClamp(f.choiceIndex("priority"), 0, 2)
-	startNow := f.boolValue("start_now")
+	// 设置了定时开始时由计划接管启动时机，不立即 Start（与桌面端一致）。
+	startNow := f.boolValue("start_now") && scheduledStart.IsZero()
 	group := strings.TrimSpace(f.value("group"))
 	mirrors := parseTaskMirrors(f.value("mirrors"))
 	btSequential := f.boolValue("bt_sequential")
+	btFiles := splitLinesOrCommas(f.value("bt_files"))
 	auth := api.AuthOptions{
 		Username:           strings.TrimSpace(f.value("username")),
 		Password:           f.value("password"),
@@ -1691,12 +1890,15 @@ func (m *tasksScreen) submitAddForm() {
 			Group:            group,
 			DownloadLimitKiB: dlim,
 			UploadLimitKiB:   ulim,
+			ScheduledStartAt: scheduledStart,
+			ScheduledStopAt:  scheduledStop,
 		}
 		if len(urls) == 1 && kind != api.ProtoBT {
 			input.Mirrors = mirrors
 		}
 		if len(urls) == 1 && kind == api.ProtoBT {
 			input.BTSequential = btSequential
+			input.BTFiles = btFiles
 		}
 		tk, aerr := cli.AddTask(input)
 		if aerr != nil {
@@ -1716,7 +1918,9 @@ func (m *tasksScreen) submitAddForm() {
 	}
 	if len(failures) > 0 {
 		if len(failedURLs) > 0 {
+			// failedURLs 已包含 torrent_path 合并进来的链接，清空 torrent_path 防重。
 			f.setValue("urls", strings.Join(failedURLs, "\n"))
+			f.setValue("torrent_path", "")
 		}
 		f.setError(strings.Join(failures, "; "))
 		if added > 0 {

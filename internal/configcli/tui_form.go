@@ -23,6 +23,7 @@ const (
 	tuiFormTextArea
 	tuiFormBool
 	tuiFormChoice
+	tuiFormInfo
 )
 
 type tuiFormField struct {
@@ -34,9 +35,15 @@ type tuiFormField struct {
 	choices   []string
 	choiceIdx int
 	boolVal   bool
+	staticVal string
+	hidden    bool
 
 	input textinput.Model
 	area  textarea.Model
+}
+
+func (f *tuiFormField) isFocusable() bool {
+	return f != nil && !f.hidden && f.kind != tuiFormInfo
 }
 
 // formTextField 构造单行文本字段。secret 为真时输入内容以星号显示。
@@ -104,6 +111,16 @@ func formChoiceField(key, label, desc string, choices []string, idx int) *tuiFor
 		kind:      tuiFormChoice,
 		choices:   append([]string(nil), choices...),
 		choiceIdx: idx,
+	}
+}
+
+// formInfoField 构造只读信息行（如文件大小预览）：展示文本但不参与 Tab 焦点循环。
+func formInfoField(key, label, initial string) *tuiFormField {
+	return &tuiFormField{
+		key:       key,
+		label:     label,
+		kind:      tuiFormInfo,
+		staticVal: initial,
 	}
 }
 
@@ -182,6 +199,8 @@ func (f *tuiForm) value(key string) string {
 		return ef.input.Value()
 	case tuiFormTextArea:
 		return ef.area.Value()
+	case tuiFormInfo:
+		return ef.staticVal
 	}
 	return ""
 }
@@ -196,8 +215,62 @@ func (f *tuiForm) setValue(key, val string) {
 		ef.input.SetValue(val)
 	case tuiFormTextArea:
 		ef.area.SetValue(val)
+	case tuiFormInfo:
+		ef.staticVal = val
 	}
 	f.sync()
+}
+
+// setHidden 切换字段是否隐藏；若隐藏的是当前聚焦字段，把焦点移到下一个可聚焦字段。
+func (f *tuiForm) setHidden(key string, hidden bool) {
+	ef := f.field(key)
+	if ef == nil || ef.hidden == hidden {
+		return
+	}
+	wasFocused := ef.isFocusable() && f.fields[f.focus].key == key
+	ef.hidden = hidden
+	if wasFocused {
+		f.blurAll()
+		f.normalizeFocus()
+		if efCur := f.fields[f.focus]; efCur.isFocusable() {
+			efCur.focus()
+		}
+	}
+}
+
+func (f *tuiForm) blurAll() {
+	for _, ef := range f.fields {
+		ef.blur()
+	}
+}
+
+// normalizeFocus 保证 f.focus 落在某个可见且可聚焦的字段上。
+func (f *tuiForm) normalizeFocus() {
+	n := len(f.fields)
+	if n == 0 {
+		f.focus = 0
+		return
+	}
+	f.focus = tuiClamp(f.focus, 0, n-1)
+	if f.fields[f.focus].isFocusable() {
+		return
+	}
+	for step := 1; step <= n; step++ {
+		idx := (f.focus + step) % n
+		if f.fields[idx].isFocusable() {
+			f.focus = idx
+			return
+		}
+	}
+}
+
+func (f *tuiForm) hasNextFocusable() bool {
+	for i := f.focus + 1; i < len(f.fields); i++ {
+		if f.fields[i].isFocusable() {
+			return true
+		}
+	}
+	return false
 }
 
 func (f *tuiForm) boolValue(key string) bool {
@@ -256,6 +329,8 @@ func (f *tuiForm) renderField(i int) string {
 		lines = append(lines, ef.input.View())
 	case tuiFormTextArea:
 		lines = append(lines, ef.area.View())
+	case tuiFormInfo:
+		lines = append(lines, tuiDimStyle.Render("  "+ef.staticVal))
 	case tuiFormBool:
 		state := "[ ] " + tuiBoolLabel(false)
 		if ef.boolVal {
@@ -284,23 +359,29 @@ func (f *tuiForm) sync() {
 	if len(f.fields) == 0 {
 		return
 	}
-	f.focus = tuiClamp(f.focus, 0, len(f.fields)-1)
-	blocks := make([]string, len(f.fields))
+	f.normalizeFocus()
+	var blocks []string
 	starts := make([]int, len(f.fields))
 	ends := make([]int, len(f.fields))
 	line := 0
 	for i := range f.fields {
-		if i > 0 {
+		if f.fields[i].hidden {
+			continue
+		}
+		if len(blocks) > 0 {
 			line++
 		}
 		starts[i] = line
 		block := f.renderField(i)
-		blocks[i] = block
+		blocks = append(blocks, block)
 		h := strings.Count(block, "\n") + 1
 		ends[i] = line + h - 1
 		line = ends[i] + 1
 	}
 	f.viewport.SetContent(strings.Join(blocks, "\n\n"))
+	if f.focus < 0 || f.focus >= len(f.fields) {
+		return
+	}
 	top, bottom := starts[f.focus], ends[f.focus]
 	if top < f.viewport.YOffset {
 		f.viewport.SetYOffset(top)
@@ -318,8 +399,11 @@ func (f *tuiForm) focusCurrent() tea.Cmd {
 	if len(f.fields) == 0 {
 		return nil
 	}
-	f.focus = tuiClamp(f.focus, 0, len(f.fields)-1)
+	f.normalizeFocus()
 	f.sync()
+	if !f.fields[f.focus].isFocusable() {
+		return nil
+	}
 	return f.fields[f.focus].focus()
 }
 
@@ -327,8 +411,27 @@ func (f *tuiForm) moveFocus(delta int) tea.Cmd {
 	if len(f.fields) == 0 {
 		return nil
 	}
+	var order []int
+	curPos := -1
+	for i, ef := range f.fields {
+		if !ef.isFocusable() {
+			continue
+		}
+		if i == f.focus {
+			curPos = len(order)
+		}
+		order = append(order, i)
+	}
+	if len(order) == 0 {
+		return nil
+	}
 	f.fields[f.focus].blur()
-	f.focus = ((f.focus+delta)%len(f.fields) + len(f.fields)) % len(f.fields)
+	if curPos < 0 {
+		curPos = 0
+	} else {
+		curPos = ((curPos+delta)%len(order) + len(order)) % len(order)
+	}
+	f.focus = order[curPos]
 	f.sync()
 	return f.fields[f.focus].focus()
 }
@@ -365,11 +468,15 @@ func (f *tuiForm) HandleKey(msg tea.KeyMsg) (tuiFormAction, tea.Cmd) {
 	if len(f.fields) == 0 {
 		return tuiFormContinue, nil
 	}
+	f.normalizeFocus()
 	ef := f.fields[f.focus]
+	if ef.hidden {
+		return tuiFormContinue, nil
+	}
 	switch ef.kind {
 	case tuiFormText:
 		if msg.String() == "enter" {
-			if f.focus == len(f.fields)-1 {
+			if !f.hasNextFocusable() {
 				return tuiFormSubmit, nil
 			}
 			return tuiFormContinue, f.moveFocus(1)

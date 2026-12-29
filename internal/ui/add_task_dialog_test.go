@@ -10,7 +10,118 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+
+	"github.com/egoist/mygo/ui"
+
+	"letgo/internal/api"
+	"letgo/locales"
 )
+
+func TestAddTaskDialogProtocolFieldsVisibility(t *testing.T) {
+	saveDir := t.TempDir()
+	withAddTaskTestSettings(t, api.Settings{
+		DefaultSaveDir: saveDir,
+		DefaultThreads: 2,
+		MinChunkSize:   1 << 20,
+	})
+
+	f := newAddTaskTestForm(t, &addTaskTestSvc{}, addTaskPreset{})
+	tt := ui.NewTester(f.view, 900, 2400)
+	defer tt.Close()
+
+	has := func(label string) bool {
+		_, ok := tt.Find(label)
+		return ok
+	}
+	baseLabels := []string{
+		locales.AddTaskUrlLabel(), locales.AddTaskPickTorrent(),
+		locales.AddTaskSizeLabel(), locales.AddTaskPriorityLabel(),
+		locales.AddTaskStartNowLabel(), locales.AddTaskScheduleStartLabel(),
+		locales.AddTaskScheduleStopLabel(), locales.AddTaskGroupLabel(),
+		locales.AddTaskDownloadLimitLabel(), locales.AddTaskUploadLimitLabel(),
+		locales.AddTaskMirrorsLabel(), locales.AddTaskSavePathLabel(),
+	}
+	protoLabels := []string{
+		locales.EditTaskUserAgentLabel(), locales.EditTaskCookiesLabel(),
+		locales.TaskAuthUsernameLabel(), locales.TaskAuthPasswordLabel(),
+		locales.TaskAuthRefererLabel(), locales.TaskAuthHeadersLabel(),
+		locales.TaskAuthInsecureTLSLabel(),
+	}
+	btLabels := []string{locales.AddTaskBtSequentialLabel(), locales.AddTaskBtFilesLabel()}
+
+	// 刚打开（URL 为空）：只显示基础字段，协议专属字段一律隐藏。
+	for _, l := range baseLabels {
+		if !has(l) {
+			t.Errorf("初始应显示基础字段 %q", l)
+		}
+	}
+	for _, l := range append(append([]string(nil), protoLabels...), btLabels...) {
+		if has(l) {
+			t.Errorf("初始不应显示协议字段 %q", l)
+		}
+	}
+
+	// HTTPS：显示认证、HTTP 头与忽略证书，不显示 BT 选项。
+	f.url.Set("https://example.com/a.zip")
+	tt.Frame()
+	if !f.features.Peek().InsecureTLS || !f.features.Peek().HTTPHeaders {
+		t.Fatalf("HTTPS 未识别出 TLS/HTTP 特性: %+v", f.features.Peek())
+	}
+	for _, l := range protoLabels {
+		if !has(l) {
+			t.Errorf("HTTPS 应显示协议字段 %q", l)
+		}
+	}
+	for _, l := range btLabels {
+		if has(l) {
+			t.Errorf("HTTPS 不应显示 BT 字段 %q", l)
+		}
+	}
+
+	// FTP：只显示用户名/密码，隐藏 UA/Cookies/请求头/TLS 开关。
+	f.url.Set("ftp://example.com/pub/a.zip")
+	tt.Frame()
+	for _, l := range []string{locales.TaskAuthUsernameLabel(), locales.TaskAuthPasswordLabel()} {
+		if !has(l) {
+			t.Errorf("FTP 应显示 %q", l)
+		}
+	}
+	for _, l := range []string{
+		locales.EditTaskUserAgentLabel(), locales.EditTaskCookiesLabel(),
+		locales.TaskAuthRefererLabel(), locales.TaskAuthHeadersLabel(),
+		locales.TaskAuthInsecureTLSLabel(),
+	} {
+		if has(l) {
+			t.Errorf("FTP 不应显示 %q", l)
+		}
+	}
+
+	// BT：显示 BT 选项，隐藏认证与 HTTP 头字段。
+	f.url.Set(testMagnetURL)
+	tt.Frame()
+	for _, l := range btLabels {
+		if !has(l) {
+			t.Errorf("BT 应显示 %q", l)
+		}
+	}
+	for _, l := range protoLabels {
+		if has(l) {
+			t.Errorf("BT 不应显示 %q", l)
+		}
+	}
+
+	// 清空 URL：重新隐藏全部协议字段，镜像地址仍在。
+	f.url.Set("")
+	tt.Frame()
+	for _, l := range append(append([]string(nil), protoLabels...), btLabels...) {
+		if has(l) {
+			t.Errorf("清空 URL 后不应显示协议字段 %q", l)
+		}
+	}
+	if !has(locales.AddTaskMirrorsLabel()) {
+		t.Error("清空 URL 后仍应显示镜像地址")
+	}
+}
 
 func TestUniqueSavePath(t *testing.T) {
 	dir := t.TempDir()

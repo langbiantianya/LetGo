@@ -23,6 +23,7 @@ import (
 
 	"letgo/internal/api"
 	"letgo/internal/settings"
+	"letgo/locales"
 )
 
 // fakeTUIHandler 模拟任务管理、设置与远程服务 RPC，供 TUI 测试驱动。
@@ -1122,5 +1123,166 @@ func TestTUIDeleteFileLostOnlyRemovesTask(t *testing.T) {
 	}
 	if h.task("lost1") != nil {
 		t.Error("确认后任务仍存在")
+	}
+}
+
+func TestTUIAddFormProtocolVisibilityAndSubmit(t *testing.T) {
+	dir := t.TempDir()
+	h := newFakeTUIHandler()
+	startFakeEngine(t, dir, h, "tui-add-proto")
+	e := newTUIEnv(t, dir)
+	app := newTUIApp(e)
+	defer app.stopSubscription()
+	m := app.tasks
+	m.width, m.height = 120, 40
+
+	m.openAddForm()
+	if m.mode != tasksModeAdd || m.form == nil {
+		t.Fatal("openAddForm 未打开添加表单")
+	}
+	f := m.form
+
+	baseKeys := []string{
+		"urls", "torrent_path", "size", "priority", "start_now",
+		"scheduled_start_at", "scheduled_stop_at", "group",
+		"download_limit_kib", "upload_limit_kib", "mirrors", "save_path",
+	}
+	protoKeys := []string{
+		"bt_sequential", "bt_files", "username", "password",
+		"user_agent", "cookies", "referer", "headers", "insecure_skip_verify",
+	}
+	for _, k := range baseKeys {
+		if f.field(k) == nil || f.field(k).hidden {
+			t.Errorf("基础字段 %s 初始应可见", k)
+		}
+	}
+	for _, k := range protoKeys {
+		if f.field(k) == nil || !f.field(k).hidden {
+			t.Errorf("协议字段 %s 初始应隐藏", k)
+		}
+	}
+	viewText := m.view()
+	if strings.Contains(viewText, locales.TaskAuthUsernameLabel()) || strings.Contains(viewText, locales.AddTaskBtSequentialLabel()) {
+		t.Errorf("初始渲染不应包含协议字段标签: %q", viewText)
+	}
+	if strings.Contains(viewText, locales.TaskAuthInsecureTLSLabel()) {
+		t.Errorf("初始渲染不应包含忽略证书标签: %q", viewText)
+	}
+
+	// 焦点在 urls(0) 按一次 Tab 应跳到 torrent_path(1)，再跳一次跳过只读的 size 到 priority(3)。
+	f.focusCurrent()
+	f.moveFocus(1)
+	if f.fields[f.focus].key != "torrent_path" {
+		t.Fatalf("第一次 Tab 应到 torrent_path, got %s", f.fields[f.focus].key)
+	}
+	f.moveFocus(1)
+	if f.fields[f.focus].key != "priority" {
+		t.Fatalf("第二次 Tab 应跳过只读 size 到 priority, got %s", f.fields[f.focus].key)
+	}
+	for i := 0; i < 40; i++ {
+		f.moveFocus(1)
+		if !f.fields[f.focus].isFocusable() {
+			t.Fatalf("焦点循环落在了不可聚焦字段 %s", f.fields[f.focus].key)
+		}
+	}
+
+	hiddenFor := func(keys []string) {
+		for _, k := range keys {
+			if f.field(k).hidden {
+				t.Errorf("字段 %s 不应隐藏", k)
+			}
+		}
+	}
+	shownHidden := func(keys []string) {
+		for _, k := range keys {
+			if !f.field(k).hidden {
+				t.Errorf("字段 %s 不应显示", k)
+			}
+		}
+	}
+
+	// HTTPS：认证 + HTTP 头 + TLS 可见，BT 隐藏。
+	f.setValue("urls", "https://example.com/file.zip")
+	m.onAddFormSourceChanged()
+	hiddenFor([]string{"username", "password", "user_agent", "cookies", "referer", "headers", "insecure_skip_verify"})
+	shownHidden([]string{"bt_sequential", "bt_files"})
+
+	// 模拟一次大小探测结果回填（旧编号结果应被忽略）。
+	seq := m.addProbeSeq
+	m.handleMsg(addTaskProbeResultMsg{seq: seq - 1, size: "OLD"})
+	if f.value("size") == "OLD" {
+		t.Error("过期探测结果不应覆盖文件大小")
+	}
+	m.handleMsg(addTaskProbeResultMsg{seq: seq, size: "12.5 MB"})
+	if f.value("size") != "12.5 MB" {
+		t.Errorf("文件大小预览 = %q, want 12.5 MB", f.value("size"))
+	}
+
+	// FTP：只显示账号密码。
+	f.setValue("urls", "ftp://example.com/pub/a.bin")
+	m.onAddFormSourceChanged()
+	hiddenFor([]string{"username", "password"})
+	shownHidden([]string{"user_agent", "cookies", "referer", "headers", "insecure_skip_verify", "bt_sequential"})
+
+	// 清空 URLs 改填本地种子路径：识别为单条 BT，显示 BT 选项。
+	f.setValue("urls", "")
+	f.setValue("torrent_path", filepath.Join(dir, "demo.torrent"))
+	m.onAddFormSourceChanged()
+	hiddenFor([]string{"bt_sequential", "bt_files"})
+	shownHidden([]string{"username", "password", "user_agent", "insecure_skip_verify"})
+
+	// 提交：种子路径并入 URL，定时开始抑制立即启动，镜像不带入 BT。
+	f.field("start_now").boolVal = true
+	f.field("bt_sequential").boolVal = true
+	f.setValue("bt_files", "docs/a.txt\ndata/b.bin")
+	f.setValue("mirrors", "https://m1.example.com/demo.torrent")
+	wantStartLocal := time.Now().Add(3 * time.Hour).Truncate(time.Minute)
+	f.setValue("scheduled_start_at", wantStartLocal.Format("2006-01-02 15:04"))
+	f.setValue("scheduled_stop_at", "bad-time")
+	m.submitAddForm()
+	if m.mode != tasksModeAdd || !strings.Contains(f.err, locales.TaskScheduleInvalidFormat()) {
+		t.Fatalf("非法定时格式应被拦截: mode=%v err=%s", m.mode, f.err)
+	}
+	f.setValue("scheduled_stop_at", "")
+
+	m.submitAddForm()
+	if m.mode != tasksModeList {
+		t.Fatalf("添加应成功并关闭表单: mode=%v err=%s", m.mode, f.err)
+	}
+	h.mu.Lock()
+	var got *api.AddTaskInput
+	for i := range h.lastAdded {
+		if h.lastAdded[i].Protocol == api.ProtoBT {
+			cp := h.lastAdded[i]
+			got = &cp
+		}
+	}
+	var taskStatus api.Status
+	for _, tk := range h.tasks {
+		if tk != nil && strings.HasSuffix(tk.URL, "demo.torrent") {
+			taskStatus = tk.Status
+		}
+	}
+	h.mu.Unlock()
+	if got == nil {
+		t.Fatal("未找到 BT AddTask 记录")
+	}
+	if !strings.HasSuffix(got.URL, "demo.torrent") || got.Protocol != api.ProtoBT {
+		t.Errorf("BT 来源 URL 不对: %+v", got)
+	}
+	if !got.BTSequential || len(got.BTFiles) != 2 {
+		t.Errorf("BT 选项未提交: sequential=%v files=%v", got.BTSequential, got.BTFiles)
+	}
+	if len(got.Mirrors) != 0 {
+		t.Errorf("BT 任务不应携带镜像: %v", got.Mirrors)
+	}
+	if got.ScheduledStartAt.IsZero() {
+		t.Fatal("定时开始时间未写入 AddTaskInput")
+	}
+	if got.ScheduledStartAt.Sub(wantStartLocal) > time.Minute || wantStartLocal.Sub(got.ScheduledStartAt) > time.Minute {
+		t.Errorf("定时开始时间 = %v, want 约 %v", got.ScheduledStartAt.Local(), wantStartLocal)
+	}
+	if taskStatus != api.StatusPending {
+		t.Errorf("设置了定时开始时任务不应立即启动: status=%s", taskStatus)
 	}
 }

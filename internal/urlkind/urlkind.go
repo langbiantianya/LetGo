@@ -219,6 +219,60 @@ func IsBitTorrent(raw string) bool {
 	return ok
 }
 
+// TaskFormFeatures 描述新建下载任务表单中「协议专属选项」的显隐。
+// 未识别出协议（空输入、不支持的 scheme、URL 解析失败或批量协议混杂）
+// 时返回零值，表单只展示与协议无关的基础字段。
+type TaskFormFeatures struct {
+	// Credentials 控制用户名、密码（HTTP Basic / FTP / WebDAV 登录）。
+	Credentials bool
+	// HTTPHeaders 控制 User-Agent、Cookies、Referer、自定义请求头（HTTP/HTTPS/WebDAV）。
+	HTTPHeaders bool
+	// InsecureTLS 控制「忽略 HTTPS 证书错误」（HTTPS / WebDAV）。
+	InsecureTLS bool
+	// BT 表示输入恰为单条 BT 源：显示 BT 顺序下载与种子内文件选择。
+	BT bool
+}
+
+// DetectTaskFormFeatures 根据已拆分的候选 URL 列表判定协议专属选项显隐。
+// 任一非空链接协议无法识别时返回零值；批量链接需全部兼容同一能力组才显示对应选项。
+func DetectTaskFormFeatures(urls []string) TaskFormFeatures {
+	kinds := make([]ProtocolKind, 0, len(urls))
+	for _, raw := range urls {
+		raw = strings.TrimSpace(raw)
+		if raw == "" {
+			continue
+		}
+		kind, err := DetectKind(raw, "")
+		if err != nil {
+			return TaskFormFeatures{}
+		}
+		kinds = append(kinds, kind)
+	}
+	if len(kinds) == 0 {
+		return TaskFormFeatures{}
+	}
+	out := TaskFormFeatures{HTTPHeaders: true, Credentials: true, InsecureTLS: true}
+	for _, kind := range kinds {
+		switch kind {
+		case ProtoHTTP, ProtoHTTPS, ProtoWebDAV:
+		default:
+			out.HTTPHeaders = false
+		}
+		switch kind {
+		case ProtoHTTP, ProtoHTTPS, ProtoWebDAV, ProtoFTP:
+		default:
+			out.Credentials = false
+		}
+		switch kind {
+		case ProtoHTTPS, ProtoWebDAV:
+		default:
+			out.InsecureTLS = false
+		}
+	}
+	out.BT = len(kinds) == 1 && kinds[0] == ProtoBT
+	return out
+}
+
 // ResolveURL 返回一个真正可用的传输 URL。对于 WEBDAV，
 // 调用方传入的是原始的 webdav:// 协议；webdav 驱动会
 // 将其改写为 http(s)。

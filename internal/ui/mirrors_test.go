@@ -35,7 +35,7 @@ func TestParseMirrorURLs(t *testing.T) {
 	}
 }
 
-func TestAddTaskDialogPassesMirrorsAndHidesForBatchOrBT(t *testing.T) {
+func TestAddTaskDialogPassesMirrorsOnlyForSingleNonBT(t *testing.T) {
 	saveDir := t.TempDir()
 	withAddTaskTestSettings(t, api.Settings{
 		DefaultSaveDir: saveDir,
@@ -45,9 +45,6 @@ func TestAddTaskDialogPassesMirrorsAndHidesForBatchOrBT(t *testing.T) {
 
 	svc := &addTaskTestSvc{}
 	f := newAddTaskTestForm(t, svc, addTaskPreset{URL: "https://example.com/a.bin"})
-	if !f.showMirrors.Peek() {
-		t.Fatal("普通单文件任务应显示镜像输入框")
-	}
 	f.mirrors.Set(" https://m1.example/a.bin\nhttps://m1.example/a.bin,https://m2.example/a.bin ")
 	f.startDownload()
 	adds, _ := svc.recorded()
@@ -59,14 +56,11 @@ func TestAddTaskDialogPassesMirrorsAndHidesForBatchOrBT(t *testing.T) {
 		t.Errorf("Mirrors = %v, want %v", adds[0].Mirrors, want)
 	}
 
-	// 批量链接不显示镜像字段，也不提交镜像。
+	// 镜像地址作为基础字段始终显示，但批量链接不提交镜像。
 	svcBatch := &addTaskTestSvc{}
 	fb := newAddTaskTestForm(t, svcBatch, addTaskPreset{
 		URL: "https://example.com/a.bin\nhttps://example.com/b.bin",
 	})
-	if fb.showMirrors.Peek() {
-		t.Error("批量任务不应显示镜像输入框")
-	}
 	fb.mirrors.Set("https://m1.example/a.bin")
 	fb.startDownload()
 	batchAdds, _ := svcBatch.recorded()
@@ -79,12 +73,9 @@ func TestAddTaskDialogPassesMirrorsAndHidesForBatchOrBT(t *testing.T) {
 		}
 	}
 
-	// BT 磁力链接不显示镜像字段，也不提交镜像。
+	// 镜像地址作为基础字段始终显示，但 BT 任务不提交镜像。
 	svcBT := &addTaskTestSvc{}
 	fbt := newAddTaskTestForm(t, svcBT, addTaskPreset{URL: testMagnetURL})
-	if fbt.showMirrors.Peek() {
-		t.Error("BT 任务不应显示镜像输入框")
-	}
 	fbt.mirrors.Set("https://m1.example/a.bin")
 	fbt.startDownload()
 	btAdds, _ := svcBT.recorded()

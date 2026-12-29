@@ -30,14 +30,10 @@ const TaskDialog = (() => {
     { value: 2, labelKey: 'addTaskPriorityUrgent' },
   ];
 
-  // ADD_FIELDS 是「新建任务」对话框的字段，顺序与桌面端
-  // internal/ui/add_task_dialog.go 的表单顺序一致：URL、大小预览、优先级、
-  // 立即开始下载、定时开始/暂停、分组、上下行限速、镜像源、BT 选项、
-  // 保存路径、认证信息。
-  //
-  // 桌面端新建对话框**没有**协议选择、UA/Cookies、代理与 FTP 被动模式
-  // 输入框：协议由服务端按 URL 识别，UA/Cookies 取全局设置，代理与 FTP
-  // 被动模式是全局设置项。这里同样不提供，避免两端语义分叉。
+  // ADD_FIELDS 是「新建任务」对话框的字段：基础字段（URL、种子选择器、大小
+  // 预览、优先级、添加后、定时开始/暂停、分组、上下行限速、镜像地址、保存
+  // 路径）始终显示；认证/HTTP 头/TLS/BT 等协议专属字段先隐藏，识别出协议后
+  // 再由 fieldVisible 按需显示。
   const ADD_FIELDS = [
     { key: 'url', type: 'textarea', label: 'addTaskUrlLabel', placeholder: 'addTaskUrlPlaceholder', rows: 3 },
     { key: 'priority', type: 'select', label: 'addTaskPriorityLabel', options: PRIORITIES },
@@ -48,9 +44,11 @@ const TaskDialog = (() => {
     { key: 'download_limit_kib', type: 'number', label: 'addTaskDownloadLimitLabel', placeholder: 'addTaskLimitPlaceholder', unit: 'settingsDownloadLimitUnit' },
     { key: 'upload_limit_kib', type: 'number', label: 'addTaskUploadLimitLabel', placeholder: 'addTaskLimitPlaceholder', unit: 'settingsDownloadLimitUnit', hint: 'addTaskLimitHint' },
     { key: 'mirrors', type: 'textarea', label: 'addTaskMirrorsLabel', placeholder: 'addTaskMirrorsPlaceholder', rows: 2 },
+    { key: 'save_path', type: 'text', label: 'addTaskSavePathLabel' },
     { key: 'bt_sequential', type: 'checkbox', label: 'addTaskBtSequentialCheck' },
     { key: 'bt_files', type: 'textarea', label: 'addTaskBtFilesLabel', placeholder: 'addTaskBtFilesPlaceholder', rows: 2 },
-    { key: 'save_path', type: 'text', label: 'addTaskSavePathLabel' },
+    { key: 'auth.user_agent', type: 'text', label: 'editTaskUserAgentLabel' },
+    { key: 'auth.cookies', type: 'text', label: 'editTaskCookiesLabel' },
     { key: 'auth.username', type: 'text', label: 'taskAuthUsernameLabel' },
     { key: 'auth.password', type: 'password', label: 'taskAuthPasswordLabel' },
     { key: 'auth.referer', type: 'text', label: 'taskAuthRefererLabel' },
@@ -84,20 +82,72 @@ const TaskDialog = (() => {
     { key: 'auth.insecure_skip_verify', type: 'checkbox', label: 'taskAuthInsecureTLSLabel' },
   ];
 
-  // fieldVisible 判断某字段在当前形态下是否显示。桌面端用 ui.Show 做
-  // 同样的事情：镜像源只在「单条非 BT」时出现，BT 选项只在「单条 BT 链
-  // 接」时出现，线程数与镜像源只在非 BT 任务里出现。
+  // detectUrlProtocol 识别单个链接的协议种类，未识别或协议不完整返回 ''。
+  // 与桌面端 urlkind.DetectKind 的 scheme 映射保持一致。
+  function detectUrlProtocol(raw) {
+    const text = String(raw || '').trim();
+    if (!text) return '';
+    if (isBTUrl(text)) return 'BT';
+    const m = /^([a-z][a-z0-9+.-]*):/i.exec(text);
+    if (!m) return '';
+    switch (m[1].toLowerCase()) {
+      case 'http': return 'HTTP';
+      case 'https': return 'HTTPS';
+      case 'ftp': return 'FTP';
+      case 'webdav':
+      case 'dav': return 'WEBDAV';
+      default: return '';
+    }
+  }
+
+  // addFormFeatures 与 Go 端 urlkind.DetectTaskFormFeatures 一致：批量链接
+  // 需全部兼容同一能力组才显示对应协议选项；任一链接未识别出协议则全隐藏。
+  function addFormFeatures(urls) {
+    const kinds = (urls || []).map(detectUrlProtocol).filter(Boolean);
+    if (!kinds.length || kinds.length !== (urls || []).length) {
+      return { credentials: false, httpHeaders: false, insecureTls: false, bt: false };
+    }
+    const allIn = (list) => kinds.every((k) => list.indexOf(k) !== -1);
+    return {
+      credentials: allIn(['HTTP', 'HTTPS', 'WEBDAV', 'FTP']),
+      httpHeaders: allIn(['HTTP', 'HTTPS', 'WEBDAV']),
+      insecureTls: allIn(['HTTPS', 'WEBDAV']),
+      bt: kinds.length === 1 && kinds[0] === 'BT',
+    };
+  }
+
+  // fieldVisible 判断某字段在当前形态下是否显示。
+  // 新建态：镜像地址属于基础字段始终显示；认证、HTTP 头、TLS、BT 选项需先
+  // 识别出对应协议才显示。编辑态保持原有按任务类型显隐的规则。
   function fieldVisible(key, ctx) {
+    if (ctx.mode === 'add') {
+      switch (key) {
+        case 'mirrors':
+          return true;
+        case 'bt_sequential':
+        case 'bt_files':
+          return ctx.features.bt;
+        case 'auth.username':
+        case 'auth.password':
+          return ctx.features.credentials;
+        case 'auth.user_agent':
+        case 'auth.cookies':
+        case 'auth.referer':
+        case 'auth.headers':
+          return ctx.features.httpHeaders;
+        case 'auth.insecure_skip_verify':
+          return ctx.features.insecureTls;
+        default:
+          return true;
+      }
+    }
     switch (key) {
       case 'mirrors':
-        return ctx.mode === 'add' ? (ctx.urlCount === 1 && !ctx.isBT) : !ctx.isBT;
-      case 'bt_sequential':
-      case 'bt_files':
-        return ctx.mode === 'add' && ctx.urlCount === 1 && ctx.isBT;
+        return !ctx.isBT;
       case 'bt_trackers':
-        return ctx.mode === 'edit' && ctx.isBT;
+        return ctx.isBT;
       case 'chunk_count':
-        return ctx.mode === 'edit' && !ctx.isBT;
+        return !ctx.isBT;
       default:
         return true;
     }
@@ -108,6 +158,7 @@ const TaskDialog = (() => {
   let form = null;
   let fieldsHost = null;
   let footHost = null;
+  let authFieldset = null;
   let mode = 'add';
   let current = null;
   const inputs = {};
@@ -302,18 +353,31 @@ const TaskDialog = (() => {
       basicBox.appendChild(built.row);
     });
 
-    // 「文件大小」是探测结果预览（桌面端 add_task_dialog 的 sizeText 行）。
+    // 「文件大小」是探测结果预览（桌面端 add_task_dialog 的 sizeText 行），
+    // 放在 URL 输入框下方，与桌面端顺序一致。
     if (mode === 'add') {
       sizeText = UI.el('span', { class: 'muted', text: '' });
-      basicBox.appendChild(UI.el('div', { class: 'row' }, [
+      const sizeRow = UI.el('div', { class: 'row' }, [
         UI.el('label', { text: I18n.t('addTaskSizeLabel') }),
         UI.el('div', { class: 'control' }, [sizeText]),
-      ]));
+      ]);
+      if (rows.url && rows.url.parentNode === basicBox && rows.url.nextSibling) {
+        basicBox.insertBefore(sizeRow, rows.url.nextSibling);
+      } else {
+        basicBox.appendChild(sizeRow);
+      }
     }
 
     const authBox = UI.el('fieldset', {}, [UI.el('legend', { text: I18n.t('webSectionAuth') })]);
+    authFieldset = authBox;
     auth.forEach((spec) => {
-      const built = buildField(spec, readTaskValue(task, spec.key));
+      let initial = readTaskValue(task, spec.key);
+      if (mode === 'add' && (spec.key === 'auth.user_agent' || spec.key === 'auth.cookies')) {
+        const st = (App && App.getSettings && App.getSettings()) || {};
+        if (spec.key === 'auth.user_agent') initial = st.user_agent || st.UserAgent || '';
+        else initial = st.cookies || st.Cookies || '';
+      }
+      const built = buildField(spec, initial);
       inputs[spec.key] = built.input;
       controls[spec.key] = built.setDisabled;
       rows[spec.key] = built.row;
@@ -379,12 +443,13 @@ const TaskDialog = (() => {
     btn.textContent = (startNow && !scheduled) ? I18n.t('addTaskStart') : I18n.t('addTaskAddOnly');
   }
 
-  // ctx 返回当前对话框的形态上下文：URL 条数与是否 BT。
+  // ctx 返回当前对话框的形态上下文：URL 条数、是否 BT 与协议专属能力组。
   function ctx() {
     const urls = mode === 'add' ? parseURLs(inputs.url ? inputs.url.value : '') : [];
     return {
       mode: mode,
       urlCount: urls.length,
+      features: addFormFeatures(urls),
       isBT: mode === 'add'
         ? (urls.length === 1 && isBTUrl(urls[0]))
         : UI.isBTTask(current || {}),
@@ -392,12 +457,27 @@ const TaskDialog = (() => {
   }
 
   // applyVisibility 按当前形态切换字段行的显隐。隐藏的行仍留在 DOM 里，
-  // 提交时按「当前形态」决定是否带出对应值。
+  // 提交时按「当前形态」决定是否带出对应值。认证分区在所有子项都隐藏时
+  // 一并隐藏，避免留下空的 fieldset 外框。
   function applyVisibility() {
     const c = ctx();
     Object.keys(rows).forEach((key) => {
       rows[key].hidden = !fieldVisible(key, c);
     });
+    if (authFieldset) {
+      const anyAuthVisible = Object.keys(rows).some(
+        (key) => key.indexOf('auth.') === 0 && !rows[key].hidden
+      );
+      authFieldset.hidden = !anyAuthVisible;
+    }
+    // bt_files 的输入框由 renderBtPreview 托管到 #bt-preview 里；外层占位行
+    // 保持隐藏，只按当前是否单条 BT 控制预览块本身的显隐。
+    if (mode === 'add' && rows.bt_files) {
+      rows.bt_files.hidden = true;
+      const btBox = UI.$('bt-preview');
+      if (btBox) btBox.hidden = !c.features.bt;
+      if (!c.features.bt) btPreview = null;
+    }
   }
 
   // readTaskValue 从任务对象里取出字段初值。
@@ -497,6 +577,8 @@ const TaskDialog = (() => {
   // scheduleProbe 在 URL 变化后安排一次探测：等用户停下来再探，避免连续
   // 键击时打出一串无用请求（桌面端 probeDebounce 同一套做法）。
   function scheduleProbe() {
+    // 输入一变就作废旧的在途探测结果，不等下一次防抖到期才递增编号。
+    probeSeq++;
     applyVisibility();
     if (probeTimer) clearTimeout(probeTimer);
     probeTimer = setTimeout(() => {
@@ -560,9 +642,14 @@ const TaskDialog = (() => {
     if (mode !== 'add') return;
     if (!rows['bt_files']) return;
     // 非 BT 链接没有文件清单预览：保持隐藏，也不画「不可用」那一块，
-    // 免得普通 HTTP 任务下面多出一段种子相关的提示。
-    if (!ctx().isBT) {
+    // 免得普通 HTTP 任务下面多出一段种子相关的提示。注意要把输入框
+    // 重新放回占位行，避免上次渲染后留在被移除的旧 DOM 里丢失引用。
+    if (!ctx().features.bt) {
       rows['bt_files'].hidden = true;
+      const holder = rows['bt_files'].querySelector('.control');
+      if (holder && inputs.bt_files && inputs.bt_files.parentNode !== holder) {
+        holder.appendChild(inputs.bt_files);
+      }
       btPreview = null;
       return;
     }

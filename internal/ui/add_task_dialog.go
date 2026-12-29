@@ -225,10 +225,12 @@ type addTaskForm struct {
 	downloadLimit *ui.Signal[string]
 	uploadLimit   *ui.Signal[string]
 
-	// mirrors 是用户手动填写的镜像源（每行/逗号分隔）。BT 任务与批量
-	// 任务不显示该字段；showMirrors 控制可见性。
-	mirrors     *ui.Signal[string]
-	showMirrors *ui.Signal[bool]
+	// mirrors 是基础表单字段；提交时仍只对单条非 BT 任务带出。
+	mirrors *ui.Signal[string]
+
+	// features 由 URL 识别出的协议决定，控制认证/TLS/BT 等协议专属
+	// 选项的显隐。初始未识别出协议时全部隐藏。
+	features *ui.Signal[urlkind.TaskFormFeatures]
 
 	// 任务级认证与 TLS 选项（HTTP/HTTPS/WebDAV/FTP）。
 	userAgent    *ui.Signal[string]
@@ -240,10 +242,8 @@ type addTaskForm struct {
 	insecureSkip *ui.Signal[bool]
 
 	// BT 任务级选项：顺序下载（边下边播）与选择性下载文件列表。
-	// showBT 仅在单条 BT 链接时置真。
 	btSequential *ui.Signal[bool]
 	btFiles      *ui.Signal[string]
-	showBT       *ui.Signal[bool]
 
 	// btPreview 是种子文件列表预览的状态；btFileOpts 是预览到的文件
 	// （每项自带勾选信号，多文件时可逐项勾选）。
@@ -331,7 +331,7 @@ func newAddTaskForm(parent *mygo.Window, svc rpc.Client, preset addTaskPreset) *
 		downloadLimit: ui.NewSignal(""),
 		uploadLimit:   ui.NewSignal(""),
 		mirrors:       ui.NewSignal(""),
-		showMirrors:   ui.NewSignal(true),
+		features:      ui.NewSignal(urlkind.TaskFormFeatures{}),
 		userAgent:     ui.NewSignal(ua),
 		cookies:       ui.NewSignal(cookies),
 		username:      ui.NewSignal(""),
@@ -341,7 +341,6 @@ func newAddTaskForm(parent *mygo.Window, svc rpc.Client, preset addTaskPreset) *
 		insecureSkip:  ui.NewSignal(false),
 		btSequential:  ui.NewSignal(false),
 		btFiles:       ui.NewSignal(""),
-		showBT:        ui.NewSignal(false),
 		btPreview:     ui.NewSignal(btPreviewIdle),
 		btFileOpts: ui.NewSignalFunc([]*btFileOption(nil), func(a, b []*btFileOption) bool {
 			return slices.Equal(a, b)
@@ -401,11 +400,12 @@ func (f *addTaskForm) view() {
 	// Watch 的 apply 是合法的信号写入位置:它在编辑事件之后运行。
 	ui.Watch(func() string { return f.url.Get() }, func(raw string, _ string) {
 		urls := parseDownloadURLs(raw)
+		f.updateFromURL(raw)
 		if len(urls) == 0 {
 			f.sizeText.Set("")
+			f.probe.Stop()
 			return
 		}
-		f.updateFromURL(raw)
 		if len(urls) > 1 {
 			// 批量任务不探测单个链接的大小。
 			f.probe.Stop()
@@ -482,27 +482,10 @@ func (f *addTaskForm) view() {
 							Placeholder(locales.AddTaskLimitPlaceholder())
 					}).Description(func() string { return locales.AddTaskLimitHint() })
 
-					ui.DynamicOn(f.showMirrors.Get, func(show bool) {
-						if !show {
-							return
-						}
-						ui.Field(locales.AddTaskMirrorsLabel(), func() {
-							ui.TextArea(f.mirrors).
-								Placeholder(locales.AddTaskMirrorsPlaceholder()).
-								Lines(2, 4)
-						})
-					})
-
-					ui.DynamicOn(f.showBT.Get, func(show bool) {
-						if !show {
-							return
-						}
-						ui.Field(locales.AddTaskBtSequentialLabel(), func() {
-							ui.Checkbox(f.btSequential, locales.AddTaskBtSequentialCheck())
-						})
-						ui.Field(locales.AddTaskBtFilesLabel(), func() {
-							f.btFilesField()
-						})
+					ui.Field(locales.AddTaskMirrorsLabel(), func() {
+						ui.TextArea(f.mirrors).
+							Placeholder(locales.AddTaskMirrorsPlaceholder()).
+							Lines(2, 4)
 					})
 
 					// 保存路径的标签会随 URL 形态切换:普通任务是「保存路径」
@@ -529,30 +512,50 @@ func (f *addTaskForm) view() {
 						})
 					})
 
-					ui.Field(locales.EditTaskUserAgentLabel(), func() {
-						ui.TextInput(f.userAgent).Style(s.Grow(1))
-					})
-					ui.Field(locales.EditTaskCookiesLabel(), func() {
-						ui.TextArea(f.cookies).
-							Placeholder(locales.SettingsCookiesPlaceholder()).
-							Lines(2, 4)
-					})
-					ui.Field(locales.TaskAuthUsernameLabel(), func() {
-						ui.TextInput(f.username)
-					})
-					ui.Field(locales.TaskAuthPasswordLabel(), func() {
-						ui.TextInput(f.password)
-					})
-					ui.Field(locales.TaskAuthRefererLabel(), func() {
-						ui.TextInput(f.referer)
-					})
-					ui.Field(locales.TaskAuthHeadersLabel(), func() {
-						ui.TextArea(f.headers).
-							Placeholder(locales.TaskAuthHeadersPlaceholder()).
-							Lines(4, 12)
-					})
-					ui.Field(locales.TaskAuthInsecureTLSLabel(), func() {
-						ui.Switch(f.insecureSkip, "")
+					// 协议专属选项：初始未识别出协议时不显示，识别出对应
+					// 协议后再按需挂载；切回未知协议时卸载但保留信号值。
+					ui.DynamicOn(f.features.Get, func(feat urlkind.TaskFormFeatures) {
+						if feat.BT {
+							ui.Field(locales.AddTaskBtSequentialLabel(), func() {
+								ui.Checkbox(f.btSequential, locales.AddTaskBtSequentialCheck())
+							})
+							ui.Field(locales.AddTaskBtFilesLabel(), func() {
+								f.btFilesField()
+							})
+						}
+						if feat.HTTPHeaders {
+							ui.Field(locales.EditTaskUserAgentLabel(), func() {
+								ui.TextInput(f.userAgent).Style(s.Grow(1))
+							})
+							ui.Field(locales.EditTaskCookiesLabel(), func() {
+								ui.TextArea(f.cookies).
+									Placeholder(locales.SettingsCookiesPlaceholder()).
+									Lines(2, 4)
+							})
+						}
+						if feat.Credentials {
+							ui.Field(locales.TaskAuthUsernameLabel(), func() {
+								ui.TextInput(f.username)
+							})
+							ui.Field(locales.TaskAuthPasswordLabel(), func() {
+								ui.TextInput(f.password)
+							})
+						}
+						if feat.HTTPHeaders {
+							ui.Field(locales.TaskAuthRefererLabel(), func() {
+								ui.TextInput(f.referer)
+							})
+							ui.Field(locales.TaskAuthHeadersLabel(), func() {
+								ui.TextArea(f.headers).
+									Placeholder(locales.TaskAuthHeadersPlaceholder()).
+									Lines(4, 12)
+							})
+						}
+						if feat.InsecureTLS {
+							ui.Field(locales.TaskAuthInsecureTLSLabel(), func() {
+								ui.Switch(f.insecureSkip, "")
+							})
+						}
 					})
 				})
 			})
@@ -872,11 +875,16 @@ func (f *addTaskForm) selectedBTFiles() ([]string, error) {
 // 读取一律用 Peek——避免把「读」也算成依赖而反复触发 Watch。
 func (f *addTaskForm) updateFromURL(rawURL string) {
 	urls := parseDownloadURLs(rawURL)
+	f.features.Set(urlkind.DetectTaskFormFeatures(urls))
+	if len(urls) == 0 {
+		f.isDir.Set(false)
+		f.btHint.Set(false)
+		f.resetBTPreview()
+		return
+	}
 	if len(urls) > 1 {
 		f.isDir.Set(true)
 		f.btHint.Set(false)
-		f.showMirrors.Set(false)
-		f.showBT.Set(false)
 		f.resetBTPreview()
 		nextDefault := GlobalSettings.DefaultSaveDir
 		// 单任务输入框表示文件路径；切到批量后改为目录。若用户此前
@@ -900,8 +908,6 @@ func (f *addTaskForm) updateFromURL(rawURL string) {
 		// (没有则 infohash 前缀),.torrent 用去掉后缀的文件名。
 		f.isDir.Set(true)
 		f.btHint.Set(true)
-		f.showMirrors.Set(false)
-		f.showBT.Set(true)
 		f.setBTPreviewLoading()
 		dirName := urlkind.BittorrentDefaultDir(rawURL)
 		if dirName == "" {
@@ -911,8 +917,6 @@ func (f *addTaskForm) updateFromURL(rawURL string) {
 	} else {
 		f.isDir.Set(false)
 		f.btHint.Set(false)
-		f.showMirrors.Set(true)
-		f.showBT.Set(false)
 		f.resetBTPreview()
 		if name := urlkind.Filename(rawURL); name != "" {
 			nextDefault = filepath.Join(GlobalSettings.DefaultSaveDir, name)
