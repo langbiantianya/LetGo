@@ -7,29 +7,29 @@
 // Package handoff 在 127.0.0.1 上暴露一个仅本机可达的 HTTP 端点，让浏览器
 // 扩展把拦截到的下载直接投递给业务进程。
 //
-// 通道优先级（扩展侧实现）：本地端口 → lgom:// URL 协议。端口通道既不弹
-// 浏览器的「打开 LGOM？」确认框，也不开转发标签页，还不依赖任何本地组件的
+// 通道优先级（扩展侧实现）：本地端口 → letgo:// URL 协议。端口通道既不弹
+// 浏览器的「打开 LetGo？」确认框，也不开转发标签页，还不依赖任何本地组件的
 // 安装；代价是要求业务进程已在运行（托盘常驻），进程没起来时扩展会退到
 // URL 通道（那条通道同时负责把进程冷启动起来）。
 //
 // 线上格式：
 //
-//	GET  /ping     → 200 {"app":"lgo_download_manager","api":1,"port":17821,"version":"…"}
+//	GET  /ping     → 200 {"app":"letgo","api":1,"port":17821,"version":"…"}
 //	POST /download → 200 {"ok":true} / 4xx|5xx {"ok":false,"error":"…"}
 //
 // 请求体是 JSON：{"url":"https://…","name":"…","ua":"…","headers":"…","cookies":"…"}，
-// 字段与 lgom://download?… 的查询参数一一对应，但不受 URL 长度限制，也不必
+// 字段与 letgo://download?… 的查询参数一一对应，但不受 URL 长度限制，也不必
 // 把 Cookie/User-Agent 塞进一个可被导航、会进历史记录的 URL 里。
 //
 // 安全边界：
 //
 //   - 只监听 127.0.0.1（不监听 0.0.0.0/::），同机以外的连接进不来；
-//   - POST 必须带 X-LGOM-Client 头：Web 页面要带自定义头就得先发预检
+//   - POST 必须带 X-LetGo-Client 头：Web 页面要带自定义头就得先发预检
 //     （OPTIONS），而预检只对扩展来源放行，于是普通网页既发不出请求、也读不到响应；
 //   - 带 Origin 的请求必须是扩展来源（chrome-extension:// / moz-extension:// /
 //     extension:// / safari-web-extension://），否则 403；不带 Origin 的请求
 //     （curl、脚本）放行 —— 那些进程本来就与业务进程同权限。
-//   - 请求在业务进程里的落地路径与 lgom:// URL 完全一致（弹「新建下载任务」
+//   - 请求在业务进程里的落地路径与 letgo:// URL 完全一致（弹「新建下载任务」
 //     对话框；只有显式 --no-gui 形态直接 Add+Start）。登录自启标记不改变
 //     后续请求的交互语义。
 package handoff
@@ -49,12 +49,12 @@ import (
 	"strings"
 	"time"
 
-	"lgo_download_manager/internal/logging"
-	"lgo_download_manager/internal/version"
+	"letgo/internal/logging"
+	"letgo/internal/version"
 )
 
 // PortCandidates 是本地端口通道的候选端口。扩展侧硬编码同一份列表
-// （lgom-extension/src/lib/constants.js 的 LOCAL_PORT_CANDIDATES），
+// （letgo-extension/src/lib/constants.js 的 LOCAL_PORT_CANDIDATES），
 // 两边必须保持一致：扩展只探测这几个端口来发现业务进程。
 //
 // 从 17821 起、不落在临时端口段（Linux 默认 32768+）：监听 socket 落在
@@ -62,13 +62,13 @@ import (
 var PortCandidates = []int{17821, 17822, 17823, 17824, 17825}
 
 const (
-	// appID 是 /ping 返回的应用标识，扩展用它确认对面是 LGOM，而不是
+	// appID 是 /ping 返回的应用标识，扩展用它确认对面是 LetGo，而不是
 	// 恰好占了同一端口的别的服务。
-	appID = "lgo_download_manager"
+	appID = "letgo"
 	// apiVersion 是端口通道的协议版本，随线上格式的不兼容变更递增。
 	apiVersion = 1
 	// clientHeader 是扩展必须携带的自定义头（见包注释：逼 Web 页面预检）。
-	clientHeader = "X-LGOM-Client"
+	clientHeader = "X-LetGo-Client"
 	// maxBodyBytes 限制请求体大小；扩展发来的元数据只有几十 KB。
 	maxBodyBytes = 1 << 20
 )
@@ -83,7 +83,7 @@ var extensionOriginPrefixes = []string{
 	"safari-web-extension://",
 }
 
-// Request 是 /download 的请求体，字段与 lgom://download?… 的查询参数一一对应。
+// Request 是 /download 的请求体，字段与 letgo://download?… 的查询参数一一对应。
 type Request struct {
 	URL     string `json:"url"`
 	Name    string `json:"name,omitempty"`
@@ -193,7 +193,7 @@ func (s *Server) routes() http.Handler {
 	return mux
 }
 
-// handlePing 是通道探测：扩展用它确认「这个端口上真的是 LGOM」。
+// handlePing 是通道探测：扩展用它确认「这个端口上真的是 LetGo」。
 func (s *Server) handlePing(w http.ResponseWriter, r *http.Request) {
 	writeCORS(w, r)
 	if !originAllowed(r.Header.Get("Origin")) {

@@ -20,18 +20,18 @@ import (
 // testenv_test.go 顶部的说明）；生产代码则必须守住这条边界——它一旦被
 // 打破，UI 就重新和业务侧的具体类型耦合，分层改造等于白做。
 func TestUIDependsOnlyOnContract(t *testing.T) {
-	out, err := exec.Command("go", "list", "-deps", "lgo_download_manager/internal/ui").Output()
+	out, err := exec.Command("go", "list", "-deps", "letgo/internal/ui").Output()
 	if err != nil {
 		t.Fatalf("go list -deps 失败: %v", err)
 	}
 	deps := strings.Split(string(out), "\n")
 	forbidden := []string{
-		"lgo_download_manager/internal/store",
-		"lgo_download_manager/internal/scheduler",
-		"lgo_download_manager/internal/engine",
-		"lgo_download_manager/internal/protocol",
-		"lgo_download_manager/internal/bittorrent",
-		"lgo_download_manager/internal/appservice",
+		"letgo/internal/store",
+		"letgo/internal/scheduler",
+		"letgo/internal/engine",
+		"letgo/internal/protocol",
+		"letgo/internal/bittorrent",
+		"letgo/internal/appservice",
 	}
 	for _, d := range deps {
 		d = strings.TrimSpace(d)

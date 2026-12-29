@@ -21,8 +21,8 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/internal/settings"
+	"letgo/internal/api"
+	"letgo/internal/settings"
 )
 
 // fakeTUIHandler 模拟任务管理、设置与远程服务 RPC，供 TUI 测试驱动。
@@ -1051,26 +1051,26 @@ func TestTUICLIArgValidation(t *testing.T) {
 func TestTUIStandaloneEntryArgs(t *testing.T) {
 	var out, errOut strings.Builder
 	code := RunTUI([]string{"--help"}, strings.NewReader(""), &out, &errOut)
-	if code != 0 || !strings.Contains(out.String(), "lgdm-tui") || !strings.Contains(out.String(), "-config") {
-		t.Errorf("lgdm-tui --help 输出不对: code=%d out=%q err=%q", code, out.String(), errOut.String())
+	if code != 0 || !strings.Contains(out.String(), "letgo-tui") || !strings.Contains(out.String(), "-config") {
+		t.Errorf("letgo-tui --help 输出不对: code=%d out=%q err=%q", code, out.String(), errOut.String())
 	}
 
 	errOut.Reset()
 	code = RunTUI([]string{"tui", "extra"}, strings.NewReader(""), &out, &errOut)
 	if code != 2 || !strings.Contains(errOut.String(), "tui 不接受参数") {
-		t.Errorf("lgdm-tui tui extra 应报参数错误: code=%d err=%q", code, errOut.String())
+		t.Errorf("letgo-tui tui extra 应报参数错误: code=%d err=%q", code, errOut.String())
 	}
 
 	errOut.Reset()
 	code = RunTUI([]string{"bogus"}, strings.NewReader(""), &out, &errOut)
 	if code != 2 || !strings.Contains(errOut.String(), "未知命令") {
-		t.Errorf("lgdm-tui bogus 应报未知命令: code=%d err=%q", code, errOut.String())
+		t.Errorf("letgo-tui bogus 应报未知命令: code=%d err=%q", code, errOut.String())
 	}
 
 	errOut.Reset()
 	code = RunTUI([]string{"-config"}, strings.NewReader(""), &out, &errOut)
 	if code != 2 || !strings.Contains(errOut.String(), "需要一个目录参数") {
-		t.Errorf("lgdm-tui -config 缺值应报错: code=%d err=%q", code, errOut.String())
+		t.Errorf("letgo-tui -config 缺值应报错: code=%d err=%q", code, errOut.String())
 	}
 }
 

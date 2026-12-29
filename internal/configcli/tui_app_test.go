@@ -16,15 +16,15 @@ import (
 	"testing"
 	"time"
 
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/internal/engineinfo"
-	"lgo_download_manager/internal/rpc"
-	"lgo_download_manager/internal/rpc/httpx"
+	"letgo/internal/api"
+	"letgo/internal/engineinfo"
+	"letgo/internal/rpc"
+	"letgo/internal/rpc/httpx"
 )
 
 const (
-	tuiAppHelperEnv   = "LDM_TEST_TUI_APP_HELPER"
-	tuiAppStopFileEnv = "LDM_TEST_TUI_APP_STOP_FILE"
+	tuiAppHelperEnv   = "LETGO_TEST_TUI_APP_HELPER"
+	tuiAppStopFileEnv = "LETGO_TEST_TUI_APP_STOP_FILE"
 )
 
 func init() {
@@ -34,7 +34,7 @@ func init() {
 	}
 }
 
-// runTUIAppHelper 用测试二进制自身充当完整的 lgdm 主程序：拉起最小引擎并
+// runTUIAppHelper 用测试二进制自身充当完整的 letgo 主程序：拉起最小引擎并
 // 写入发现文件，随后常驻直到收到停止信号（停止文件）。
 func runTUIAppHelper() {
 	configDir := tuiAppHelperConfigDir(os.Args[1:])

@@ -1,0 +1,14 @@
+[Desktop Entry]
+Name=LetGo
+Name[en]=LetGo
+GenericName=Download Manager
+Comment=多协议下载管理器
+Comment[en]=Download manager with multi-protocol support
+Exec=letgo %U
+Icon=org.langbiantianya.LetGo
+Terminal=false
+Type=Application
+Categories=Network;FileTransfer;
+MimeType=x-scheme-handler/letgo;application/x-bittorrent;
+StartupWMClass=letgo
+Keywords=download;http;ftp;webdav;bt;torrent;

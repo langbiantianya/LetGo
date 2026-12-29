@@ -11,8 +11,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/internal/remoteauth"
+	"letgo/internal/api"
+	"letgo/internal/remoteauth"
 )
 
 func TestRemoteBuiltinManagement(t *testing.T) {

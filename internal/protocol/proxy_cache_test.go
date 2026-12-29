@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"lgo_download_manager/internal/protocol/sysproxy"
+	"letgo/internal/protocol/sysproxy"
 )
 
 // expireSystemProxyCache 模拟缓存到期，避免测试里真的等待。

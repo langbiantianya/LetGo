@@ -1,0 +1,279 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  LetGo — WiX 源文件,产出 MSI 安装包。
+
+  由 scripts/package.ps1 调用,一般不手工执行:
+
+      wix build installer\letgo.wxs -arch x64 -d ProductVersion=0.1.0.0 -d Arch=x64 \
+          -o dist\letgo-setup-0.1.0-x64.msi
+
+  设计要点(与 installer/installer.iss 的 EXE 安装包保持一致):
+
+    - 用户态安装(Scope="perUser"),目录 %LOCALAPPDATA%\Programs\letgo,
+      不需要管理员权限,只写 HKCU。
+    - 注册 letgo:// 协议:命令行 "<install>\letgo.exe" "%1"。浏览器把 URL 作为
+      argv[1] 交给新进程;主实例已在运行时,新进程通过命名管道把 URL 转发过去
+      再退出(见 internal/urllauncher/urllauncher_windows.go)。
+    - 注册 .torrent 文件关联(.torrent → LetGo.Torrent),命令行同样是
+      "<install>\letgo.exe" "%1";资源管理器双击种子文件或“打开方式”选择
+      letgo 时把本地路径交给新进程并转发给主实例。
+    - 同时安装 letgo.exe、同目录的 letgo-ui.exe、letgo-engine.exe 与 letgo-tui.exe；
+      托盘分别拉起独立 UI 与下载引擎子进程，用户可用 letgo tui 打开终端界面。
+    - 安装/升级/卸载前先用 taskkill 结束正在运行的 letgo、letgo-ui、letgo-engine
+      与 letgo-tui,避免 exe 被占用。
+    - ProductVersion 由 -d 传入,必须是 X.Y.Z.W 数字形式(MSI 只比较前三段)。
+
+  架构:MSI 一个包只能装一种架构,所以 -arch 与 -d Arch 必须成对出现
+    -arch x64   -d Arch=x64    → bin\letgo-x64.exe
+    -arch arm64 -d Arch=arm64  → bin\letgo-arm64.exe
+  (<Package> 的平台由 wix build -arch 决定;$(var.Arch) 只用来选待打包的
+  二进制,两者不一致会打出「架构与载荷不匹配」的包。)
+
+  源文件路径以 $(sys.SOURCEFILEDIR) 为基准,因此从任意工作目录调用
+  wix build 都能解析到仓库里的 bin/、assets/、LICENSE。
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+
+  <Package Name="LetGo"
+           Manufacturer="langbiantianya"
+           Version="$(var.ProductVersion)"
+           UpgradeCode="5424C3CD-9B6C-489E-8994-66A03DED5C17"
+           Scope="perUser"
+           Language="1033"
+           Compressed="yes">
+
+    <SummaryInformation Description="LetGo — 分片下载管理器" Manufacturer="langbiantianya" />
+
+    <!-- 同版本重装也要走升级路径(开发期反复打包时很常见)。 -->
+    <MajorUpgrade AllowSameVersionUpgrades="yes"
+                  DowngradeErrorMessage="已安装更高版本的 letgo,请先卸载。" />
+    <MediaTemplate EmbedCab="yes" />
+
+    <Icon Id="LetGoIcon" SourceFile="$(sys.SOURCEFILEDIR)\..\assets\letgo.ico" />
+    <Property Id="ARPPRODUCTICON" Value="LetGoIcon" />
+    <Property Id="ARPNOMODIFY" Value="1" />
+
+    <!-- 用户级安装目录:%LOCALAPPDATA%\Programs\letgo -->
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="ProgramsFolder" Name="Programs">
+        <Directory Id="INSTALLFOLDER" Name="letgo" />
+      </Directory>
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="AppMenuFolder" Name="letgo" />
+    </StandardDirectory>
+    <StandardDirectory Id="DesktopFolder" />
+
+    <Feature Id="Main" Title="LetGo" Level="1">
+      <ComponentGroupRef Id="AppFiles" />
+      <ComponentRef Id="UrlScheme" />
+      <ComponentRef Id="TorrentFileAssociation" />
+    </Feature>
+
+    <!--
+      安装前结束正在运行的实例。
+
+      必须是 immediate 动作:延迟(deferred/in-script)动作只能排在
+      InstallInitialize 与 InstallFinalize 之间,排在 InstallValidate 之前
+      会以 2762 直接失败 —— 而它恰恰要在 InstallValidate 的「文件被占用」
+      检查之前生效。taskkill 找不到进程时返回非零,所以 Return="ignore"。
+
+      动作与它的调度都必须挂在 <Package> 下 —— WiX v4 起
+      InstallExecuteSequence 不是顶层元素,放在 <Fragment> 里会被静默忽略
+      (表里没有行,动作永远不会执行)。
+
+      工作目录必须是已经存在的目录:System32。指向 INSTALLFOLDER 的话,
+      首次安装时它还不存在,CreateProcess 直接以 1721 失败。
+    -->
+    <CustomAction Id="StopRunningLetGo"
+                  Directory="System64Folder"
+                  ExeCommand="taskkill.exe /IM letgo.exe /F"
+                  Execute="immediate"
+                  Return="ignore" />
+    <CustomAction Id="StopRunningLetGoUI"
+                  Directory="System64Folder"
+                  ExeCommand="taskkill.exe /IM letgo-ui.exe /F"
+                  Execute="immediate"
+                  Return="ignore" />
+    <CustomAction Id="StopRunningLetGoEngine"
+                  Directory="System64Folder"
+                  ExeCommand="taskkill.exe /IM letgo-engine.exe /F"
+                  Execute="immediate"
+                  Return="ignore" />
+    <CustomAction Id="StopRunningLetGoTUI"
+                  Directory="System64Folder"
+                  ExeCommand="taskkill.exe /IM letgo-tui.exe /F"
+                  Execute="immediate"
+                  Return="ignore" />
+
+    <!--
+      卸载时删掉用户数据目录 %LOCALAPPDATA%\letgo
+      (letgo.sqlite 任务库 + wal/shm + UI/引擎 IPC 的 ui-*.sock、engine-*.sock)。这个目录
+      不是安装包创建的,而是程序首次运行时建的,所以只能用自定义动作删。
+
+      条件里的 UPGRADINGPRODUCTCODE 是关键:大版本升级时,旧产品的卸载
+      序列会完整跑一遍(REMOVE=ALL),不加这个条件就会在升级时把用户的
+      任务列表删掉。运行时走 System32 下的 cmd(工作目录见上一条注释),
+      Return="ignore" 让目录本来就不存在时不影响卸载结果。
+
+      排在 InstallFinalize 之后:删除用户数据的动作不应该落在 MSI 事务里,
+      回滚时也不该把已经删掉的文件"恢复"成半截状态。
+    -->
+    <CustomAction Id="RemoveUserData"
+                  Directory="System64Folder"
+                  ExeCommand="cmd.exe /C rmdir /S /Q &quot;[LocalAppDataFolder]letgo&quot;"
+                  Execute="immediate"
+                  Return="ignore" />
+
+    <InstallExecuteSequence>
+      <Custom Action="StopRunningLetGoTUI" Before="StopRunningLetGoEngine" />
+      <Custom Action="StopRunningLetGoEngine" Before="StopRunningLetGoUI" />
+      <Custom Action="StopRunningLetGoUI" Before="StopRunningLetGo" />
+      <Custom Action="StopRunningLetGo" Before="InstallValidate" />
+      <Custom Action="RemoveUserData" After="InstallFinalize"
+              Condition="REMOVE=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
+    </InstallExecuteSequence>
+  </Package>
+
+  <Fragment>
+    <ComponentGroup Id="AppFiles" Directory="INSTALLFOLDER">
+      <Component Id="MainExecutable" Guid="61E3E212-05B7-4BE4-A37C-5508FF676C85">
+        <!-- Name 覆盖 File 表里的文件名:Source 是 bin\letgo-<架构>.exe,装到
+             目标机器上统一叫 letgo.exe —— 协议注册表命令行、快捷方式、
+             taskkill 自定义动作都按这个名字找。 -->
+        <File Id="LetGoExe" Source="$(sys.SOURCEFILEDIR)\..\bin\letgo-$(var.Arch).exe" Name="letgo.exe" KeyPath="yes">
+          <Shortcut Id="StartMenuShortcut"
+                    Directory="AppMenuFolder"
+                    Name="LetGo"
+                    Description="LetGo download manager"
+                    WorkingDirectory="INSTALLFOLDER"
+                    Icon="LetGoIcon"
+                    Advertise="no" />
+          <Shortcut Id="DesktopShortcut"
+                    Directory="DesktopFolder"
+                    Name="LetGo"
+                    Description="LetGo download manager"
+                    WorkingDirectory="INSTALLFOLDER"
+                    Icon="LetGoIcon"
+                    Advertise="no" />
+        </File>
+        <RemoveFolder Id="RemoveAppMenuFolder" Directory="AppMenuFolder" On="uninstall" />
+      </Component>
+
+      <Component Id="IconFile" Guid="5D3181F2-D16C-4805-B070-EA625A198155">
+        <File Id="LetGoIco" Source="$(sys.SOURCEFILEDIR)\..\assets\letgo.ico" KeyPath="yes" />
+      </Component>
+
+      <Component Id="UIExecutable" Guid="C8A1E4F0-2D6B-4D58-9E3A-7F1B2C3D4E5F">
+        <File Id="LetGoUIExe"
+              Source="$(sys.SOURCEFILEDIR)\..\bin\letgo-ui-$(var.Arch).exe"
+              Name="letgo-ui.exe"
+              KeyPath="yes" />
+      </Component>
+
+      <Component Id="EngineExecutable" Guid="D4F2B6A9-7C1E-4D3B-9F6A-1B8C2D3E4F5A">
+        <File Id="LetGoEngineExe"
+              Source="$(sys.SOURCEFILEDIR)\..\bin\letgo-engine-$(var.Arch).exe"
+              Name="letgo-engine.exe"
+              KeyPath="yes" />
+      </Component>
+
+      <Component Id="TUIExecutable" Guid="E5A3C7B1-8D2F-4E6A-9B4C-2D7E9F1A3B6C">
+        <File Id="LetGoTUIExe"
+              Source="$(sys.SOURCEFILEDIR)\..\bin\letgo-tui-$(var.Arch).exe"
+              Name="letgo-tui.exe"
+              KeyPath="yes" />
+      </Component>
+
+      <Component Id="LicenseFile" Guid="2E2EBBAF-FB75-4694-B1FF-95A2123C24C4">
+        <File Id="LicenseTxt" Source="$(sys.SOURCEFILEDIR)\..\LICENSE" KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+
+    <!--
+      letgo:// 协议注册。组件放在 INSTALLFOLDER(用户目录)下,配 HKCU
+      注册表项,满足 ICE 对「组件不得混用 per-user / per-machine 数据」
+      的要求;第一个 RegistryValue 兼作 KeyPath。
+    -->
+    <Component Id="UrlScheme" Directory="INSTALLFOLDER" Guid="03D3D5C1-646E-48EC-90F7-84CDAE425143">
+      <RegistryValue Id="LetGoDefault"
+                     Root="HKCU"
+                     Key="Software\Classes\letgo"
+                     Value="URL:letgo Protocol"
+                     Type="string"
+                     KeyPath="yes" />
+      <RegistryValue Id="LetGoUrlProtocol"
+                     Root="HKCU"
+                     Key="Software\Classes\letgo"
+                     Name="URL Protocol"
+                     Value=""
+                     Type="string" />
+      <RegistryValue Id="LetGoFriendlyName"
+                     Root="HKCU"
+                     Key="Software\Classes\letgo"
+                     Name="FriendlyTypeName"
+                     Value="letgo Download Protocol"
+                     Type="string" />
+      <!-- 现代浏览器(Edge/Chrome)读这个提示位,粘贴 letgo:// URL 时建议处理程序。 -->
+      <RegistryValue Id="LetGoEditFlags"
+                     Root="HKCU"
+                     Key="Software\Classes\letgo"
+                     Name="EditFlags"
+                     Value="2"
+                     Type="integer" />
+      <RegistryValue Id="LetGoDefaultIcon"
+                     Root="HKCU"
+                     Key="Software\Classes\letgo\DefaultIcon"
+                     Value="&quot;[INSTALLFOLDER]letgo.ico&quot;,0"
+                     Type="string" />
+      <RegistryValue Id="LetGoOpenCommand"
+                     Root="HKCU"
+                     Key="Software\Classes\letgo\shell\open\command"
+                     Value="&quot;[INSTALLFOLDER]letgo.exe&quot; &quot;%1&quot;"
+                     Type="string" />
+    </Component>
+
+    <!--
+      .torrent 文件关联:.torrent 默认值指向 LetGo.Torrent,卸载时由 MSI
+      清理自身写入的键;OpenWithProgids 让“打开方式”也能选中 letgo。
+      与 UrlScheme 同理放在 INSTALLFOLDER 下并用 HKCU 注册表作为 KeyPath。
+    -->
+    <Component Id="TorrentFileAssociation" Directory="INSTALLFOLDER" Guid="7F3B1C84-2A6D-4E19-B5A0-9C8D4E6F1A23">
+      <RegistryValue Id="TorrentExt"
+                     Root="HKCU"
+                     Key="Software\Classes\.torrent"
+                     Value="LetGo.Torrent"
+                     Type="string"
+                     KeyPath="yes" />
+      <RegistryValue Id="TorrentOpenWithProgId"
+                     Root="HKCU"
+                     Key="Software\Classes\.torrent\OpenWithProgids"
+                     Name="LetGo.Torrent"
+                     Value=""
+                     Type="string" />
+      <RegistryValue Id="TorrentProgId"
+                     Root="HKCU"
+                     Key="Software\Classes\LetGo.Torrent"
+                     Value="BitTorrent 种子文件"
+                     Type="string" />
+      <RegistryValue Id="TorrentFriendlyName"
+                     Root="HKCU"
+                     Key="Software\Classes\LetGo.Torrent"
+                     Name="FriendlyTypeName"
+                     Value="BitTorrent 种子文件"
+                     Type="string" />
+      <RegistryValue Id="TorrentDefaultIcon"
+                     Root="HKCU"
+                     Key="Software\Classes\LetGo.Torrent\DefaultIcon"
+                     Value="&quot;[INSTALLFOLDER]letgo.ico&quot;,0"
+                     Type="string" />
+      <RegistryValue Id="TorrentOpenCommand"
+                     Root="HKCU"
+                     Key="Software\Classes\LetGo.Torrent\shell\open\command"
+                     Value="&quot;[INSTALLFOLDER]letgo.exe&quot; &quot;%1&quot;"
+                     Type="string" />
+    </Component>
+  </Fragment>
+
+</Wix>

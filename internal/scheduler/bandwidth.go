@@ -27,11 +27,11 @@ import (
 
 	"golang.org/x/time/rate"
 
-	"lgo_download_manager/internal/adaptive"
-	"lgo_download_manager/internal/bittorrent"
-	"lgo_download_manager/internal/engine"
-	"lgo_download_manager/internal/logging"
-	"lgo_download_manager/internal/store"
+	"letgo/internal/adaptive"
+	"letgo/internal/bittorrent"
+	"letgo/internal/engine"
+	"letgo/internal/logging"
+	"letgo/internal/store"
 )
 
 // EffectiveGlobalDownloadLimitKiB 返回当前生效的全局下行限速（KiB/s，

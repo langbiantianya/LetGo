@@ -52,9 +52,9 @@ func TestDebugModeWritesToStderr(t *testing.T) {
 	}
 }
 
-// TestFileModeCreatesLgdmLog 验证非 debug 模式会在 dir/lgdm.log
+// TestFileModeCreatesLetGoLog 验证非 debug 模式会在 dir/letgo.log
 // 写入第一条日志。
-func TestFileModeCreatesLgdmLog(t *testing.T) {
+func TestFileModeCreatesLetGoLog(t *testing.T) {
 	dir := t.TempDir()
 	if err := Init(false, dir); err != nil {
 		t.Fatalf("Init(file): %v", err)
@@ -110,7 +110,7 @@ func TestPruneRemovesOldFiles(t *testing.T) {
 
 // TestRotateRenamesCurrentAndOpensNew 模拟跨日:Init 打开 sink
 // 后,把它的 currentDay 倒回到昨天,然后写一行日志,应触发
-// rotate:旧文件改名为 lgdm.log.<昨天>,新 lgdm.log 接收新行。
+// rotate:旧文件改名为 letgo.log.<昨天>,新 letgo.log 接收新行。
 func TestRotateRenamesCurrentAndOpensNew(t *testing.T) {
 	dir := t.TempDir()
 	if err := Init(false, dir); err != nil {
@@ -184,7 +184,7 @@ func TestInitLevelStderrForcesDebug(t *testing.T) {
 }
 
 // TestInitLevelDirWritesToFile 验证 InitLevel(level, dir) 落到
-// lgdm.log,即便 level 显式是 Debug,日志也走文件。
+// letgo.log,即便 level 显式是 Debug,日志也走文件。
 func TestInitLevelDirWritesToFile(t *testing.T) {
 	dir := t.TempDir()
 	if err := InitLevel(0, dir); err != nil {

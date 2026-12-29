@@ -184,7 +184,7 @@ test.before(async () => {
   // 重新拿端口以拿到真实监听地址（startStaticServer 返回的对象里已含 server）。
   const httpPort = server.address().port;
   const cdpPort = await freePort();
-  profileDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lgdm-picker-test-'));
+  profileDir = fs.mkdtempSync(path.join(os.tmpdir(), 'letgo-picker-test-'));
   chrome = await launchChrome(cdpPort, profileDir);
   cdp = await CDP.connect(chrome.wsUrl);
   await cdp.send('Page.enable');

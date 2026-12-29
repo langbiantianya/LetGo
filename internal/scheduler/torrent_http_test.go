@@ -17,9 +17,9 @@ import (
 	"testing"
 	"time"
 
-	"lgo_download_manager/internal/bittorrent"
-	"lgo_download_manager/internal/protocol"
-	"lgo_download_manager/internal/store"
+	"letgo/internal/bittorrent"
+	"letgo/internal/protocol"
+	"letgo/internal/store"
 )
 
 // blockBTForTest 占用唯一的 BT 并发名额，使转换后的 Pending BT 任务不会

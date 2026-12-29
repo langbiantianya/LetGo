@@ -12,9 +12,9 @@ import (
 	"path/filepath"
 	"strings"
 
-	"lgo_download_manager/internal/logging"
-	"lgo_download_manager/internal/secretbox"
-	"lgo_download_manager/internal/store"
+	"letgo/internal/logging"
+	"letgo/internal/secretbox"
+	"letgo/internal/store"
 )
 
 // OAuth client_secret 的静态加密：
@@ -22,7 +22,7 @@ import (
 //   - 读取时透明解密回内存快照，UI/服务层无需感知密文；
 //   - 旧库里已有的明文原样读入，下一次保存自动转为密文。
 //
-// 主密钥文件与 lgdm.sqlite 同目录（remote-secret.key，0600），因此备份/
+// 主密钥文件与 letgo.sqlite 同目录（remote-secret.key，0600），因此备份/
 // 迁移配置目录时必须连同该文件一起带走，否则已加密的 secret 无法解密。
 
 // oauthConfigMap 把远程 OAuth 配置解析成可改写字段的 map。

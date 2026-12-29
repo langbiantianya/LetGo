@@ -9,7 +9,7 @@ package ui
 import (
 	"testing"
 
-	"lgo_download_manager/locales"
+	"letgo/locales"
 )
 
 func TestBTOptionsLabelMapping(t *testing.T) {

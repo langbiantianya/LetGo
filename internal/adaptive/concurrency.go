@@ -17,7 +17,7 @@
 package adaptive
 
 import (
-	"lgo_download_manager/internal/engine"
+	"letgo/internal/engine"
 )
 
 // AIMDConfig 是并发策略的参数。

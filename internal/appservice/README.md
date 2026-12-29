@@ -12,7 +12,7 @@
 | 方向 | 说明 |
 | --- | --- |
 | 依赖 | `internal/api`、`internal/store`、`internal/scheduler`、`internal/protocol`、`internal/settings`、`internal/remoteauth`、`internal/logging` |
-| 被依赖 | `internal/rpc/httpx`（`NewInProcessHandler`）、`cmd/lgdm-engine` |
+| 被依赖 | `internal/rpc/httpx`（`NewInProcessHandler`）、`cmd/letgo-engine` |
 
 `internal/ui` **不**依赖本包——UI 只依赖契约层与接口层，不认识业务侧的具体类型。
 

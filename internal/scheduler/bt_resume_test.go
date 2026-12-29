@@ -20,8 +20,8 @@ import (
 	"github.com/anacrolix/torrent/bencode"
 	"github.com/anacrolix/torrent/metainfo"
 
-	"lgo_download_manager/internal/protocol"
-	"lgo_download_manager/internal/store"
+	"letgo/internal/protocol"
+	"letgo/internal/store"
 )
 
 func makeTestTorrentFile(t *testing.T, name string, content []byte, pieceLen int64, webseeds []string) string {
@@ -78,7 +78,7 @@ func newBTRestoreFixture(t *testing.T, size int, pieceLen int64, limitKiB int) (
 	torrentPath = makeTestTorrentFile(t, "resume.bin", payload, pieceLen, []string{srv.URL + "/resume.bin"})
 
 	dir = t.TempDir()
-	st, err := store.Open(filepath.Join(dir, "lgdm.db"))
+	st, err := store.Open(filepath.Join(dir, "letgo.db"))
 	if err != nil {
 		srv.Close()
 		t.Fatal(err)

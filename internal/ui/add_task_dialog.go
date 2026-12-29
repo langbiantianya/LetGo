@@ -23,10 +23,10 @@ import (
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/internal/rpc"
-	"lgo_download_manager/internal/urlkind"
-	"lgo_download_manager/locales"
+	"letgo/internal/api"
+	"letgo/internal/rpc"
+	"letgo/internal/urlkind"
+	"letgo/locales"
 )
 
 // archiveCompressionExts 列出常见的归档/压缩单段扩展名。任何"<x>.<archive>"
@@ -124,7 +124,7 @@ func showAddTaskDialog(parent *mygo.Window, svc rpc.Client) {
 // addTaskPreset 描述对话框打开时的可选预填值。所有字段都可选——空值
 // 表示「保持默认/GlobalSettings」。用于:
 //
-//   - lgom:// URL 转发:从业务进程收到的 ShowAddTaskParams 转过来;
+//   - letgo:// URL 转发:从业务进程收到的 ShowAddTaskParams 转过来;
 //   - 未来:拖拽、剪贴板粘贴等本地快捷入口。
 //
 // UA / Cookies / Headers 非空时优先预填到表单对应输入框（可被用户编辑）；
@@ -287,7 +287,7 @@ func newAddTaskForm(parent *mygo.Window, svc rpc.Client, preset addTaskPreset) *
 			defaultName = name
 		}
 	}
-	// preset.Name 覆盖 URL 末端推导出的文件名(lgom:// 的 &name= 参数
+	// preset.Name 覆盖 URL 末端推导出的文件名(letgo:// 的 &name= 参数
 	// 比路径末尾更具体,例如镜像源常通过它指定真实文件名)。
 	if name := urlkind.SanitizeFilename(preset.Name); name != "" {
 		defaultName = name

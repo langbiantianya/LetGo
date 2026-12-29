@@ -1,9 +1,9 @@
 # UI 进程
 
 `internal/ui` 使用 [mygo](https://github.com/egoist/mygo) 原生 UI 框架实现主窗口、
-任务列表、设置、任务详情和新建任务对话框。正式安装包通过 `cmd/lgdm-ui` 构建独立的
-`lgdm-ui` 进程，经 [RPC](../rpc/README.md) 连到托盘主进程，再由托盘转发到下载引擎
-子进程。它不链接 store、scheduler、协议或 BitTorrent；托盘找不到同目录的 `lgdm-ui`
+任务列表、设置、任务详情和新建任务对话框。正式安装包通过 `cmd/letgo-ui` 构建独立的
+`letgo-ui` 进程，经 [RPC](../rpc/README.md) 连到托盘主进程，再由托盘转发到下载引擎
+子进程。它不链接 store、scheduler、协议或 BitTorrent；托盘找不到同目录的 `letgo-ui`
 时会明确报错（没有自我复刻回退）。UI 是纯 Go 代码，整个项目 `CGO_ENABLED=0` 可构建。
 
 ## 新建与编辑任务

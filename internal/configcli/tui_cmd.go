@@ -15,25 +15,25 @@ import (
 	"runtime"
 	"time"
 
-	"lgo_download_manager/internal/logging"
+	"letgo/internal/logging"
 )
 
 const tuiUsageText = `用法:
-  lgdm-tui [选项]
-  lgdm-tui tui [选项]
+  letgo-tui [选项]
+  letgo-tui tui [选项]
 
 选项:
-  -config DIR        运行时目录（默认与 lgdm 一致）
+  -config DIR        运行时目录（默认与 letgo 一致）
   --show-secrets     初始显示敏感字段明文（如 remote_oauth_config 的 client_secret）
   -h, --help         显示帮助
 
 说明:
-  lgdm tui 是 lgdm-tui 的转发入口，两者行为一致。引擎运行时通过发现文件 +
-  本地 RPC 实时管理任务与设置；引擎未启动时会拉起同目录完整 lgdm 主程序，
+  letgo tui 是 letgo-tui 的转发入口，两者行为一致。引擎运行时通过发现文件 +
+  本地 RPC 实时管理任务与设置；引擎未启动时会拉起同目录完整 letgo 主程序，
   退出 TUI 后主程序与引擎继续运行；启动失败时仅设置可离线写入 SQLite。
 `
 
-// MainTUI 是独立 lgdm-tui 可执行文件的入口，返回进程退出码。
+// MainTUI 是独立 letgo-tui 可执行文件的入口，返回进程退出码。
 func MainTUI(args []string) int {
 	logging.AttachParentConsole()
 	return RunTUI(args, os.Stdin, os.Stdout, os.Stderr)
@@ -91,7 +91,7 @@ const (
 // resolveTUIAppExecutable 可在测试中替换为测试二进制自身。
 var resolveTUIAppExecutable = resolveSiblingTUIApp
 
-// startFullApp 拉起同目录完整 lgdm 主程序并等待其引擎发现文件就绪。
+// startFullApp 拉起同目录完整 letgo 主程序并等待其引擎发现文件就绪。
 // 主程序以独立会话运行，退出 TUI 后仍继续监督下载引擎与后台服务；
 // 已有主实例时由 --ensure-engine 请求其按需启动引擎。
 func (e *env) startFullApp() error {
@@ -157,7 +157,7 @@ func resolveSiblingTUIApp() (string, error) {
 }
 
 func resolveTUIAppExecutableIn(dir string) (string, error) {
-	name := "lgdm"
+	name := "letgo"
 	if runtime.GOOS == "windows" {
 		name += ".exe"
 	}

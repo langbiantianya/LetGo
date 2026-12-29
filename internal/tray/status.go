@@ -15,8 +15,8 @@ import (
 	"strconv"
 	"sync"
 
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/locales"
+	"letgo/internal/api"
+	"letgo/locales"
 )
 
 // Status 是托盘工具提示与图标需要展示的任务摘要。

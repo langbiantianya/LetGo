@@ -15,7 +15,7 @@ import (
 	"github.com/anacrolix/torrent/bencode"
 	"github.com/anacrolix/torrent/metainfo"
 
-	"lgo_download_manager/internal/bittorrent"
+	"letgo/internal/bittorrent"
 )
 
 // makeMultiFileTorrent 构造一个多文件种子的 .torrent 文件,返回路径。

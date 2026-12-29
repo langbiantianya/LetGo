@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"lgo_download_manager/internal/api"
+	"letgo/internal/api"
 )
 
 // fakeTransport 是用于测试共享客户端行为的假传输。
@@ -125,7 +125,7 @@ func TestClientLateShowAddTaskReplay(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// 回调还没注册时到达的请求不能丢——业务进程的 lgom:// 转发可能
+	// 回调还没注册时到达的请求不能丢——业务进程的 letgo:// 转发可能
 	// 在 UI 子进程还在启动时就发过来了。
 	tr.events <- api.Message{
 		Kind:        api.MessageKindShowAddTask,
@@ -322,7 +322,7 @@ func TestClientUnsubscribeThenBroadcast(t *testing.T) {
 //
 // 旧实现（internal/ui 的 ipcClient）用容量 1 的队列 + 覆盖策略，
 // 任务 4 的共享客户端改成了「只收第一条、后来的丢弃」——语义反了：
-// 冷启动时业务侧连发两条 lgom:// 转发，用户最后点的那个反而被丢掉。
+// 冷启动时业务侧连发两条 letgo:// 转发，用户最后点的那个反而被丢掉。
 // 这里把覆盖策略钉死，同时保证补发仍然只有一条。
 func TestClientLateShowAddTaskKeepsLatest(t *testing.T) {
 	tr := &fakeTransport{events: make(chan api.Message, 4)}

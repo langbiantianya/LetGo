@@ -17,8 +17,8 @@ import (
 	"runtime"
 	"strings"
 
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/internal/urlkind"
+	"letgo/internal/api"
+	"letgo/internal/urlkind"
 )
 
 // Config 是完成后动作配置。
@@ -157,10 +157,10 @@ func scriptCommand(script string, args []string) (string, []string) {
 func taskEnv(tg target) []string {
 	env := append([]string(nil), os.Environ()...)
 	env = append(env,
-		"LGDM_TASK_PATH="+tg.file,
-		"LGDM_TASK_DIR="+tg.dir,
-		"LGDM_TASK_NAME="+tg.name,
-		"LGDM_TASK_URL="+tg.url,
+		"LETGO_TASK_PATH="+tg.file,
+		"LETGO_TASK_DIR="+tg.dir,
+		"LETGO_TASK_NAME="+tg.name,
+		"LETGO_TASK_URL="+tg.url,
 	)
 	return env
 }

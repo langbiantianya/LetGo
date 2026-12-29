@@ -11,7 +11,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"lgo_download_manager/internal/protocol"
+	"letgo/internal/protocol"
 )
 
 // contiguousPrefix 返回当前分片计划中从字节 0 开始连续已写入的前缀长度。

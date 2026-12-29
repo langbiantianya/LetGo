@@ -18,8 +18,8 @@ import (
 	"strings"
 	"time"
 
-	"lgo_download_manager/internal/webassets"
-	"lgo_download_manager/locales"
+	"letgo/internal/webassets"
+	"letgo/locales"
 )
 
 // sensitiveStaticRoots 是禁止作为静态资源根目录的系统目录（含其子目录）。

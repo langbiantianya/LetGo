@@ -4,9 +4,9 @@
 //
 // Copyright (c) 2026 langbiantianya
 
-// Package enginemgr 管理独立下载引擎子进程（lgdm-engine）的生命周期与连接。
+// Package enginemgr 管理独立下载引擎子进程（letgo-engine）的生命周期与连接。
 //
-// 托盘主进程持有本管理器：它负责按需拉起同目录的 lgdm-engine、用
+// 托盘主进程持有本管理器：它负责按需拉起同目录的 letgo-engine、用
 // internal/rpc 的客户端契约连上引擎、转发 UI 的调用与事件流，并在没有
 // UI 会话且没有活动任务（Pending/Downloading/Seeding）时释放引擎进程。
 //
@@ -31,11 +31,11 @@ import (
 	"sync/atomic"
 	"time"
 
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/internal/engineinfo"
-	"lgo_download_manager/internal/logging"
-	"lgo_download_manager/internal/rpc"
-	addrpkg "lgo_download_manager/internal/rpc/addr"
+	"letgo/internal/api"
+	"letgo/internal/engineinfo"
+	"letgo/internal/logging"
+	"letgo/internal/rpc"
+	addrpkg "letgo/internal/rpc/addr"
 )
 
 const (
@@ -68,7 +68,7 @@ type Config struct {
 	// RemoteTrustProxy 对应 --remote-trust-proxy：仅在可信反代之后开启，
 	// 让远程服务采信 X-Forwarded-For/Proto（客户端 IP 与回调协议）。
 	RemoteTrustProxy bool
-	// Executable 可覆盖同目录 lgdm-engine 的默认查找；主要供测试使用。
+	// Executable 可覆盖同目录 letgo-engine 的默认查找；主要供测试使用。
 	Executable string
 	// Transport 可覆盖托盘与引擎之间的传输协议；缺省 http（JSON 契约
 	// 能完整携带 Settings.RpcTransport）。
@@ -860,7 +860,7 @@ func (m *Manager) startLocked(ctx context.Context) error {
 	m.session = s
 	m.mu.Unlock()
 
-	// 写通道发现文件，供 `lgdm config` 连接运行中的引擎实时读写设置。
+	// 写通道发现文件，供 `letgo config` 连接运行中的引擎实时读写设置。
 	// 必须在启动 exit 监视线程之前写：若引擎此刻已退出，随后启动的
 	// handleExit → finish 会立即按 token 把它删掉，不会留下过期文件。
 	if m.configDir != "" {
@@ -971,7 +971,7 @@ func (m *Manager) updateSettings(s api.Settings) {
 }
 
 // ResolveExecutable 返回与托盘程序同目录的独立引擎可执行文件路径。
-// 导出给 `lgdm config` 子命令转交配置 CLI 使用。
+// 导出给 `letgo config` 子命令转交配置 CLI 使用。
 func ResolveExecutable() (string, error) {
 	return resolveEngineExecutable()
 }
@@ -985,9 +985,9 @@ func resolveEngineExecutable() (string, error) {
 	return resolveEngineExecutableIn(filepath.Dir(self))
 }
 
-// resolveEngineExecutableIn 在 dir 里找 lgdm-engine。拆出目录参数供测试使用。
+// resolveEngineExecutableIn 在 dir 里找 letgo-engine。拆出目录参数供测试使用。
 func resolveEngineExecutableIn(dir string) (string, error) {
-	name := "lgdm-engine"
+	name := "letgo-engine"
 	if runtime.GOOS == "windows" {
 		name += ".exe"
 	}
@@ -1008,7 +1008,7 @@ func resolveEngineAddr() (string, error) {
 	if err != nil || dir == "" {
 		dir = os.TempDir()
 	}
-	sub := filepath.Join(dir, "lgo_download_manager")
+	sub := filepath.Join(dir, "letgo")
 	if err := os.MkdirAll(sub, 0o700); err != nil {
 		return "", fmt.Errorf("enginemgr: mkdir %s: %w", sub, err)
 	}

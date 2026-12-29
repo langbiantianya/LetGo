@@ -12,9 +12,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	"lgo_download_manager/internal/bittorrent"
-	"lgo_download_manager/internal/protocol"
-	"lgo_download_manager/internal/store"
+	"letgo/internal/bittorrent"
+	"letgo/internal/protocol"
+	"letgo/internal/store"
 )
 
 func TestCheckAvailableDiskSpace(t *testing.T) {

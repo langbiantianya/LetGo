@@ -12,9 +12,9 @@ import (
 	"testing"
 	"time"
 
-	"lgo_download_manager/internal/bittorrent"
-	"lgo_download_manager/internal/engine"
-	"lgo_download_manager/internal/store"
+	"letgo/internal/bittorrent"
+	"letgo/internal/engine"
+	"letgo/internal/store"
 )
 
 // TestTotalDownloadBPSSumsRunningJobs 验证全局下载速度是各运行任务最近

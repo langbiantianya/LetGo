@@ -13,7 +13,7 @@
 // 序列化形态（JSON / protobuf）由各传输实现自行决定。
 package api
 
-import "lgo_download_manager/internal/urlkind"
+import "letgo/internal/urlkind"
 
 // ProtocolKind 是任务所属的传输协议。类型别名让 api 与 internal/protocol
 // 共用同一个类型，跨层转换时不需要任何映射。
@@ -124,7 +124,7 @@ const (
 	DefaultRemotePort = 18710
 	// RemoteTrustProxyEnv 由托盘在拉起 UI 子进程时注入，供设置页显示
 	// 「反代信任已启用」只读状态。真正开关仍是引擎 CLI -remote-trust-proxy。
-	RemoteTrustProxyEnv = "LDM_REMOTE_TRUST_PROXY"
+	RemoteTrustProxyEnv = "LETGO_REMOTE_TRUST_PROXY"
 )
 
 // AllRemoteModes 列出所有可选的远程服务模式，供 UI 渲染与归一校验共用。

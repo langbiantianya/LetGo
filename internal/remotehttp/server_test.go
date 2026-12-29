@@ -17,8 +17,8 @@ import (
 	"testing"
 	"time"
 
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/internal/remoteauth"
+	"letgo/internal/api"
+	"letgo/internal/remoteauth"
 )
 
 // fakeService 是进程内 appservice 的桩（实现 httpx.Handler）。它记录收到的
@@ -394,7 +394,7 @@ func TestStaticModeServesEmbeddedAssets(t *testing.T) {
 	req := httptest.NewRequest(http.MethodGet, "/", nil)
 	rec := httptest.NewRecorder()
 	s.routes().ServeHTTP(rec, req)
-	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "LGDM Remote") {
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "LetGo") {
 		t.Fatalf("内嵌首页 = %d %q", rec.Code, rec.Body.String())
 	}
 }
@@ -456,7 +456,7 @@ func TestStaticModeRejectsSensitiveDir(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer db.Close()
-	for _, dir := range []string{"/etc", "/etc/lgdm", "/", "/proc"} {
+	for _, dir := range []string{"/etc", "/etc/letgo", "/", "/proc"} {
 		if _, err := NewServer(Config{
 			Host: "127.0.0.1", Port: 18080, Mode: ModeAPIStatic, StaticDir: dir,
 			AuthDB: db, LocalHandler: &fakeService{},

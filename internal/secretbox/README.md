@@ -23,7 +23,7 @@ enc:v1:<base64(nonce || ciphertext+tag)>
   回退读取已有密钥，不会生成出第二把不同的密钥；
 - 读取时若发现权限过宽会主动收紧到 0600。
 
-密文用 AAD 绑定到本用途（`lgo_download_manager/remote_oauth_client_secret/v1`），
+密文用 AAD 绑定到本用途（`letgo/remote_oauth_client_secret/v1`），
 避免同一主密钥加密的其他字段被替换进来。
 
 ## 接口

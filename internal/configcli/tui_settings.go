@@ -20,8 +20,8 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
 
-	"lgo_download_manager/internal/settings"
-	"lgo_download_manager/locales"
+	"letgo/internal/settings"
+	"letgo/locales"
 )
 
 const tuiAllCategory = "全部"

@@ -12,7 +12,7 @@ package rpc
 import (
 	"context"
 
-	"lgo_download_manager/internal/api"
+	"letgo/internal/api"
 )
 
 // Transport 是协议实现需要满足的最小能力面。新增一种协议只需实现这三个

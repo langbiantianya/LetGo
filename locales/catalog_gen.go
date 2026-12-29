@@ -4103,13 +4103,13 @@ func (msgs Messages) SettingsLabelPostDownloadScript() string {
 	return Catalog.Format(msgs.locale, "settingsLabelPostDownloadScript", nil)
 }
 
-// SettingsPostDownloadScriptPlaceholder says "脚本路径（接收文件/目录/名称/URL 参数与 LGDM_TASK_* 环境变量）"
+// SettingsPostDownloadScriptPlaceholder says "脚本路径（接收文件/目录/名称/URL 参数与 LETGO_TASK_* 环境变量）"
 // in the language the app shows.
 func SettingsPostDownloadScriptPlaceholder() string {
 	return In(i18n.Locale()).SettingsPostDownloadScriptPlaceholder()
 }
 
-// SettingsPostDownloadScriptPlaceholder says "脚本路径（接收文件/目录/名称/URL 参数与 LGDM_TASK_* 环境变量）"
+// SettingsPostDownloadScriptPlaceholder says "脚本路径（接收文件/目录/名称/URL 参数与 LETGO_TASK_* 环境变量）"
 // in the language of msgs.
 func (msgs Messages) SettingsPostDownloadScriptPlaceholder() string {
 	return Catalog.Format(msgs.locale, "settingsPostDownloadScriptPlaceholder", nil)
@@ -4791,11 +4791,11 @@ func (msgs Messages) SettingsHandoffStale(port string) string {
 	return Catalog.Format(msgs.locale, "settingsHandoffStale", map[string]any{"port": port})
 }
 
-// SettingsHandoffHint says "扩展优先通过本地端口投递下载任务，未运行时回退到 lgom:// …"
+// SettingsHandoffHint says "扩展优先通过本地端口投递下载任务，未运行时回退到 letgo:// …"
 // in the language the app shows.
 func SettingsHandoffHint() string { return In(i18n.Locale()).SettingsHandoffHint() }
 
-// SettingsHandoffHint says "扩展优先通过本地端口投递下载任务，未运行时回退到 lgom:// …"
+// SettingsHandoffHint says "扩展优先通过本地端口投递下载任务，未运行时回退到 letgo:// …"
 // in the language of msgs.
 func (msgs Messages) SettingsHandoffHint() string {
 	return Catalog.Format(msgs.locale, "settingsHandoffHint", nil)

@@ -25,7 +25,7 @@ import (
 	"time"
 
 	"go.yaml.in/yaml/v3"
-	"lgo_download_manager/internal/api"
+	"letgo/internal/api"
 )
 
 // dtoSchemas 列出「在规范里有 schema 的 DTO」与 schema 名的对应关系。

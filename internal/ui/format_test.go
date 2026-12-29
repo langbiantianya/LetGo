@@ -10,8 +10,8 @@ import (
 	"net"
 	"testing"
 
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/locales"
+	"letgo/internal/api"
+	"letgo/locales"
 )
 
 // TestFormatBytes 锁定字节格式化的输出。

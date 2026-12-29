@@ -18,7 +18,7 @@ import (
 
 	"golang.org/x/time/rate"
 
-	"lgo_download_manager/internal/protocol"
+	"letgo/internal/protocol"
 )
 
 func downloadFallbackWithRetry(ctx context.Context, j *Job, c *chunk, bytesDone *atomic.Int64) error {

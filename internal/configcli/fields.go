@@ -16,11 +16,11 @@ import (
 
 	"github.com/egoist/mygo/i18n"
 
-	"lgo_download_manager/internal/adaptive"
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/internal/protocol"
-	"lgo_download_manager/internal/store"
-	"lgo_download_manager/locales"
+	"letgo/internal/adaptive"
+	"letgo/internal/api"
+	"letgo/internal/protocol"
+	"letgo/internal/store"
+	"letgo/locales"
 )
 
 const (
@@ -69,7 +69,7 @@ type fieldSpec struct {
 	Kind         fieldKind
 	Category     string
 	Desc         string
-	FromSettings bool // 是否属于 lgdm.sqlite 的 settings 表（备份导入导出只包含这类）
+	FromSettings bool // 是否属于 letgo.sqlite 的 settings 表（备份导入导出只包含这类）
 	ReadOnly     bool
 	Sensitive    bool
 	Choices      []string // 仅 kindEnum：可选值，供 TUI 列表选择

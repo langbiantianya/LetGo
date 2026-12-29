@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"lgo_download_manager/internal/bittorrent"
-	"lgo_download_manager/internal/store"
+	"letgo/internal/bittorrent"
+	"letgo/internal/store"
 )
 
 // TestBTTaskDetailRegistry 校验 BT 句柄登记表:注册后能查到详情,摘除后
@@ -70,7 +70,7 @@ func TestRegisterBTHandleIgnoresEmptyArgs(t *testing.T) {
 // Completed 任务要按落库的种子元数据重建完整静态详情。
 func TestCompletedBTDetailFallsBackToStoredMeta(t *testing.T) {
 	dir := t.TempDir()
-	st, err := store.Open(filepath.Join(dir, "lgdm.db"))
+	st, err := store.Open(filepath.Join(dir, "letgo.db"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -160,7 +160,7 @@ func TestCompletedBTDetailFallsBackToStoredMeta(t *testing.T) {
 // 实时快照优先于落库重建,并且会话结束后速度归零、不再显示做种中。
 func TestCompletedBTDetailPrefersCachedSnapshot(t *testing.T) {
 	dir := t.TempDir()
-	st, err := store.Open(filepath.Join(dir, "lgdm.db"))
+	st, err := store.Open(filepath.Join(dir, "letgo.db"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -238,7 +238,7 @@ func TestListFilterSeeding(t *testing.T) {
 	defer func() { startSeedMonitor = oldStart }()
 
 	dir := t.TempDir()
-	st, err := store.Open(filepath.Join(dir, "lgdm.db"))
+	st, err := store.Open(filepath.Join(dir, "letgo.db"))
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -10,7 +10,7 @@ import (
 	"encoding/json"
 	"net/http"
 
-	"lgo_download_manager/internal/logging"
+	"letgo/internal/logging"
 )
 
 // writeError 写出固定形状的错误体，与 httpx 的 {"ok":false,"error":"..."} 一致。

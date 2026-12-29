@@ -9,7 +9,7 @@ package rpc
 import (
 	"context"
 
-	"lgo_download_manager/internal/api"
+	"letgo/internal/api"
 )
 
 // Handler 是业务侧要实现的契约。由 internal/appservice 提供实现。

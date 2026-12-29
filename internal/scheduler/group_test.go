@@ -10,7 +10,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"lgo_download_manager/internal/protocol"
+	"letgo/internal/protocol"
 )
 
 func TestSchedulerGroupTrimAndEdit(t *testing.T) {

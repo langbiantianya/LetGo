@@ -16,8 +16,8 @@ import (
 	"testing"
 	"time"
 
-	"lgo_download_manager/internal/protocol"
-	"lgo_download_manager/internal/store"
+	"letgo/internal/protocol"
+	"letgo/internal/store"
 )
 
 func localFileURL(path string) string {
@@ -38,7 +38,7 @@ func TestAddInfersLocalTorrentProtocol(t *testing.T) {
 
 	for _, source := range []string{renamed, fileURL} {
 		dir := t.TempDir()
-		st, err := store.Open(filepath.Join(dir, "lgdm.db"))
+		st, err := store.Open(filepath.Join(dir, "letgo.db"))
 		if err != nil {
 			t.Fatal(err)
 		}

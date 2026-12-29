@@ -3,7 +3,7 @@
    ---------------------------------------------------------------------
    两套端点：
 
-     业务 API  POST /lgdm.v1.DownloadService/<方法>   JSON 请求/响应
+     业务 API  POST /letgo.v1.DownloadService/<方法>   JSON 请求/响应
      认证 API  POST /auth/login | /auth/logout，GET /auth/me
 
    业务端点一律带 "Authorization: Bearer <会话 token>"。会话 token 由
@@ -16,8 +16,8 @@
 const API = (() => {
   'use strict';
 
-  const PREFIX = '/lgdm.v1.DownloadService/';
-  const TOKEN_KEY = 'lgdm.token';
+  const PREFIX = '/letgo.v1.DownloadService/';
+  const TOKEN_KEY = 'letgo.token';
 
   let token = null;
   let unauthorizedHandler = null;

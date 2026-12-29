@@ -14,11 +14,11 @@ import (
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
 
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/internal/logging"
-	"lgo_download_manager/internal/rpc"
+	"letgo/internal/api"
+	"letgo/internal/logging"
+	"letgo/internal/rpc"
 
-	"lgo_download_manager/locales"
+	"letgo/locales"
 )
 
 // applyHandshakeLanguage 把握手时拿到的权威语言同步到本进程显示的
@@ -62,7 +62,7 @@ func RunChild() int {
 	// 可用的取消源——UI 进程退出时由 Close 收尾。
 	//
 	// DialResilient 提供事件流断开后的自动重连与重连后的状态重拉。托盘主进程
-	// 每个会话只启动一种协议服务，协议由 LDM_UI_TRANSPORT 指定；不存在协议
+	// 每个会话只启动一种协议服务，协议由 LETGO_UI_TRANSPORT 指定；不存在协议
 	// 兜底与运行中切换。
 	c, err := rpc.DialResilient(context.Background(), listen, tok, transport)
 	if err != nil {
@@ -84,7 +84,7 @@ func RunChild() int {
 	c.SetOnShow(func() {
 		onMain(m.ShowFromTray)
 	})
-	// 业务侧收到 lgom:// 转发后 → 显示主窗口并弹出「新建下载任务」对话框。
+	// 业务侧收到 letgo:// 转发后 → 显示主窗口并弹出「新建下载任务」对话框。
 	c.SetOnShowAddTask(func(p api.ShowAddTaskParams) {
 		onMain(func() {
 			m.ShowFromTray()

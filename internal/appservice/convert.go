@@ -7,12 +7,12 @@
 package appservice
 
 import (
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/internal/bittorrent"
-	"lgo_download_manager/internal/protocol"
-	"lgo_download_manager/internal/scheduler"
-	"lgo_download_manager/internal/settings"
-	"lgo_download_manager/internal/store"
+	"letgo/internal/api"
+	"letgo/internal/bittorrent"
+	"letgo/internal/protocol"
+	"letgo/internal/scheduler"
+	"letgo/internal/settings"
+	"letgo/internal/store"
 )
 
 // toAPITask 把库里的任务快照转成契约层的任务视图。

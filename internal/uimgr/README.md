@@ -2,7 +2,7 @@
 
 `internal/uimgr` 管理 UI 子进程的生命周期，并在托盘主进程里对 UI 提供业务接口服务。
 
-它运行在托盘主进程中：负责生成监听地址与 token、spawn 同目录的独立 `lgdm-ui`、
+它运行在托盘主进程中：负责生成监听地址与 token、spawn 同目录的独立 `letgo-ui`、
 用 `rpc.Serve` 起传输层服务（gRPC 或 net/http），并把控制消息（显示窗口 / 弹对话框
 / 语言变更 / 退出）推进后端的控制通道。
 
@@ -24,12 +24,12 @@
 
 | 环境变量 | 含义 |
 | --- | --- |
-| `LDM_UI_CHILD` | `1` 表示当前进程是 UI 子进程 |
-| `LDM_UI_LISTEN` | 托盘监听地址，`unix:<path>` 或 `tcp:<host:port>` |
-| `LDM_UI_TOKEN` | 握手 token |
-| `LDM_UI_TRANSPORT` | 本会话唯一使用的协议：`grpc` 或 `http` |
+| `LETGO_UI_CHILD` | `1` 表示当前进程是 UI 子进程 |
+| `LETGO_UI_LISTEN` | 托盘监听地址，`unix:<path>` 或 `tcp:<host:port>` |
+| `LETGO_UI_TOKEN` | 握手 token |
+| `LETGO_UI_TRANSPORT` | 本会话唯一使用的协议：`grpc` 或 `http` |
 
-`LDM_RPC_LISTEN`（或命令行 `--rpc-listen`）可以指定监听地址，命令行优先。留空时
+`LETGO_RPC_LISTEN`（或命令行 `--rpc-listen`）可以指定监听地址，命令行优先。留空时
 自动生成 unix socket 路径，权限 0600，位于 `$XDG_CACHE_HOME` 一带。
 
 socket 文件名带 16 个 hex 字符的随机后缀：macOS 的 `sockaddr_un` 只有 104 字节，

@@ -12,8 +12,8 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/locales"
+	"letgo/internal/api"
+	"letgo/locales"
 )
 
 // resetProfileSvc 统计 ResetSourceProfiles 调用次数。其余 rpc.Client 方法

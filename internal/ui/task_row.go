@@ -16,10 +16,10 @@ import (
 	st "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/internal/rpc"
-	"lgo_download_manager/internal/urlkind"
-	"lgo_download_manager/locales"
+	"letgo/internal/api"
+	"letgo/internal/rpc"
+	"letgo/internal/urlkind"
+	"letgo/locales"
 )
 
 // startKind 决定「开始/继续」按钮画哪个图标。

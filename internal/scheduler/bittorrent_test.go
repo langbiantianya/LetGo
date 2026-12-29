@@ -14,9 +14,9 @@ import (
 	"testing"
 	"time"
 
-	"lgo_download_manager/internal/bittorrent"
-	"lgo_download_manager/internal/protocol"
-	"lgo_download_manager/internal/store"
+	"letgo/internal/bittorrent"
+	"letgo/internal/protocol"
+	"letgo/internal/store"
 )
 
 // TestBittorrentConfigFromSettings 校验设置 → BT 客户端配置的映射:

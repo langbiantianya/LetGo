@@ -26,7 +26,7 @@ import (
 
 	"golang.org/x/time/rate"
 
-	"lgo_download_manager/internal/protocol"
+	"letgo/internal/protocol"
 )
 
 type Progress struct {
@@ -62,7 +62,7 @@ type Options struct {
 	// 数据写入后、进度上报前执行，通过阻塞 protocol 回调形成背压。
 	RateLimiter *rate.Limiter
 	// Logger 是 engine 内部的诊断输出通道(分片重规划/错误等);
-	// 业务侧应传 internal/logging.L() 以统一进入 lgdm 日志系统。
+	// 业务侧应传 internal/logging.L() 以统一进入 letgo 日志系统。
 	// 留空时静默,不向任何 handler 写。
 	Logger *slog.Logger
 	// SegmentLimit 是每个并发线程允许规划的分片数上限；0 使用默认值 16。

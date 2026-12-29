@@ -6,7 +6,7 @@
 
 // Package urllauncher provides:
 //
-//   - Cross-platform lgom:// URL parsing (HandleURL, DownloadRequest).
+//   - Cross-platform letgo:// URL parsing (HandleURL, DownloadRequest).
 //   - Cross-platform single-instance lock (AcquireLock).
 //   - Forwarding from a secondary instance to the primary instance
 //     (ListenAndServe / ListenAndServeControl, SendURL, SendEnsureEngine).
@@ -58,13 +58,14 @@ func SetBaseDir(dir string) {
 	lockPath = filepath.Join(baseDir, lockName)
 }
 
-// HandleURL parses an lgom://download?... URL and returns a DownloadRequest.
+// HandleURL parses a letgo://download?... URL and returns a DownloadRequest.
+// Legacy lgom:// links produced before the rename are also accepted.
 func HandleURL(rawURL string) (*DownloadRequest, error) {
 	u, err := url.Parse(rawURL)
 	if err != nil {
 		return nil, fmt.Errorf("parse url: %w", err)
 	}
-	if u.Scheme != "lgom" || u.Host != "download" {
+	if (u.Scheme != "letgo" && u.Scheme != "lgom") || u.Host != "download" {
 		return nil, fmt.Errorf("invalid scheme or host: %s", rawURL)
 	}
 

@@ -42,9 +42,9 @@ func TestSettingsRemoteRoundTrip(t *testing.T) {
 	want.RemoteMode = "api_static"
 	want.RemoteHost = "0.0.0.0"
 	want.RemotePort = 29091
-	want.RemoteStaticDir = "/srv/lgdm-web"
-	want.RemoteTLSCert = "/etc/ssl/lgdm.crt"
-	want.RemoteTLSKey = "/etc/ssl/lgdm.key"
+	want.RemoteStaticDir = "/srv/letgo-web"
+	want.RemoteTLSCert = "/etc/ssl/letgo.crt"
+	want.RemoteTLSKey = "/etc/ssl/letgo.key"
 	want.RemoteOAuthConfig = `{"issuer":"https://idp.example","client_id":"c"}`
 	if err := s.SaveSettings(want); err != nil {
 		t.Fatal(err)

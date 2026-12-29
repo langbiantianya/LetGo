@@ -10,8 +10,8 @@ import (
 	"slices"
 	"time"
 
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/internal/rpc/grpcx/pb"
+	"letgo/internal/api"
+	"letgo/internal/rpc/grpcx/pb"
 )
 
 // 本文件是契约层（internal/api）与 protobuf 之间的唯一转换点：客户端与

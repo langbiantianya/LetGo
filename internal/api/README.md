@@ -77,7 +77,7 @@
 新增或修改方法需要同步四处，缺一处就有测试会失败：
 
 1. `internal/api/methods.go` — 方法表与 `Spec`；
-2. `proto/lgdm/v1/lgdm.proto` — gRPC 权威源，用 `scripts/gen_proto.sh` 重新生成；
+2. `proto/letgo/v1/letgo.proto` — gRPC 权威源，用 `scripts/gen_proto.sh` 重新生成；
 3. `internal/rpc/grpcx` — 字段转换；
 4. `internal/rpc/httpx/openapi.yaml` — HTTP 传输的规范文件。
 

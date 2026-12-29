@@ -19,9 +19,9 @@ import (
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/internal/rpc"
-	"lgo_download_manager/locales"
+	"letgo/internal/api"
+	"letgo/internal/rpc"
+	"letgo/locales"
 )
 
 // editTaskForm 是「编辑任务」窗口的状态。

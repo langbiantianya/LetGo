@@ -138,7 +138,7 @@ test.before(async () => {
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
 
   const debugPort = await freePort();
-  profileDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lgdm-statusbar-test-'));
+  profileDir = fs.mkdtempSync(path.join(os.tmpdir(), 'letgo-statusbar-test-'));
   chrome = spawn(CHROME_BIN, [
     '--headless=new', '--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage',
     '--no-first-run', '--no-default-browser-check', '--window-size=1280,900',
@@ -167,7 +167,7 @@ test.before(async () => {
     if (ready) break;
     await new Promise((r) => setTimeout(r, 100));
   }
-  await cdp.eval(`localStorage.clear(); localStorage.setItem('lgdm.lang', 'zh-Hans'); App.setLanguage('zh-Hans')`);
+  await cdp.eval(`localStorage.clear(); localStorage.setItem('letgo.lang', 'zh-Hans'); App.setLanguage('zh-Hans')`);
   await new Promise((r) => setTimeout(r, 100));
 });
 

@@ -66,9 +66,9 @@ func TestFlatpakOpenAtLoginUsesHostAutostartPath(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Setenv("USERPROFILE", home)
 	}
-	privateConfig := filepath.Join(home, ".var", "app", "org.langbiantianya.LGDM", "config")
+	privateConfig := filepath.Join(home, ".var", "app", "org.langbiantianya.LetGo", "config")
 	t.Setenv("XDG_CONFIG_HOME", privateConfig)
-	t.Setenv(flatpakEnvID, "org.langbiantianya.LGDM")
+	t.Setenv(flatpakEnvID, "org.langbiantianya.LetGo")
 	stubOpenAtLoginHooks(t)
 
 	var sawXDG string
@@ -84,8 +84,8 @@ func TestFlatpakOpenAtLoginUsesHostAutostartPath(t *testing.T) {
 		if err := os.MkdirAll(dir, 0o755); err != nil {
 			return err
 		}
-		entry := "[Desktop Entry]\nType=Application\nName=lgo_download_manager\n" +
-			"Exec=\"/app/bin/lgo_download_manager\" --mygo-opened-at-login\n" +
+		entry := "[Desktop Entry]\nType=Application\nName=letgo\n" +
+			"Exec=\"/app/bin/letgo\" --mygo-opened-at-login\n" +
 			"Terminal=false\nX-GNOME-Autostart-enabled=true\n"
 		return os.WriteFile(filepath.Join(dir, appName+".desktop"), []byte(entry), 0o644)
 	}
@@ -113,9 +113,9 @@ func TestFlatpakOpenAtLoginUsesHostAutostartPath(t *testing.T) {
 	}
 	text := string(data)
 	for _, want := range []string{
-		"Exec=flatpak run org.langbiantianya.LGDM --mygo-opened-at-login",
-		"Icon=org.langbiantianya.LGDM",
-		"X-Flatpak=org.langbiantianya.LGDM",
+		"Exec=flatpak run org.langbiantianya.LetGo --mygo-opened-at-login",
+		"Icon=org.langbiantianya.LetGo",
+		"X-Flatpak=org.langbiantianya.LetGo",
 	} {
 		if !strings.Contains(text, want) {
 			t.Errorf("adapted entry missing %q:\n%s", want, text)
@@ -131,7 +131,7 @@ func TestAdaptFlatpakAutostartEntryRejectsMalformed(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Setenv("USERPROFILE", home)
 	}
-	t.Setenv(flatpakEnvID, "org.langbiantianya.LGDM")
+	t.Setenv(flatpakEnvID, "org.langbiantianya.LetGo")
 	dir := filepath.Join(home, ".config", "autostart")
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		t.Fatal(err)

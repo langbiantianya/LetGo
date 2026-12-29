@@ -8,7 +8,7 @@
 // 业务接口服务。
 //
 // 它运行在托盘主进程中：负责生成监听地址与 token、spawn 同目录的独立
-// lgdm-ui、用 rpc.Serve 起传输层服务（gRPC 或 net/http），并把控制消息
+// letgo-ui、用 rpc.Serve 起传输层服务（gRPC 或 net/http），并把控制消息
 // （显示窗口 / 弹对话框 / 语言变更 / 退出）推进后端的控制通道。
 // 业务调用本身由后端（生产中为 internal/enginemgr 转发到下载引擎进程）
 // 承担——本包不再自己实现线协议，只做「进程与通道」的装配。
@@ -28,10 +28,10 @@ import (
 	"sync"
 	"time"
 
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/internal/logging"
-	"lgo_download_manager/internal/rpc"
-	addrpkg "lgo_download_manager/internal/rpc/addr"
+	"letgo/internal/api"
+	"letgo/internal/logging"
+	"letgo/internal/rpc"
+	addrpkg "letgo/internal/rpc/addr"
 )
 
 const (
@@ -60,7 +60,7 @@ const (
 //
 // 它不在 internal/rpc 里：那是「通道协议」的约定，而这是业务进程侧的
 // 配置项（业务进程读自己的地址，再把地址透传给 UI 子进程）。
-const EnvRPCListen = "LDM_RPC_LISTEN"
+const EnvRPCListen = "LETGO_RPC_LISTEN"
 
 // Backend 是 UI 通道所需的后端能力：契约层 Handler 加控制消息推送。
 // 生产环境中由 internal/enginemgr.Manager 实现（转发到下载引擎子进程），
@@ -142,7 +142,7 @@ func New(backend Backend) *Manager {
 	return m
 }
 
-// transportFromEnv 读取环境变量强制指定的单协议（LDM_UI_TRANSPORT=grpc/http）。
+// transportFromEnv 读取环境变量强制指定的单协议（LETGO_UI_TRANSPORT=grpc/http）。
 //
 // 缺省返回空串，表示跟随持久化设置里的连接协议；旧脚本里可能残留的
 // "auto" 同样按「跟随设置」处理——业务进程不再同时启动两套协议服务。
@@ -255,7 +255,7 @@ func (m *Manager) Open() {
 }
 
 // Start 生成监听地址与 token、起传输层服务并拉起 UI 子进程。UI 固定使用
-// 同目录的独立 lgdm-ui；找不到它时直接报错（业务进程不再自带 UI）。
+// 同目录的独立 letgo-ui；找不到它时直接报错（业务进程不再自带 UI）。
 //
 // 顺序很关键：先让传输层监听就绪，再拉子进程。UI 子进程连不上业务
 // 进程就直接退出（rpc.Dial 不重试），先拉子进程的话它会「出生即死」。
@@ -358,8 +358,8 @@ func (m *Manager) Start() error {
 // resolveUIExecutable 返回与业务程序同目录的独立 UI 可执行文件路径。
 //
 // 业务进程不再链接 internal/ui，因此不存在「回退到业务二进制自我复刻」
-// 这条路：找不到独立 lgdm-ui 时必须明确报错。若静默回退到业务进程自身，
-// 拉起的会是一个见到 LDM_UI_CHILD 就立刻退出的进程，用户看到的是
+// 这条路：找不到独立 letgo-ui 时必须明确报错。若静默回退到业务进程自身，
+// 拉起的会是一个见到 LETGO_UI_CHILD 就立刻退出的进程，用户看到的是
 // 「点了没反应」而不是「UI 文件缺失」。
 func resolveUIExecutable() (string, error) {
 	self, err := os.Executable()
@@ -370,9 +370,9 @@ func resolveUIExecutable() (string, error) {
 }
 
 // resolveUIExecutableIn 在 dir 里找独立 UI 程序。拆出目录参数是为了让
-// 测试能脱离 os.Executable()（测试二进制的目录里本来就没有 lgdm-ui）。
+// 测试能脱离 os.Executable()（测试二进制的目录里本来就没有 letgo-ui）。
 func resolveUIExecutableIn(dir string) (string, error) {
-	name := "lgdm-ui"
+	name := "letgo-ui"
 	if runtime.GOOS == "windows" {
 		name += ".exe"
 	}
@@ -508,11 +508,11 @@ func (m *Manager) waitDone() <-chan struct{} {
 //   - UI 会话已在:立刻把参数推进控制消息通道,UI 端读到后显示主窗口并
 //     打开对话框;
 //   - UI 会话不在:先拉起一个 UI 子进程再推消息——与旧实现一致。托盘
-//     常驻(登录自启)与冷启动两种场景下,lgom:// 转发都要能弹对话框;
+//     常驻(登录自启)与冷启动两种场景下,letgo:// 转发都要能弹对话框;
 //     控制通道有缓冲,消息会等 UI 连上来之后送达。
 //
 // 拉不起 UI 时返回错误——调用方(main.go)据此告诉浏览器「请求没被接收」,
-// 浏览器退到 lgom:// URL 通道。
+// 浏览器退到 letgo:// URL 通道。
 func (m *Manager) SendShowAddTask(p api.ShowAddTaskParams) error {
 	if err := m.ensureSession(); err != nil {
 		return fmt.Errorf("uimgr: cannot start UI for show_add_task: %w", err)
@@ -573,7 +573,7 @@ func (m *Manager) pushControl(msg api.Message) {
 	m.svc.PushControl(msg)
 }
 
-// resolveAddr 决定监听地址：环境变量 LDM_RPC_LISTEN 优先，
+// resolveAddr 决定监听地址：环境变量 LETGO_RPC_LISTEN 优先，
 // 最后是自动生成的 unix socket 路径。
 func (m *Manager) resolveAddr() (string, error) {
 	if v := strings.TrimSpace(os.Getenv(EnvRPCListen)); v != "" {
@@ -584,7 +584,7 @@ func (m *Manager) resolveAddr() (string, error) {
 	if err != nil || dir == "" {
 		dir = os.TempDir()
 	}
-	sub := filepath.Join(dir, "lgo_download_manager")
+	sub := filepath.Join(dir, "letgo")
 	if err := os.MkdirAll(sub, 0o700); err != nil {
 		return "", fmt.Errorf("uimgr: mkdir %s: %w", sub, err)
 	}

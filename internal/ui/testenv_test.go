@@ -20,11 +20,11 @@ import (
 	"testing"
 	"time"
 
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/internal/appservice"
-	"lgo_download_manager/internal/rpc"
-	"lgo_download_manager/internal/scheduler"
-	"lgo_download_manager/internal/store"
+	"letgo/internal/api"
+	"letgo/internal/appservice"
+	"letgo/internal/rpc"
+	"letgo/internal/scheduler"
+	"letgo/internal/store"
 )
 
 // testTransports 是 UI 测试要覆盖的两种传输。前端只认 rpc.Client，
@@ -42,7 +42,7 @@ type testService struct {
 // openTestStore 在临时目录里打开一份真实 store，测试结束时关闭。
 func openTestStore(t *testing.T) *store.Store {
 	t.Helper()
-	st, err := store.Open(filepath.Join(t.TempDir(), "lgdm.db"))
+	st, err := store.Open(filepath.Join(t.TempDir(), "letgo.db"))
 	if err != nil {
 		t.Fatalf("store.Open: %v", err)
 	}
@@ -76,7 +76,7 @@ func startTestService(t *testing.T, st *store.Store, transport string) *testServ
 	}
 	asvc.SetSettings(cur)
 
-	sock := filepath.Join(t.TempDir(), "lgdm.sock")
+	sock := filepath.Join(t.TempDir(), "letgo.sock")
 	const token = "ui-test-token"
 	served := make(chan error, 1)
 	go func() {

@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"lgo_download_manager/internal/store"
+	"letgo/internal/store"
 )
 
 func TestLoad_AdaptiveDefaultsAndPersistedWins(t *testing.T) {

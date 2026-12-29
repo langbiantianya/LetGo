@@ -14,7 +14,7 @@ import (
 	"strings"
 	"testing"
 
-	"lgo_download_manager/internal/api"
+	"letgo/internal/api"
 )
 
 // panicHandler 在指定方法上 panic，模拟业务侧的一个 bug。

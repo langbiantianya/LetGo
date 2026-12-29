@@ -21,7 +21,7 @@ import (
 	"sync"
 	"time"
 
-	"lgo_download_manager/internal/remoteauth"
+	"letgo/internal/remoteauth"
 )
 
 // oauthStartLimiter 按 IP 限制授权入口的调用频率。

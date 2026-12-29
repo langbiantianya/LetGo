@@ -14,11 +14,11 @@ import (
 	"path/filepath"
 	"testing"
 
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/internal/downloaddir"
-	"lgo_download_manager/internal/logging"
-	"lgo_download_manager/internal/protocol"
-	"lgo_download_manager/internal/store"
+	"letgo/internal/api"
+	"letgo/internal/downloaddir"
+	"letgo/internal/logging"
+	"letgo/internal/protocol"
+	"letgo/internal/store"
 )
 
 // TestNormalizeRemoteSettings 守住远程服务配置的归一规则：非法模式、

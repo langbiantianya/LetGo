@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"lgo_download_manager/internal/api"
+	"letgo/internal/api"
 )
 
 // TestReadLoopRecoversHookPanic 确认 UI 钩子里的 panic 不会带走整个

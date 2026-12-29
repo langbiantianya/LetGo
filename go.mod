@@ -1,4 +1,4 @@
-module lgo_download_manager
+module letgo
 
 go 1.27.4
 

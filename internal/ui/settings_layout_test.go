@@ -12,8 +12,8 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/locales"
+	"letgo/internal/api"
+	"letgo/locales"
 )
 
 // renderSettingsTab 构造设置内容并切到指定页签,返回测试器。

@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"lgo_download_manager/internal/bittorrent"
+	"letgo/internal/bittorrent"
 )
 
 // stubSeedMonitor 把监控 goroutine 替换为空实现,避免测试用零值句柄启动

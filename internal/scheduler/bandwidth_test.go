@@ -13,9 +13,9 @@ import (
 
 	"golang.org/x/time/rate"
 
-	"lgo_download_manager/internal/adaptive"
-	"lgo_download_manager/internal/engine"
-	"lgo_download_manager/internal/store"
+	"letgo/internal/adaptive"
+	"letgo/internal/engine"
+	"letgo/internal/store"
 )
 
 func TestBandwidthConfigFromMapsSettings(t *testing.T) {

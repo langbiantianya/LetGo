@@ -16,13 +16,13 @@ import (
 	"sync"
 	"time"
 
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/internal/logging"
-	"lgo_download_manager/internal/protocol"
-	"lgo_download_manager/internal/remoteauth"
-	"lgo_download_manager/internal/scheduler"
-	"lgo_download_manager/internal/settings"
-	"lgo_download_manager/internal/store"
+	"letgo/internal/api"
+	"letgo/internal/logging"
+	"letgo/internal/protocol"
+	"letgo/internal/remoteauth"
+	"letgo/internal/scheduler"
+	"letgo/internal/settings"
+	"letgo/internal/store"
 )
 
 // Service 实现契约层的 Handler。

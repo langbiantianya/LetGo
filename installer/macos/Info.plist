@@ -3,13 +3,13 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleName</key>
-	<string>LGDM</string>
+	<string>LetGo</string>
 	<key>CFBundleDisplayName</key>
-	<string>LGDM</string>
+	<string>LetGo</string>
 	<key>CFBundleIdentifier</key>
-	<string>org.langbiantianya.LGDM</string>
+	<string>org.langbiantianya.LetGo</string>
 	<key>CFBundleExecutable</key>
-	<string>lgdm</string>
+	<string>letgo</string>
 	<key>CFBundleVersion</key>
 	<string>@CFBundleVersion@</string>
 	<key>CFBundleShortVersionString</key>
@@ -34,10 +34,10 @@
 	<array>
 		<dict>
 			<key>CFBundleURLName</key>
-			<string>org.langbiantianya.LGDM</string>
+			<string>org.langbiantianya.LetGo</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>lgom</string>
+				<string>letgo</string>
 			</array>
 		</dict>
 	</array>

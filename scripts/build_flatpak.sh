@@ -2,7 +2,7 @@
 #
 # scripts/build_flatpak.sh
 #
-# 构建 lgo_download_manager (LGDM) 的 Flatpak 安装包,一次可出多个架构。
+# 构建 LetGo 的 Flatpak 安装包,一次可出多个架构。
 #
 # 用法:
 #   ./scripts/build_flatpak.sh                        # 默认 x86_64 + aarch64
@@ -13,11 +13,11 @@
 #   ./scripts/build_flatpak.sh --version=v1.0.0
 #
 # 产物:
-#   dist/lgdm-<版本>-<架构>.flatpak        安装包(flatpak install <文件>)
-#   bin/lgo_download_manager-<架构>        托盘主进程
-#   bin/lgdm-ui-<架构>                     独立 UI 进程
-#   bin/lgdm-engine-<架构>                 独立下载引擎进程
-#   bin/lgdm-tui-<架构>                    独立终端界面（TUI）
+#   dist/letgo-<版本>-<架构>.flatpak        安装包(flatpak install <文件>)
+#   bin/letgo-<架构>        托盘主进程
+#   bin/letgo-ui-<架构>                     独立 UI 进程
+#   bin/letgo-engine-<架构>                 独立下载引擎进程
+#   bin/letgo-tui-<架构>                    独立终端界面（TUI）
 #   dist/flatpak/<架构>/{build-dir,repo,state}/   flatpak-builder 的构建目录/仓库/缓存
 #
 # 依赖:
@@ -29,7 +29,7 @@
 #   让本机执行目标架构沙箱里的构建步骤;二进制本身以 CGO_ENABLED=0 纯 Go 构建,
 #   不需要 C/C++ 交叉编译器。
 #
-# 客户端自启:沙箱内的 /app/bin/lgo_download_manager 在宿主上不存在,
+# 客户端自启:沙箱内的 /app/bin/letgo 在宿主上不存在,
 # 因此托盘主进程通过 mygo App.SetOpenAtLogin 生成条目后会把 Exec 改写为
 # "flatpak run <app-id> --mygo-opened-at-login",配合 manifest 的
 # --filesystem=xdg-config/autostart 落在宿主 ~/.config/autostart。
@@ -38,13 +38,13 @@ set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-MANIFEST="${REPO_ROOT}/org.langbiantianya.LGDM.yml"
-APP_ID="org.langbiantianya.LGDM"
+MANIFEST="${REPO_ROOT}/org.langbiantianya.LetGo.yml"
+APP_ID="org.langbiantianya.LetGo"
 BRANCH="stable"
-BIN_NAME="lgo_download_manager"
-UI_BIN_NAME="lgdm-ui"
-ENGINE_BIN_NAME="lgdm-engine"
-TUI_BIN_NAME="lgdm-tui"
+BIN_NAME="letgo"
+UI_BIN_NAME="letgo-ui"
+ENGINE_BIN_NAME="letgo-engine"
+TUI_BIN_NAME="letgo-tui"
 DIST_DIR="${REPO_ROOT}/dist"
 
 # 默认出本机架构 + aarch64:arm64 是 Linux 桌面上除 x86_64 外最要紧的目标
@@ -244,7 +244,7 @@ for arch in "${ARCHES[@]}"; do
     ENGINE_BIN_PATH="${REPO_ROOT}/bin/${ENGINE_BIN_NAME}-${arch}"
     TUI_BIN_PATH="${REPO_ROOT}/bin/${TUI_BIN_NAME}-${arch}"
     BUILD_ROOT="${DIST_DIR}/flatpak/${arch}"
-    OUT_PATH="${DIST_DIR}/lgdm-${VERSION}-${arch}.flatpak"
+    OUT_PATH="${DIST_DIR}/letgo-${VERSION}-${arch}.flatpak"
 
     if $SKIP_BUILD; then
         for path in "$BIN_PATH" "$UI_BIN_PATH" "$ENGINE_BIN_PATH" "$TUI_BIN_PATH"; do
@@ -257,9 +257,9 @@ for arch in "${ARCHES[@]}"; do
         COMMIT="$(git -C "$REPO_ROOT" rev-parse --short HEAD 2>/dev/null || echo unknown)"
         DATE="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
         LDFLAGS="-s -w"
-        LDFLAGS+=" -X lgo_download_manager/internal/version.Version=${VERSION}"
-        LDFLAGS+=" -X lgo_download_manager/internal/version.Commit=${COMMIT}"
-        LDFLAGS+=" -X lgo_download_manager/internal/version.Date=${DATE}"
+        LDFLAGS+=" -X letgo/internal/version.Version=${VERSION}"
+        LDFLAGS+=" -X letgo/internal/version.Commit=${COMMIT}"
+        LDFLAGS+=" -X letgo/internal/version.Date=${DATE}"
         UI_LDFLAGS="$LDFLAGS"
 
         log_step "go build → bin/${BIN_NAME}-${arch}, bin/${UI_BIN_NAME}-${arch}, bin/${ENGINE_BIN_NAME}-${arch}, bin/${TUI_BIN_NAME}-${arch}(CGO_ENABLED=0, 纯 Go)"
@@ -270,9 +270,9 @@ for arch in "${ARCHES[@]}"; do
             cd "$REPO_ROOT"
             export GOOS=linux GOARCH="$(goarch_of "$arch")" CGO_ENABLED=0
             go build -trimpath -ldflags "$LDFLAGS" -o "$BIN_PATH" .
-            go build -trimpath -ldflags "$UI_LDFLAGS" -o "$UI_BIN_PATH" ./cmd/lgdm-ui
-            go build -trimpath -ldflags "$LDFLAGS" -o "$ENGINE_BIN_PATH" ./cmd/lgdm-engine
-            go build -trimpath -ldflags "$LDFLAGS" -o "$TUI_BIN_PATH" ./cmd/lgdm-tui
+            go build -trimpath -ldflags "$UI_LDFLAGS" -o "$UI_BIN_PATH" ./cmd/letgo-ui
+            go build -trimpath -ldflags "$LDFLAGS" -o "$ENGINE_BIN_PATH" ./cmd/letgo-engine
+            go build -trimpath -ldflags "$LDFLAGS" -o "$TUI_BIN_PATH" ./cmd/letgo-tui
         )
         log_ok "二进制 $BIN_PATH、$UI_BIN_PATH、$ENGINE_BIN_PATH、$TUI_BIN_PATH"
     fi
@@ -330,7 +330,7 @@ if $DO_INSTALL; then
         *" ${HOST_ARCH} "*) ;;
         *) exit 0 ;;
     esac
-    host_bundle="${DIST_DIR}/lgdm-${VERSION}-${HOST_ARCH}.flatpak"
+    host_bundle="${DIST_DIR}/letgo-${VERSION}-${HOST_ARCH}.flatpak"
     log_step "flatpak install --user $host_bundle"
     flatpak install --user --noninteractive --assumeyes "$host_bundle"
     log_ok "已安装到用户安装(${APP_ID}//${BRANCH},${HOST_ARCH})"
@@ -339,9 +339,9 @@ fi
 echo
 echo "本次产物:"
 for arch in "${ARCHES[@]}"; do
-    echo "  ${DIST_DIR}/lgdm-${VERSION}-${arch}.flatpak"
+    echo "  ${DIST_DIR}/letgo-${VERSION}-${arch}.flatpak"
 done
 echo
-echo "安装(x86_64 那份为例): flatpak install --user dist/lgdm-${VERSION}-x86_64.flatpak"
+echo "安装(x86_64 那份为例): flatpak install --user dist/letgo-${VERSION}-x86_64.flatpak"
 echo "运行:                      flatpak run ${APP_ID}"
 echo "卸载:                      flatpak uninstall --user ${APP_ID}"

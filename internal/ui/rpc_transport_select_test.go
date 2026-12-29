@@ -11,10 +11,10 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/internal/rpc"
+	"letgo/internal/api"
+	"letgo/internal/rpc"
 
-	"lgo_download_manager/locales"
+	"letgo/locales"
 )
 
 // reporterSvc 是一个「报告当前连接协议」的客户端桩。

@@ -13,7 +13,7 @@ import (
 
 	"github.com/egoist/mygo"
 
-	"lgo_download_manager/internal/api"
+	"letgo/internal/api"
 )
 
 type windowCloseService struct {

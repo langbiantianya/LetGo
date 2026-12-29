@@ -11,7 +11,7 @@ import (
 	"strconv"
 	"strings"
 
-	"lgo_download_manager/locales"
+	"letgo/locales"
 )
 
 // maxTaskLimitKiB 与服务端保持一致的单任务限速上限（1 TiB/s）。

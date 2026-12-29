@@ -14,11 +14,11 @@ import (
 	"testing"
 	"time"
 
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/internal/appservice"
-	"lgo_download_manager/internal/protocol"
-	"lgo_download_manager/internal/scheduler"
-	"lgo_download_manager/internal/store"
+	"letgo/internal/api"
+	"letgo/internal/appservice"
+	"letgo/internal/protocol"
+	"letgo/internal/scheduler"
+	"letgo/internal/store"
 )
 
 // requireLoopback 在无法监听回环端口的环境(受限容器/沙箱)里跳过需要
@@ -44,7 +44,7 @@ func TestBTInfoEndToEnd(t *testing.T) {
 	requireLoopback(t)
 
 	dir := t.TempDir()
-	st, err := store.Open(filepath.Join(dir, "lgdm.db"))
+	st, err := store.Open(filepath.Join(dir, "letgo.db"))
 	if err != nil {
 		t.Fatalf("store.Open: %v", err)
 	}
@@ -55,7 +55,7 @@ func TestBTInfoEndToEnd(t *testing.T) {
 		_ = st.Close()
 	})
 
-	const magnet = "magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567&dn=lgdm-e2e"
+	const magnet = "magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567&dn=letgo-e2e"
 	tk, err := sc.Add(scheduler.AddTaskInput{
 		URL:      magnet,
 		SavePath: filepath.Join(dir, "task"),
@@ -83,8 +83,8 @@ func TestBTInfoEndToEnd(t *testing.T) {
 	if detail == nil {
 		t.Fatal("bt_info never returned a detail for a running BT task")
 	}
-	if detail.Name != "lgdm-e2e" {
-		t.Errorf("detail name = %q, want lgdm-e2e", detail.Name)
+	if detail.Name != "letgo-e2e" {
+		t.Errorf("detail name = %q, want letgo-e2e", detail.Name)
 	}
 	// 元数据还没到(磁力链接没有 peer),总体积应为 0 而不是别的数。
 	if detail.Total != 0 {

@@ -1,6 +1,6 @@
 # 使用指南
 
-本文汇总 lgdm 的启动方式、命令行参数、界面功能、运行时目录和常见使用入口。下载协议、
+本文汇总 letgo 的启动方式、命令行参数、界面功能、运行时目录和常见使用入口。下载协议、
 代理、BitTorrent 等功能的实现说明见各自的模块文档。
 
 ## 运行
@@ -8,49 +8,49 @@
 带 GUI 运行：
 
 ```sh
-./lgdm
+./letgo
 ```
 
 无界面运行（托盘与下载引擎后台运行，不启动 UI 窗口）：
 
 ```sh
-./lgdm -no-gui
+./letgo -no-gui
 ```
 
 强制开启轻量模式（关闭主窗口时释放 UI 进程；引擎仍按活动任务与空闲策略管理）：
 
 ```sh
-./lgdm --light
+./letgo --light
 ```
 
 已安装 Flatpak 包时：
 
 ```sh
-flatpak run org.langbiantianya.LGDM                 # 默认运行本机架构
-flatpak run --arch=aarch64 org.langbiantianya.LGDM  # 已安装 aarch64 版本时
+flatpak run org.langbiantianya.LetGo                 # 默认运行本机架构
+flatpak run --arch=aarch64 org.langbiantianya.LetGo  # 已安装 aarch64 版本时
 ```
 
 主流 Linux 发行版提供 `.deb` / `.rpm` / Arch `.pkg.tar.zst` 安装包：
 
 ```sh
-sudo apt install ./lgdm-<版本>-amd64.deb           # Debian/Ubuntu x86_64
-sudo apt install ./lgdm-<版本>-arm64.deb           # Debian/Ubuntu arm64
-sudo apt install ./lgdm-<版本>-armhf.deb           # Debian/Ubuntu 32 位 ARM
-sudo dnf install ./lgdm-<版本>-x86_64.rpm          # Fedora/RHEL x86_64
-sudo dnf install ./lgdm-<版本>-aarch64.rpm         # Fedora/RHEL arm64
-sudo dnf install ./lgdm-<版本>-armv7hl.rpm         # Fedora/RHEL 32 位 ARM
-sudo pacman -U lgdm-<版本>-1-x86_64.pkg.tar.zst    # Arch Linux x86_64
-sudo pacman -U lgdm-<版本>-1-aarch64.pkg.tar.zst   # Arch Linux ARM 64 位
-sudo pacman -U lgdm-<版本>-1-armv7h.pkg.tar.zst    # Arch Linux ARM 32 位
+sudo apt install ./letgo-<版本>-amd64.deb           # Debian/Ubuntu x86_64
+sudo apt install ./letgo-<版本>-arm64.deb           # Debian/Ubuntu arm64
+sudo apt install ./letgo-<版本>-armhf.deb           # Debian/Ubuntu 32 位 ARM
+sudo dnf install ./letgo-<版本>-x86_64.rpm          # Fedora/RHEL x86_64
+sudo dnf install ./letgo-<版本>-aarch64.rpm         # Fedora/RHEL arm64
+sudo dnf install ./letgo-<版本>-armv7hl.rpm         # Fedora/RHEL 32 位 ARM
+sudo pacman -U letgo-<版本>-1-x86_64.pkg.tar.zst    # Arch Linux x86_64
+sudo pacman -U letgo-<版本>-1-aarch64.pkg.tar.zst   # Arch Linux ARM 64 位
+sudo pacman -U letgo-<版本>-1-armv7h.pkg.tar.zst    # Arch Linux ARM 32 位
 ```
 
 龙芯 LoongArch 系统需按系统 ABI 选择对应包：旧世界用 `abi1.0`，新世界用
 `abi2.0`。旧世界只提供 `.deb` / `.rpm`；新世界还提供 Arch Linux 安装包。
 
 ```sh
-sudo apt install ./lgdm-<版本>-loong64-abi2.0.deb              # Debian/Ubuntu 新世界
-sudo rpm -Uvh lgdm-<版本>-loongarch64-abi2.0.rpm               # RPM 系发行版新世界
-sudo pacman -U lgdm-<版本>-1-loong64.pkg.tar.zst               # Arch Linux LoongArch
+sudo apt install ./letgo-<版本>-loong64-abi2.0.deb              # Debian/Ubuntu 新世界
+sudo rpm -Uvh letgo-<版本>-loongarch64-abi2.0.rpm               # RPM 系发行版新世界
+sudo pacman -U letgo-<版本>-1-loong64.pkg.tar.zst               # Arch Linux LoongArch
 ```
 
 ## 命令行参数
@@ -59,7 +59,7 @@ sudo pacman -U lgdm-<版本>-1-loong64.pkg.tar.zst               # Arch Linux Lo
 | --- | --- | --- |
 | `-config` | 见下文 | 运行时目录，SQLite 数据库与日志都保存到这里 |
 | `-no-gui` | `false` | 不启动 UI 窗口；URL/扩展请求经托盘直接转给引擎 Add+Start |
-| `-open-url` | `""` | 将一条 `lgom://...` URL、本地 `.torrent` 路径或 `file://` 种子地址加入队列 |
+| `-open-url` | `""` | 将一条 `letgo://...` URL、本地 `.torrent` 路径或 `file://` 种子地址加入队列 |
 | `-light` | `false` | 强制开启轻量模式，关闭主窗口时退出 UI 子进程 |
 | `-debug` | `false` | 输出 Debug 日志并开启 `127.0.0.1:6060` 的 pprof 端点；Windows 下优先写回父终端，无法挂接时写文件 |
 | `-remote-trust-proxy` | `false` | 远程 HTTP 服务采信 `X-Forwarded-For` / `X-Forwarded-Proto`；只在可信反向代理之后开启 |
@@ -67,14 +67,14 @@ sudo pacman -U lgdm-<版本>-1-loong64.pkg.tar.zst               # Arch Linux Lo
 | `-rpc-listen` | `""` | 托盘对 UI 暴露的通道监听地址，格式为 `unix:<path>` 或 `tcp:<host:port>` |
 | `-ensure-engine` | `false` | 向已在运行的主实例请求按需启动下载引擎后退出；供 TUI 自动拉起使用 |
 
-也支持通过位置参数传入 `lgom://` URL、磁力链接、HTTP `.torrent` 链接、本地
+也支持通过位置参数传入 `letgo://` URL、磁力链接、HTTP `.torrent` 链接、本地
 `.torrent` 路径或 `file://` 种子地址；部分桌面环境会以这种方式转交协议 URL 或
 打开文件。相对路径会先按当前工作目录转成绝对路径，再转发给已在运行的实例。
 
 ```sh
-./lgdm -open-url /path/to/Ubuntu.torrent
-./lgdm /path/to/Ubuntu.torrent
-./lgdm file:///path/to/Ubuntu.torrent
+./letgo -open-url /path/to/Ubuntu.torrent
+./letgo /path/to/Ubuntu.torrent
+./letgo file:///path/to/Ubuntu.torrent
 ```
 
 GUI 主工具栏的「添加 Torrent 任务」按钮可直接多选本地 `.torrent` 文件，按默认保存
@@ -84,52 +84,52 @@ GUI 主工具栏的「添加 Torrent 任务」按钮可直接多选本地 `.torr
 沿用 BT 目录推导、文件预览与批量添加。
 
 三端安装包都会声明 `.torrent` 文件关联，双击种子文件时由系统把本地路径（或
-`file://` URI）交给 `lgdm`，按上面的外部参数流程打开，或在已有实例时转发过去：
+`file://` URI）交给 `letgo`，按上面的外部参数流程打开，或在已有实例时转发过去：
 
 - **Linux**：`.deb` / `.rpm` / Arch 包安装
-  `/usr/share/applications/org.langbiantianya.LGDM.desktop`，`MimeType` 含
-  `application/x-bittorrent`，`Exec=lgdm %U` 可一次接收一个或多个种子文件及
-  `lgom://` URL；安装/卸载脚本执行 `update-desktop-database` 刷新 MIME 缓存。
+  `/usr/share/applications/org.langbiantianya.LetGo.desktop`，`MimeType` 含
+  `application/x-bittorrent`，`Exec=letgo %U` 可一次接收一个或多个种子文件及
+  `letgo://` URL；安装/卸载脚本执行 `update-desktop-database` 刷新 MIME 缓存。
   Flatpak 导出同一份桌面入口，并靠 `--filesystem=home` / `host` 让沙箱内引擎读到
   宿主上的种子文件。若系统里已有其他 BT 客户端被设为 `.torrent` 的默认程序
   （如 Transmission），请在文件管理器里右键 → 打开方式 → 选择下载管理器并设为默认。
 - **Windows**：MSI 与 EXE 安装包都在 `HKCU\Software\Classes` 注册
-  `.torrent → LGDM.Torrent`、`OpenWithProgids` 以及
-  `"<安装目录>\lgdm.exe" "%1"` 打开命令；EXE 安装包额外启用 Inno Setup 的
+  `.torrent → LetGo.Torrent`、`OpenWithProgids` 以及
+  `"<安装目录>\letgo.exe" "%1"` 打开命令；EXE 安装包额外启用 Inno Setup 的
   `ChangesAssociations`，安装/卸载后立即通知资源管理器刷新关联。若此前通过
   「打开方式」为 `.torrent` 指定过其他默认程序（Windows 写入 `UserChoice`），
   请在“打开方式”里改选下载管理器。
 - **macOS**：`Info.plist` 声明 `.torrent` 文档类型，启动后系统经 `openFiles` 事件
   把文件交给主进程（详见 [macOS 安装包](macos/README.md)）。
 
-`lgdm` 是托盘主进程；`lgdm-ui` 与 `lgdm-engine` 是它按需拉起的子进程，通常不需要
-手动启动。`lgdm-tui` 是独立终端界面程序，通常通过 `lgdm tui` 启动，也可直接运行
-`lgdm-tui --config DIR`。
+`letgo` 是托盘主进程；`letgo-ui` 与 `letgo-engine` 是它按需拉起的子进程，通常不需要
+手动启动。`letgo-tui` 是独立终端界面程序，通常通过 `letgo tui` 启动，也可直接运行
+`letgo-tui --config DIR`。
 
 ## 命令行配置（无 GUI）
 
-没有图形界面时，可用 `lgdm config` 子命令查看和修改设置页里的全部配置项。CLI 会
+没有图形界面时，可用 `letgo config` 子命令查看和修改设置页里的全部配置项。CLI 会
 读取 `<config>/engine.json` 发现文件：
 
-- `lgdm` / `lgdm-engine` 正在运行时，CLI 通过本地 RPC 读取并保存设置，修改直接
-  发送到运行中的引擎并立即生效（各配置项自身的生效时机见 `lgdm config keys`，
+- `letgo` / `letgo-engine` 正在运行时，CLI 通过本地 RPC 读取并保存设置，修改直接
+  发送到运行中的引擎并立即生效（各配置项自身的生效时机见 `letgo config keys`，
   例如 `rpc_transport` 仍在下次打开 UI 时生效）。
 - 引擎未运行、发现文件过期或连接失败时，回退为离线模式，直接读写
-  `<config>/lgdm.sqlite` 的 `settings` 表（以及远程内置用户所在的
-  `auth.sqlite`），此时会在输出提示，修改在下次启动 `lgdm` 时生效。
+  `<config>/letgo.sqlite` 的 `settings` 表（以及远程内置用户所在的
+  `auth.sqlite`），此时会在输出提示，修改在下次启动 `letgo` 时生效。
 
 ```sh
-lgdm config --help                         # 查看全部命令
-lgdm config keys                           # 列出全部配置项、类型与说明
-lgdm config list                           # 查看全部当前配置
-lgdm config get default_save_dir max_concurrent bt_port
-lgdm config set default_save_dir=/data/downloads max_concurrent=6
-lgdm config set download_limit_kib 1024 limit_enabled true
-lgdm config set min_chunk_size=8MiB        # 支持 KiB / MiB / GiB 后缀
-lgdm config set proxy_mode=manual proxy_url=http://127.0.0.1:7890
-lgdm config set bt_upnp=false bt_ipv6_mode=ipv4
-lgdm config --json get bt_port             # JSON 输出，便于脚本处理
-lgdm config --config /srv/lgdm list        # 指定运行时目录
+letgo config --help                         # 查看全部命令
+letgo config keys                           # 列出全部配置项、类型与说明
+letgo config list                           # 查看全部当前配置
+letgo config get default_save_dir max_concurrent bt_port
+letgo config set default_save_dir=/data/downloads max_concurrent=6
+letgo config set download_limit_kib 1024 limit_enabled true
+letgo config set min_chunk_size=8MiB        # 支持 KiB / MiB / GiB 后缀
+letgo config set proxy_mode=manual proxy_url=http://127.0.0.1:7890
+letgo config set bt_upnp=false bt_ipv6_mode=ipv4
+letgo config --json get bt_port             # JSON 输出，便于脚本处理
+letgo config --config /srv/letgo list        # 指定运行时目录
 ```
 
 常用命令：
@@ -151,7 +151,7 @@ lgdm config --config /srv/lgdm list        # 指定运行时目录
 以及远程服务的内置用户（`remote_username` / `remote_password` /
 `remote_user_disabled`，保存在 `auth.sqlite`）。布尔值接受
 `true/false`、`yes/no`、`on/off`、`1/0`；枚举项（代理模式、排序、加密策略等）的
-可选值见 `lgdm config keys`。
+可选值见 `letgo config keys`。
 
 `remote_oauth_config` 的 `client_secret` 在查看时默认打码为 `***`，需要查看明文时
 加 `--show-secrets`；`remote_password` 为只写项，读取只显示 `***` 或空串。导出文件
@@ -159,10 +159,10 @@ lgdm config --config /srv/lgdm list        # 指定运行时目录
 
 ## TUI 终端界面（无 GUI）
 
-除逐条命令外，还可用 `lgdm tui`（等价于 `lgdm config tui`）启动同目录的独立
-`lgdm-tui` 可执行文件打开全屏终端界面，也可以直接运行 `lgdm-tui --config DIR`。
+除逐条命令外，还可用 `letgo tui`（等价于 `letgo config tui`）启动同目录的独立
+`letgo-tui` 可执行文件打开全屏终端界面，也可以直接运行 `letgo-tui --config DIR`。
 连接方式与 CLI 相同：引擎运行时通过发现文件 + 本地 RPC 实时订阅任务事件。引擎未
-运行时会自动拉起同目录完整的 `lgdm` 主程序（独立会话启动；已有主实例时通过单实例
+运行时会自动拉起同目录完整的 `letgo` 主程序（独立会话启动；已有主实例时通过单实例
 请求其按需启动引擎），等待发现文件就绪后连接。完整程序不随 TUI 退出而停止，退出
 TUI 后下载任务与后台服务继续运行。若同目录找不到完整程序或启动失败，则回退离线
 SQLite（仅可编辑设置，任务功能不可用）。顶部栏显示当前页签、连接状态（`● 实时 RPC` /
@@ -172,10 +172,10 @@ SQLite（仅可编辑设置，任务功能不可用）。顶部栏显示当前�
 语言后会立即刷新两个界面的表头、筛选、快捷键提示与字段说明。
 
 ```sh
-lgdm tui
-lgdm tui --config /srv/lgdm
-lgdm config tui --config /srv/lgdm
-lgdm-tui --config /srv/lgdm
+letgo tui
+letgo tui --config /srv/letgo
+letgo config tui --config /srv/letgo
+letgo-tui --config /srv/letgo
 ```
 
 全局按键（弹窗未打开时）：`1` 任务、`2` 设置、`r` 刷新/重连、`q` 退出；`Ctrl+C`
@@ -209,13 +209,13 @@ BT 上传与分享率、限速与定时信息。文件选择器、BT 文件勾�
 `Space` 切换布尔项，枚举项弹出选择器，`S` 切换敏感字段明文显示（`remote_oauth_config`
 的 `client_secret` 保存时仍会保留原值），`R` 恢复默认设置，`P` 清空源画像，
 `b` 查看/解绑 OAuth 绑定。实时模式下修改经 RPC 立即生效；仅当引擎无法拉起或连接
-失败进入离线模式时，修改才写入 `<config>/lgdm.sqlite` 并提示下次启动生效。
+失败进入离线模式时，修改才写入 `<config>/letgo.sqlite` 并提示下次启动生效。
 
 ## 界面功能
 
 ### 新建与编辑任务
 
-- 新建任务支持多行/批量 URL、`lgom://` 与本地 `.torrent`，可设置保存路径、优先级、
+- 新建任务支持多行/批量 URL、`letgo://` 与本地 `.torrent`，可设置保存路径、优先级、
   「立即开始下载」（关闭后仅添加不启动）、单次定时开始/暂停时间、任务分组与单任务
   上下行限速（KiB/s，留空或 0 不限速；上传限速仅对 BitTorrent 生效）。
 - 支持用户名/密码、Referer、自定义请求头、Cookie/User-Agent 与「忽略 HTTPS 证书错误」
@@ -307,25 +307,25 @@ BT 上传与分享率、限速与定时信息。文件选择器、BT 文件勾�
 
 `-config` 的默认值：
 
-- Windows：`%LOCALAPPDATA%\lgo_download_manager`
-- 其它平台：`~/.config/lgo_download_manager`；`$HOME` 不可用时回退到当前目录
+- Windows：`%LOCALAPPDATA%\letgo`
+- 其它平台：`~/.config/letgo`；`$HOME` 不可用时回退到当前目录
 
 Windows 使用绝对路径，确保从任意工作目录启动的托盘实例和协议实例使用同一个
-数据库。SQLite 数据库固定为 `<config>/lgdm.sqlite`，日志与 `handoff.json` 也位于
+数据库。SQLite 数据库固定为 `<config>/letgo.sqlite`，日志与 `handoff.json` 也位于
 该目录。启用远程服务后，该目录还会有：
 
 | 文件 | 说明 |
 | --- | --- |
 | `auth.sqlite` | 远程认证库（内置用户、会话、OAuth 绑定），与任务库分离 |
 | `remote-secret.key` | OAuth `client_secret` 的主密钥（0600）；备份配置目录时需一并带走 |
-| `engine.json` | 运行中引擎的本地 RPC 发现文件（地址、传输协议与本次会话 token，权限 0600）；引擎退出时删除，供 `lgdm config` 实时修改配置 |
+| `engine.json` | 运行中引擎的本地 RPC 发现文件（地址、传输协议与本次会话 token，权限 0600）；引擎退出时删除，供 `letgo config` 实时修改配置 |
 
-环境变量 `LDM_RPC_LISTEN` 可提供与 `-rpc-listen` 相同的 UI 通道设置，命令行参数
+环境变量 `LETGO_RPC_LISTEN` 可提供与 `-rpc-listen` 相同的 UI 通道设置，命令行参数
 优先。详细协议与调试方式见 [进程间 RPC](../internal/rpc/README.md)。
 
 托盘主进程在没有 UI 会话、没有进行中的 RPC 调用且没有 Pending/Downloading/Seeding
-任务时，会在一段空闲宽限期（默认 30 秒）后优雅关闭 `lgdm-engine` 子进程，仅保留托盘；
-之后打开 UI、接收 `lgom://` 或浏览器接力请求时会重新拉起引擎。远程服务启用期间
+任务时，会在一段空闲宽限期（默认 30 秒）后优雅关闭 `letgo-engine` 子进程，仅保留托盘；
+之后打开 UI、接收 `letgo://` 或浏览器接力请求时会重新拉起引擎。远程服务启用期间
 引擎始终保持运行。
 
 ## 相关文档

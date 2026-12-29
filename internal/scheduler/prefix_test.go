@@ -23,9 +23,9 @@ import (
 	"testing"
 	"time"
 
-	"lgo_download_manager/internal/prealloc"
-	"lgo_download_manager/internal/protocol"
-	"lgo_download_manager/internal/store"
+	"letgo/internal/prealloc"
+	"letgo/internal/protocol"
+	"letgo/internal/store"
 )
 
 func TestContiguousResumePrefix(t *testing.T) {
@@ -166,7 +166,7 @@ func TestSchedulerPreservesPrefixOnSourceChange(t *testing.T) {
 	defer srv.Close()
 
 	dir := t.TempDir()
-	st, err := store.Open(filepath.Join(dir, "lgdm.db"))
+	st, err := store.Open(filepath.Join(dir, "letgo.db"))
 	if err != nil {
 		t.Fatal(err)
 	}

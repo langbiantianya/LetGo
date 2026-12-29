@@ -14,8 +14,8 @@ import (
 	"testing"
 	"time"
 
-	"lgo_download_manager/internal/protocol"
-	"lgo_download_manager/internal/store"
+	"letgo/internal/protocol"
+	"letgo/internal/store"
 )
 
 func TestSizeBucketOf(t *testing.T) {

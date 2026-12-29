@@ -59,7 +59,7 @@ func sendAndRecv(t *testing.T, got <-chan string, raw string) string {
 func TestSendURLForwardsToPipe(t *testing.T) {
 	got := startPipeServer(t)
 
-	const raw = "lgom://download?url=https%3A%2F%2Fexample.com%2Ffile.zip&name=file.zip"
+	const raw = "letgo://download?url=https%3A%2F%2Fexample.com%2Ffile.zip&name=file.zip"
 	forwarded := sendAndRecv(t, got, raw)
 	if forwarded != raw {
 		t.Fatalf("forwarded URL = %q, want %q", forwarded, raw)
@@ -95,7 +95,7 @@ func TestListenAndServeSurvivesMissizedFrame(t *testing.T) {
 	}
 	windows.CloseHandle(h)
 
-	const raw = "lgom://download?url=https%3A%2F%2Fexample.com%2Fafter.bin"
+	const raw = "letgo://download?url=https%3A%2F%2Fexample.com%2Fafter.bin"
 	if forwarded := sendAndRecv(t, got, raw); forwarded != raw {
 		t.Fatalf("forwarded URL after a malformed frame = %q, want %q", forwarded, raw)
 	}
@@ -111,7 +111,7 @@ func TestSendURLWithoutPrimary(t *testing.T) {
 	dialRetryWindow = 200 * time.Millisecond
 	defer func() { dialRetryWindow = old }()
 
-	err := SendURL("lgom://download?url=https%3A%2F%2Fexample.com%2Ff.zip")
+	err := SendURL("letgo://download?url=https%3A%2F%2Fexample.com%2Ff.zip")
 	if err == nil {
 		t.Fatal("SendURL without a primary instance must fail")
 	}

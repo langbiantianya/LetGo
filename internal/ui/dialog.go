@@ -9,13 +9,13 @@ package ui
 import (
 	"github.com/egoist/mygo"
 
-	"lgo_download_manager/internal/logging"
-	"lgo_download_manager/locales"
+	"letgo/internal/logging"
+	"letgo/locales"
 )
 
 // errorParent 归一化对话框的父窗口。
 //
-// lgom:// 转发路径没有主窗口可传（parent 为 nil）。mygo 的对话框接受
+// letgo:// 转发路径没有主窗口可传（parent 为 nil）。mygo 的对话框接受
 // nil 父窗口，但那会让对话框脱离主窗口独立摆放；这里优先贴回全局主窗口，
 // 主窗口还没建出来时返回 nil，由调用方决定「只记日志、不弹」。
 func errorParent(parent *mygo.Window) *mygo.Window {
@@ -30,7 +30,7 @@ var showErrorDialog = showError
 
 // showError 弹一个错误对话框。
 //
-// parent 可能为 nil（lgom:// 转发路径），此时退回全局主窗口；实在没有
+// parent 可能为 nil（letgo:// 转发路径），此时退回全局主窗口；实在没有
 // 窗口可挂就只记日志——绝不因为「没有窗口」而 panic。
 //
 // mygo 的 Dialog.Message 会阻塞调用它的 goroutine 直到用户应答，所以

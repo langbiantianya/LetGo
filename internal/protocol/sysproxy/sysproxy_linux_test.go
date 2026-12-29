@@ -258,7 +258,7 @@ func TestDetectGNOMEFlatpakUsesHostSettings(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Setenv("PATH", binDir)
-	t.Setenv("FLATPAK_ID", "org.langbiantianya.LGDM")
+	t.Setenv("FLATPAK_ID", "org.langbiantianya.LetGo")
 
 	cfg, ok := detectGNOME()
 	if !ok {
@@ -379,10 +379,10 @@ func TestRepairSessionEnvFillsRuntimeAndBus(t *testing.T) {
 
 func TestKioslavercPathUsesHostConfigInFlatpak(t *testing.T) {
 	home := t.TempDir()
-	privateConfig := filepath.Join(home, ".var", "app", "org.langbiantianya.LGDM", "config")
+	privateConfig := filepath.Join(home, ".var", "app", "org.langbiantianya.LetGo", "config")
 	t.Setenv("HOME", home)
 	t.Setenv("XDG_CONFIG_HOME", privateConfig)
-	t.Setenv("FLATPAK_ID", "org.langbiantianya.LGDM")
+	t.Setenv("FLATPAK_ID", "org.langbiantianya.LetGo")
 	t.Cleanup(func() {
 		os.Unsetenv("FLATPAK_ID")
 	})

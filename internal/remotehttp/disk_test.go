@@ -13,7 +13,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"lgo_download_manager/internal/remoteauth"
+	"letgo/internal/remoteauth"
 )
 
 // newDiskServer 起一个带内置用户的监督者，SaveDir 返回给定的目录。

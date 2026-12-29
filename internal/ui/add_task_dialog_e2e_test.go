@@ -49,8 +49,8 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/locales"
+	"letgo/internal/api"
+	"letgo/locales"
 )
 
 // addTaskTestSvc 记录「开始下载」发出的契约调用。其余 rpc.Client 方法由
@@ -411,7 +411,7 @@ func TestAddTaskDialog_BatchURLsUsePerFilePaths(t *testing.T) {
 	}
 }
 
-// TestAddTaskDialog_PresetAuthOverridesGlobal lgom:// 转发的入口把 URL 自带
+// TestAddTaskDialog_PresetAuthOverridesGlobal letgo:// 转发的入口把 URL 自带
 // 的 UA/Cookies 作为预填值带进来：提交时覆盖 GlobalSettings，且不污染全局。
 func TestAddTaskDialog_PresetAuthOverridesGlobal(t *testing.T) {
 	saveDir := t.TempDir()

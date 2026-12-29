@@ -9,7 +9,7 @@ package protocol
 import (
 	"fmt"
 
-	"lgo_download_manager/internal/urlkind"
+	"letgo/internal/urlkind"
 )
 
 // ProtocolKind 是便于枚举的字符串类型，用于表示所支持的传输协议。

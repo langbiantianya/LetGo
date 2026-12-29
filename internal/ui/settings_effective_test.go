@@ -9,9 +9,9 @@ package ui
 import (
 	"testing"
 
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/internal/scheduler"
-	"lgo_download_manager/internal/store"
+	"letgo/internal/api"
+	"letgo/internal/scheduler"
+	"letgo/internal/store"
 )
 
 // TestEffectiveSettingsMatchStoreDefaults 用硬编码期望值锁住

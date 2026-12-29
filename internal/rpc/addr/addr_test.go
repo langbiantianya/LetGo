@@ -20,10 +20,10 @@ func TestParse(t *testing.T) {
 		address string
 		bad     bool
 	}{
-		{in: "unix:/tmp/lgdm.sock", network: "unix", address: "/tmp/lgdm.sock"},
+		{in: "unix:/tmp/letgo.sock", network: "unix", address: "/tmp/letgo.sock"},
 		{in: "tcp:127.0.0.1:17830", network: "tcp", address: "127.0.0.1:17830"},
 		{in: "tcp::17830", network: "tcp", address: ":17830"},
-		{in: "/tmp/lgdm.sock", network: "unix", address: "/tmp/lgdm.sock"},
+		{in: "/tmp/letgo.sock", network: "unix", address: "/tmp/letgo.sock"},
 		{in: `./ui.sock`, network: "unix", address: `./ui.sock`},
 		// Windows 路径含冒号，不能被当成 host:port。
 		{in: `C:\Users\lbty\AppData\Local\ui.sock`, network: "unix", address: `C:\Users\lbty\AppData\Local\ui.sock`},
@@ -53,7 +53,7 @@ func TestParse(t *testing.T) {
 // TestListenUnixAndDial 验证 unix socket 的监听与连接：socket 文件会被创建、
 // 权限收紧到 0600，cleanup 之后文件被删掉。
 func TestListenUnixAndDial(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "lgdm.sock")
+	path := filepath.Join(t.TempDir(), "letgo.sock")
 	a := Addr{Network: "unix", Address: path}
 	ln, cleanup, err := Listen(a)
 	if err != nil {
@@ -85,7 +85,7 @@ func TestListenUnixAndDial(t *testing.T) {
 
 // TestDialContext 验证 DialContext：正常地址能连上，ctx 取消会中断连接。
 func TestDialContext(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "lgdm.sock")
+	path := filepath.Join(t.TempDir(), "letgo.sock")
 	a := Addr{Network: "unix", Address: path}
 	ln, cleanup, err := Listen(a)
 	if err != nil {

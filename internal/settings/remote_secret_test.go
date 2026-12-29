@@ -13,8 +13,8 @@ import (
 	"strings"
 	"testing"
 
-	"lgo_download_manager/internal/secretbox"
-	"lgo_download_manager/internal/store"
+	"letgo/internal/secretbox"
+	"letgo/internal/store"
 )
 
 func oauthSecretFromJSON(t *testing.T, raw string) (secret, issuer string) {
@@ -30,7 +30,7 @@ func oauthSecretFromJSON(t *testing.T, raw string) (secret, issuer string) {
 
 func TestOAuthClientSecretEncryptedAtRest(t *testing.T) {
 	dir := t.TempDir()
-	st, err := store.Open(filepath.Join(dir, "lgdm.sqlite"))
+	st, err := store.Open(filepath.Join(dir, "letgo.sqlite"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -97,7 +97,7 @@ func TestOAuthClientSecretEncryptedAtRest(t *testing.T) {
 
 func TestOAuthLegacyPlaintextAutoMigrates(t *testing.T) {
 	dir := t.TempDir()
-	st, err := store.Open(filepath.Join(dir, "lgdm.sqlite"))
+	st, err := store.Open(filepath.Join(dir, "letgo.sqlite"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -140,7 +140,7 @@ func TestOAuthLegacyPlaintextAutoMigrates(t *testing.T) {
 
 func TestOAuthTamperedSecretClearedButConfigKept(t *testing.T) {
 	dir := t.TempDir()
-	st, err := store.Open(filepath.Join(dir, "lgdm.sqlite"))
+	st, err := store.Open(filepath.Join(dir, "letgo.sqlite"))
 	if err != nil {
 		t.Fatal(err)
 	}

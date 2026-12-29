@@ -14,7 +14,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"lgo_download_manager/internal/protocol"
+	"letgo/internal/protocol"
 )
 
 // stubSourceDriver 是只用于源池测试的驱动替身。

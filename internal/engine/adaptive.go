@@ -15,7 +15,7 @@ package engine
 import (
 	"time"
 
-	"lgo_download_manager/internal/protocol"
+	"letgo/internal/protocol"
 )
 
 // ChunkSample 是对单个分片一次下载尝试的观测样本。

@@ -1,8 +1,8 @@
 # 引擎生命周期管理（enginemgr）
 
-`internal/enginemgr` 管理独立下载引擎子进程（`lgdm-engine`）的生命周期与连接。
+`internal/enginemgr` 管理独立下载引擎子进程（`letgo-engine`）的生命周期与连接。
 
-托盘主进程持有本管理器：它负责按需拉起同目录的 `lgdm-engine`、用 `internal/rpc` 的
+托盘主进程持有本管理器：它负责按需拉起同目录的 `letgo-engine`、用 `internal/rpc` 的
 客户端契约连上引擎、转发 UI 的调用与事件流，并在没有 UI 会话且没有活动任务
 （Pending/Downloading/Seeding）时释放引擎进程。
 
@@ -17,7 +17,7 @@ appservice，因此空闲释放引擎后托盘常驻内存只有 UI 通道与托
 | 依赖 | `internal/api`、`internal/rpc`、`internal/logging` |
 | 被依赖 | `main.go`（托盘主进程）、`internal/uimgr`（作为后端 Handler） |
 
-`internal/configcli` 不会链接本包（`cmd/lgdm-engine` 依赖它，链接会破坏引擎进程依赖边界）；TUI 缺少引擎时会拉起同目录完整 `lgdm` 主程序（已有主实例时经单实例通道请求 `ensure-engine`），由主进程通过本包管理引擎。
+`internal/configcli` 不会链接本包（`cmd/letgo-engine` 依赖它，链接会破坏引擎进程依赖边界）；TUI 缺少引擎时会拉起同目录完整 `letgo` 主程序（已有主实例时经单实例通道请求 `ensure-engine`），由主进程通过本包管理引擎。
 
 ## `Config`
 
@@ -26,7 +26,7 @@ appservice，因此空闲释放引擎后托盘常驻内存只有 UI 通道与托
 | `ConfigDir` | `--config` 指定的运行目录（SQLite 与日志所在） |
 | `Light` | 对应 `--light`：强制引擎使用轻量模式 |
 | `RemoteTrustProxy` | 对应 `--remote-trust-proxy`，透传给引擎的远程服务 |
-| `Executable` | 覆盖同目录 `lgdm-engine` 的默认查找；主要供测试使用 |
+| `Executable` | 覆盖同目录 `letgo-engine` 的默认查找；主要供测试使用 |
 | `Transport` | 托盘与引擎之间的传输协议；缺省 `http` |
 | `IdleTimeout` / `IdleInterval` | 空闲释放的宽限期与巡检周期 |
 
@@ -38,10 +38,10 @@ appservice，因此空闲释放引擎后托盘常驻内存只有 UI 通道与托
 
 | 环境变量 | 含义 |
 | --- | --- |
-| `LDM_ENGINE_CHILD` | `1` 表示当前进程是下载引擎子进程 |
-| `LDM_ENGINE_LISTEN` | 引擎监听地址，`unix:<path>` 或 `tcp:<host:port>` |
-| `LDM_ENGINE_TOKEN` | 握手 token |
-| `LDM_ENGINE_TRANSPORT` | 内部通道协议，默认 `http` |
+| `LETGO_ENGINE_CHILD` | `1` 表示当前进程是下载引擎子进程 |
+| `LETGO_ENGINE_LISTEN` | 引擎监听地址，`unix:<path>` 或 `tcp:<host:port>` |
+| `LETGO_ENGINE_TOKEN` | 握手 token |
+| `LETGO_ENGINE_TRANSPORT` | 内部通道协议，默认 `http` |
 
 ## 空闲释放
 
@@ -53,7 +53,7 @@ appservice，因此空闲释放引擎后托盘常驻内存只有 UI 通道与托
 - 引擎中没有 Pending / Downloading / Seeding 任务。
 
 释放方式是关闭引擎子进程的 **stdin 管道**，触发引擎完成 `PauseAll` 与
-`CloseBittorrent` 后优雅退出。之后打开 UI、接收 `lgom://` 或浏览器接力请求时会
+`CloseBittorrent` 后优雅退出。之后打开 UI、接收 `letgo://` 或浏览器接力请求时会
 重新拉起引擎。
 
 托盘崩溃时操作系统自动关闭管道，引擎检测到 stdin EOF 后同样会优雅退出，不会留下

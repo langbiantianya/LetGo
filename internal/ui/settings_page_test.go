@@ -14,8 +14,8 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/locales"
+	"letgo/internal/api"
+	"letgo/locales"
 )
 
 // newShellOnlyMainWindow 造一个只够渲染外壳的 MainWindow(不连业务)。
@@ -100,7 +100,7 @@ func TestSettingsPageReplacesWholeWindow(t *testing.T) {
 }
 
 // TestSettingsPageVisualDump 不是断言,而是把两种状态各渲染成 PNG,便于
-// 人工核对布局。设置 LGDM_DUMP_UI=<目录> 才生效,平时空跑。
+// 人工核对布局。设置 LETGO_DUMP_UI=<目录> 才生效,平时空跑。
 func TestSettingsPageVisualDump(t *testing.T) {
 	dir := os.Getenv("LDGM_DUMP_UI")
 	if dir == "" {

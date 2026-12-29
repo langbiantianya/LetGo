@@ -9,7 +9,7 @@ package ui
 import (
 	"sync"
 
-	"lgo_download_manager/internal/api"
+	"letgo/internal/api"
 )
 
 // uiEventPump coalesces high-frequency progress events before handing work to

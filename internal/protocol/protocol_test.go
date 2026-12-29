@@ -29,7 +29,7 @@ import (
 	"testing"
 	"time"
 
-	"lgo_download_manager/internal/protocol/sysproxy"
+	"letgo/internal/protocol/sysproxy"
 )
 
 // ---------------------------------------------------------------------------

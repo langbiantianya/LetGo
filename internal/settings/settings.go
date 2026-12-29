@@ -18,14 +18,14 @@ import (
 
 	"github.com/egoist/mygo/i18n"
 
-	"lgo_download_manager/internal/adaptive"
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/internal/downloaddir"
-	"lgo_download_manager/internal/logging"
-	"lgo_download_manager/internal/protocol"
-	"lgo_download_manager/internal/rpc"
-	"lgo_download_manager/internal/store"
-	"lgo_download_manager/locales"
+	"letgo/internal/adaptive"
+	"letgo/internal/api"
+	"letgo/internal/downloaddir"
+	"letgo/internal/logging"
+	"letgo/internal/protocol"
+	"letgo/internal/rpc"
+	"letgo/internal/store"
+	"letgo/locales"
 )
 
 const mib = int64(1 << 20)

@@ -11,8 +11,8 @@ import (
 	"testing"
 	"time"
 
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/internal/rpc/grpcx/pb"
+	"letgo/internal/api"
+	"letgo/internal/rpc/grpcx/pb"
 )
 
 // 测试用的固定时间点。用 time.Date 而不是 time.Now()：time.Now() 带单调

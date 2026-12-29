@@ -19,10 +19,10 @@ import (
 
 	"github.com/anacrolix/torrent/metainfo"
 
-	"lgo_download_manager/internal/bittorrent"
-	"lgo_download_manager/internal/prealloc"
-	"lgo_download_manager/internal/protocol"
-	"lgo_download_manager/internal/store"
+	"letgo/internal/bittorrent"
+	"letgo/internal/prealloc"
+	"letgo/internal/protocol"
+	"letgo/internal/store"
 )
 
 // TestSchedulerEndToEnd 走完完整路径:add task、start、分块下载、complete。
@@ -50,7 +50,7 @@ func TestSchedulerEndToEnd(t *testing.T) {
 	defer srv.Close()
 
 	dir := t.TempDir()
-	st, err := store.Open(filepath.Join(dir, "lgdm.db"))
+	st, err := store.Open(filepath.Join(dir, "letgo.db"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -147,7 +147,7 @@ func TestSchedulerAdoptsResponseFilenameAfterRedirect(t *testing.T) {
 	defer srv.Close()
 
 	dir := t.TempDir()
-	st, err := store.Open(filepath.Join(dir, "lgdm.db"))
+	st, err := store.Open(filepath.Join(dir, "letgo.db"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -202,7 +202,7 @@ func TestSchedulerPreservesCustomFilename(t *testing.T) {
 	defer srv.Close()
 
 	dir := t.TempDir()
-	st, err := store.Open(filepath.Join(dir, "lgdm.db"))
+	st, err := store.Open(filepath.Join(dir, "letgo.db"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -243,7 +243,7 @@ func TestSchedulerPreservesCustomFilename(t *testing.T) {
 
 func TestAdoptResponseFilenameMovesPartialFile(t *testing.T) {
 	dir := t.TempDir()
-	st, err := store.Open(filepath.Join(dir, "lgdm.db"))
+	st, err := store.Open(filepath.Join(dir, "letgo.db"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -310,7 +310,7 @@ func TestSchedulerResume(t *testing.T) {
 	defer srv.Close()
 
 	dir := t.TempDir()
-	st, err := store.Open(filepath.Join(dir, "lgdm.db"))
+	st, err := store.Open(filepath.Join(dir, "letgo.db"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -421,7 +421,7 @@ func TestSchedulerDisabledPreallocKeepsPartialSmall(t *testing.T) {
 	defer srv.Close()
 
 	dir := t.TempDir()
-	st, err := store.Open(filepath.Join(dir, "lgdm.db"))
+	st, err := store.Open(filepath.Join(dir, "letgo.db"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -514,7 +514,7 @@ func TestSchedulerResetsChangedSourceSize(t *testing.T) {
 	defer srv.Close()
 
 	dir := t.TempDir()
-	st, err := store.Open(filepath.Join(dir, "lgdm.db"))
+	st, err := store.Open(filepath.Join(dir, "letgo.db"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -618,7 +618,7 @@ func TestSchedulerResetsChangedETagWithSameSize(t *testing.T) {
 	defer srv.Close()
 
 	dir := t.TempDir()
-	st, err := store.Open(filepath.Join(dir, "lgdm.db"))
+	st, err := store.Open(filepath.Join(dir, "letgo.db"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -720,7 +720,7 @@ func TestSchedulerResetsProgressWhenPartFileWasDeleted(t *testing.T) {
 	defer srv.Close()
 
 	dir := t.TempDir()
-	st, err := store.Open(filepath.Join(dir, "lgdm.db"))
+	st, err := store.Open(filepath.Join(dir, "letgo.db"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -784,7 +784,7 @@ doneMissingPart:
 
 func TestValidateFileExistenceMarksPausedMissingPart(t *testing.T) {
 	dir := t.TempDir()
-	st, err := store.Open(filepath.Join(dir, "lgdm.db"))
+	st, err := store.Open(filepath.Join(dir, "letgo.db"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -896,7 +896,7 @@ func TestMigrateLegacyDownloadToPart(t *testing.T) {
 // 这是 UI 不卡死的核心保证：探测超时（最长 30s）发生在后台 goroutine。
 func TestStartIsAsync(t *testing.T) {
 	dir := t.TempDir()
-	st, err := store.Open(filepath.Join(dir, "lgdm.db"))
+	st, err := store.Open(filepath.Join(dir, "letgo.db"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1006,7 +1006,7 @@ func TestSchedulerRetriesRateLimitedProbe(t *testing.T) {
 	defer srv.Close()
 
 	dir := t.TempDir()
-	st, err := store.Open(filepath.Join(dir, "lgdm.db"))
+	st, err := store.Open(filepath.Join(dir, "letgo.db"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1090,7 +1090,7 @@ func parseBytesRange(t *testing.T, rng string, size int64) (int64, int64) {
 // 和 downloaded 字节数,并发出 "paused" 事件供 UI 同步行状态。
 func TestReclaimDownloadingTasks(t *testing.T) {
 	dir := t.TempDir()
-	st, err := store.Open(filepath.Join(dir, "lgdm.db"))
+	st, err := store.Open(filepath.Join(dir, "letgo.db"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1248,7 +1248,7 @@ func TestPauseAll(t *testing.T) {
 	}))
 	defer srv.Close()
 	dir := t.TempDir()
-	st, err := store.Open(filepath.Join(dir, "lgdm.db"))
+	st, err := store.Open(filepath.Join(dir, "letgo.db"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1402,7 +1402,7 @@ func TestPauseDuringPrepare(t *testing.T) {
 	defer srv.Close()
 
 	dir := t.TempDir()
-	st, err := store.Open(filepath.Join(dir, "lgdm.db"))
+	st, err := store.Open(filepath.Join(dir, "letgo.db"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1502,7 +1502,7 @@ func TestPauseAllDuringPrepare(t *testing.T) {
 	defer srv.Close()
 
 	dir := t.TempDir()
-	st, err := store.Open(filepath.Join(dir, "lgdm.db"))
+	st, err := store.Open(filepath.Join(dir, "letgo.db"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1628,7 +1628,7 @@ func TestMaxConcurrent_QueuesNewTasksBeyondCap(t *testing.T) {
 	_, url := blockingServer(t, releaseProbe)
 
 	dir := t.TempDir()
-	st, err := store.Open(filepath.Join(dir, "lgdm.db"))
+	st, err := store.Open(filepath.Join(dir, "letgo.db"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1699,7 +1699,7 @@ func TestMaxConcurrent_PromotesFIFOOnCompletion(t *testing.T) {
 	_, url := blockingServer(t, releaseProbe)
 
 	dir := t.TempDir()
-	st, err := store.Open(filepath.Join(dir, "lgdm.db"))
+	st, err := store.Open(filepath.Join(dir, "letgo.db"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1786,7 +1786,7 @@ func TestMaxConcurrent_RaiseCapPromotesPending(t *testing.T) {
 	_, url := blockingServer(t, releaseProbe)
 
 	dir := t.TempDir()
-	st, err := store.Open(filepath.Join(dir, "lgdm.db"))
+	st, err := store.Open(filepath.Join(dir, "letgo.db"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1895,7 +1895,7 @@ func waitForPick(t *testing.T, timeout time.Duration, cond func() string) string
 // 现在发送与关闭都在 subMu 保护下互斥。
 func TestSubscribeUnsubscribeRace(t *testing.T) {
 	dir := t.TempDir()
-	st, err := store.Open(filepath.Join(dir, "lgdm.db"))
+	st, err := store.Open(filepath.Join(dir, "letgo.db"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1934,7 +1934,7 @@ func TestSubscribeUnsubscribeRace(t *testing.T) {
 // Downloading 任务与库里残留的 Pending 任务都要恢复，已完成/暂停任务不动。
 func TestStartupResumeTaskIDs(t *testing.T) {
 	dir := t.TempDir()
-	st, err := store.Open(filepath.Join(dir, "lgdm.db"))
+	st, err := store.Open(filepath.Join(dir, "letgo.db"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1992,7 +1992,7 @@ func TestStartupResumeTaskIDs(t *testing.T) {
 // 事件，且不存在的任务返回错误。
 func TestSetPriority(t *testing.T) {
 	dir := t.TempDir()
-	st, err := store.Open(filepath.Join(dir, "lgdm.db"))
+	st, err := store.Open(filepath.Join(dir, "letgo.db"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -2065,7 +2065,7 @@ func TestSetPriority(t *testing.T) {
 // 已有进度或运行中/做种中时按约束拒绝，BT 任务保持线程数不变。
 func TestEditTask(t *testing.T) {
 	dir := t.TempDir()
-	st, err := store.Open(filepath.Join(dir, "lgdm.db"))
+	st, err := store.Open(filepath.Join(dir, "letgo.db"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -2288,7 +2288,7 @@ func TestEditTask(t *testing.T) {
 // 可回退原文件；非 BT 任务与尚无元数据的磁力任务返回错误。
 func TestExportTorrent(t *testing.T) {
 	dir := t.TempDir()
-	st, err := store.Open(filepath.Join(dir, "lgdm.db"))
+	st, err := store.Open(filepath.Join(dir, "letgo.db"))
 	if err != nil {
 		t.Fatal(err)
 	}

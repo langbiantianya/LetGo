@@ -7,8 +7,8 @@
 package ui
 
 import (
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/internal/urlkind"
+	"letgo/internal/api"
+	"letgo/internal/urlkind"
 )
 
 // 契约层 api.Settings 只携带存储值，不带「零值即默认」的判定；而设置页

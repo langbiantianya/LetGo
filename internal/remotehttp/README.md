@@ -3,15 +3,15 @@
 `internal/remotehttp` 是远程 HTTP 服务的监督者：对外监听、认证、会话管理，并把业务
 请求交给主引擎的 appservice。
 
-它跑在**下载引擎进程**（`lgdm-engine`）内。服务只有一个内置用户；鉴权通过后请求
+它跑在**下载引擎进程**（`letgo-engine`）内。服务只有一个内置用户；鉴权通过后请求
 在**进程内**直连主引擎 appservice（`httpx.NewInProcessHandler`），与本地桌面用户
-共用主 `lgdm.sqlite`、数据互通。没有多用户、worker 子进程或反向代理。
+共用主 `letgo.sqlite`、数据互通。没有多用户、worker 子进程或反向代理。
 
 业务接口复用项目现成的 HTTP 传输（`internal/rpc/httpx`）暴露的
-`/lgdm.v1.DownloadService/*`，监督者**不重新实现任何业务方法**——api 契约新增
+`/letgo.v1.DownloadService/*`，监督者**不重新实现任何业务方法**——api 契约新增
 方法时这里零改动、自动透传。
 
-远程服务让 lgdm 可以在浏览器、手机或另一台电脑上管理下载任务。它是**可选**
+远程服务让 letgo 可以在浏览器、手机或另一台电脑上管理下载任务。它是**可选**
 功能：默认关闭，关闭时不监听任何端口。
 
 ## 依赖边界
@@ -19,7 +19,7 @@
 | 方向 | 说明 |
 | --- | --- |
 | 依赖 | `internal/api`、`internal/rpc/httpx`、`internal/remoteauth`、`internal/secretbox`、`internal/webassets`、`internal/store`、`internal/logging`、`locales` |
-| 被依赖 | `cmd/lgdm-engine`（启动监督者）、`internal/appservice`（远程管理方法） |
+| 被依赖 | `cmd/letgo-engine`（启动监督者）、`internal/appservice`（远程管理方法） |
 
 边界测试 `boundary_test` 确认本包**只进引擎进程，不进托盘与 UI**。
 
@@ -27,7 +27,7 @@
 
 | 能力 | 说明 |
 | --- | --- |
-| 仅 API 模式 | 只暴露业务 API（`/lgdm.v1.DownloadService/*`），适合自建前端接入 |
+| 仅 API 模式 | 只暴露业务 API（`/letgo.v1.DownloadService/*`），适合自建前端接入 |
 | API + 前端模式 | 额外托管内嵌 Web 前端，浏览器直接访问即可使用完整界面 |
 | 唯一内置用户 | 只有一个内置账号，拥有程序全部功能，不做角色分级 |
 | OAuth 登录 | OIDC 授权码 + PKCE，**只绑定到已存在的内置用户，不创建账号** |
@@ -100,7 +100,7 @@ const (
 | `GET /version` | 需会话 | 构建版本号 / 提交号 / 构建时间（设置页「关于」用） |
 | `GET /logs` | 需会话 | 最近日志末尾若干行（只读；无日志文件时回 `{"unset":true}`） |
 | `POST /torrent` | 需会话 | 上传 `.torrent` 文件到服务端 `TorrentDir`，返回本地路径（Web 端「添加种子」用） |
-| `POST /lgdm.v1.DownloadService/<方法>` | 需会话 | 业务 API |
+| `POST /letgo.v1.DownloadService/<方法>` | 需会话 | 业务 API |
 
 `/auth/methods` 只暴露 provider 名，不给 issuer / client_id / client_secret。
 
@@ -190,7 +190,7 @@ const (
 
 - 远程服务与本地桌面用户**共享主引擎进程**，业务请求进程内直连主 appservice，
   没有反向代理、没有 worker 子进程、没有按用户隔离的数据目录；
-- 认证库 `auth.sqlite` 与任务库 `lgdm.sqlite` 分离；
+- 认证库 `auth.sqlite` 与任务库 `letgo.sqlite` 分离；
 - 启用远程服务期间 `enginemgr.WatchIdle` **不释放**引擎；引擎崩溃时托盘自动重拉
   （主动退出不重拉）；
 - 远程监听独立于内部 RPC 通道，与托盘 ↔ UI / 托盘 ↔ 引擎两条内部通道互不干扰。

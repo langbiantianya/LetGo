@@ -1,7 +1,7 @@
-# lgo_download_manager（lgdm）
+# LetGo
 
-欢迎使用 lgo_download_manager！如果遇到问题、有功能建议，或者发现文档与打包遗漏，
-欢迎到 [GitHub Issues](https://github.com/langbiantianya/lgo_download_manager/issues)
+欢迎使用 LetGo！如果遇到问题、有功能建议，或者发现文档与打包遗漏，
+欢迎到 [GitHub Issues](https://github.com/langbiantianya/letgo/issues)
 提交 issue。
 
 用 Go 从零实现的跨平台下载管理器：原生 mygo 桌面界面、SQLite 状态持久化、并发分片
@@ -40,15 +40,15 @@ C/C++ 工具链。UI 用 [mygo](https://github.com/egoist/mygo) 原生控件，B
 
 | 进程 | 职责 | 何时存在 |
 | --- | --- | --- |
-| `lgdm` | 托盘、单实例锁、`lgom://` 转发、浏览器接力、UI 与引擎的进程管理 | 常驻 |
-| `lgdm-ui` | mygo 原生窗口、设置、任务详情 | 有界面时 |
-| `lgdm-engine` | SQLite、调度器、下载引擎、协议、BitTorrent | 有任务或远程服务时 |
-| `lgdm-tui` | 终端界面（任务管理与设置），独立编译 | 手动运行 `lgdm tui` 或直接启动时 |
+| `letgo` | 托盘、单实例锁、`letgo://` 转发、浏览器接力、UI 与引擎的进程管理 | 常驻 |
+| `letgo-ui` | mygo 原生窗口、设置、任务详情 | 有界面时 |
+| `letgo-engine` | SQLite、调度器、下载引擎、协议、BitTorrent | 有任务或远程服务时 |
+| `letgo-tui` | 终端界面（任务管理与设置），独立编译 | 手动运行 `letgo tui` 或直接启动时 |
 
 UI 与引擎都通过 RPC 与托盘通信，托盘不直接链接 store / scheduler / 协议 / BitTorrent，
-因此释放引擎后常驻内存里只剩托盘本身。`lgdm-tui` 是独立的终端界面二进制，由
-`lgdm tui` 按同目录查找启动，直接通过发现文件连接引擎 RPC；引擎未启动时会拉起同目录
-完整 `lgdm` 主程序（已有主实例时通过单实例通道请求其启动引擎），退出 TUI 后主程序
+因此释放引擎后常驻内存里只剩托盘本身。`letgo-tui` 是独立的终端界面二进制，由
+`letgo tui` 按同目录查找启动，直接通过发现文件连接引擎 RPC；引擎未启动时会拉起同目录
+完整 `letgo` 主程序（已有主实例时通过单实例通道请求其启动引擎），退出 TUI 后主程序
 继续运行；找不到完整程序或启动失败才回退离线 SQLite。
 
 **契约先行。** 所有跨进程调用都走 `internal/api` 定义的方法契约，`internal/rpc`
@@ -73,11 +73,11 @@ UI 与引擎都通过 RPC 与托盘通信，托盘不直接链接 store / schedu
 
 ### 集成与系统
 
-- 浏览器扩展本地端口接力，以及 `lgom://` URL 协议（含冷启动与单实例转发）。
-- 命令行配置：`lgdm config list/get/set/keys/reset/export/import` 覆盖设置页全部配置项，
+- 浏览器扩展本地端口接力，以及 `letgo://` URL 协议（含冷启动与单实例转发）。
+- 命令行配置：`letgo config list/get/set/keys/reset/export/import` 覆盖设置页全部配置项，
   无需 GUI 即可查看和修改；引擎运行时通过发现文件 + RPC 实时生效，未运行时离线写入
-  SQLite。独立编译的 `lgdm-tui`（`lgdm tui`）提供基于 Bubble Tea 的全屏终端界面，
-  引擎未启动时会自动拉起同目录完整的 `lgdm` 主程序（已有主实例时请求其拉起引擎），
+  SQLite。独立编译的 `letgo-tui`（`letgo tui`）提供基于 Bubble Tea 的全屏终端界面，
+  引擎未启动时会自动拉起同目录完整的 `letgo` 主程序（已有主实例时请求其拉起引擎），
   退出 TUI 后主程序与引擎继续运行；可实时管理任务（添加、编辑、暂停/继续、
   优先级、删除、重新下载、导出种子）并编辑全部设置（见[使用指南](docs/usage.md)）。
 - 系统、手动和 PAC/WPAD 代理。
@@ -95,20 +95,20 @@ UI 与引擎都通过 RPC 与托盘通信，托盘不直接链接 store / schedu
 本地构建只需 Go 工具链（版本见 [开发与构建](docs/development.md)）：
 
 ```sh
-go build -o bin/lgdm .
-go build -o bin/lgdm-ui ./cmd/lgdm-ui
-go build -o bin/lgdm-engine ./cmd/lgdm-engine
-go build -o bin/lgdm-tui ./cmd/lgdm-tui
-./bin/lgdm
+go build -o bin/letgo .
+go build -o bin/letgo-ui ./cmd/letgo-ui
+go build -o bin/letgo-engine ./cmd/letgo-engine
+go build -o bin/letgo-tui ./cmd/letgo-tui
+./bin/letgo
 ```
 
-`lgdm` 是托盘主进程，会按需拉起同目录的 `lgdm-ui` 与 `lgdm-engine`，`lgdm tui`
-会启动同目录的 `lgdm-tui`；四个二进制都需构建，对应程序缺失时会明确报错。
+`letgo` 是托盘主进程，会按需拉起同目录的 `letgo-ui` 与 `letgo-engine`，`letgo tui`
+会启动同目录的 `letgo-tui`；四个二进制都需构建，对应程序缺失时会明确报错。
 
 无界面运行（托盘与下载引擎后台运行，不启动 UI 窗口）：
 
 ```sh
-./bin/lgdm -no-gui
+./bin/letgo -no-gui
 ```
 
 ## 文档目录
@@ -129,7 +129,7 @@ go build -o bin/lgdm-tui ./cmd/lgdm-tui
 | [Flatpak 安装包](flatpak/README.md) | 多架构打包、沙箱行为与排错 |
 | [macOS 安装包](docs/macos/README.md) | DMG/ZIP/PKG 构建、签名与公证、CI 发布 |
 | [持续集成](.github/workflows/README.md) | 代码检查、Windows/Flatpak/Linux 安装包/扩展的 CI job 与发布流程 |
-| [浏览器扩展](lgom-extension/README.md) | Chrome / Firefox MV3 扩展的构建、打包与交接协议 |
+| [浏览器扩展](letgo-extension/README.md) | Chrome / Firefox MV3 扩展的构建、打包与交接协议 |
 
 ### 模块文档
 

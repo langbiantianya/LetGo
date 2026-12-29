@@ -13,8 +13,8 @@ import (
 
 	"github.com/egoist/mygo"
 
-	"lgo_download_manager/internal/rpc"
-	"lgo_download_manager/internal/urlkind"
+	"letgo/internal/rpc"
+	"letgo/internal/urlkind"
 )
 
 // clipboardOnChanged 抽成变量便于测试替换，避免在无头环境启动原生监听。

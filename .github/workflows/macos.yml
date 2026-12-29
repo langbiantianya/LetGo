@@ -47,11 +47,11 @@ jobs:
       - name: upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: lgdm-macos-arm64
+          name: letgo-macos-arm64
           path: |
-            dist/lgdm-*-arm64.dmg
-            dist/lgdm-*-arm64.zip
-            dist/lgdm-*-arm64.pkg
+            dist/letgo-*-arm64.dmg
+            dist/letgo-*-arm64.zip
+            dist/letgo-*-arm64.pkg
           if-no-files-found: error
           retention-days: 30
 
@@ -78,11 +78,11 @@ jobs:
       - name: upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: lgdm-macos-amd64
+          name: letgo-macos-amd64
           path: |
-            dist/lgdm-*-amd64.dmg
-            dist/lgdm-*-amd64.zip
-            dist/lgdm-*-amd64.pkg
+            dist/letgo-*-amd64.dmg
+            dist/letgo-*-amd64.zip
+            dist/letgo-*-amd64.pkg
           if-no-files-found: error
           retention-days: 30
 
@@ -101,11 +101,11 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            artifacts/lgdm-macos-arm64/*.dmg
-            artifacts/lgdm-macos-arm64/*.zip
-            artifacts/lgdm-macos-arm64/*.pkg
-            artifacts/lgdm-macos-amd64/*.dmg
-            artifacts/lgdm-macos-amd64/*.zip
-            artifacts/lgdm-macos-amd64/*.pkg
+            artifacts/letgo-macos-arm64/*.dmg
+            artifacts/letgo-macos-arm64/*.zip
+            artifacts/letgo-macos-arm64/*.pkg
+            artifacts/letgo-macos-amd64/*.dmg
+            artifacts/letgo-macos-amd64/*.zip
+            artifacts/letgo-macos-amd64/*.pkg
           generate_release_notes: true
           fail_on_unmatched_files: true

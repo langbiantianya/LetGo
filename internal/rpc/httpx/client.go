@@ -24,12 +24,12 @@ import (
 	"sync"
 	"time"
 
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/internal/rpc/addr"
+	"letgo/internal/api"
+	"letgo/internal/rpc/addr"
 )
 
 // servicePrefix 是所有业务端点的路径前缀。
-const servicePrefix = "/lgdm.v1.DownloadService/"
+const servicePrefix = "/letgo.v1.DownloadService/"
 
 // maxErrorBody 是错误响应体最多读取的字节数。
 const maxErrorBody = 4096
@@ -75,7 +75,7 @@ func Dial(ctx context.Context, a addr.Addr, token string) (*Client, error) {
 	host := a.Address
 	if a.Network == "unix" {
 		// unix socket 没有主机名，用一个占位主机名即可。
-		host = "lgdm"
+		host = "letgo"
 	}
 	tr := &http.Transport{
 		// 用请求自己的 ctx 建连：一次超时的调用不该留下还在建连的 socket。

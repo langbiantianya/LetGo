@@ -4,7 +4,7 @@
 //
 // Copyright (c) 2026 langbiantianya
 
-// Package bittorrent 基于 anacrolix/torrent 为 lgdm 提供 BitTorrent 下载。
+// Package bittorrent 基于 anacrolix/torrent 为 letgo 提供 BitTorrent 下载。
 //
 // 设计要点:
 //
@@ -48,7 +48,7 @@ import (
 	"github.com/anacrolix/torrent/storage"
 	"golang.org/x/time/rate"
 
-	"lgo_download_manager/internal/logging"
+	"letgo/internal/logging"
 )
 
 // ErrAlreadyAdded 表示同一个种子(infohash)已经在当前客户端里下载。
@@ -602,7 +602,7 @@ func (m *Manager) startClientLocked() error {
 	// DataDir 为空时那就是进程的工作目录,等于在用户的 CWD 里凭空
 	// 生成一个 .torrent.bolt.db。这里用「内存完成状态 + .part 文件」
 	// 的组合(与每任务存储一致),不落任何额外文件。
-	// ClientBaseDir 留空是安全的:lgdm 的每个任务都带 spec.Storage,
+	// ClientBaseDir 留空是安全的:letgo 的每个任务都带 spec.Storage,
 	// 客户端级默认存储实际上不会被用来落数据。
 	tc.DefaultStorage = newFileStorage(storage.NewFileClientOpts{
 		PieceCompletion: storage.NewMapPieceCompletion(),

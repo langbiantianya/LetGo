@@ -26,8 +26,8 @@ import (
 
 	"golang.org/x/time/rate"
 
-	"lgo_download_manager/internal/prealloc"
-	"lgo_download_manager/internal/protocol"
+	"letgo/internal/prealloc"
+	"letgo/internal/protocol"
 )
 
 // ---------------------------------------------------------------------------

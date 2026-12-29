@@ -275,7 +275,7 @@ func TestSequentialDownloadCompletes(t *testing.T) {
 	content := fakePayload(512<<10 + 77)
 	mi, torrentBytes := makeSingleFileTorrent(t, "seq.bin", content, 64<<10)
 
-	seedDir, err := os.MkdirTemp("", "lgdm-bt-seq-seed-")
+	seedDir, err := os.MkdirTemp("", "letgo-bt-seq-seed-")
 	if err != nil {
 		t.Fatal(err)
 	}

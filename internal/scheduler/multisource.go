@@ -15,10 +15,10 @@ import (
 	"sync"
 	"time"
 
-	"lgo_download_manager/internal/engine"
-	"lgo_download_manager/internal/logging"
-	"lgo_download_manager/internal/protocol"
-	"lgo_download_manager/internal/store"
+	"letgo/internal/engine"
+	"letgo/internal/logging"
+	"letgo/internal/protocol"
+	"letgo/internal/store"
 )
 
 // maxMirrorProbeConcurrent 限制启动任务时镜像探测的并发数，避免一次填十几个

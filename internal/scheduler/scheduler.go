@@ -29,14 +29,14 @@ import (
 
 	"golang.org/x/time/rate"
 
-	"lgo_download_manager/internal/adaptive"
-	"lgo_download_manager/internal/bittorrent"
-	"lgo_download_manager/internal/engine"
-	"lgo_download_manager/internal/logging"
-	"lgo_download_manager/internal/prealloc"
-	"lgo_download_manager/internal/protocol"
-	"lgo_download_manager/internal/store"
-	"lgo_download_manager/internal/urlkind"
+	"letgo/internal/adaptive"
+	"letgo/internal/bittorrent"
+	"letgo/internal/engine"
+	"letgo/internal/logging"
+	"letgo/internal/prealloc"
+	"letgo/internal/protocol"
+	"letgo/internal/store"
+	"letgo/internal/urlkind"
 )
 
 const FlushInterval = 2 * time.Second
@@ -782,7 +782,7 @@ func (s *Scheduler) startAsync(taskID string, tk *store.Task) {
 	auth := decodeAuth(tk.AuthData)
 	kind := protocol.ProtocolKind(tk.Protocol)
 	if kind == "" {
-		// 兼容历史数据：早期通过 lgom:// 添加的任务 protocol 落库为空串，
+		// 兼容历史数据：早期通过 letgo:// 添加的任务 protocol 落库为空串，
 		// 直接用空 kind 调 protocol.New 会得到 "no driver for kind="。
 		if detected, derr := protocol.DetectKind(tk.URL, ""); derr == nil {
 			kind = detected

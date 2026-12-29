@@ -14,7 +14,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"lgo_download_manager/internal/protocol"
+	"letgo/internal/protocol"
 )
 
 const maxChunkRetries = 8

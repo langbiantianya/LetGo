@@ -11,9 +11,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/internal/scheduler"
-	"lgo_download_manager/internal/store"
+	"letgo/internal/api"
+	"letgo/internal/scheduler"
+	"letgo/internal/store"
 )
 
 func TestAddAndEditTaskCarryLimits(t *testing.T) {

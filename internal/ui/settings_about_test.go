@@ -18,11 +18,11 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/internal/handoff"
-	"lgo_download_manager/internal/logging"
-	"lgo_download_manager/internal/version"
-	"lgo_download_manager/locales"
+	"letgo/internal/api"
+	"letgo/internal/handoff"
+	"letgo/internal/logging"
+	"letgo/internal/version"
+	"letgo/locales"
 )
 
 // TestSettingsAboutTab 锁定关于页：展示版本/提交/构建时间、复制版本信息、
@@ -32,7 +32,7 @@ func TestSettingsAboutTab(t *testing.T) {
 	settingsTestSettings(t, api.Settings{DefaultSaveDir: "/tmp"})
 	logDir := t.TempDir()
 	t.Setenv(logging.EnvLogDir, logDir)
-	if err := os.WriteFile(filepath.Join(logDir, "lgdm.log"),
+	if err := os.WriteFile(filepath.Join(logDir, "letgo.log"),
 		[]byte("recent-log-line\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -126,7 +126,7 @@ func TestSettingsLogViewerRefresh(t *testing.T) {
 	if !tt.HasText(locales.SettingsLogViewerEmpty()) {
 		t.Errorf("empty log should show placeholder; texts = %q", tt.Texts())
 	}
-	if err := os.WriteFile(filepath.Join(logDir, "lgdm.log"),
+	if err := os.WriteFile(filepath.Join(logDir, "letgo.log"),
 		[]byte("fresh-log-entry\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -182,11 +182,11 @@ func TestHandoffStatusText(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		u, _ := url.Parse("http://" + r.Host)
 		port, _ := strconv.Atoi(u.Port())
-		_ = json.NewEncoder(w).Encode(map[string]any{"app": "lgo_download_manager", "port": port})
+		_ = json.NewEncoder(w).Encode(map[string]any{"app": "letgo", "port": port})
 	}))
 	u, _ := url.Parse(srv.URL)
 	port, _ := strconv.Atoi(u.Port())
-	data, _ := json.Marshal(handoff.Info{App: "lgo_download_manager", Port: port, PID: 4242})
+	data, _ := json.Marshal(handoff.Info{App: "letgo", Port: port, PID: 4242})
 	if err := os.WriteFile(filepath.Join(dir, handoffInfoFileName), data, 0o644); err != nil {
 		t.Fatal(err)
 	}

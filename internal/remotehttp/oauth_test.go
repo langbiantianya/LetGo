@@ -15,7 +15,7 @@ import (
 	"strings"
 	"testing"
 
-	"lgo_download_manager/internal/remoteauth"
+	"letgo/internal/remoteauth"
 )
 
 // newOAuthTestServer 起一个最小 OIDC IdP 和监督者，userinfo 的 claims 由
@@ -80,7 +80,7 @@ func newOAuthTestServerOpts(t *testing.T, claims map[string]any, trustProxy bool
 func oauthStartState(t *testing.T, h http.Handler) (string, string) {
 	t.Helper()
 	rec := httptest.NewRecorder()
-	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "http://lgdm.local/auth/oauth/testidp/start", http.NoBody))
+	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "http://letgo.local/auth/oauth/testidp/start", http.NoBody))
 	if rec.Code != http.StatusOK {
 		t.Fatalf("start 失败: %d %s", rec.Code, rec.Body.String())
 	}
@@ -114,7 +114,7 @@ func TestOAuthFlowBindsExistingBuiltin(t *testing.T) {
 	}
 	rec := httptest.NewRecorder()
 	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet,
-		"http://lgdm.local/auth/oauth/testidp/callback?code=abc&state="+url.QueryEscape(state), http.NoBody))
+		"http://letgo.local/auth/oauth/testidp/callback?code=abc&state="+url.QueryEscape(state), http.NoBody))
 	if rec.Code != http.StatusOK {
 		t.Fatalf("callback 失败: %d %s", rec.Code, rec.Body.String())
 	}
@@ -133,7 +133,7 @@ func TestOAuthFlowBindsExistingBuiltin(t *testing.T) {
 	// state 一次性：重放必须失败。
 	rec = httptest.NewRecorder()
 	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet,
-		"http://lgdm.local/auth/oauth/testidp/callback?code=abc&state="+url.QueryEscape(state), http.NoBody))
+		"http://letgo.local/auth/oauth/testidp/callback?code=abc&state="+url.QueryEscape(state), http.NoBody))
 	if rec.Code != http.StatusBadRequest {
 		t.Fatalf("重放 state 应当失败: %d", rec.Code)
 	}
@@ -146,7 +146,7 @@ func TestOAuthFlowRejectsUnknownUser(t *testing.T) {
 	state, _ := oauthStartState(t, h)
 	rec := httptest.NewRecorder()
 	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet,
-		"http://lgdm.local/auth/oauth/testidp/callback?code=abc&state="+url.QueryEscape(state), http.NoBody))
+		"http://letgo.local/auth/oauth/testidp/callback?code=abc&state="+url.QueryEscape(state), http.NoBody))
 	if rec.Code != http.StatusForbidden {
 		t.Fatalf("不存在账号应当拒绝: %d %s", rec.Code, rec.Body.String())
 	}
@@ -172,7 +172,7 @@ func TestOAuthCallbackRejectsDisabledUser(t *testing.T) {
 	state, _ := oauthStartState(t, h)
 	rec := httptest.NewRecorder()
 	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet,
-		"http://lgdm.local/auth/oauth/testidp/callback?code=abc&state="+url.QueryEscape(state), http.NoBody))
+		"http://letgo.local/auth/oauth/testidp/callback?code=abc&state="+url.QueryEscape(state), http.NoBody))
 	if rec.Code != http.StatusForbidden {
 		t.Fatalf("禁用用户 OAuth 登录应拒绝: %d %s", rec.Code, rec.Body.String())
 	}
@@ -194,7 +194,7 @@ func TestOAuthFlowDoesNotBindDisabledUser(t *testing.T) {
 	state, _ := oauthStartState(t, h)
 	rec := httptest.NewRecorder()
 	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet,
-		"http://lgdm.local/auth/oauth/testidp/callback?code=abc&state="+url.QueryEscape(state), http.NoBody))
+		"http://letgo.local/auth/oauth/testidp/callback?code=abc&state="+url.QueryEscape(state), http.NoBody))
 	if rec.Code != http.StatusForbidden {
 		t.Fatalf("禁用账号不应绑定 OAuth: %d %s", rec.Code, rec.Body.String())
 	}
@@ -222,7 +222,7 @@ func TestOAuthRejectsSecondSubjectForSameUser(t *testing.T) {
 	state, _ := oauthStartState(t, h)
 	rec := httptest.NewRecorder()
 	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet,
-		"http://lgdm.local/auth/oauth/testidp/callback?code=abc&state="+url.QueryEscape(state), http.NoBody))
+		"http://letgo.local/auth/oauth/testidp/callback?code=abc&state="+url.QueryEscape(state), http.NoBody))
 	if rec.Code != http.StatusForbidden {
 		t.Fatalf("第二个 subject 不应绑定到同一账号: %d %s", rec.Code, rec.Body.String())
 	}
@@ -238,7 +238,7 @@ func TestOAuthStartRateLimited(t *testing.T) {
 	limited := false
 	for i := 0; i < oauthStartLimit+5; i++ {
 		rec := httptest.NewRecorder()
-		h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "http://lgdm.local/auth/oauth/testidp/start", http.NoBody))
+		h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "http://letgo.local/auth/oauth/testidp/start", http.NoBody))
 		if rec.Code == http.StatusTooManyRequests {
 			limited = true
 			break
@@ -254,7 +254,7 @@ func TestOAuthStartRateLimited(t *testing.T) {
 func TestOAuthRedirectURIHonorsForwardedProto(t *testing.T) {
 	h, _ := newOAuthTestServerOpts(t, map[string]any{"sub": "sub-1"}, true)
 	rec := httptest.NewRecorder()
-	req := httptest.NewRequest(http.MethodGet, "http://lgdm.local/auth/oauth/testidp/start", http.NoBody)
+	req := httptest.NewRequest(http.MethodGet, "http://letgo.local/auth/oauth/testidp/start", http.NoBody)
 	req.Header.Set("X-Forwarded-Proto", "https")
 	h.ServeHTTP(rec, req)
 	if rec.Code != http.StatusOK {

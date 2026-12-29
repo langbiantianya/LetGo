@@ -12,9 +12,9 @@ import (
 
 	"github.com/egoist/mygo"
 
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/internal/logging"
-	"lgo_download_manager/locales"
+	"letgo/internal/api"
+	"letgo/internal/logging"
+	"letgo/locales"
 )
 
 // NotificationContent 是任务完成/失败通知的标题与正文。

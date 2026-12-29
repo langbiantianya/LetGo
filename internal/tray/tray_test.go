@@ -14,7 +14,7 @@ import (
 
 	"github.com/egoist/mygo"
 
-	"lgo_download_manager/locales"
+	"letgo/locales"
 )
 
 // TestNewMenu_OrderAndLabels 固定菜单结构：Open、NewTask、PauseAll、

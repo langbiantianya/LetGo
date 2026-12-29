@@ -13,7 +13,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"lgo_download_manager/internal/remoteauth"
+	"letgo/internal/remoteauth"
 )
 
 // torrentMaxBytes 是上传的 .torrent 体积上限。与 internal/bittorrent 的

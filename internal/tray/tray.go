@@ -21,9 +21,9 @@ import (
 
 	"github.com/egoist/mygo"
 
-	"lgo_download_manager/internal/logging"
+	"letgo/internal/logging"
 
-	"lgo_download_manager/locales"
+	"letgo/locales"
 )
 
 // 嵌入托盘图标（透明背景的品牌字形 PNG）。mygo 的 TrayOptions.Icon 统一收
@@ -102,7 +102,7 @@ func Start(cb Callbacks) {
 	t, err := mygo.NewTray(mygo.TrayOptions{
 		// ID 是面板记住图标的键（KDE Plasma 记"显示/隐藏"），
 		// 固定成应用名，重装/重启后位置不变。
-		ID:             "lgo_download_manager",
+		ID:             "letgo",
 		Icon:           trayIconForStatus(st),
 		IconIsTemplate: tintedByDesktop(),
 		ToolTip:        tooltip,

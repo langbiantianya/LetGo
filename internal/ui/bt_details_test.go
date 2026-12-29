@@ -23,9 +23,9 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"lgo_download_manager/internal/api"
+	"letgo/internal/api"
 
-	"lgo_download_manager/locales"
+	"letgo/locales"
 )
 
 // btStubService 只覆盖 BTTaskDetail：其余方法由 nopClient 给出无害默认值。

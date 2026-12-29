@@ -14,15 +14,15 @@ import (
 	"testing"
 	"time"
 
-	"lgo_download_manager/internal/bittorrent"
-	"lgo_download_manager/internal/protocol"
-	"lgo_download_manager/internal/store"
+	"letgo/internal/bittorrent"
+	"letgo/internal/protocol"
+	"letgo/internal/store"
 )
 
 // TestPersistBTUploadedNeverGoesBackwards 验证累计上传量只增不减:读到
 // 过期快照(比如恢复做种时读到的旧任务行)写回更小的值不会把计数拉低。
 func TestPersistBTUploadedNeverGoesBackwards(t *testing.T) {
-	st, err := store.Open(filepath.Join(t.TempDir(), "lgdm.db"))
+	st, err := store.Open(filepath.Join(t.TempDir(), "letgo.db"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -93,7 +93,7 @@ func TestBTDetailExposesPersistedUploaded(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(saveDir, "s.bin"), content, 0o644); err != nil {
 		t.Fatal(err)
 	}
-	st, err := store.Open(filepath.Join(t.TempDir(), "lgdm.db"))
+	st, err := store.Open(filepath.Join(t.TempDir(), "letgo.db"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -133,7 +133,7 @@ func TestResumeSeedingContinuesUploadCounting(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(saveDir, "s.bin"), content, 0o644); err != nil {
 		t.Fatal(err)
 	}
-	st, err := store.Open(filepath.Join(t.TempDir(), "lgdm.db"))
+	st, err := store.Open(filepath.Join(t.TempDir(), "letgo.db"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -207,7 +207,7 @@ func TestSeedingUploadAccountingContinuesAcrossResume(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(saveDir, "s.bin"), content, 0o644); err != nil {
 		t.Fatal(err)
 	}
-	st, err := store.Open(filepath.Join(t.TempDir(), "lgdm.db"))
+	st, err := store.Open(filepath.Join(t.TempDir(), "letgo.db"))
 	if err != nil {
 		t.Fatal(err)
 	}

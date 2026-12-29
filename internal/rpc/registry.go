@@ -10,9 +10,9 @@ import (
 	"context"
 	"fmt"
 
-	"lgo_download_manager/internal/rpc/addr"
-	"lgo_download_manager/internal/rpc/grpcx"
-	"lgo_download_manager/internal/rpc/httpx"
+	"letgo/internal/rpc/addr"
+	"letgo/internal/rpc/grpcx"
+	"letgo/internal/rpc/httpx"
 )
 
 // 传输协议名。

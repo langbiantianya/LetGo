@@ -26,8 +26,8 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/locales"
+	"letgo/internal/api"
+	"letgo/locales"
 )
 
 // 测试默认走同步取数，理由见 syncListFetch 的注释。需要验证异步行为

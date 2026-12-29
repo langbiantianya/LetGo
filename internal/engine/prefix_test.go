@@ -19,7 +19,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"lgo_download_manager/internal/protocol"
+	"letgo/internal/protocol"
 )
 
 func TestContiguousPrefix(t *testing.T) {

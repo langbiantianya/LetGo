@@ -43,40 +43,40 @@
 ## 产物
 
 ```text
-dist/lgdm-<版本>-x86_64.flatpak
-dist/lgdm-<版本>-aarch64.flatpak
-bin/lgo_download_manager-<架构>
-bin/lgdm-ui-<架构>
-bin/lgdm-engine-<架构>
-bin/lgdm-tui-<架构>
+dist/letgo-<版本>-x86_64.flatpak
+dist/letgo-<版本>-aarch64.flatpak
+bin/letgo-<架构>
+bin/letgo-ui-<架构>
+bin/letgo-engine-<架构>
+bin/letgo-tui-<架构>
 dist/flatpak/<架构>/build-dir/
 dist/flatpak/<架构>/repo/
 dist/flatpak/<架构>/state/
 ```
 
 Flatpak bundle 与架构绑定，不能合并。manifest 用 `only-arches` module 把托盘
-`lgo_download_manager`、独立 UI `lgdm-ui`、下载引擎 `lgdm-engine` 与终端界面 `lgdm-tui` 安装到同一个
+`letgo`、独立 UI `letgo-ui`、下载引擎 `letgo-engine` 与终端界面 `letgo-tui` 安装到同一个
 `/app/bin`；`flatpak-builder --arch=X` 缺任一文件都会直接报错，避免串架构。
 
 ```sh
-flatpak install --user dist/lgdm-<版本>-<架构>.flatpak
-flatpak uninstall --user org.langbiantianya.LGDM
+flatpak install --user dist/letgo-<版本>-<架构>.flatpak
+flatpak uninstall --user org.langbiantianya.LetGo
 ```
 
 ## 沙箱行为
 
-- **开机自启**：宿主 `~/.config/autostart/lgo_download_manager.desktop` 使用
-  `flatpak run org.langbiantianya.LGDM --mygo-opened-at-login`，并带
-  `Icon` 与 `X-Flatpak=org.langbiantianya.LGDM`。托盘进程通过 mygo
+- **开机自启**：宿主 `~/.config/autostart/letgo.desktop` 使用
+  `flatpak run org.langbiantianya.LetGo --mygo-opened-at-login`，并带
+  `Icon` 与 `X-Flatpak=org.langbiantianya.LetGo`。托盘进程通过 mygo
   `App.SetOpenAtLogin` 生成条目后把沙箱内可执行路径改写为宿主可执行的 `flatpak run`。
 - **配置与数据库**：`--filesystem=home` 使沙箱访问宿主家目录，
-  `~/.config/lgo_download_manager` 与 `~/.local/share/lgo_download_manager` 和原生版
+  `~/.config/letgo` 与 `~/.local/share/letgo` 和原生版
   共用；单实例锁保证只运行一个实例。
-- **三个进程 + TUI**：托盘、`lgdm-ui` 与 `lgdm-engine` 都在同一 Flatpak 沙箱内运行，
-  托盘按需拉起 UI 与引擎并支持空闲释放；`lgdm-tui` 可按需由 `lgdm tui` 启动。
-- **`lgom://` 与 `.torrent`**：Flatpak 导出带
-  `MimeType=x-scheme-handler/lgom;application/x-bittorrent;` 与 `Exec=... %U` 的
-  桌面文件；宿主打开链接或双击（可多选）`.torrent` 时把 `lgom://` URL 或 `file://`
+- **三个进程 + TUI**：托盘、`letgo-ui` 与 `letgo-engine` 都在同一 Flatpak 沙箱内运行，
+  托盘按需拉起 UI 与引擎并支持空闲释放；`letgo-tui` 可按需由 `letgo tui` 启动。
+- **`letgo://` 与 `.torrent`**：Flatpak 导出带
+  `MimeType=x-scheme-handler/letgo;application/x-bittorrent;` 与 `Exec=... %U` 的
+  桌面文件；宿主打开链接或双击（可多选）`.torrent` 时把 `letgo://` URL 或 `file://`
   种子 URI 作为参数传给主进程，`--filesystem=home` / `host` 让沙箱内引擎能直接读取
   对应宿主文件。若其他 BT 客户端已是 `.torrent` 默认程序，请在文件管理器的“打开方式”
   里选择下载管理器。
@@ -103,6 +103,6 @@ flatpak uninstall --user org.langbiantianya.LGDM
 | `缺少 aarch64 的构建依赖 runtime/...Sdk...` | 按脚本提示安装目标架构 SDK 与 Platform；只装 Platform 不够 |
 | `未发现用于 "flathub" 的远程引用` | 发行版 flathub 被过滤；添加 `https://dl.flathub.org/repo/flathub.flatpakrepo` 后用未过滤远端安装 |
 | ELF 架构与目标不符 | 删除 `bin/` 下错误架构的旧文件，或去掉 `--skip-build` 重编 |
-| `create: 'lgo_download_manager' not found` | 先不带 `--skip-build` 构建 |
-| 缺少 `lgdm-engine`、`lgdm-ui` 或 `lgdm-tui` | 先不带 `--skip-build` 重新构建四个二进制 |
-| AppStream 校验失败 | 检查 `flatpak/org.langbiantianya.LGDM.metainfo.xml` |
+| `create: 'letgo' not found` | 先不带 `--skip-build` 构建 |
+| 缺少 `letgo-engine`、`letgo-ui` 或 `letgo-tui` | 先不带 `--skip-build` 重新构建四个二进制 |
+| AppStream 校验失败 | 检查 `flatpak/org.langbiantianya.LetGo.metainfo.xml` |

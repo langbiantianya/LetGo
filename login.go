@@ -15,12 +15,12 @@ import (
 
 	"github.com/egoist/mygo"
 
-	"lgo_download_manager/internal/logging"
+	"letgo/internal/logging"
 )
 
 // appName 固定 mygo 的应用标识，使各平台自启项在升级后保持同名：
-// Linux 的 lgo_download_manager.desktop、Windows 的 Run 值名都沿用它。
-const appName = "lgo_download_manager"
+// Linux 的 letgo.desktop、Windows 的 Run 值名都沿用它。
+const appName = "letgo"
 
 // flatpakEnvID 是 Flatpak 沙箱注入的应用 ID。
 const flatpakEnvID = "FLATPAK_ID"

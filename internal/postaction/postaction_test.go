@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	"lgo_download_manager/internal/api"
+	"letgo/internal/api"
 )
 
 type stubCalls struct {
@@ -123,10 +123,10 @@ func TestRunScriptAction(t *testing.T) {
 	}
 	env := strings.Join(calls.cmdEnv, "\n")
 	for _, want := range []string{
-		"LGDM_TASK_PATH=/downloads/a.zip",
-		"LGDM_TASK_DIR=/downloads",
-		"LGDM_TASK_NAME=a.zip",
-		"LGDM_TASK_URL=" + task.URL,
+		"LETGO_TASK_PATH=/downloads/a.zip",
+		"LETGO_TASK_DIR=/downloads",
+		"LETGO_TASK_NAME=a.zip",
+		"LETGO_TASK_URL=" + task.URL,
 	} {
 		if !strings.Contains(env, want) {
 			t.Errorf("env missing %q", want)

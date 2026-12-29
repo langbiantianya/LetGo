@@ -7,8 +7,8 @@
 package ui
 
 import (
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/locales"
+	"letgo/internal/api"
+	"letgo/locales"
 )
 
 // postDownloadActionLabel 把动作取值翻译成当前语言的显示标签。

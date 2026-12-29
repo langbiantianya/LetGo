@@ -12,8 +12,8 @@ import (
 	"sync"
 	"time"
 
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/internal/logging"
+	"letgo/internal/api"
+	"letgo/internal/logging"
 )
 
 // callTimeout 是单次 RPC 的超时上限。
@@ -97,7 +97,7 @@ type client struct {
 
 	// showAddTaskQ 缓存「弹出新建任务对话框」的请求，直到 UI 注册回调。
 	//
-	// 业务进程的 lgom:// 转发可能在 UI 子进程还没注册回调时就发过来了。
+	// 业务进程的 letgo:// 转发可能在 UI 子进程还没注册回调时就发过来了。
 	// 不缓存就直接丢弃，主窗口被拉起后却看不到对话框——这是旧 IPC
 	// 客户端修过的一个坑，契约层必须保住这条保证。
 	//
@@ -217,7 +217,7 @@ func (c *client) dispatch(msg api.Message) {
 		c.hookMu.Lock()
 		h := c.onShowAddTask
 		if h == nil {
-			// 队列容量 1，后到的覆盖先到的：同一会话内连续 lgom://
+			// 队列容量 1，后到的覆盖先到的：同一会话内连续 letgo://
 			// 转发是异常路径，堆积一队陈旧 URL 只会让用户看到一堆过时
 			// 的对话框；保留最新一条与旧实现（internal/ui 的
 			// showAddTaskQ）语义一致，也保证「注册钩子后只补发一次」。

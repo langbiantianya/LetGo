@@ -18,18 +18,18 @@ import (
 // 不该知道 store、scheduler、engine 这些业务侧的具体类型。一旦反向依赖，
 // 传输层就没法在别的业务场景里复用，分层也就失去意义。
 func TestRPCLayerIsIndependent(t *testing.T) {
-	out, err := exec.Command("go", "list", "-deps", "lgo_download_manager/internal/rpc").Output()
+	out, err := exec.Command("go", "list", "-deps", "letgo/internal/rpc").Output()
 	if err != nil {
 		t.Fatalf("go list -deps 失败: %v", err)
 	}
 	deps := strings.Split(string(out), "\n")
 	forbidden := []string{
-		"lgo_download_manager/internal/store",
-		"lgo_download_manager/internal/scheduler",
-		"lgo_download_manager/internal/engine",
-		"lgo_download_manager/internal/ui",
-		"lgo_download_manager/internal/uimgr",
-		"lgo_download_manager/internal/appservice",
+		"letgo/internal/store",
+		"letgo/internal/scheduler",
+		"letgo/internal/engine",
+		"letgo/internal/ui",
+		"letgo/internal/uimgr",
+		"letgo/internal/appservice",
 	}
 	for _, d := range deps {
 		d = strings.TrimSpace(d)
@@ -52,15 +52,15 @@ func TestRPCLayerIsIndependent(t *testing.T) {
 // internal/rpc（Go 允许外部测试包这么做，不构成包环）。
 func TestTransportsDoNotImportRPC(t *testing.T) {
 	for _, pkg := range []string{
-		"lgo_download_manager/internal/rpc/httpx",
-		"lgo_download_manager/internal/rpc/grpcx",
+		"letgo/internal/rpc/httpx",
+		"letgo/internal/rpc/grpcx",
 	} {
 		out, err := exec.Command("go", "list", "-deps", pkg).Output()
 		if err != nil {
 			t.Fatalf("go list -deps %s 失败: %v", pkg, err)
 		}
 		for _, d := range strings.Split(string(out), "\n") {
-			if strings.TrimSpace(d) == "lgo_download_manager/internal/rpc" {
+			if strings.TrimSpace(d) == "letgo/internal/rpc" {
 				t.Fatalf("%s 不得 import internal/rpc", pkg)
 			}
 		}
@@ -74,16 +74,16 @@ func TestTransportsDoNotImportRPC(t *testing.T) {
 // 走偏；一旦它引进了业务侧的类型，契约测试里的类型断言就会开始依赖
 // 具体实现，而不是依赖契约本身。
 func TestAPIIsLeafPackage(t *testing.T) {
-	out, err := exec.Command("go", "list", "-deps", "lgo_download_manager/internal/api").Output()
+	out, err := exec.Command("go", "list", "-deps", "letgo/internal/api").Output()
 	if err != nil {
 		t.Fatalf("go list -deps 失败: %v", err)
 	}
 	allowed := map[string]bool{
-		"lgo_download_manager/internal/urlkind": true,
+		"letgo/internal/urlkind": true,
 	}
 	const (
-		prefix = "lgo_download_manager/internal/"
-		self   = "lgo_download_manager/internal/api"
+		prefix = "letgo/internal/"
+		self   = "letgo/internal/api"
 	)
 	for _, d := range strings.Split(string(out), "\n") {
 		d = strings.TrimSpace(d)

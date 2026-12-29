@@ -14,9 +14,9 @@ import (
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/internal/rpc"
-	"lgo_download_manager/locales"
+	"letgo/internal/api"
+	"letgo/internal/rpc"
+	"letgo/locales"
 )
 
 // taskList 是右侧显示下载队列的面板。

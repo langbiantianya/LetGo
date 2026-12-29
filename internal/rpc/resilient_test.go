@@ -17,8 +17,8 @@ import (
 	"testing"
 	"time"
 
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/internal/rpc"
+	"letgo/internal/api"
+	"letgo/internal/rpc"
 )
 
 // newStubHandler 造一个业务侧桩。

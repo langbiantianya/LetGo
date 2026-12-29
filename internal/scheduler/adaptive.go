@@ -11,11 +11,11 @@ package scheduler
 import (
 	"time"
 
-	"lgo_download_manager/internal/adaptive"
-	"lgo_download_manager/internal/engine"
-	"lgo_download_manager/internal/logging"
-	"lgo_download_manager/internal/protocol"
-	"lgo_download_manager/internal/store"
+	"letgo/internal/adaptive"
+	"letgo/internal/engine"
+	"letgo/internal/logging"
+	"letgo/internal/protocol"
+	"letgo/internal/store"
 )
 
 // AdaptiveConfig 是调度器使用的自适应策略配置快照。

@@ -9,7 +9,7 @@ package ui
 import (
 	"strings"
 
-	"lgo_download_manager/internal/api"
+	"letgo/internal/api"
 )
 
 // groupFilterPrefix 是侧边栏「分组」条目的筛选值前缀；空组名（"group:"）

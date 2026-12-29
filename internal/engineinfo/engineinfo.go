@@ -6,9 +6,9 @@
 
 // Package engineinfo 读写下载引擎在配置目录里留下的通道发现文件。
 //
-// 托盘主进程拉起 lgdm-engine 后，把本次会话的监听地址、握手 token 与
+// 托盘主进程拉起 letgo-engine 后，把本次会话的监听地址、握手 token 与
 // 传输协议写到 <config>/engine.json（权限 0600），供同机同用户的
-// `lgdm config` 子命令直接连接正在运行的引擎，实现设置修改实时生效；
+// `letgo config` 子命令直接连接正在运行的引擎，实现设置修改实时生效；
 // 引擎退出时删除。文件缺失、内容损坏或连接失败时，CLI 会回退到离线
 // 直接读写 SQLite。
 package engineinfo

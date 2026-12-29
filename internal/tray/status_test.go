@@ -11,8 +11,8 @@ import (
 	"image/png"
 	"testing"
 
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/locales"
+	"letgo/internal/api"
+	"letgo/locales"
 )
 
 // TestTrackerApplyAndSetTasks 校验事件流跟踪：状态事件更新计数与速度，

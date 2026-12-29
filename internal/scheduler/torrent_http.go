@@ -15,11 +15,11 @@ import (
 	"strings"
 	"time"
 
-	"lgo_download_manager/internal/bittorrent"
-	"lgo_download_manager/internal/logging"
-	"lgo_download_manager/internal/protocol"
-	"lgo_download_manager/internal/store"
-	"lgo_download_manager/internal/urlkind"
+	"letgo/internal/bittorrent"
+	"letgo/internal/logging"
+	"letgo/internal/protocol"
+	"letgo/internal/store"
+	"letgo/internal/urlkind"
 )
 
 // torrentProbeFetchTimeout 限制「探测阶段顺手读取疑似种子响应」的时长。

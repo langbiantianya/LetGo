@@ -99,7 +99,7 @@ func TestLogsUnsetWithoutLogFile(t *testing.T) {
 // TestReadLogTailKeepsLastLines 验证日志尾部读取只保留末尾若干行。
 func TestReadLogTailKeepsLastLines(t *testing.T) {
 	dir := t.TempDir()
-	path := filepath.Join(dir, "lgdm.log")
+	path := filepath.Join(dir, "letgo.log")
 	var lines []string
 	for i := 1; i <= 5; i++ {
 		lines = append(lines, "line-"+strconv.Itoa(i))

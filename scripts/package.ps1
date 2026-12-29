@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-    为 lgo_download_manager (lgdm) 打包 Windows 安装包:MSI(WiX)或 EXE(Inno Setup),
+    为 LetGo 打包 Windows 安装包:MSI(WiX)或 EXE(Inno Setup),
     x64 与 arm64 各出一份。
 
 .DESCRIPTION
@@ -13,17 +13,17 @@
 
     产物:
 
-        dist\lgdm-setup-<版本>-x64.msi     dist\lgdm-setup-<版本>-arm64.msi
-        dist\lgdm-setup-<版本>-x64.exe     dist\lgdm-setup-<版本>-arm64.exe
+        dist\letgo-setup-<版本>-x64.msi     dist\letgo-setup-<版本>-arm64.msi
+        dist\letgo-setup-<版本>-x64.exe     dist\letgo-setup-<版本>-arm64.exe
 
     MSI 一个包只能承载一种架构,所以必须按架构分开;两个安装包(MSI / EXE)
     功能对等,同一架构上**任选其一**安装即可(不要同时装两个):
 
-      - 用户态安装到 %LOCALAPPDATA%\Programs\lgo_download_manager,不弹 UAC;
-      - 注册 HKCU\Software\Classes\lgom,命令行 "<install>\lgdm.exe" "%1";
-      - 装好后浏览器/资源管理器里的 lgom://download?url=... 会拉起 lgdm 并开始下载;
-        lgdm 已在运行时,新进程把 URL 经命名管道转发给主实例后退出;
-      - 安装/升级/卸载前会结束正在运行的 lgdm、lgdm-ui、lgdm-engine 与 lgdm-tui,避免 exe 被占用;
+      - 用户态安装到 %LOCALAPPDATA%\Programs\letgo,不弹 UAC;
+      - 注册 HKCU\Software\Classes\letgo,命令行 "<install>\letgo.exe" "%1";
+      - 装好后浏览器/资源管理器里的 letgo://download?url=... 会拉起 letgo 并开始下载;
+        letgo 已在运行时,新进程把 URL 经命名管道转发给主实例后退出;
+      - 安装/升级/卸载前会结束正在运行的 letgo、letgo-ui、letgo-engine 与 letgo-tui,避免 exe 被占用;
       - 卸载时连同用户数据目录一起删除,覆盖安装/升级不动它。
 
     依赖的工具如果缺失,脚本会尝试用 winget 安装(可用 -SkipToolInstall 关闭,
@@ -55,7 +55,7 @@
     安装包输出目录,默认 <repo>\dist。
 
 .PARAMETER SkipBuild
-    跳过 go build,直接使用已有的 bin\lgdm-<arch>.exe(仍会校验 PE 架构)。
+    跳过 go build,直接使用已有的 bin\letgo-<arch>.exe(仍会校验 PE 架构)。
 
 .PARAMETER SkipToolInstall
     工具缺失时直接报错,不尝试 winget 安装。
@@ -95,15 +95,15 @@ Set-StrictMode -Version Latest
 $RepoRoot = Split-Path -Parent $PSScriptRoot
 if (-not $OutputDir) { $OutputDir = Join-Path $RepoRoot 'dist' }
 
-# 装到目标机器上的文件名固定是 lgdm.exe / lgdm-ui.exe / lgdm-engine.exe / lgdm-tui.exe(协议注册表命令行与
+# 装到目标机器上的文件名固定是 letgo.exe / letgo-ui.exe / letgo-engine.exe / letgo-tui.exe(协议注册表命令行与
 # uimgr、enginemgr、tui 的同目录查找都按这些名字找);架构只体现在 bin\ 里待打包的文件名上。
-$AppExeName = 'lgdm.exe'
-$AppUIExeName = 'lgdm-ui.exe'
-$AppEngineExeName = 'lgdm-engine.exe'
-$AppTUIExeName = 'lgdm-tui.exe'
+$AppExeName = 'letgo.exe'
+$AppUIExeName = 'letgo-ui.exe'
+$AppEngineExeName = 'letgo-engine.exe'
+$AppTUIExeName = 'letgo-tui.exe'
 $BinDir = Join-Path $RepoRoot 'bin'
-$IconPath = Join-Path $RepoRoot 'assets\lgdm.ico'
-$WxsPath = Join-Path $RepoRoot 'installer\lgdm.wxs'
+$IconPath = Join-Path $RepoRoot 'assets\letgo.ico'
+$WxsPath = Join-Path $RepoRoot 'installer\letgo.wxs'
 $IssPath = Join-Path $RepoRoot 'installer\installer.iss'
 
 # 不带 OSMF EULA 的最后一个 WiX 大版本;v7 起二进制发布物要求在遵守 OSMF EULA
@@ -182,10 +182,10 @@ function Get-ArchSpec([string]$Slug) {
             Goarch  = 'arm64'
             WixArch = 'arm64'
             PE      = $PeMachineArm64
-            ExePath = (Join-Path $BinDir 'lgdm-arm64.exe')
-            UIExePath = (Join-Path $BinDir 'lgdm-ui-arm64.exe')
-            EngineExePath = (Join-Path $BinDir 'lgdm-engine-arm64.exe')
-            TUIExePath = (Join-Path $BinDir 'lgdm-tui-arm64.exe')
+            ExePath = (Join-Path $BinDir 'letgo-arm64.exe')
+            UIExePath = (Join-Path $BinDir 'letgo-ui-arm64.exe')
+            EngineExePath = (Join-Path $BinDir 'letgo-engine-arm64.exe')
+            TUIExePath = (Join-Path $BinDir 'letgo-tui-arm64.exe')
         }
     }
     return [pscustomobject]@{
@@ -193,10 +193,10 @@ function Get-ArchSpec([string]$Slug) {
         Goarch  = 'amd64'
         WixArch = 'x64'
         PE      = $PeMachineX64
-        ExePath = (Join-Path $BinDir 'lgdm-x64.exe')
-        UIExePath = (Join-Path $BinDir 'lgdm-ui-x64.exe')
-        EngineExePath = (Join-Path $BinDir 'lgdm-engine-x64.exe')
-        TUIExePath = (Join-Path $BinDir 'lgdm-tui-x64.exe')
+        ExePath = (Join-Path $BinDir 'letgo-x64.exe')
+        UIExePath = (Join-Path $BinDir 'letgo-ui-x64.exe')
+        EngineExePath = (Join-Path $BinDir 'letgo-engine-x64.exe')
+        TUIExePath = (Join-Path $BinDir 'letgo-tui-x64.exe')
     }
 }
 
@@ -279,15 +279,15 @@ function Invoke-Build([pscustomobject]$Spec) {
     $date = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
 
     New-Item -ItemType Directory -Path $BinDir -Force | Out-Null
-    # -H windowsgui 让 Windows 不再为 lgdm 弹出 console 窗口
-    # (浏览器 lgom:// 协议/资源管理器拉起时不再闪黑窗);用户从 cmd 加
+    # -H windowsgui 让 Windows 不再为 letgo 弹出 console 窗口
+    # (浏览器 letgo:// 协议/资源管理器拉起时不再闪黑窗);用户从 cmd 加
     # --debug 启动时由内部 AttachConsole 把日志挂回终端,行为不变。
     #
     # 纯 Go 构建(CGO_ENABLED=0):不链接任何 C 运行时,产物只依赖系统 DLL。
     $versionLdflags = @(
-        '-X', "lgo_download_manager/internal/version.Version=$v",
-        '-X', "lgo_download_manager/internal/version.Commit=$commit",
-        '-X', "lgo_download_manager/internal/version.Date=$date"
+        '-X', "letgo/internal/version.Version=$v",
+        '-X', "letgo/internal/version.Commit=$commit",
+        '-X', "letgo/internal/version.Date=$date"
     )
     $ldflags = (@('-s', '-w', '-H', 'windowsgui') + $versionLdflags) -join ' '
     # 独立 UI 的「关于」页直接读 internal/version，需注入与主程序一致的版本信息。
@@ -300,9 +300,9 @@ function Invoke-Build([pscustomobject]$Spec) {
     $env:CGO_ENABLED = '0'
     try {
         Invoke-Native 'go' @('build', '-trimpath', '-ldflags', $ldflags, '-o', $Spec.ExePath, '.') $RepoRoot
-        Invoke-Native 'go' @('build', '-trimpath', '-ldflags', $uiLdflags, '-o', $Spec.UIExePath, './cmd/lgdm-ui') $RepoRoot
-        Invoke-Native 'go' @('build', '-trimpath', '-ldflags', $ldflags, '-o', $Spec.EngineExePath, './cmd/lgdm-engine') $RepoRoot
-        Invoke-Native 'go' @('build', '-trimpath', '-ldflags', $tuiLdflags, '-o', $Spec.TUIExePath, './cmd/lgdm-tui') $RepoRoot
+        Invoke-Native 'go' @('build', '-trimpath', '-ldflags', $uiLdflags, '-o', $Spec.UIExePath, './cmd/letgo-ui') $RepoRoot
+        Invoke-Native 'go' @('build', '-trimpath', '-ldflags', $ldflags, '-o', $Spec.EngineExePath, './cmd/letgo-engine') $RepoRoot
+        Invoke-Native 'go' @('build', '-trimpath', '-ldflags', $tuiLdflags, '-o', $Spec.TUIExePath, './cmd/letgo-tui') $RepoRoot
     } finally {
         Remove-Item Env:GOOS, Env:GOARCH, Env:CGO_ENABLED -ErrorAction SilentlyContinue
     }
@@ -483,7 +483,7 @@ wix.exe 是 v$($wix.Major)($($wix.Path)),它的二进制发布物要求在遵守
 "@
     }
 
-    $outMsi = Join-Path $OutputDir ("lgdm-setup-{0}-{1}.msi" -f $BuildVersion, $Spec.Slug)
+    $outMsi = Join-Path $OutputDir ("letgo-setup-{0}-{1}.msi" -f $BuildVersion, $Spec.Slug)
     # -arch 决定 <Package> 的平台,-d Arch 决定打哪个二进制,两者必须一致。
     Invoke-Native $wix.Path @(
         'build', $WxsPath,
@@ -512,17 +512,17 @@ function New-ExePackage {
 
     # .iss 从环境变量读版本号(ISPP 的 GetEnv),/DMyArch 选架构与载荷,
     # 输出目录用 ISCC 的 /O 覆盖 .iss 里的 OutputDir(默认 dist\)。
-    $env:LDM_VERSION = $BuildVersion
-    $env:LDM_WIN_VERSION = $NumericVersion
+    $env:LETGO_VERSION = $BuildVersion
+    $env:LETGO_WIN_VERSION = $NumericVersion
     try {
         Invoke-Native $iscc @(('/DMyArch={0}' -f $Spec.Slug), ('/O{0}' -f $OutputDir), $IssPath) $RepoRoot
     } finally {
-        Remove-Item Env:LDM_VERSION -ErrorAction SilentlyContinue
-        Remove-Item Env:LDM_WIN_VERSION -ErrorAction SilentlyContinue
+        Remove-Item Env:LETGO_VERSION -ErrorAction SilentlyContinue
+        Remove-Item Env:LETGO_WIN_VERSION -ErrorAction SilentlyContinue
     }
 
-    # .iss 里 OutputBaseFilename = lgdm-setup-<版本>-<架构>.exe。
-    return (Join-Path $OutputDir ("lgdm-setup-{0}-{1}.exe" -f $BuildVersion, $Spec.Slug))
+    # .iss 里 OutputBaseFilename = letgo-setup-<版本>-<架构>.exe。
+    return (Join-Path $OutputDir ("letgo-setup-{0}-{1}.exe" -f $BuildVersion, $Spec.Slug))
 }
 
 # ---------------------------------------------------------------------------
@@ -539,7 +539,7 @@ $buildVersion = Get-BuildVersion
 $numericVersion = Get-WindowsVersion $buildVersion
 $archSlugs = Resolve-Architectures
 
-Write-Step "打包 lgo_download_manager"
+Write-Step "打包 letgo"
 Write-Note "repo        $RepoRoot"
 Write-Note "format      $Format"
 Write-Note "arch        $($archSlugs -join ', ')"
@@ -585,4 +585,4 @@ foreach ($a in $artifacts) {
 }
 Write-Note ''
 Write-Note '安装(用户态,不需要管理员): msiexec /i <msi> 或 直接双击 <exe>'
-Write-Note '验证协议注册: HKCU\Software\Classes\lgom\shell\open\command'
+Write-Note '验证协议注册: HKCU\Software\Classes\letgo\shell\open\command'

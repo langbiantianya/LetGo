@@ -22,9 +22,9 @@ import (
 	"google.golang.org/grpc/keepalive"
 	"google.golang.org/grpc/metadata"
 
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/internal/rpc/addr"
-	"lgo_download_manager/internal/rpc/grpcx/pb"
+	"letgo/internal/api"
+	"letgo/internal/rpc/addr"
+	"letgo/internal/rpc/grpcx/pb"
 )
 
 // streamBuffer 是消息流 channel 的缓冲条数。
@@ -75,7 +75,7 @@ func Dial(ctx context.Context, a addr.Addr, token string) (*Client, error) {
 
 	// 显式用 passthrough 解析器：grpc.NewClient 默认走 dns 解析器，
 	// 而我们的地址是 unix socket / host:port，由 dialer 负责解析。
-	cc, err := grpc.NewClient("passthrough:///lgdm",
+	cc, err := grpc.NewClient("passthrough:///letgo",
 		grpc.WithTransportCredentials(insecure.NewCredentials()),
 		grpc.WithContextDialer(dialer(a)),
 		grpc.WithUnaryInterceptor(clientUnaryToken(token)),

@@ -27,9 +27,9 @@ import (
 	"testing"
 	"time"
 
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/internal/remoteauth"
-	"lgo_download_manager/internal/store"
+	"letgo/internal/api"
+	"letgo/internal/remoteauth"
+	"letgo/internal/store"
 )
 
 // writeSelfSignedCert 生成一张可用 127.0.0.1 的临时自签证书，返回证书/私钥
@@ -42,7 +42,7 @@ func writeSelfSignedCert(t *testing.T, dir string) (certPath, keyPath string, po
 	}
 	tmpl := &x509.Certificate{
 		SerialNumber:          big.NewInt(1),
-		Subject:               pkix.Name{CommonName: "lgdm-test"},
+		Subject:               pkix.Name{CommonName: "letgo-test"},
 		NotBefore:             time.Now().Add(-time.Hour),
 		NotAfter:              time.Now().Add(time.Hour),
 		KeyUsage:              x509.KeyUsageDigitalSignature | x509.KeyUsageKeyEncipherment,

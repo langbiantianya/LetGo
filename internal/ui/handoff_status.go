@@ -15,11 +15,11 @@ import (
 	"strconv"
 	"time"
 
-	"lgo_download_manager/locales"
+	"letgo/locales"
 )
 
 // handoffInfo 对应托盘主进程写入的 handoff.json。
-// 刻意不在 UI 生产代码里 import internal/handoff：lgdm-ui 是独立子进程，
+// 刻意不在 UI 生产代码里 import internal/handoff：letgo-ui 是独立子进程，
 // 只应依赖契约层，不能链接主进程的 handoff 包。
 type handoffInfo struct {
 	App     string `json:"app"`
@@ -71,7 +71,7 @@ func pingHandoff(port int) bool {
 	if err := json.NewDecoder(resp.Body).Decode(&info); err != nil {
 		return false
 	}
-	return info.App == "lgo_download_manager" && (info.Port == 0 || info.Port == port)
+	return info.App == "letgo" && (info.Port == 0 || info.Port == port)
 }
 
 // handoffStatusText 根据配置目录与本地探测生成扩展通道状态文案。

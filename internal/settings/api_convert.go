@@ -7,9 +7,9 @@
 package settings
 
 import (
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/internal/protocol"
-	"lgo_download_manager/internal/store"
+	"letgo/internal/api"
+	"letgo/internal/protocol"
+	"letgo/internal/store"
 )
 
 // ToAPISettings 把库里的设置转成契约层的设置快照。

@@ -9,7 +9,7 @@ package adaptive
 import (
 	"testing"
 
-	"lgo_download_manager/internal/engine"
+	"letgo/internal/engine"
 )
 
 func obs(target int, tp float64, hadErr bool) engine.ConcurrencyObservation {

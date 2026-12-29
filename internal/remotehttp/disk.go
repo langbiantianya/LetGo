@@ -11,8 +11,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"lgo_download_manager/internal/diskstat"
-	"lgo_download_manager/internal/remoteauth"
+	"letgo/internal/diskstat"
+	"letgo/internal/remoteauth"
 )
 
 // handleDisk 报告默认保存目录所在文件系统的可用空间与总容量。

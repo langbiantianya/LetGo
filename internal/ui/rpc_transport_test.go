@@ -9,7 +9,7 @@ package ui
 import (
 	"testing"
 
-	"lgo_download_manager/internal/rpc"
+	"letgo/internal/rpc"
 )
 
 // fakeTransportReporter 只实现 rpc.TransportReporter，用来覆盖「实际在用

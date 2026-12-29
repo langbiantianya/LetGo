@@ -18,10 +18,10 @@ import (
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/internal/rpc"
+	"letgo/internal/api"
+	"letgo/internal/rpc"
 
-	"lgo_download_manager/locales"
+	"letgo/locales"
 )
 
 // btPollInterval 是 BT 详情面板的刷新周期。peer 数与上下行速度在变,

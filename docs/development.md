@@ -17,17 +17,17 @@ Linux 的 `.deb` / `.rpm` / Arch `.pkg.tar.zst` 由 `scripts/package_linux.sh`
 ## 本机构建
 
 ```sh
-go build -o bin/lgdm.exe .                         # Windows 托盘主进程
-go build -o bin/lgdm-ui.exe ./cmd/lgdm-ui          # Windows 独立 UI
-go build -o bin/lgdm-engine.exe ./cmd/lgdm-engine  # Windows 下载引擎
-go build -o bin/lgdm-tui.exe ./cmd/lgdm-tui        # Windows 独立终端界面
-go build -o bin/lgdm .                             # Linux / macOS 托盘主进程
-go build -o bin/lgdm-ui ./cmd/lgdm-ui              # Linux / macOS 独立 UI
-go build -o bin/lgdm-engine ./cmd/lgdm-engine      # Linux / macOS 下载引擎
-go build -o bin/lgdm-tui ./cmd/lgdm-tui            # Linux / macOS 独立终端界面
+go build -o bin/letgo.exe .                         # Windows 托盘主进程
+go build -o bin/letgo-ui.exe ./cmd/letgo-ui          # Windows 独立 UI
+go build -o bin/letgo-engine.exe ./cmd/letgo-engine  # Windows 下载引擎
+go build -o bin/letgo-tui.exe ./cmd/letgo-tui        # Windows 独立终端界面
+go build -o bin/letgo .                             # Linux / macOS 托盘主进程
+go build -o bin/letgo-ui ./cmd/letgo-ui              # Linux / macOS 独立 UI
+go build -o bin/letgo-engine ./cmd/letgo-engine      # Linux / macOS 下载引擎
+go build -o bin/letgo-tui ./cmd/letgo-tui            # Linux / macOS 独立终端界面
 ```
 
-托盘主进程按需拉起同目录的 `lgdm-ui` 与 `lgdm-engine`，`lgdm tui` 启动同目录的 `lgdm-tui`；缺少任一程序时会明确报错，所以四个二进制都要构建。正式打包始终同时发布这四个程序。
+托盘主进程按需拉起同目录的 `letgo-ui` 与 `letgo-engine`，`letgo tui` 启动同目录的 `letgo-tui`；缺少任一程序时会明确报错，所以四个二进制都要构建。正式打包始终同时发布这四个程序。
 
 正式安装包由各平台脚本生成，统一写入版本信息并校验目标架构：
 
@@ -58,9 +58,9 @@ pwsh -File scripts\package.ps1
 
 产物写到 `dist/`：
 
-- `.deb`：`lgdm-<版本>-<deb架构>.deb`，龙芯额外带 `-abi1.0` / `-abi2.0`
-- `.rpm`：`lgdm-<版本>-<rpm架构>.rpm`，龙芯额外带 `-abi1.0` / `-abi2.0`
-- Arch：`lgdm-<版本>-1-<Arch架构>.pkg.tar.zst`（旧世界不支持 Arch 包）
+- `.deb`：`letgo-<版本>-<deb架构>.deb`，龙芯额外带 `-abi1.0` / `-abi2.0`
+- `.rpm`：`letgo-<版本>-<rpm架构>.rpm`，龙芯额外带 `-abi1.0` / `-abi2.0`
+- Arch：`letgo-<版本>-1-<Arch架构>.pkg.tar.zst`（旧世界不支持 Arch 包）
 
 `--formats deb,rpm` 可以只生成指定格式。deb 在缺少 `dpkg-deb` 时回退到
 `ar` + `tar` + `xz`；rpm 使用 `rpmbuild`；Arch 包内生成标准 `.PKGINFO`、
@@ -78,9 +78,9 @@ pwsh -File scripts\package.ps1
 ./scripts/package_macos.sh --arch universal --format all # universal DMG + ZIP + PKG
 ```
 
-脚本生成 `LGDM.app` 并把 `lgdm`、`lgdm-ui`、`lgdm-engine`、`lgdm-tui` 四个二进制
+脚本生成 `LetGo.app` 并把 `letgo`、`letgo-ui`、`letgo-engine`、`letgo-tui` 四个二进制
 全部放进 `Contents/MacOS/`（保持主进程按可执行文件同目录查找子进程的逻辑不变），
-声明 `org.langbiantianya.LGDM`、`lgom://` URL scheme 与 `.torrent` 文档关联。默认使用
+声明 `org.langbiantianya.LetGo`、`letgo://` URL scheme 与 `.torrent` 文档关联。默认使用
 ad-hoc 签名；传 `--sign` 与 `--notarize-profile` 可启用 Developer ID 签名与公证。
 在 Linux 等非 macOS 主机上可加 `--stage-only` 交叉编译并验证 `.app` 结构。完整说明
 见 [macOS 安装包](macos/README.md)。
@@ -94,7 +94,7 @@ Windows、Linux 与 macOS 打包脚本会通过 `go build -ldflags -X` 注入 `g
 启动时日志会打印版本信息（托盘与引擎都会输出，格式如下）：
 
 ```text
-lgdm-engine <version> (commit <commit>, built <date>)
+letgo-engine <version> (commit <commit>, built <date>)
 ```
 
 ## 测试
@@ -130,7 +130,7 @@ go test -race \
 | `internal/appservice` | 契约 Handler、设置归一与同步、BT 详情映射、远程内置用户与 OAuth 绑定管理 |
 | `internal/rpc` | 契约/OpenAPI 一致性、gRPC 与 HTTP 传输、单协议恢复与重连 |
 | `internal/uimgr` / `internal/enginemgr` | UI 会话与引擎子进程生命周期、转发、空闲释放、EOF 退出与重启 |
-| `cmd/lgdm-engine` / `cmd/lgdm-ui` / `cmd/lgdm-tui` | 进程入口、依赖边界与同目录可执行文件解析 |
+| `cmd/letgo-engine` / `cmd/letgo-ui` / `cmd/letgo-tui` | 进程入口、依赖边界与同目录可执行文件解析 |
 | `internal/ui` | mygo 无头 Tester 的交互与渲染、任务详情与设置页 |
 | `internal/handoff` | 扩展来源策略、候选端口顺延、回环绑定、请求校验与发现文件 |
 | `internal/bittorrent` | 种子解析、元数据缓存、本机做种端到端下载、每任务限速器 |
@@ -176,13 +176,13 @@ go run scripts/ftp_test_server/ftpd.go --root /tmp/ftp_test_root
 ### 浏览器扩展
 
 ```sh
-cd lgom-extension
+cd letgo-extension
 npm test
 npm run check
 ```
 
 扩展的构建、测试与排障说明见
-[lgom-extension/README.md](../lgom-extension/README.md)。
+[letgo-extension/README.md](../letgo-extension/README.md)。
 
 ### 远程 Web 前端
 
@@ -201,7 +201,7 @@ key 集合必须保持一致——缺一种语言会静默回落到源语言，�
 ### 远程服务
 
 远程 HTTP 服务跑在引擎进程内，契约新增方法时零改动自动透传。改动契约后需要同步
-四处：`internal/api/methods.go`（方法表）、`proto/lgdm/v1/lgdm.proto`（gRPC 权威源，
+四处：`internal/api/methods.go`（方法表）、`proto/letgo/v1/letgo.proto`（gRPC 权威源，
 用 `scripts/gen_proto.sh` 重新生成）、`internal/rpc/grpcx` 的字段转换，以及
 `internal/rpc/httpx/openapi.yaml`。一致性由 `internal/rpc` 的契约测试保障。
 

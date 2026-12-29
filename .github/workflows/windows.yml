@@ -53,10 +53,10 @@ jobs:
       - name: upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: lgdm-windows-x64
+          name: letgo-windows-x64
           path: |
-            dist/lgdm-setup-*-x64.msi
-            dist/lgdm-setup-*-x64.exe
+            dist/letgo-setup-*-x64.msi
+            dist/letgo-setup-*-x64.exe
           if-no-files-found: error
           retention-days: 30
 
@@ -85,10 +85,10 @@ jobs:
       - name: upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: lgdm-windows-arm64
+          name: letgo-windows-arm64
           path: |
-            dist/lgdm-setup-*-arm64.msi
-            dist/lgdm-setup-*-arm64.exe
+            dist/letgo-setup-*-arm64.msi
+            dist/letgo-setup-*-arm64.exe
           if-no-files-found: error
           retention-days: 30
 
@@ -107,9 +107,9 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            artifacts/lgdm-windows-x64/*.msi
-            artifacts/lgdm-windows-x64/*.exe
-            artifacts/lgdm-windows-arm64/*.msi
-            artifacts/lgdm-windows-arm64/*.exe
+            artifacts/letgo-windows-x64/*.msi
+            artifacts/letgo-windows-x64/*.exe
+            artifacts/letgo-windows-arm64/*.msi
+            artifacts/letgo-windows-arm64/*.exe
           generate_release_notes: true
           fail_on_unmatched_files: true

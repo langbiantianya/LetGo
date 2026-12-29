@@ -193,7 +193,7 @@ const swaggerPage = `<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LGDM Download Service — API 文档</title>
+<title>LetGo Download Service — API 文档</title>
 <link rel="stylesheet" type="text/css" href="/docs/swagger-ui.css">
 <link rel="icon" type="image/png" href="/docs/favicon-32x32.png" sizes="32x32">
 </head>

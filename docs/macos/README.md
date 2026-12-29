@@ -1,6 +1,6 @@
 # macOS 安装包构建
 
-LGDM 的 macOS 打包脚本是 `scripts/package_macos.sh`，生成标准 `.app` 应用包以及
+LetGo 的 macOS 打包脚本是 `scripts/package_macos.sh`，生成标准 `.app` 应用包以及
 DMG、ZIP、PKG 三种安装/分发格式。四个二进制均为纯 Go（`CGO_ENABLED=0`），不需要
 C/C++ 工具链；签名、图标封装、DMG/ZIP/PKG 制作全部使用 macOS 自带工具，不依赖
 第三方打包工具。
@@ -8,7 +8,7 @@ C/C++ 工具链；签名、图标封装、DMG/ZIP/PKG 制作全部使用 macOS �
 ## 运行要求与产物
 
 - 最低系统版本：**macOS 13.0**（与 mygo 默认最低版本一致）。
-- Bundle ID：`org.langbiantianya.LGDM`（与 Linux Flatpak/桌面项的应用 ID 一致）。
+- Bundle ID：`org.langbiantianya.LetGo`（与 Linux Flatpak/桌面项的应用 ID 一致）。
 - 支持架构：`arm64`（Apple Silicon）、`amd64`（Intel）、`universal`（lipo 胖二进制，
   一个包同时支持两种架构）。
 
@@ -16,36 +16,36 @@ C/C++ 工具链；签名、图标封装、DMG/ZIP/PKG 制作全部使用 macOS �
 
 | 格式 | 文件名 | 说明 |
 | --- | --- | --- |
-| DMG | `lgdm-<版本>-<arch>.dmg` | 带 `/Applications` 快捷方式的压缩只读磁盘映像，拖入「应用程序」即完成安装（默认） |
-| ZIP | `lgdm-<版本>-<arch>.zip` | `ditto --sequesterRsrc --keepParent` 封装的 `.app` 压缩包，保留签名与权限 |
-| PKG | `lgdm-<版本>-<arch>.pkg` | `pkgbuild` 生成的安装器包，安装位置固定为 `/Applications` |
+| DMG | `letgo-<版本>-<arch>.dmg` | 带 `/Applications` 快捷方式的压缩只读磁盘映像，拖入「应用程序」即完成安装（默认） |
+| ZIP | `letgo-<版本>-<arch>.zip` | `ditto --sequesterRsrc --keepParent` 封装的 `.app` 压缩包，保留签名与权限 |
+| PKG | `letgo-<版本>-<arch>.pkg` | `pkgbuild` 生成的安装器包，安装位置固定为 `/Applications` |
 
 ## 应用包结构
 
 ```
-LGDM.app/Contents/
-├── Info.plist                  # Bundle ID、版本、lgom:// URL scheme、.torrent 文档关联
+LetGo.app/Contents/
+├── Info.plist                  # Bundle ID、版本、letgo:// URL scheme、.torrent 文档关联
 ├── PkgInfo
 ├── MacOS/
-│   ├── lgdm                    # 托盘主进程（CFBundleExecutable）
-│   ├── lgdm-ui                 # 独立 UI 子进程
-│   ├── lgdm-engine             # 独立下载引擎子进程（兼 config 子命令后端）
-│   └── lgdm-tui                # 独立终端界面子进程
+│   ├── letgo                    # 托盘主进程（CFBundleExecutable）
+│   ├── letgo-ui                 # 独立 UI 子进程
+│   ├── letgo-engine             # 独立下载引擎子进程（兼 config 子命令后端）
+│   └── letgo-tui                # 独立终端界面子进程
 └── Resources/
     └── AppIcon.icns            # 由 assets/icon-1024.png 生成
 ```
 
 四个可执行文件必须放在同一个 `Contents/MacOS/` 目录下：托盘主进程通过
-`filepath.Dir(os.Executable())` 查找同目录的 `lgdm-ui`、`lgdm-engine` 和
-`lgdm-tui`（见 `internal/uimgr`、`internal/enginemgr` 与 `main.go`），这样放
+`filepath.Dir(os.Executable())` 查找同目录的 `letgo-ui`、`letgo-engine` 和
+`letgo-tui`（见 `internal/uimgr`、`internal/enginemgr` 与 `main.go`），这样放
 不需要改动进程查找逻辑，也能被 `codesign` 一并签名封入 bundle。
 
-macOS 的 `lgom://` 深链与双击 `.torrent` 文件走 LaunchServices 的 AppleEvent
+macOS 的 `letgo://` 深链与双击 `.torrent` 文件走 LaunchServices 的 AppleEvent
 （`application:openURLs:` / `application:openFiles:`），而不是命令行 `argv`。脚本在
-编译时注入 `-X github.com/egoist/mygo.packageURLSchemes=lgom`，主程序在 `darwin`
+编译时注入 `-X github.com/egoist/mygo.packageURLSchemes=letgo`，主程序在 `darwin`
 下注册了 `mygo.App.OnOpenURL` 与 `mygo.App.OnOpenFiles` 回调接到统一的
 `handleDownloadURL` 入口，并对启动参数做一次去重；开机自启（`SMAppService`）同样
-依赖完整的 `.app` 包结构，从 `LGDM.app` 运行即可正常生效。
+依赖完整的 `.app` 包结构，从 `LetGo.app` 运行即可正常生效。
 
 ## 本地构建
 
@@ -96,12 +96,12 @@ Xcode Command Line Tools 后齐备）：
   签名且 `--format` 包含 `dmg`：
 
   ```sh
-  xcrun notarytool store-credentials LGDM \
+  xcrun notarytool store-credentials LetGo \
     --apple-id "you@example.com" --team-id TEAMID --password "app-specific-password"
 
   ./scripts/package_macos.sh --arch universal \
     --sign "Developer ID Application: Your Name (TEAMID)" \
-    --notarize-profile LGDM
+    --notarize-profile LetGo
   ```
 
 - **PKG 安装器签名**：`--sign` 签的是应用代码；若需要给 `.pkg` 本身签名，传入
@@ -110,11 +110,11 @@ Xcode Command Line Tools 后齐备）：
 
 ## 安装与使用提示
 
-1. 打开 DMG，把 `LGDM.app` 拖到 `/Applications`（或 PKG 直接安装到 `/Applications`）。
-2. 从 `/Applications` 中启动 LGDM，而不是长期直接在 DMG 挂载卷里运行——macOS 对
-   从可移动镜像直接运行的应用会启用 App Translocation，可能影响 `lgom://` 默认
+1. 打开 DMG，把 `LetGo.app` 拖到 `/Applications`（或 PKG 直接安装到 `/Applications`）。
+2. 从 `/Applications` 中启动 LetGo，而不是长期直接在 DMG 挂载卷里运行——macOS 对
+   从可移动镜像直接运行的应用会启用 App Translocation，可能影响 `letgo://` 默认
    处理器注册和开机自启。
-3. `lgom://` 协议与 `.torrent` 关联由 `Info.plist` 声明，首次从 `.app` 启动后由
+3. `letgo://` 协议与 `.torrent` 关联由 `Info.plist` 声明，首次从 `.app` 启动后由
    LaunchServices 注册；也可在浏览器扩展里走本地端口通道（默认优先），无需协议关联。
 
 ## CI 构建与发布
@@ -123,8 +123,8 @@ Xcode Command Line Tools 后齐备）：
 
 | job | runner | 命令 | artifact |
 | --- | --- | --- | --- |
-| `macos-arm64` | `macos-15`（原生 Apple Silicon） | `./scripts/package_macos.sh --arch arm64 --format all` | `lgdm-macos-arm64`（DMG/ZIP/PKG） |
-| `macos-amd64` | `macos-15-intel`（原生 Intel） | `./scripts/package_macos.sh --arch amd64 --format all` | `lgdm-macos-amd64`（DMG/ZIP/PKG） |
+| `macos-arm64` | `macos-15`（原生 Apple Silicon） | `./scripts/package_macos.sh --arch arm64 --format all` | `letgo-macos-arm64`（DMG/ZIP/PKG） |
+| `macos-amd64` | `macos-15-intel`（原生 Intel） | `./scripts/package_macos.sh --arch amd64 --format all` | `letgo-macos-amd64`（DMG/ZIP/PKG） |
 
 - 触发条件：push 到 `master`、推送 `v*` tag、PR 到 `master`、手动 `workflow_dispatch`。
 - 产物保留 30 天；推送 `v*` tag 时 `release` job 把两个架构的全部 DMG/ZIP/PKG 发布到

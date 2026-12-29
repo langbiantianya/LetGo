@@ -18,7 +18,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"lgo_download_manager/internal/protocol"
+	"letgo/internal/protocol"
 )
 
 // segmentQueue 是所有 worker 共享的分片队列。

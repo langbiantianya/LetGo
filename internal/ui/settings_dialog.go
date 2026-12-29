@@ -23,19 +23,19 @@ import (
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/internal/diskstat"
-	"lgo_download_manager/internal/limitswitch"
-	"lgo_download_manager/internal/logging"
-	"lgo_download_manager/internal/rpc"
-	"lgo_download_manager/internal/version"
-	"lgo_download_manager/locales"
+	"letgo/internal/api"
+	"letgo/internal/diskstat"
+	"letgo/internal/limitswitch"
+	"letgo/internal/logging"
+	"letgo/internal/rpc"
+	"letgo/internal/version"
+	"letgo/locales"
 )
 
 const mib = int64(1 << 20)
 
 // aboutReleasesURL 是「检查更新」打开的项目发布页；抽成变量便于测试替换。
-var aboutReleasesURL = "https://github.com/langbiantianya/lgo_download_manager/releases"
+var aboutReleasesURL = "https://github.com/langbiantianya/letgo/releases"
 
 // openAboutURL 打开外部链接的入口，测试可替换。
 var openAboutURL = openURL
@@ -1238,7 +1238,7 @@ func buildSettingsContent(svc rpc.Client, onChange func(), suppressPersist func(
 				logTail.Set("")
 				return
 			}
-			logTail.Set(readLogTail(filepath.Join(logDir, "lgdm.log"), 200))
+			logTail.Set(readLogTail(filepath.Join(logDir, "letgo.log"), 200))
 		}
 		refreshLog()
 		ui.Form(func() {
@@ -1279,7 +1279,7 @@ func buildSettingsContent(svc rpc.Client, onChange func(), suppressPersist func(
 							openFolder(logDir)
 						})
 						ui.Button(locales.SettingsAboutOpenLogFileBtn()).OnClick(func() {
-							openFile(filepath.Join(logDir, "lgdm.log"))
+							openFile(filepath.Join(logDir, "letgo.log"))
 						})
 					})
 				})

@@ -16,9 +16,9 @@ import (
 	"sync"
 	"time"
 
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/internal/logging"
-	"lgo_download_manager/internal/store"
+	"letgo/internal/api"
+	"letgo/internal/logging"
+	"letgo/internal/store"
 )
 
 // Manager 持有对外监听的生命周期，让设置保存后热重启成为一次原子操作：

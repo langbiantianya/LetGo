@@ -137,7 +137,7 @@ test.before(async () => {
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
 
   const debugPort = await freePort();
-  profileDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lgdm-side-test-'));
+  profileDir = fs.mkdtempSync(path.join(os.tmpdir(), 'letgo-side-test-'));
   chrome = spawn(CHROME_BIN, [
     '--headless=new', '--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage',
     '--no-first-run', '--no-default-browser-check', '--window-size=1280,900',
@@ -167,7 +167,7 @@ test.before(async () => {
     await new Promise((r) => setTimeout(r, 100));
   }
   // 固定为简体中文断言界面文案，清掉默认 localStorage 主题/语言干扰。
-  await cdp.eval(`localStorage.clear(); localStorage.setItem('lgdm.lang', 'zh-Hans'); App.setLanguage('zh-Hans')`);
+  await cdp.eval(`localStorage.clear(); localStorage.setItem('letgo.lang', 'zh-Hans'); App.setLanguage('zh-Hans')`);
   for (let i = 0; i < 50; i++) {
     const n = await cdp.eval(`document.querySelectorAll('#task-body tr').length`);
     if (n === TASKS.length) break;

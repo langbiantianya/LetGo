@@ -22,8 +22,8 @@ import (
 	"testing"
 	"time"
 
-	"lgo_download_manager/internal/prealloc"
-	"lgo_download_manager/internal/protocol"
+	"letgo/internal/prealloc"
+	"letgo/internal/protocol"
 )
 
 // testRetryController 是可编排的 RetryController 测试替身。

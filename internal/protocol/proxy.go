@@ -17,7 +17,7 @@ import (
 	"time"
 
 	"golang.org/x/net/http/httpproxy"
-	"lgo_download_manager/internal/protocol/sysproxy"
+	"letgo/internal/protocol/sysproxy"
 )
 
 // ProxyMode 决定驱动如何解析 HTTP/HTTPS/WebDAV 请求的代理。

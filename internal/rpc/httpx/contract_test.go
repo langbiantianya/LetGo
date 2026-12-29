@@ -13,8 +13,8 @@ package httpx_test
 import (
 	"testing"
 
-	"lgo_download_manager/internal/rpc"
-	"lgo_download_manager/internal/rpc/httpx"
+	"letgo/internal/rpc"
+	"letgo/internal/rpc/httpx"
 )
 
 // 编译期断言。

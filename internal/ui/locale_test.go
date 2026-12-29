@@ -11,7 +11,7 @@ import (
 
 	"github.com/egoist/mygo/i18n"
 
-	"lgo_download_manager/locales"
+	"letgo/locales"
 )
 
 // setTestLocale 让 mygo i18n 在本次测试里按 tag 出文案。

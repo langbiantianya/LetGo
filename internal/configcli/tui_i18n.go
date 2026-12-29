@@ -13,7 +13,7 @@ import (
 
 	"github.com/egoist/mygo/i18n"
 
-	"lgo_download_manager/locales"
+	"letgo/locales"
 )
 
 // TUI 进程没有运行 mygo.App，因此用官方的 i18n.SetLocaleFunc 把当前语言

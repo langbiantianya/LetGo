@@ -16,7 +16,7 @@ import (
 	"strings"
 	"time"
 
-	"lgo_download_manager/internal/urlkind"
+	"letgo/internal/urlkind"
 )
 
 // MaxTorrentFileSize 是允许读取/下载的 .torrent 体积上限:种子文件本身

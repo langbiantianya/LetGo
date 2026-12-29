@@ -20,7 +20,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"lgo_download_manager/internal/protocol"
+	"letgo/internal/protocol"
 )
 
 // chunksPerWorkerPerRound 是每一轮给每个 worker 分配的分片数。

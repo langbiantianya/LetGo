@@ -13,9 +13,9 @@ package adaptive
 import (
 	"time"
 
-	"lgo_download_manager/internal/engine"
-	"lgo_download_manager/internal/protocol"
-	"lgo_download_manager/internal/store"
+	"letgo/internal/engine"
+	"letgo/internal/protocol"
+	"letgo/internal/store"
 )
 
 const (

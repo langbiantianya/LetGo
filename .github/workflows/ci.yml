@@ -50,7 +50,7 @@ jobs:
             ./internal/uimgr/
             ./internal/urlkind/
             ./internal/urllauncher/
-            ./cmd/lgdm-tui/
+            ./cmd/letgo-tui/
           "
           for os in linux darwin windows; do
             for arch in amd64 arm64; do
@@ -138,7 +138,7 @@ jobs:
           go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.36.12
           go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@v1.6.2
 
-      # 重新生成并比对：proto/lgdm/v1/lgdm.proto 是 gRPC 契约的唯一权威源，
+      # 重新生成并比对：proto/letgo/v1/letgo.proto 是 gRPC 契约的唯一权威源，
       # 生成物必须与它保持同步。改了 proto 却忘了重新生成（或手工改了
       # 生成物），这里会红。
       - name: regenerate and diff
@@ -146,6 +146,6 @@ jobs:
           set -euo pipefail
           PATH="$(go env GOPATH)/bin:$PATH" ./scripts/gen_proto.sh
           if ! git diff --exit-code --stat internal/rpc/grpcx/pb; then
-            echo "::error::生成物与 proto/lgdm/v1/lgdm.proto 不同步，请运行 scripts/gen_proto.sh 后提交生成物"
+            echo "::error::生成物与 proto/letgo/v1/letgo.proto 不同步，请运行 scripts/gen_proto.sh 后提交生成物"
             exit 1
           fi

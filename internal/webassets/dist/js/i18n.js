@@ -28,7 +28,7 @@ const I18n = (() => {
   ];
   const LANGS = LANG_OPTIONS.map((o) => o.value);
   const FALLBACK = 'zh-Hans';
-  const STORAGE_KEY = 'lgdm.lang';
+  const STORAGE_KEY = 'letgo.lang';
 
   // catalogs 按语言缓存已加载的语言包，current 是当前生效的语言。
   //

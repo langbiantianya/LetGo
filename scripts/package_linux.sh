@@ -25,9 +25,9 @@
 #                                   仅 loong64：龙芯官方 Go 工具链来源
 #
 # 产物:
-#   dist/lgdm-<版本>-<deb架构>[-abi<ABI>].deb
-#   dist/lgdm-<版本>-<rpm架构>[-abi<ABI>].rpm
-#   dist/lgdm-<版本>-1-<Arch架构>.pkg.tar.zst
+#   dist/letgo-<版本>-<deb架构>[-abi<ABI>].deb
+#   dist/letgo-<版本>-<rpm架构>[-abi<ABI>].rpm
+#   dist/letgo-<版本>-1-<Arch架构>.pkg.tar.zst
 #
 # 架构与 ABI:
 #   x86_64:  Go amd64，deb amd64，rpm x86_64，Arch x86_64
@@ -323,14 +323,14 @@ RPM_RELEASE="1"
 [[ -n "$WORLD_TAG" ]] && RPM_RELEASE="1.${WORLD_TAG}"
 
 LDFLAGS="-s -w"
-LDFLAGS+=" -X lgo_download_manager/internal/version.Version=${RAW_VERSION}"
-LDFLAGS+=" -X lgo_download_manager/internal/version.Commit=${COMMIT}"
-LDFLAGS+=" -X lgo_download_manager/internal/version.Date=${BUILD_DATE_ISO}"
+LDFLAGS+=" -X letgo/internal/version.Version=${RAW_VERSION}"
+LDFLAGS+=" -X letgo/internal/version.Commit=${COMMIT}"
+LDFLAGS+=" -X letgo/internal/version.Date=${BUILD_DATE_ISO}"
 
 MAINTAINER="langbiantianya <langbiantianya@outlook.com>"
-HOMEPAGE="https://github.com/langbiantianya/lgo_download_manager"
-PKG_DESC_SHORT="LGo Download Manager (${TARGET_LABEL})"
-PKG_DESC_LONG="LGo Download Manager (lgdm) is a multi-protocol download manager with a native desktop UI. This package targets ${TARGET_LABEL}."
+HOMEPAGE="https://github.com/langbiantianya/letgo"
+PKG_DESC_SHORT="LetGo (${TARGET_LABEL})"
+PKG_DESC_LONG="LetGo is a multi-protocol download manager with a native desktop UI. This package targets ${TARGET_LABEL}."
 
 MAINTAINER_SCRIPT='#!/bin/sh
 if command -v update-desktop-database >/dev/null 2>&1; then
@@ -342,7 +342,7 @@ fi
 exit 0
 '
 
-WORK_DIR="$(mktemp -d "${TMPDIR:-/tmp}/lgdm-pkg-${TARGET_ARCH}-XXXXXX")"
+WORK_DIR="$(mktemp -d "${TMPDIR:-/tmp}/letgo-pkg-${TARGET_ARCH}-XXXXXX")"
 trap 'rm -rf "$WORK_DIR"' EXIT
 
 # ---------------------------------------------------------------------------
@@ -449,7 +449,7 @@ if $NEED_VENDOR; then
         --exclude='./.workbuddy' \
         --exclude='./.worktrees' \
         --exclude='./.superpowers' \
-        --exclude='./lgom-extension' \
+        --exclude='./letgo-extension' \
         -cf - . | tar -xf - -C "$BUILD_SRC"
     (
         cd "$BUILD_SRC"
@@ -471,7 +471,7 @@ mkdir -p "$STAGE/usr/bin" \
     "$STAGE/usr/share/icons/hicolor/22x22/apps" \
     "$STAGE/usr/share/icons/hicolor/32x32/apps" \
     "$STAGE/usr/share/icons/hicolor/64x64/apps" \
-    "$STAGE/usr/share/doc/lgdm"
+    "$STAGE/usr/share/doc/letgo"
 
 log_step "构建 GOOS=linux GOARCH=${GOARCH}（CGO_ENABLED=0，${TARGET_LABEL}）"
 build_go() {
@@ -491,13 +491,13 @@ build_go() {
         fi
     )
 }
-build_go "$STAGE/usr/bin/lgdm" .
-build_go "$STAGE/usr/bin/lgdm-ui" ./cmd/lgdm-ui
-build_go "$STAGE/usr/bin/lgdm-engine" ./cmd/lgdm-engine
-build_go "$STAGE/usr/bin/lgdm-tui" ./cmd/lgdm-tui
+build_go "$STAGE/usr/bin/letgo" .
+build_go "$STAGE/usr/bin/letgo-ui" ./cmd/letgo-ui
+build_go "$STAGE/usr/bin/letgo-engine" ./cmd/letgo-engine
+build_go "$STAGE/usr/bin/letgo-tui" ./cmd/letgo-tui
 chmod 0755 "$STAGE/usr/bin/"*
 
-for bin in lgdm lgdm-ui lgdm-engine lgdm-tui; do
+for bin in letgo letgo-ui letgo-engine letgo-tui; do
     path="$STAGE/usr/bin/$bin"
     header="$(LC_ALL=C readelf -h "$path")"
     case "$TARGET_ARCH" in
@@ -534,27 +534,26 @@ fi
 # 安装包内容
 # ---------------------------------------------------------------------------
 
-# %U 而不是 %u：文件管理器双击/多选 .torrent 或浏览器打开 lgom:// 时可能一次
+# %U 而不是 %u：文件管理器双击/多选 .torrent 或浏览器打开 letgo:// 时可能一次
 # 传入多个文件（file:// URI）或 URL，%u 只接受单个参数，会丢掉其余文件。
-sed 's|^Exec=.*|Exec=lgdm %U|' \
-    "$REPO_ROOT/conf/lgo_download_manager.desktop" \
-    > "$STAGE/usr/share/applications/org.langbiantianya.LGDM.desktop"
-chmod 0644 "$STAGE/usr/share/applications/org.langbiantianya.LGDM.desktop"
-grep -qx 'Exec=lgdm %U' "$STAGE/usr/share/applications/org.langbiantianya.LGDM.desktop" ||
-    die ".desktop 的 Exec 行没有按预期写成 lgdm %U"
-grep -q 'application/x-bittorrent' "$STAGE/usr/share/applications/org.langbiantianya.LGDM.desktop" ||
+sed 's|^Exec=.*|Exec=letgo %U|' \
+    "$REPO_ROOT/conf/letgo.desktop" \
+    > "$STAGE/usr/share/applications/org.langbiantianya.LetGo.desktop"
+chmod 0644 "$STAGE/usr/share/applications/org.langbiantianya.LetGo.desktop"
+grep -qx 'Exec=letgo %U' "$STAGE/usr/share/applications/org.langbiantianya.LetGo.desktop" ||
+    die ".desktop 的 Exec 行没有按预期写成 letgo %U"
+grep -q 'application/x-bittorrent' "$STAGE/usr/share/applications/org.langbiantianya.LetGo.desktop" ||
     die ".desktop 缺少 application/x-bittorrent 文件关联声明"
 
-sed 's|<binary>lgo_download_manager</binary>|<binary>lgdm</binary>|' \
-    "$REPO_ROOT/flatpak/org.langbiantianya.LGDM.metainfo.xml" \
-    > "$STAGE/usr/share/metainfo/org.langbiantianya.LGDM.metainfo.xml"
-chmod 0644 "$STAGE/usr/share/metainfo/org.langbiantianya.LGDM.metainfo.xml"
+cp "$REPO_ROOT/flatpak/org.langbiantianya.LetGo.metainfo.xml" \
+    "$STAGE/usr/share/metainfo/org.langbiantianya.LetGo.metainfo.xml"
+chmod 0644 "$STAGE/usr/share/metainfo/org.langbiantianya.LetGo.metainfo.xml"
 
-install -m 0644 "$REPO_ROOT/internal/tray/assets/tray-22.png" "$STAGE/usr/share/icons/hicolor/22x22/apps/org.langbiantianya.LGDM.png"
-install -m 0644 "$REPO_ROOT/internal/tray/assets/tray-32.png" "$STAGE/usr/share/icons/hicolor/32x32/apps/org.langbiantianya.LGDM.png"
-install -m 0644 "$REPO_ROOT/internal/tray/assets/tray.png"    "$STAGE/usr/share/icons/hicolor/64x64/apps/org.langbiantianya.LGDM.png"
-install -m 0644 "$REPO_ROOT/LICENSE" "$STAGE/usr/share/doc/lgdm/LICENSE"
-install -m 0644 "$REPO_ROOT/README.md" "$STAGE/usr/share/doc/lgdm/README.md"
+install -m 0644 "$REPO_ROOT/internal/tray/assets/tray-22.png" "$STAGE/usr/share/icons/hicolor/22x22/apps/org.langbiantianya.LetGo.png"
+install -m 0644 "$REPO_ROOT/internal/tray/assets/tray-32.png" "$STAGE/usr/share/icons/hicolor/32x32/apps/org.langbiantianya.LetGo.png"
+install -m 0644 "$REPO_ROOT/internal/tray/assets/tray.png"    "$STAGE/usr/share/icons/hicolor/64x64/apps/org.langbiantianya.LetGo.png"
+install -m 0644 "$REPO_ROOT/LICENSE" "$STAGE/usr/share/doc/letgo/LICENSE"
+install -m 0644 "$REPO_ROOT/README.md" "$STAGE/usr/share/doc/letgo/README.md"
 
 mkdir -p "$OUTPUT_DIR"
 OUTPUTS=()
@@ -564,7 +563,7 @@ OUTPUTS=()
 # ---------------------------------------------------------------------------
 
 build_deb() {
-    local out_deb="${OUTPUT_DIR}/lgdm-${PKG_VERSION}-${DEB_ARCH}${WORLD_TAG:+-${WORLD_TAG}}.deb"
+    local out_deb="${OUTPUT_DIR}/letgo-${PKG_VERSION}-${DEB_ARCH}${WORLD_TAG:+-${WORLD_TAG}}.deb"
     local deb_dir="${WORK_DIR}/deb"
     rm -rf "$deb_dir"
     cp -a "$STAGE" "$deb_dir"
@@ -573,7 +572,7 @@ build_deb() {
     installed_size="$(du -sk "$STAGE" | awk '{print $1}')"
 
     cat > "$deb_dir/DEBIAN/control" <<EOF
-Package: lgdm
+Package: letgo
 Version: ${PKG_VERSION}
 Architecture: ${DEB_ARCH}
 Maintainer: ${MAINTAINER}
@@ -627,16 +626,16 @@ build_rpm() {
     command -v rpmbuild >/dev/null 2>&1 ||
         die "缺少 rpmbuild（Ubuntu: sudo apt-get install -y rpm）"
 
-    local out_rpm="${OUTPUT_DIR}/lgdm-${PKG_VERSION}-${RPM_ARCH}${WORLD_TAG:+-${WORLD_TAG}}.rpm"
+    local out_rpm="${OUTPUT_DIR}/letgo-${PKG_VERSION}-${RPM_ARCH}${WORLD_TAG:+-${WORLD_TAG}}.rpm"
     local rpmbuild_top="${WORK_DIR}/rpmbuild"
     rm -rf "$rpmbuild_top"
     mkdir -p "$rpmbuild_top"/{BUILD,RPMS,SOURCES,SPECS,SRPMS}
-    local rpm_spec="${WORK_DIR}/lgdm.spec"
+    local rpm_spec="${WORK_DIR}/letgo.spec"
     cat > "$rpm_spec" <<EOF
 %global debug_package %{nil}
 %define __os_install_post %{nil}
 
-Name: lgdm
+Name: letgo
 Version: ${RPM_VERSION}
 Release: ${RPM_RELEASE}
 Summary: ${PKG_DESC_SHORT}
@@ -669,18 +668,18 @@ if command -v gtk-update-icon-cache >/dev/null 2>&1; then
 fi
 
 %files
-/usr/bin/lgdm
-/usr/bin/lgdm-ui
-/usr/bin/lgdm-engine
-/usr/bin/lgdm-tui
-/usr/share/applications/org.langbiantianya.LGDM.desktop
-/usr/share/metainfo/org.langbiantianya.LGDM.metainfo.xml
-/usr/share/icons/hicolor/22x22/apps/org.langbiantianya.LGDM.png
-/usr/share/icons/hicolor/32x32/apps/org.langbiantianya.LGDM.png
-/usr/share/icons/hicolor/64x64/apps/org.langbiantianya.LGDM.png
-%dir /usr/share/doc/lgdm
-/usr/share/doc/lgdm/LICENSE
-/usr/share/doc/lgdm/README.md
+/usr/bin/letgo
+/usr/bin/letgo-ui
+/usr/bin/letgo-engine
+/usr/bin/letgo-tui
+/usr/share/applications/org.langbiantianya.LetGo.desktop
+/usr/share/metainfo/org.langbiantianya.LetGo.metainfo.xml
+/usr/share/icons/hicolor/22x22/apps/org.langbiantianya.LetGo.png
+/usr/share/icons/hicolor/32x32/apps/org.langbiantianya.LetGo.png
+/usr/share/icons/hicolor/64x64/apps/org.langbiantianya.LetGo.png
+%dir /usr/share/doc/letgo
+/usr/share/doc/letgo/LICENSE
+/usr/share/doc/letgo/README.md
 
 %changelog
 * ${CHANGELOG_DATE} langbiantianya <langbiantianya@outlook.com> - ${RPM_VERSION}-${RPM_RELEASE}
@@ -698,7 +697,7 @@ EOF
 
     local rpm_built
     rpm_built="$(find "$rpmbuild_top/RPMS" -type f \
-        -name "lgdm-${RPM_VERSION}-${RPM_RELEASE}.*.rpm" | head -n 1)"
+        -name "letgo-${RPM_VERSION}-${RPM_RELEASE}.*.rpm" | head -n 1)"
     [[ -n "$rpm_built" ]] || die "rpmbuild 未生成 rpm 文件"
     rm -f "$out_rpm"
     cp -f "$rpm_built" "$out_rpm"
@@ -723,9 +722,9 @@ build_arch_pkg() {
     installed_bytes="$(find "$STAGE" -type f -printf '%s\n' | awk '{s+=$1} END {print s+0}')"
 
     cat > "$arch_root/.PKGINFO" <<EOF
-# Generated by lgo_download_manager scripts/package_linux.sh
-pkgname = lgdm
-pkgbase = lgdm
+# Generated by letgo scripts/package_linux.sh
+pkgname = letgo
+pkgbase = letgo
 xdata = pkgtype=pkg
 pkgver = ${ARCH_PKGVER}-1
 pkgdesc = ${PKG_DESC_SHORT}
@@ -755,7 +754,7 @@ EOF
     find "$arch_root" -exec touch -h -d "@${BUILD_DATE_EPOCH}" {} +
     python3 "${SCRIPT_DIR}/gen_arch_mtree.py" "$arch_root" > "$arch_root/.MTREE"
 
-    local out_pkg="${OUTPUT_DIR}/lgdm-${ARCH_PKGVER}-1-${ARCH_PKG_ARCH}.pkg.tar.zst"
+    local out_pkg="${OUTPUT_DIR}/letgo-${ARCH_PKGVER}-1-${ARCH_PKG_ARCH}.pkg.tar.zst"
     rm -f "$out_pkg"
     tar --zstd -cf "$out_pkg" \
         --sort=name --owner=0 --group=0 --numeric-owner \
@@ -766,7 +765,7 @@ EOF
     entries="$(tar --zstd -tf "$out_pkg")"
     grep -qx '.PKGINFO' <<<"$entries" || die "Arch 包缺少 .PKGINFO"
     grep -qx '.MTREE' <<<"$entries" || die "Arch 包缺少 .MTREE"
-    grep -qx 'usr/bin/lgdm' <<<"$entries" || die "Arch 包缺少 usr/bin/lgdm"
+    grep -qx 'usr/bin/letgo' <<<"$entries" || die "Arch 包缺少 usr/bin/letgo"
     OUTPUTS+=("$out_pkg")
     log_ok "Arch 安装包: $out_pkg ($(du -h "$out_pkg" | cut -f1))"
 }

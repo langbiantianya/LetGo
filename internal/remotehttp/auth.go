@@ -14,7 +14,7 @@ import (
 	"sync"
 	"time"
 
-	"lgo_download_manager/internal/remoteauth"
+	"letgo/internal/remoteauth"
 )
 
 // dummyPasswordHash 在首次「用户不存在」登录时惰性生成，用于让未知用户名的

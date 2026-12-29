@@ -24,7 +24,7 @@ import (
 
 	"golang.org/x/net/http/httpguts"
 
-	"lgo_download_manager/internal/urlkind"
+	"letgo/internal/urlkind"
 )
 
 // chunkSize 是将响应体字节流式写入磁盘时使用的读取缓冲区大小。

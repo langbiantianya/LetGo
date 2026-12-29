@@ -17,8 +17,8 @@ import (
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/ansi"
 
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/locales"
+	"letgo/internal/api"
+	"letgo/locales"
 )
 
 // ---------------------------------------------------------------- 样式
@@ -630,7 +630,7 @@ func (a *tuiApp) handleEvents(events []api.Event) {
 
 func (a *tuiApp) headerView() string {
 	var b strings.Builder
-	b.WriteString(tuiTitleStyle.Render("LGDM"))
+	b.WriteString(tuiTitleStyle.Render("LetGo"))
 	b.WriteString(" ")
 
 	tasksTabText := "1 " + locales.TaskListHeaderName()

@@ -37,7 +37,7 @@ import (
 	"sync"
 	"time"
 
-	"lgo_download_manager/internal/store"
+	"letgo/internal/store"
 )
 
 const (

@@ -215,7 +215,7 @@ w = coldFactor × ratioFactor × agingFactor × demandFactor × forceBonus
 | 持久化 | `internal/store/store.go` | `Settings` 加 3 个字段、`addColumnIfMissing` 迁移列、SELECT/INSERT、`DefaultBTMaxUploading` / `DefaultBTSeedRotateMin` / `DefaultBTSeedMinDwellMin`、`Effective*` |
 | 契约 | `internal/api/types.go` | `api.Settings` 加 `bt_max_uploading` / `bt_seed_rotate_min` / `bt_seed_min_dwell_min` |
 | 归一 | `internal/settings/settings.go` | 默认值 + `Normalize` 夹取 |
-| gRPC | `proto/lgdm/v1/lgdm.proto` | 字段编号 62/63/64，`scripts/gen_proto.sh` 重生成 |
+| gRPC | `proto/letgo/v1/letgo.proto` | 字段编号 62/63/64，`scripts/gen_proto.sh` 重生成 |
 | 转换 | `internal/rpc/grpcx/convert.go` | 双向转换 |
 | OpenAPI | `internal/rpc/httpx/openapi.yaml` | 加属性（一致性测试会校验） |
 | 调度 | `internal/scheduler/bittorrent.go` | `seedCaps`、`countAutoSeedsLocked`、`canUploadLocked`、`seedRotationInterval`、`seedMinDwell`、`maybeRotateSeeds`、`rotateSeedsAt`、`lockSeedSlotsLocked`、`seedWeight` / `seedWeightFrom`、`buildSeedQueue`；`seedEntry` 加 `lastSelected` / `skips`；监控改为登记时启动 |

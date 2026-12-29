@@ -7,16 +7,16 @@ flowchart TB
     subgraph Clients["客户端与入口"]
         User["用户"]
         Browser["Chrome / Firefox 扩展"]
-        URL["lgom:// 外部协议"]
+        URL["letgo:// 外部协议"]
     end
 
-    subgraph UIProcess["独立 UI 进程 (lgdm-ui)"]
+    subgraph UIProcess["独立 UI 进程 (letgo-ui)"]
         MygoUI["mygo UI<br/>窗口 / 设置 / 任务详情"]
         RPCClient["rpc.Client"]
         MygoUI <--> RPCClient
     end
 
-    subgraph TrayProcess["托盘主进程 (lgdm，常驻)"]
+    subgraph TrayProcess["托盘主进程 (letgo，常驻)"]
         Handoff["handoff<br/>127.0.0.1:17821+"]
         Launcher["urllauncher<br/>单实例锁 / URL 转发"]
         RequestEntry["请求落地<br/>URL / 扩展请求"]
@@ -35,7 +35,7 @@ flowchart TB
         Tray -.->|"显示窗口"| UIMgr
     end
 
-    subgraph EngineProcess["下载引擎进程 (lgdm-engine，按需)"]
+    subgraph EngineProcess["下载引擎进程 (letgo-engine，按需)"]
         EngineRPC["internal/rpc 服务端<br/>HTTP JSON（内部通道）"]
         Service["appservice<br/>契约 Handler"]
         Scheduler["scheduler<br/>生命周期 / 并发 / FIFO"]
@@ -62,7 +62,7 @@ flowchart TB
     end
 
     subgraph LocalResources["本地资源"]
-        DB[("lgdm.sqlite")]
+        DB[("letgo.sqlite")]
         AuthDB[("auth.sqlite")]
         Files["下载文件 / .part"]
         Runtime["config / logs / handoff.json"]
@@ -113,23 +113,23 @@ flowchart TB
 ```
 
 实线表示请求、调用和数据流，虚线表示进程生命周期或回退路径。浏览器扩展优先通过
-本地回环端口提交 JSON；客户端未运行时才回退到 `lgom://`。任务确认后，UI 经托盘转发
+本地回环端口提交 JSON；客户端未运行时才回退到 `letgo://`。任务确认后，UI 经托盘转发
 到引擎进程，引擎中的 `scheduler` 将普通下载交给 `engine`、BT 下载交给 `bittorrent`，
 并把状态持久化到 SQLite 和任务文件；进度与状态事件沿原路反向推回 UI。
 
 远程 HTTP 服务跑在引擎进程内：鉴权通过的请求在**进程内**直连同一个 appservice，
-与本地桌面用户共用 `lgdm.sqlite`，数据互通；认证信息单独放在 `auth.sqlite`。
+与本地桌面用户共用 `letgo.sqlite`，数据互通；认证信息单独放在 `auth.sqlite`。
 
 ## 进程模型
 
 ```text
-              托盘主进程 lgdm（常驻）
+              托盘主进程 letgo（常驻）
    tray / urllauncher / handoff / uimgr / enginemgr
         │                                      │
-        │ 拉起 / 复用 lgdm-ui                  │ 按需拉起 lgdm-engine
+        │ 拉起 / 复用 letgo-ui                  │ 按需拉起 letgo-engine
         │                                      │ 无 UI 且无活动任务时释放
         ▼                                      ▼
-  独立 UI 进程 lgdm-ui               独立下载引擎进程 lgdm-engine
+  独立 UI 进程 letgo-ui               独立下载引擎进程 letgo-engine
      mygo + rpc.Client             appservice / scheduler / engine
         │                         protocol / bittorrent / store / settings
         │                         remotehttp / remoteauth / secretbox
@@ -143,32 +143,32 @@ flowchart TB
                      HTTP 客户端 / Web 前端 / OAuth 身份提供方
 ```
 
-托盘主进程 `lgdm` 只持有托盘、单实例与 URL 转发、浏览器接力、UI 会话管理（`uimgr`）
+托盘主进程 `letgo` 只持有托盘、单实例与 URL 转发、浏览器接力、UI 会话管理（`uimgr`）
 和引擎生命周期管理（`enginemgr`），不链接 store、scheduler、协议或 BitTorrent。
 `uimgr` 在托盘内启动 UI 通道（gRPC 或 net/http，由设置 `rpc_transport` 选择），并把
 `enginemgr` 作为后端 `rpc.Handler`；UI 的所有调用和事件都经 `enginemgr` 转发到引擎。
 
-下载引擎进程 `lgdm-engine` 承载 SQLite、调度器、下载引擎、协议、BitTorrent 和设置，
+下载引擎进程 `letgo-engine` 承载 SQLite、调度器、下载引擎、协议、BitTorrent 和设置，
 通过 `internal/rpc` 暴露完整的 `DownloadService` 契约。`enginemgr` 通过环境变量
-`LDM_ENGINE_CHILD`、`LDM_ENGINE_LISTEN`、`LDM_ENGINE_TOKEN`、`LDM_ENGINE_TRANSPORT`
-拉起同目录的 `lgdm-engine`，并使用 HTTP JSON 传输连接，以完整携带 `Settings` 中的
+`LETGO_ENGINE_CHILD`、`LETGO_ENGINE_LISTEN`、`LETGO_ENGINE_TOKEN`、`LETGO_ENGINE_TRANSPORT`
+拉起同目录的 `letgo-engine`，并使用 HTTP JSON 传输连接，以完整携带 `Settings` 中的
 `rpc_transport` 等字段。
 
 空闲释放策略：`enginemgr.WatchIdle` 周期巡检，只有同时满足「没有 UI 会话」「没有
 进行中的引擎调用」「引擎中没有 Pending / Downloading / Seeding 任务」并持续达到
 空闲宽限期（默认 30 秒）时，才关闭引擎子进程的 stdin 管道触发优雅退出；引擎完成
 `PauseAll` 与 `CloseBittorrent` 后退出，托盘常驻内存只保留 UI 通道与托盘运行时。
-之后打开 UI、接收 `lgom://` 或浏览器接力请求时会重新拉起引擎。托盘崩溃时操作系统
+之后打开 UI、接收 `letgo://` 或浏览器接力请求时会重新拉起引擎。托盘崩溃时操作系统
 自动关闭管道，引擎检测到 stdin EOF 后同样会优雅退出，不会留下孤儿进程。
 
-独立 UI 进程 `lgdm-ui` 不链接 store、scheduler、协议或 BitTorrent；UI 退出不影响
-下载任务，托盘可再次拉起 UI。`lgdm-ui` 或 `lgdm-engine` 缺失时托盘会明确报错
+独立 UI 进程 `letgo-ui` 不链接 store、scheduler、协议或 BitTorrent；UI 退出不影响
+下载任务，托盘可再次拉起 UI。`letgo-ui` 或 `letgo-engine` 缺失时托盘会明确报错
 （没有自我复刻回退）。
 
-另有独立编译的 `lgdm-tui`（`cmd/lgdm-tui`）：用户执行 `lgdm tui` / `lgdm config tui`
-时托盘转发启动同目录的 `lgdm-tui`，也可直接运行。TUI 不经过托盘 UI 通道，而是与
+另有独立编译的 `letgo-tui`（`cmd/letgo-tui`）：用户执行 `letgo tui` / `letgo config tui`
+时托盘转发启动同目录的 `letgo-tui`，也可直接运行。TUI 不经过托盘 UI 通道，而是与
 CLI 共用发现文件（`engine.json`）直连引擎本地 RPC，并通过事件流实时刷新任务。引擎
-未运行时，TUI 会以独立会话启动同目录完整的 `lgdm` 主程序（带 `--ensure-engine`），
+未运行时，TUI 会以独立会话启动同目录完整的 `letgo` 主程序（带 `--ensure-engine`），
 等待其拉起引擎并写入发现文件；已有主实例运行时，`--ensure-engine` 经单实例转发
 通道让主实例按需启动引擎。完整程序不归 TUI 所有，退出 TUI 后继续监督引擎与后台
 服务。只有找不到完整程序或启动失败时才回退离线 SQLite（仅允许编辑设置）。
@@ -193,7 +193,7 @@ CLI 共用发现文件（`engine.json`）直连引擎本地 RPC，并通过事�
 托盘与 UI 之间每次 UI 会话只启动**一种**协议服务（gRPC 或 net/http，按设置里的
 连接协议选择），不同时运行两套服务端；修改连接协议后下次打开界面生效。托盘与引擎
 之间的内部通道同样复用 `internal/rpc`。gRPC 契约权威源为
-`proto/lgdm/v1/lgdm.proto`，通过 `scripts/gen_proto.sh` 重新生成。HTTP 传输提供
+`proto/letgo/v1/letgo.proto`，通过 `scripts/gen_proto.sh` 重新生成。HTTP 传输提供
 REST 风格路径、NDJSON 事件流和内置 OpenAPI/Swagger UI。详细说明见
 [进程间 RPC](../internal/rpc/README.md)。
 
@@ -203,7 +203,7 @@ REST 风格路径、NDJSON 事件流和内置 OpenAPI/Swagger UI。详细说明�
 main.go                        托盘主进程入口
   ├── internal/tray              常驻托盘与任务完成/失败通知
   ├── internal/postaction        下载完成后动作（打开、脚本、提示音、退出/关机）
-  ├── internal/urllauncher       lgom:// 解析、单实例锁与 URL 转发
+  ├── internal/urllauncher       letgo:// 解析、单实例锁与 URL 转发
   ├── internal/handoff           浏览器扩展本地端口接力
   ├── internal/uimgr             UI 子进程与会话管理
   ├── internal/enginemgr         下载引擎子进程生命周期、调用与事件转发
@@ -212,7 +212,7 @@ main.go                        托盘主进程入口
   ├── internal/version           版本 / 提交 / 构建时间
   └── internal/rpc               托盘 ↔ UI / 托盘 ↔ 引擎通信
 
-cmd/lgdm-engine                独立下载引擎进程入口
+cmd/letgo-engine                独立下载引擎进程入口
   ├── internal/appservice        契约层 Handler 实现
   ├── internal/scheduler         任务生命周期、状态、并发与 BT 编排
   ├── internal/engine            HTTP 分片规划、Range 下载、重试与自适应接口
@@ -231,9 +231,9 @@ cmd/lgdm-engine                独立下载引擎进程入口
   ├── internal/prealloc          下载文件磁盘预分配（跨平台）
   └── internal/api               进程间契约 DTO 与词汇表
 
-cmd/lgdm-ui                    独立 mygo UI 进程入口
+cmd/letgo-ui                    独立 mygo UI 进程入口
 internal/ui                    mygo 原生窗口与交互
-cmd/lgdm-tui                   独立终端界面（TUI）入口
+cmd/letgo-tui                   独立终端界面（TUI）入口
 internal/configcli             CLI/TUI 配置、发现文件连接与任务管理
 
 installer/                      Windows MSI / EXE
@@ -241,13 +241,13 @@ flatpak/                        AppStream 元数据
 locales/                        六语言共享语言包（桌面端与 Web 前端同一份源）
 scripts/                        构建、打包、测试与协议生成
 .github/workflows/              桌面端与扩展 CI
-lgom-extension/                 Chrome / Firefox MV3 扩展
+letgo-extension/                 Chrome / Firefox MV3 扩展
 ```
 
 ## 关键数据流
 
-1. 用户从 UI、`lgom://`、浏览器扩展或远程 Web 前端提交下载请求。
-2. 托盘主进程完成入口接入；必要时先确保 `lgdm-engine` 已拉起，再转发给引擎。
+1. 用户从 UI、`letgo://`、浏览器扩展或远程 Web 前端提交下载请求。
+2. 托盘主进程完成入口接入；必要时先确保 `letgo-engine` 已拉起，再转发给引擎。
 3. 引擎进程完成 URL 识别、探测、分片规划和任务持久化。
 4. HTTP/FTP/WebDAV 任务进入 `internal/engine`；BitTorrent 任务进入
    `internal/bittorrent`。

@@ -12,10 +12,10 @@ package ui
 import (
 	"testing"
 
-	"lgo_download_manager/internal/rpc"
-	"lgo_download_manager/internal/store"
+	"letgo/internal/rpc"
+	"letgo/internal/store"
 
-	"lgo_download_manager/locales"
+	"letgo/locales"
 )
 
 // TestRunChildAppliesHandshakeLanguage 回归测试：握手拿到的权威语言必须

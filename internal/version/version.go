@@ -5,7 +5,7 @@
 // Copyright (c) 2026 langbiantianya
 
 // Package version exposes build-time metadata. Defaults are placeholders;
-// the real values are injected via -ldflags "-X lgo_download_manager/internal/version.Version=…"
+// the real values are injected via -ldflags "-X letgo/internal/version.Version=…"
 // by the Makefile.
 package version
 

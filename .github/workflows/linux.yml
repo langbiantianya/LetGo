@@ -69,8 +69,8 @@ jobs:
       - name: upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: lgdm-flatpak-x86_64
-          path: dist/lgdm-*-x86_64.flatpak
+          name: letgo-flatpak-x86_64
+          path: dist/letgo-*-x86_64.flatpak
           if-no-files-found: error
           retention-days: 30
 
@@ -115,8 +115,8 @@ jobs:
       - name: upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: lgdm-flatpak-aarch64
-          path: dist/lgdm-*-aarch64.flatpak
+          name: letgo-flatpak-aarch64
+          path: dist/letgo-*-aarch64.flatpak
           if-no-files-found: error
           retention-days: 30
 
@@ -159,11 +159,11 @@ jobs:
       - name: upload artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: lgdm-linux-${{ matrix.arch }}
+          name: letgo-linux-${{ matrix.arch }}
           path: |
-            dist/lgdm-*.deb
-            dist/lgdm-*.rpm
-            dist/lgdm-*.pkg.tar.zst
+            dist/letgo-*.deb
+            dist/letgo-*.rpm
+            dist/letgo-*.pkg.tar.zst
           if-no-files-found: error
           retention-days: 30
 
@@ -228,11 +228,11 @@ jobs:
       - name: upload artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: lgdm-loong64-${{ matrix.world }}
+          name: letgo-loong64-${{ matrix.world }}
           path: |
-            dist/lgdm-*-abi${{ matrix.abi }}.deb
-            dist/lgdm-*-abi${{ matrix.abi }}.rpm
-            dist/lgdm-*.pkg.tar.zst
+            dist/letgo-*-abi${{ matrix.abi }}.deb
+            dist/letgo-*-abi${{ matrix.abi }}.rpm
+            dist/letgo-*.pkg.tar.zst
           if-no-files-found: error
           retention-days: 30
 
@@ -251,21 +251,21 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            artifacts/lgdm-flatpak-x86_64/*.flatpak
-            artifacts/lgdm-flatpak-aarch64/*.flatpak
-            artifacts/lgdm-linux-x86_64/*.deb
-            artifacts/lgdm-linux-x86_64/*.rpm
-            artifacts/lgdm-linux-x86_64/*.pkg.tar.zst
-            artifacts/lgdm-linux-aarch64/*.deb
-            artifacts/lgdm-linux-aarch64/*.rpm
-            artifacts/lgdm-linux-aarch64/*.pkg.tar.zst
-            artifacts/lgdm-linux-armv7/*.deb
-            artifacts/lgdm-linux-armv7/*.rpm
-            artifacts/lgdm-linux-armv7/*.pkg.tar.zst
-            artifacts/lgdm-loong64-old/*.deb
-            artifacts/lgdm-loong64-old/*.rpm
-            artifacts/lgdm-loong64-new/*.deb
-            artifacts/lgdm-loong64-new/*.rpm
-            artifacts/lgdm-loong64-new/*.pkg.tar.zst
+            artifacts/letgo-flatpak-x86_64/*.flatpak
+            artifacts/letgo-flatpak-aarch64/*.flatpak
+            artifacts/letgo-linux-x86_64/*.deb
+            artifacts/letgo-linux-x86_64/*.rpm
+            artifacts/letgo-linux-x86_64/*.pkg.tar.zst
+            artifacts/letgo-linux-aarch64/*.deb
+            artifacts/letgo-linux-aarch64/*.rpm
+            artifacts/letgo-linux-aarch64/*.pkg.tar.zst
+            artifacts/letgo-linux-armv7/*.deb
+            artifacts/letgo-linux-armv7/*.rpm
+            artifacts/letgo-linux-armv7/*.pkg.tar.zst
+            artifacts/letgo-loong64-old/*.deb
+            artifacts/letgo-loong64-old/*.rpm
+            artifacts/letgo-loong64-new/*.deb
+            artifacts/letgo-loong64-new/*.rpm
+            artifacts/letgo-loong64-new/*.pkg.tar.zst
           generate_release_notes: true
           fail_on_unmatched_files: true

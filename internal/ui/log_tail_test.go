@@ -20,7 +20,7 @@ func TestReadLogTail(t *testing.T) {
 		t.Fatalf("缺失文件应返回空串，got %q", got)
 	}
 
-	path := filepath.Join(dir, "lgdm.log")
+	path := filepath.Join(dir, "letgo.log")
 	var lines []string
 	for i := 1; i <= 5; i++ {
 		lines = append(lines, fmt.Sprintf("line-%d", i))
@@ -38,7 +38,7 @@ func TestReadLogTail(t *testing.T) {
 
 func TestReadLogTailTruncatesLargeFile(t *testing.T) {
 	dir := t.TempDir()
-	path := filepath.Join(dir, "lgdm.log")
+	path := filepath.Join(dir, "letgo.log")
 	// 写超过上限的内容：前面的 huge-head 不应出现，末尾行必须保留。
 	payload := "huge-head\n" + strings.Repeat("x\n", logTailMaxBytes) + "tail-line\n"
 	if err := os.WriteFile(path, []byte(payload), 0o644); err != nil {

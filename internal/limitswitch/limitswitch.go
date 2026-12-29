@@ -11,7 +11,7 @@
 // 配置：开启/关闭仅切换 LimitEnabled 标志，不改动限速数值。
 package limitswitch
 
-import "lgo_download_manager/internal/api"
+import "letgo/internal/api"
 
 // Enabled 报告当前设置是否启用了全局限速。
 func Enabled(s api.Settings) bool {

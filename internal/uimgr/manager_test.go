@@ -17,17 +17,17 @@ import (
 	"testing"
 	"time"
 
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/internal/appservice"
-	"lgo_download_manager/internal/rpc"
-	addrpkg "lgo_download_manager/internal/rpc/addr"
-	"lgo_download_manager/internal/scheduler"
-	"lgo_download_manager/internal/store"
+	"letgo/internal/api"
+	"letgo/internal/appservice"
+	"letgo/internal/rpc"
+	addrpkg "letgo/internal/rpc/addr"
+	"letgo/internal/scheduler"
+	"letgo/internal/store"
 )
 
 func TestResolveUIExecutablePrefersSibling(t *testing.T) {
 	dir := t.TempDir()
-	uiName := "lgdm-ui"
+	uiName := "letgo-ui"
 	if runtime.GOOS == "windows" {
 		uiName += ".exe"
 	}
@@ -45,22 +45,22 @@ func TestResolveUIExecutablePrefersSibling(t *testing.T) {
 	}
 }
 
-// 业务进程不再链接 internal/ui：找不到独立 lgdm-ui 时必须报错，
+// 业务进程不再链接 internal/ui：找不到独立 letgo-ui 时必须报错，
 // 而不是回退到业务二进制自我复刻（那条回退已随 UI 依赖一起移除）。
 func TestResolveUIExecutableErrorsWhenMissing(t *testing.T) {
 	dir := t.TempDir()
 	got, err := resolveUIExecutableIn(dir)
 	if err == nil {
-		t.Fatalf("resolveUIExecutableIn() = %q, want error（缺失 lgdm-ui 时不得回退）", got)
+		t.Fatalf("resolveUIExecutableIn() = %q, want error（缺失 letgo-ui 时不得回退）", got)
 	}
-	if !strings.Contains(err.Error(), "lgdm-ui") {
-		t.Fatalf("错误信息应点名 lgdm-ui 以便排查, got %v", err)
+	if !strings.Contains(err.Error(), "letgo-ui") {
+		t.Fatalf("错误信息应点名 letgo-ui 以便排查, got %v", err)
 	}
 }
 
 func TestResolveUIExecutableRejectsDirectory(t *testing.T) {
 	dir := t.TempDir()
-	uiName := "lgdm-ui"
+	uiName := "letgo-ui"
 	if runtime.GOOS == "windows" {
 		uiName += ".exe"
 	}
@@ -76,7 +76,7 @@ func TestResolveUIExecutableRejectsDirectory(t *testing.T) {
 // newTestService 起一个带真实 store 与调度器的业务服务。
 func newTestService(t *testing.T) (*appservice.Service, *store.Store) {
 	t.Helper()
-	st, err := store.Open(filepath.Join(t.TempDir(), "lgdm.db"))
+	st, err := store.Open(filepath.Join(t.TempDir(), "letgo.db"))
 	if err != nil {
 		t.Fatalf("store.Open: %v", err)
 	}
@@ -143,7 +143,7 @@ func TestSendShowAddTask_LiveSession(t *testing.T) {
 			want := api.ShowAddTaskParams{
 				URL:     "https://example.com/path/to/file.iso",
 				Name:    "file.iso",
-				UA:      "Mozilla/5.0 (lgom-test)",
+				UA:      "Mozilla/5.0 (letgo-test)",
 				Cookies: "session=deadbeef",
 			}
 			if err := m.SendShowAddTask(want); err != nil {
@@ -215,8 +215,8 @@ func markSessionLive(m *Manager) {
 //
 // 这与旧实现一致（旧 SendShowAddTask 在 !Running() 时先 Start()，
 // 拉不起来才 return err）。托盘常驻(登录自启)与冷启动两种场景下，
-// lgom:// 转发都要能弹对话框——若这里改成「没有会话直接报错」，
-// main.go 会把请求判成「未被接收」，浏览器退到 lgom:// 通道，
+// letgo:// 转发都要能弹对话框——若这里改成「没有会话直接报错」，
+// main.go 会把请求判成「未被接收」，浏览器退到 letgo:// 通道，
 // 对话框永远不出现，而所有测试照样绿。
 //
 // 用 startSession 注入，避免真的 fork 子进程。
@@ -378,7 +378,7 @@ func TestSetLanguage_PushesControlMessage(t *testing.T) {
 }
 
 // TestResolveAddrPrefersEnvOverride 验证监听地址优先取环境变量
-// LDM_RPC_LISTEN——命令行 --rpc-listen 就是写进这个变量的。
+// LETGO_RPC_LISTEN——命令行 --rpc-listen 就是写进这个变量的。
 func TestResolveAddrPrefersEnvOverride(t *testing.T) {
 	t.Setenv(EnvRPCListen, "tcp:127.0.0.1:17830")
 	m := New(appservice.New(nil, scheduler.New(nil)))
@@ -567,11 +567,11 @@ func TestNewWiresLanguageCallback(t *testing.T) {
 // 用户手工设置环境变量）就对不上了。这里用字面量钉死。
 func TestEnvUIConstantsAreTheDocumentedContract(t *testing.T) {
 	cases := []struct{ name, got, want string }{
-		{"EnvUIChild", rpc.EnvUIChild, "LDM_UI_CHILD"},
-		{"EnvUIListen", rpc.EnvUIListen, "LDM_UI_LISTEN"},
-		{"EnvUIToken", rpc.EnvUIToken, "LDM_UI_TOKEN"},
-		{"EnvUITransport", rpc.EnvUITransport, "LDM_UI_TRANSPORT"},
-		{"EnvRPCListen", EnvRPCListen, "LDM_RPC_LISTEN"},
+		{"EnvUIChild", rpc.EnvUIChild, "LETGO_UI_CHILD"},
+		{"EnvUIListen", rpc.EnvUIListen, "LETGO_UI_LISTEN"},
+		{"EnvUIToken", rpc.EnvUIToken, "LETGO_UI_TOKEN"},
+		{"EnvUITransport", rpc.EnvUITransport, "LETGO_UI_TRANSPORT"},
+		{"EnvRPCListen", EnvRPCListen, "LETGO_RPC_LISTEN"},
 	}
 	for _, c := range cases {
 		if c.got != c.want {

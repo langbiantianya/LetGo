@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"lgo_download_manager/internal/store"
+	"letgo/internal/store"
 )
 
 func TestSourceSelectorNoAvailableReturnsMinusOne(t *testing.T) {

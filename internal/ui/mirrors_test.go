@@ -10,7 +10,7 @@ import (
 	"slices"
 	"testing"
 
-	"lgo_download_manager/internal/api"
+	"letgo/internal/api"
 )
 
 func TestParseMirrorURLs(t *testing.T) {

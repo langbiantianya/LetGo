@@ -22,10 +22,10 @@ import (
 	"testing"
 	"time"
 
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/internal/rpc/addr"
-	"lgo_download_manager/internal/rpc/grpcx"
-	"lgo_download_manager/internal/rpc/httpx"
+	"letgo/internal/api"
+	"letgo/internal/rpc/addr"
+	"letgo/internal/rpc/grpcx"
+	"letgo/internal/rpc/httpx"
 )
 
 // parityToken 是两个服务共用的 token。
@@ -93,7 +93,7 @@ func roundTripGRPC(t *testing.T, inputs []api.Message) []api.Message {
 	for _, m := range inputs {
 		h.controls <- m
 	}
-	a := addr.Addr{Network: "unix", Address: filepath.Join(t.TempDir(), "lgdm.sock")}
+	a := addr.Addr{Network: "unix", Address: filepath.Join(t.TempDir(), "letgo.sock")}
 	ctx, cancel := context.WithCancel(context.Background())
 	t.Cleanup(cancel)
 	go func() { _ = grpcx.Serve(ctx, a, parityToken, h) }()
@@ -118,7 +118,7 @@ func roundTripHTTP(t *testing.T, inputs []api.Message) []api.Message {
 	for _, m := range inputs {
 		h.controls <- m
 	}
-	a := addr.Addr{Network: "unix", Address: filepath.Join(t.TempDir(), "lgdm.sock")}
+	a := addr.Addr{Network: "unix", Address: filepath.Join(t.TempDir(), "letgo.sock")}
 	ctx, cancel := context.WithCancel(context.Background())
 	t.Cleanup(cancel)
 	go func() { _ = httpx.Serve(ctx, a, parityToken, h) }()

@@ -1,33 +1,33 @@
-; Inno Setup script for lgo_download_manager (lgdm) — EXE 安装包。
+; Inno Setup script for LetGo — EXE 安装包。
 ;
 ; 由 scripts/package.ps1 调用,一般不手工执行:
 ;     ISCC.exe installer\installer.iss
 ;
 ; 设计要点:
 ;   - 用户态安装(PrivilegesRequired=lowest),目录是
-;     %LOCALAPPDATA%\Programs\lgo_download_manager,不需要 UAC。
-;   - 写 HKCU\Software\Classes\lgom 注册 lgom:// 协议,命令行是
-;     "<install>\lgdm.exe" "%1"。浏览器/资源管理器把 URL 作为 argv[1]
+;     %LOCALAPPDATA%\Programs\letgo,不需要 UAC。
+;   - 写 HKCU\Software\Classes\letgo 注册 letgo:// 协议,命令行是
+;     "<install>\letgo.exe" "%1"。浏览器/资源管理器把 URL 作为 argv[1]
 ;     交给新进程;若主实例已在运行,新进程会通过命名管道把 URL 转发
 ;     过去再退出(见 internal/urllauncher/urllauncher_windows.go)。
-;   - 写 HKCU\Software\Classes\.torrent 与 LGDM.Torrent 注册 .torrent 文件
-;     关联,命令行同样是 "<install>\lgdm.exe" "%1";资源管理器双击种子文件
-;     或“打开方式”选择 lgdm 时把本地路径交给新进程并转发给主实例。
-;   - 同时安装 lgdm.exe、同目录的 lgdm-ui.exe、lgdm-engine.exe 与 lgdm-tui.exe；
-;     托盘分别拉起独立 UI 与下载引擎子进程，用户可用 lgdm tui 打开终端界面。
-;   - 安装/升级/卸载前都要结束正在运行的 lgdm、lgdm-ui、lgdm-engine 与 lgdm-tui
+;   - 写 HKCU\Software\Classes\.torrent 与 LetGo.Torrent 注册 .torrent 文件
+;     关联,命令行同样是 "<install>\letgo.exe" "%1";资源管理器双击种子文件
+;     或“打开方式”选择 letgo 时把本地路径交给新进程并转发给主实例。
+;   - 同时安装 letgo.exe、同目录的 letgo-ui.exe、letgo-engine.exe 与 letgo-tui.exe；
+;     托盘分别拉起独立 UI 与下载引擎子进程，用户可用 letgo tui 打开终端界面。
+;   - 安装/升级/卸载前都要结束正在运行的 letgo、letgo-ui、letgo-engine 与 letgo-tui
 ;     (托盘常驻、子进程 exe 被占用都会让文件替换失败):安装时 [Code] 的
 ;     PrepareToInstall 直接 taskkill,
 ;     配合 CloseApplications 的 Restart Manager 兜底;卸载时 UninstallRun
 ;     里 taskkill。
 ;
 ; 版本号来自环境变量,由 scripts/package.ps1 设置:
-;     LDM_VERSION      AppVersion,形如 v0.1.0-3-gabc1234
-;     LDM_WIN_VERSION  VersionInfoVersion 需要的 X.Y.Z.W 数字版本
+;     LETGO_VERSION      AppVersion,形如 v0.1.0-3-gabc1234
+;     LETGO_WIN_VERSION  VersionInfoVersion 需要的 X.Y.Z.W 数字版本
 ;
 ; 架构由 scripts/package.ps1 用 /DMyArch=x64|arm64 传入(缺省 x64):
-;     x64   → ArchitecturesAllowed=x64compatible,载荷 bin\lgdm-x64.exe
-;     arm64 → ArchitecturesAllowed=arm64,          载荷 bin\lgdm-arm64.exe
+;     x64   → ArchitecturesAllowed=x64compatible,载荷 bin\letgo-x64.exe
+;     arm64 → ArchitecturesAllowed=arm64,          载荷 bin\letgo-arm64.exe
 ; Inno 6 的架构标识只有 arm64 / x64compatible / x86compatible / arm32compatible,
 ; 没有 arm64compatible(用了会编译报错)。
 
@@ -38,39 +38,39 @@
 #if MyArch == "arm64"
   #define MyArchAllowed "arm64"
   #define MyArchInstallMode "arm64"
-  #define MyAppSourceExe "lgdm-arm64.exe"
-  #define MyAppSourceUIExe "lgdm-ui-arm64.exe"
-  #define MyAppSourceEngineExe "lgdm-engine-arm64.exe"
-  #define MyAppSourceTUIExe "lgdm-tui-arm64.exe"
+  #define MyAppSourceExe "letgo-arm64.exe"
+  #define MyAppSourceUIExe "letgo-ui-arm64.exe"
+  #define MyAppSourceEngineExe "letgo-engine-arm64.exe"
+  #define MyAppSourceTUIExe "letgo-tui-arm64.exe"
 #else
   #define MyArchAllowed "x64compatible"
   #define MyArchInstallMode "x64compatible"
-  #define MyAppSourceExe "lgdm-x64.exe"
-  #define MyAppSourceUIExe "lgdm-ui-x64.exe"
-  #define MyAppSourceEngineExe "lgdm-engine-x64.exe"
-  #define MyAppSourceTUIExe "lgdm-tui-x64.exe"
+  #define MyAppSourceExe "letgo-x64.exe"
+  #define MyAppSourceUIExe "letgo-ui-x64.exe"
+  #define MyAppSourceEngineExe "letgo-engine-x64.exe"
+  #define MyAppSourceTUIExe "letgo-tui-x64.exe"
 #endif
 
-#define MyAppName "lgo_download_manager"
-; 装到目标机器上的文件名固定是 lgdm.exe / lgdm-ui.exe / lgdm-engine.exe / lgdm-tui.exe(协议注册表命令行与
+#define MyAppName "LetGo"
+; 装到目标机器上的文件名固定是 letgo.exe / letgo-ui.exe / letgo-engine.exe / letgo-tui.exe(协议注册表命令行与
 ; uimgr、enginemgr、TUI 的同目录查找都按这些名字找),架构只体现在 bin\ 里的待打包文件名上。
-#define MyAppExeName "lgdm.exe"
-#define MyAppUIExeName "lgdm-ui.exe"
-#define MyAppEngineExeName "lgdm-engine.exe"
-#define MyAppTUIExeName "lgdm-tui.exe"
+#define MyAppExeName "letgo.exe"
+#define MyAppUIExeName "letgo-ui.exe"
+#define MyAppEngineExeName "letgo-engine.exe"
+#define MyAppTUIExeName "letgo-tui.exe"
 #define MyAppPublisher "langbiantianya"
-#define MyAppURL "https://github.com/langbiantianya/lgo_download_manager"
+#define MyAppURL "https://github.com/langbiantianya/letgo"
 ; AppId 是卸载/升级的身份标识;Inno 里 "{{" 转义成字面量 "{"。
 #define MyAppId "{{B4D9C2A1-3F7E-4B6A-9C5D-1E8F2A3B4C5D}"
 
-#define MyAppVersionStr GetEnv("LDM_VERSION")
+#define MyAppVersionStr GetEnv("LETGO_VERSION")
 #if MyAppVersionStr == ""
   #define MyAppVersionStr "0.0.0-dev"
 #endif
 
 ; VersionInfoVersion 只接受严格的 4 段数字(X.Y.Z.W),不接受
 ; "v0.1.0-3-gabc1234" 这类 git describe 结果,因此单独取一个变量。
-#define MyAppWinVersionStr GetEnv("LDM_WIN_VERSION")
+#define MyAppWinVersionStr GetEnv("LETGO_WIN_VERSION")
 #if MyAppWinVersionStr == ""
   #define MyAppWinVersionStr "0.0.0.0"
 #endif
@@ -90,8 +90,8 @@ UninstallDisplayIcon={app}\{#MyAppExeName},0
 ; 用户态安装:只写 HKCU 和自己的 profile。
 PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
-DefaultDirName={localappdata}\Programs\lgo_download_manager
-; 目录在升级之间保持稳定 —— lgom:// 注册表里的命令行会硬编码它。
+DefaultDirName={localappdata}\Programs\letgo
+; 目录在升级之间保持稳定 —— letgo:// 注册表里的命令行会硬编码它。
 DisableDirPage=auto
 DisableProgramGroupPage=yes
 AllowNoIcons=yes
@@ -99,11 +99,11 @@ AllowNoIcons=yes
 ArchitecturesAllowed={#MyArchAllowed}
 ArchitecturesInstallIn64BitMode={#MyArchInstallMode}
 
-; 安装/升级前让 Restart Manager 关掉正在运行的 lgdm,否则 exe 被占用
+; 安装/升级前让 Restart Manager 关掉正在运行的 letgo,否则 exe 被占用
 ; 会变成「重启后替换」。
 CloseApplications=yes
 RestartApplications=no
-; 写入/清理 .torrent 与 lgom:// 的 [Registry] 关联后通知资源管理器刷新,
+; 写入/清理 .torrent 与 letgo:// 的 [Registry] 关联后通知资源管理器刷新,
 ; 否则双击 .torrent 可能仍命中安装前的图标/关联缓存。
 ChangesAssociations=yes
 
@@ -116,8 +116,8 @@ MergeDuplicateFiles=yes
 
 ; 路径一律锚在脚本所在目录,便于从任意 CWD 调用 ISCC。
 OutputDir={#SourcePath}\..\dist
-OutputBaseFilename=lgdm-setup-{#MyAppVersionStr}-{#MyArch}
-SetupIconFile={#SourcePath}\..\assets\lgdm.ico
+OutputBaseFilename=letgo-setup-{#MyAppVersionStr}-{#MyArch}
+SetupIconFile={#SourcePath}\..\assets\letgo.ico
 
 [Languages]
 ; Inno Setup 官方只带 Default.isl(英文);中文界面需要外部 .isl,
@@ -133,56 +133,56 @@ Source: "{#SourcePath}\..\bin\{#MyAppSourceExe}"; DestDir: "{app}"; DestName: "{
 Source: "{#SourcePath}\..\bin\{#MyAppSourceUIExe}"; DestDir: "{app}"; DestName: "{#MyAppUIExeName}"; Flags: ignoreversion
 Source: "{#SourcePath}\..\bin\{#MyAppSourceEngineExe}"; DestDir: "{app}"; DestName: "{#MyAppEngineExeName}"; Flags: ignoreversion
 Source: "{#SourcePath}\..\bin\{#MyAppSourceTUIExe}"; DestDir: "{app}"; DestName: "{#MyAppTUIExeName}"; Flags: ignoreversion
-Source: "{#SourcePath}\..\assets\lgdm.ico"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#SourcePath}\..\assets\letgo.ico"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SourcePath}\..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
-Name: "{autoprograms}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; IconFilename: "{app}\lgdm.ico"; Tasks: startmenu
-Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; IconFilename: "{app}\lgdm.ico"; Tasks: desktopicon
+Name: "{autoprograms}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; IconFilename: "{app}\letgo.ico"; Tasks: startmenu
+Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; IconFilename: "{app}\letgo.ico"; Tasks: desktopicon
 
 [Registry]
 ; -------------------------------------------------------------------
-; lgom:// 协议 —— 用户级注册(HKCU\Software\Classes,无需提权)。
+; letgo:// 协议 —— 用户级注册(HKCU\Software\Classes,无需提权)。
 ; 三件套:声明协议、指定图标、给出命令行。
 ; -------------------------------------------------------------------
-Root: HKCU; Subkey: "Software\Classes\lgom"; ValueType: string; ValueName: ""; ValueData: "URL:lgom Protocol"; Flags: uninsdeletekey
-Root: HKCU; Subkey: "Software\Classes\lgom"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""; Flags: uninsdeletekey
-Root: HKCU; Subkey: "Software\Classes\lgom"; ValueType: string; ValueName: "FriendlyTypeName"; ValueData: "lgom Download Protocol"; Flags: uninsdeletekey
-; 现代浏览器(Edge/Chrome)读这个提示位,粘贴 lgom:// URL 时用来建议处理程序。
-Root: HKCU; Subkey: "Software\Classes\lgom"; ValueType: dword; ValueName: "EditFlags"; ValueData: "2"; Flags: uninsdeletekey
-Root: HKCU; Subkey: "Software\Classes\lgom\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: """{app}\lgdm.ico"",0"; Flags: uninsdeletekey
-Root: HKCU; Subkey: "Software\Classes\lgom\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\letgo"; ValueType: string; ValueName: ""; ValueData: "URL:letgo Protocol"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\letgo"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\letgo"; ValueType: string; ValueName: "FriendlyTypeName"; ValueData: "letgo Download Protocol"; Flags: uninsdeletekey
+; 现代浏览器(Edge/Chrome)读这个提示位,粘贴 letgo:// URL 时用来建议处理程序。
+Root: HKCU; Subkey: "Software\Classes\letgo"; ValueType: dword; ValueName: "EditFlags"; ValueData: "2"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\letgo\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: """{app}\letgo.ico"",0"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\letgo\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""; Flags: uninsdeletekey
 
 ; -------------------------------------------------------------------
 ; .torrent 文件关联 —— 用户级注册。.torrent 默认值指向 ProgID,
-; 卸载时只清理自己写入的值;OpenWithProgids 让“打开方式”也能选中 lgdm。
+; 卸载时只清理自己写入的值;OpenWithProgids 让“打开方式”也能选中 letgo。
 ; -------------------------------------------------------------------
-Root: HKCU; Subkey: "Software\Classes\.torrent"; ValueType: string; ValueName: ""; ValueData: "LGDM.Torrent"; Flags: uninsdeletevalue uninsdeletekeyifempty
-Root: HKCU; Subkey: "Software\Classes\.torrent\OpenWithProgids"; ValueType: string; ValueName: "LGDM.Torrent"; ValueData: ""; Flags: uninsdeletevalue uninsdeletekeyifempty
-Root: HKCU; Subkey: "Software\Classes\LGDM.Torrent"; ValueType: string; ValueName: ""; ValueData: "BitTorrent 种子文件"; Flags: uninsdeletekey
-Root: HKCU; Subkey: "Software\Classes\LGDM.Torrent"; ValueType: string; ValueName: "FriendlyTypeName"; ValueData: "BitTorrent 种子文件"; Flags: uninsdeletekey
-Root: HKCU; Subkey: "Software\Classes\LGDM.Torrent\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: """{app}\lgdm.ico"",0"; Flags: uninsdeletekey
-Root: HKCU; Subkey: "Software\Classes\LGDM.Torrent\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\.torrent"; ValueType: string; ValueName: ""; ValueData: "LetGo.Torrent"; Flags: uninsdeletevalue uninsdeletekeyifempty
+Root: HKCU; Subkey: "Software\Classes\.torrent\OpenWithProgids"; ValueType: string; ValueName: "LetGo.Torrent"; ValueData: ""; Flags: uninsdeletevalue uninsdeletekeyifempty
+Root: HKCU; Subkey: "Software\Classes\LetGo.Torrent"; ValueType: string; ValueName: ""; ValueData: "BitTorrent 种子文件"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\LetGo.Torrent"; ValueType: string; ValueName: "FriendlyTypeName"; ValueData: "BitTorrent 种子文件"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\LetGo.Torrent\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: """{app}\letgo.ico"",0"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\LetGo.Torrent\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""; Flags: uninsdeletekey
 
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "运行 {#MyAppName}"; Flags: nowait postinstall skipifsilent
 
 [UninstallRun]
 ; 卸载前结束托盘、UI 与下载引擎子进程(exe 被占用会导致文件删不掉)。
-Filename: "{cmd}"; Parameters: "/C taskkill /IM {#MyAppExeName} /F"; Flags: runhidden; RunOnceId: "StopLdmBeforeUninstall"
-Filename: "{cmd}"; Parameters: "/C taskkill /IM {#MyAppUIExeName} /F"; Flags: runhidden; RunOnceId: "StopLdmUIBeforeUninstall"
-Filename: "{cmd}"; Parameters: "/C taskkill /IM {#MyAppEngineExeName} /F"; Flags: runhidden; RunOnceId: "StopLdmEngineBeforeUninstall"
-Filename: "{cmd}"; Parameters: "/C taskkill /IM {#MyAppTUIExeName} /F"; Flags: runhidden; RunOnceId: "StopLdmTUIBeforeUninstall"
+Filename: "{cmd}"; Parameters: "/C taskkill /IM {#MyAppExeName} /F"; Flags: runhidden; RunOnceId: "StopLetGoBeforeUninstall"
+Filename: "{cmd}"; Parameters: "/C taskkill /IM {#MyAppUIExeName} /F"; Flags: runhidden; RunOnceId: "StopLetGoUIBeforeUninstall"
+Filename: "{cmd}"; Parameters: "/C taskkill /IM {#MyAppEngineExeName} /F"; Flags: runhidden; RunOnceId: "StopLetGoEngineBeforeUninstall"
+Filename: "{cmd}"; Parameters: "/C taskkill /IM {#MyAppTUIExeName} /F"; Flags: runhidden; RunOnceId: "StopLetGoTUIBeforeUninstall"
 
 [UninstallDelete]
-; 用户数据目录(lgdm.sqlite 任务库 + wal/shm + UI/引擎 IPC 的 ui-*.sock、engine-*.sock)。
+; 用户数据目录(letgo.sqlite 任务库 + wal/shm + UI/引擎 IPC 的 ui-*.sock、engine-*.sock)。
 ; 它不是安装包创建的,而是程序首次运行时建的,所以得显式删。
 ; UninstallDelete 只在卸载时执行 —— 覆盖安装/升级不会走到这里,
 ; 用户的任务列表不会因为升级而丢。
-Type: filesandordirs; Name: "{localappdata}\lgo_download_manager"
+Type: filesandordirs; Name: "{localappdata}\letgo"
 
 [Code]
-// 安装/升级前同样要结束正在运行的实例:lgdm 常驻托盘,静默安装时
+// 安装/升级前同样要结束正在运行的实例:letgo 常驻托盘,静默安装时
 // CloseApplications 没有用户可以询问,直接自己 taskkill 最确定。
 // 找不到进程时 taskkill 返回 128,忽略即可。
 function PrepareToInstall(var NeedsRestart: Boolean): String;

@@ -14,9 +14,9 @@ import (
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
 
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/internal/rpc"
-	"lgo_download_manager/locales"
+	"letgo/internal/api"
+	"letgo/internal/rpc"
+	"letgo/locales"
 )
 
 func TestExtractClipboardURLs(t *testing.T) {

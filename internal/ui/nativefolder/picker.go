@@ -15,7 +15,7 @@
 // only the shared contract.
 package nativefolder
 
-import "lgo_download_manager/locales"
+import "letgo/locales"
 
 // pickerTitle 是原生目录选择器的窗口标题。
 //

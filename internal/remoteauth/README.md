@@ -3,7 +3,7 @@
 `internal/remoteauth` 持有远程 HTTP 服务的认证数据：**唯一内置用户**、会话与
 OAuth 身份绑定。
 
-它使用**独立的认证库** `auth.sqlite`，与任务库 `lgdm.sqlite` 分离：认证信息不与
+它使用**独立的认证库** `auth.sqlite`，与任务库 `letgo.sqlite` 分离：认证信息不与
 下载任务混在一起，两者的生命周期与备份策略可以各自独立。
 
 调用方是 [internal/remotehttp](../remotehttp/README.md) 的监督者；本包只管认证数据

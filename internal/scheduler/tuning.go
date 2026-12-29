@@ -9,8 +9,8 @@ package scheduler
 import (
 	"time"
 
-	"lgo_download_manager/internal/protocol"
-	"lgo_download_manager/internal/store"
+	"letgo/internal/protocol"
+	"letgo/internal/store"
 )
 
 // DownloadTuningConfig 是下载重试与超时策略的运行时快照。

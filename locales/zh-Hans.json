@@ -6,7 +6,7 @@
   "langJa": "日本語",
   "langDe": "Deutsch",
   "langRu": "Русский",
-  "mainWindowTitle": "下载管理器",
+  "mainWindowTitle": "LetGo",
   "mainToolbarNew": "新建任务",
   "mainToolbarAddTorrent": "添加 Torrent 任务",
   "mainToolbarPauseAll": "暂停全部",
@@ -766,7 +766,7 @@
   "settingsPostDownloadActionExit": "退出程序",
   "settingsPostDownloadActionShutdown": "关闭计算机",
   "settingsLabelPostDownloadScript": "脚本路径",
-  "settingsPostDownloadScriptPlaceholder": "脚本路径（接收文件/目录/名称/URL 参数与 LGDM_TASK_* 环境变量）",
+  "settingsPostDownloadScriptPlaceholder": "脚本路径（接收文件/目录/名称/URL 参数与 LETGO_TASK_* 环境变量）",
   "trayNotifyCompletedTitle": "下载完成",
   "trayNotifyCompletedBody": "任务「{name}」已完成下载",
   "trayNotifyFailedTitle": "下载失败",
@@ -907,7 +907,7 @@
       }
     }
   },
-  "settingsHandoffHint": "扩展优先通过本地端口投递下载任务，未运行时回退到 lgom:// 协议；站点接管规则由扩展侧管理。",
+  "settingsHandoffHint": "扩展优先通过本地端口投递下载任务，未运行时回退到 letgo:// 协议；站点接管规则由扩展侧管理。",
   "settingsLogLevelLabel": "日志级别",
   "settingsLogLevelDebug": "调试",
   "settingsLogLevelInfo": "信息",
@@ -1287,9 +1287,9 @@
   "tuiStatusNoSelectedTask": "没有选中的任务",
   "tuiStatusNoSettingSelected": "没有选中的配置项",
   "tuiStatusNotBool": "配置项 {key} 不是布尔值",
-  "tuiStatusNotConnectedPrompt": "未连接引擎：请先启动 lgdm，然后按 r 重新连接",
-  "tuiStatusNotConnectedTasks": "未连接引擎：任务功能不可用，请启动 lgdm 后按 r 重试",
-  "tuiStatusOfflineMode": "离线模式：修改写入配置数据库，将在下次启动 lgdm 时生效",
+  "tuiStatusNotConnectedPrompt": "未连接引擎：请先启动 letgo，然后按 r 重新连接",
+  "tuiStatusNotConnectedTasks": "未连接引擎：任务功能不可用，请启动 letgo 后按 r 重试",
+  "tuiStatusOfflineMode": "离线模式：修改写入配置数据库，将在下次启动 letgo 时生效",
   "tuiStatusOfflineTasks": "离线模式：未连接引擎，任务功能不可用",
   "tuiStatusPauseUnsupported": "只有下载中/等待中/做种中的任务可以暂停或停止做种",
   "tuiStatusPriorityChanged": "{name} 优先级 → {priority}",
@@ -1328,6 +1328,6 @@
   "tuiToolbarSummary": "筛选: {filter} (f) · 排序: {sort} (o) · {visible}/{total} 个任务",
   "tuiUnknown": "未知",
   "tuiColumnName": "名称",
-  "tuiAppStartFailedTasks": "未连接引擎：启动完整程序 lgdm 失败（{err}），任务功能不可用；设置可离线编辑",
-  "tuiAppStartFailedSettings": "离线模式：启动完整程序 lgdm 失败（{err}），修改将在下次启动 lgdm 时生效"
+  "tuiAppStartFailedTasks": "未连接引擎：启动完整程序 letgo 失败（{err}），任务功能不可用；设置可离线编辑",
+  "tuiAppStartFailedSettings": "离线模式：启动完整程序 letgo 失败（{err}），修改将在下次启动 letgo 时生效"
 }

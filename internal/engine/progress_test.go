@@ -16,8 +16,8 @@ import (
 	"testing"
 	"time"
 
-	"lgo_download_manager/internal/prealloc"
-	"lgo_download_manager/internal/protocol"
+	"letgo/internal/prealloc"
+	"letgo/internal/protocol"
 )
 
 // TestSpeedMeterSmoothsJitter 验证速度取滑动窗口平均：单次突发不会让

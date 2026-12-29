@@ -12,13 +12,13 @@ import (
 	"testing"
 	"time"
 
-	"lgo_download_manager/internal/protocol"
-	"lgo_download_manager/internal/store"
+	"letgo/internal/protocol"
+	"letgo/internal/store"
 )
 
 func openScheduleTestStore(t *testing.T) *store.Store {
 	t.Helper()
-	st, err := store.Open(filepath.Join(t.TempDir(), "lgdm.db"))
+	st, err := store.Open(filepath.Join(t.TempDir(), "letgo.db"))
 	if err != nil {
 		t.Fatal(err)
 	}

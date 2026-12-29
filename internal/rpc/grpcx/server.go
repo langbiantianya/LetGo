@@ -25,10 +25,10 @@ import (
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
 
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/internal/logging"
-	"lgo_download_manager/internal/rpc/addr"
-	"lgo_download_manager/internal/rpc/grpcx/pb"
+	"letgo/internal/api"
+	"letgo/internal/logging"
+	"letgo/internal/rpc/addr"
+	"letgo/internal/rpc/grpcx/pb"
 )
 
 // Handler 是 grpcx 需要的业务侧能力。方法集与 internal/rpc 里的

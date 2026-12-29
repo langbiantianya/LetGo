@@ -10,7 +10,7 @@ import (
 	"slices"
 	"testing"
 
-	"lgo_download_manager/locales"
+	"letgo/locales"
 )
 
 // TestApplyConfiguredLanguageHandsOverToMygo 锁定「设置里的语言交给

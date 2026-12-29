@@ -27,7 +27,7 @@ func defaultBaseDir() string {
 	if err != nil || dir == "" {
 		dir = "/tmp"
 	}
-	return filepath.Join(dir, ".local", "share", "lgo_download_manager")
+	return filepath.Join(dir, ".local", "share", "letgo")
 }
 
 // AcquireLock attempts to acquire an exclusive flock on the lock file.

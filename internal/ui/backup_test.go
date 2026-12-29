@@ -21,8 +21,8 @@ import (
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
 
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/locales"
+	"letgo/internal/api"
+	"letgo/locales"
 )
 
 type backupTestSvc struct {
@@ -166,7 +166,7 @@ func TestConfigBackupRoundTrip(t *testing.T) {
 		DefaultSaveDir:     "/downloads",
 		DefaultThreads:     8,
 		MinChunkSize:       4 << 20,
-		UserAgent:          "lgdm-test",
+		UserAgent:          "letgo-test",
 		TaskSort:           api.SortNameAsc,
 		ProxyMode:          api.ProxyModeManual,
 		ProxyURL:           "http://127.0.0.1:7890",

@@ -16,11 +16,11 @@ import (
 	"testing"
 	"time"
 
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/internal/protocol"
-	"lgo_download_manager/internal/scheduler"
-	"lgo_download_manager/internal/settings"
-	"lgo_download_manager/internal/store"
+	"letgo/internal/api"
+	"letgo/internal/protocol"
+	"letgo/internal/scheduler"
+	"letgo/internal/settings"
+	"letgo/internal/store"
 )
 
 func TestCallUnknownMethod(t *testing.T) {

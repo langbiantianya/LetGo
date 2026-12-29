@@ -13,7 +13,7 @@ import (
 	"math/rand/v2"
 	"time"
 
-	"lgo_download_manager/internal/engine"
+	"letgo/internal/engine"
 )
 
 // SourceSelector 实现 engine.SourceSelector。

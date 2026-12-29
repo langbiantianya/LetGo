@@ -6,7 +6,7 @@
 
 // Package ui 为下载管理器提供基于 mygo 的原生图形界面。
 //
-// 界面跑在独立的 UI 子进程里（cmd/lgdm-ui），通过 rpc.Client 连回托盘
+// 界面跑在独立的 UI 子进程里（cmd/letgo-ui），通过 rpc.Client 连回托盘
 // 主进程。mygo 是保留式 + 信号驱动的模型：视图函数只在窗口显示时运行一次，
 // 之后所有变化都写 ui.Signal，由框架自己重绘受影响的元素。所以这里没有
 // 后台 goroutine 直接写信号，由 mygo 在主线程重绘。
@@ -27,11 +27,11 @@ import (
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/internal/logging"
-	"lgo_download_manager/internal/rpc"
-	"lgo_download_manager/internal/urlkind"
-	"lgo_download_manager/locales"
+	"letgo/internal/api"
+	"letgo/internal/logging"
+	"letgo/internal/rpc"
+	"letgo/internal/urlkind"
+	"letgo/locales"
 )
 
 // searchDebounceDelay 是搜索框的输入合并窗口。每敲一个字符就换一次

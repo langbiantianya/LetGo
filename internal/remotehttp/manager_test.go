@@ -13,9 +13,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/internal/remoteauth"
-	"lgo_download_manager/internal/store"
+	"letgo/internal/api"
+	"letgo/internal/remoteauth"
+	"letgo/internal/store"
 )
 
 func freePort(t *testing.T) int {

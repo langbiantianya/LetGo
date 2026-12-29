@@ -8,9 +8,9 @@
 // 并把业务请求交给主引擎 appservice。
 //
 // 服务只有一个内置用户；鉴权通过后请求在进程内直连主引擎 appservice
-// （与本地桌面用户共用主 lgdm.sqlite，数据互通），没有多用户、worker 子进程
+// （与本地桌面用户共用主 letgo.sqlite，数据互通），没有多用户、worker 子进程
 // 或反向代理。业务接口复用项目现成的 HTTP 传输（internal/rpc/httpx）暴露的
-// /lgdm.v1.DownloadService/*，监督者不重新实现任何业务方法——api 契约新增
+// /letgo.v1.DownloadService/*，监督者不重新实现任何业务方法——api 契约新增
 // 方法时这里零改动、自动透传。
 package remotehttp
 
@@ -25,12 +25,12 @@ import (
 	"sync"
 	"time"
 
-	"lgo_download_manager/internal/remoteauth"
-	"lgo_download_manager/internal/rpc/httpx"
+	"letgo/internal/remoteauth"
+	"letgo/internal/rpc/httpx"
 )
 
-// servicePrefix 与 httpx 保持一致：业务方法挂在 /lgdm.v1.DownloadService/<方法>。
-const servicePrefix = "/lgdm.v1.DownloadService/"
+// servicePrefix 与 httpx 保持一致：业务方法挂在 /letgo.v1.DownloadService/<方法>。
+const servicePrefix = "/letgo.v1.DownloadService/"
 
 // Mode 是远程服务对外暴露的内容。
 type Mode string
@@ -274,7 +274,7 @@ func (s *Server) authed(next func(http.ResponseWriter, *http.Request, *remoteaut
 }
 
 // handleProxy 把业务请求直接交给进程内 appservice：唯一内置用户与本地
-// 桌面用户共用同一份 lgdm.sqlite（数据互通），没有反向代理或独立数据目录。
+// 桌面用户共用同一份 letgo.sqlite（数据互通），没有反向代理或独立数据目录。
 // 业务方法复用 httpx 的 serveCall/serveStream，契约新增方法自动生效。
 func (s *Server) handleProxy(w http.ResponseWriter, r *http.Request, _ *remoteauth.User) {
 	s.local.ServeHTTP(w, r)

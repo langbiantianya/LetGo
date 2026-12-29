@@ -14,7 +14,7 @@ import (
 
 	"github.com/anacrolix/torrent"
 
-	"lgo_download_manager/internal/logging"
+	"letgo/internal/logging"
 )
 
 // seqTick 是顺序下载窗口的推进周期。窗口内以 PiecePriorityNow/Next

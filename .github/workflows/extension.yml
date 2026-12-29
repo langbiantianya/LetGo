@@ -11,7 +11,7 @@ on:
 permissions:
   contents: write   # 上传 release 资产
 
-# lgom-extension 是独立的 JS 工具链(与 Go 二进制无关),单独一个工作流:
+# letgo-extension 是独立的 JS 工具链(与 Go 二进制无关),单独一个工作流:
 #   - chrome:  zip(Web Store 上传 / 解压后加载)+ crx(签名过的单文件包)
 #   - firefox: zip(AMO 上传)+ xpi(安装用;v* tag 且配了 AMO secret 时由 AMO 签名)
 # 版本号:tag 推 v1.2.3 用 1.2.3,其余情况用 manifest 里的版本。
@@ -23,7 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: lgom-extension
+        working-directory: letgo-extension
     steps:
       - name: checkout
         uses: actions/checkout@v4
@@ -33,7 +33,7 @@ jobs:
         with:
           node-version: '24'
           cache: npm
-          cache-dependency-path: lgom-extension/package-lock.json
+          cache-dependency-path: letgo-extension/package-lock.json
 
       - name: install deps
         run: npm ci
@@ -50,19 +50,19 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: lgom-extension
+        working-directory: letgo-extension
     steps:
       - name: checkout
         uses: actions/checkout@v4
 
-      # crx3 要求 Node >= 22,而 lgom-extension/.npmrc 里 engine-strict=true:
+      # crx3 要求 Node >= 22,而 letgo-extension/.npmrc 里 engine-strict=true:
       # Node 版本低了 npm ci 直接失败。
       - name: setup Node
         uses: actions/setup-node@v4
         with:
           node-version: '24'
           cache: npm
-          cache-dependency-path: lgom-extension/package-lock.json
+          cache-dependency-path: letgo-extension/package-lock.json
 
       - name: install deps
         run: npm ci
@@ -98,10 +98,10 @@ jobs:
       - name: upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: lgdm-extension-chrome
+          name: letgo-extension-chrome
           path: |
-            lgom-extension/dist/lgom-extension-chrome-*.zip
-            lgom-extension/dist/lgom-extension-chrome-*.crx
+            letgo-extension/dist/letgo-extension-chrome-*.zip
+            letgo-extension/dist/letgo-extension-chrome-*.crx
           if-no-files-found: error
           retention-days: 30
 
@@ -111,7 +111,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: lgom-extension
+        working-directory: letgo-extension
     steps:
       - name: checkout
         uses: actions/checkout@v4
@@ -121,7 +121,7 @@ jobs:
         with:
           node-version: '24'
           cache: npm
-          cache-dependency-path: lgom-extension/package-lock.json
+          cache-dependency-path: letgo-extension/package-lock.json
 
       - name: install deps
         run: npm ci
@@ -158,10 +158,10 @@ jobs:
       - name: upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: lgdm-extension-firefox
+          name: letgo-extension-firefox
           path: |
-            lgom-extension/dist/lgom-extension-firefox-*.zip
-            lgom-extension/dist/lgom-extension-firefox-*.xpi
+            letgo-extension/dist/letgo-extension-firefox-*.zip
+            letgo-extension/dist/letgo-extension-firefox-*.xpi
           if-no-files-found: error
           retention-days: 30
 
@@ -183,9 +183,9 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            artifacts/lgdm-extension-chrome/*.zip
-            artifacts/lgdm-extension-chrome/*.crx
-            artifacts/lgdm-extension-firefox/*.zip
-            artifacts/lgdm-extension-firefox/*.xpi
+            artifacts/letgo-extension-chrome/*.zip
+            artifacts/letgo-extension-chrome/*.crx
+            artifacts/letgo-extension-firefox/*.zip
+            artifacts/letgo-extension-firefox/*.xpi
           generate_release_notes: true
           fail_on_unmatched_files: true

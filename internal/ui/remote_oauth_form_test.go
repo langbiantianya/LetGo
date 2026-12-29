@@ -13,9 +13,9 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/internal/remotehttp"
-	"lgo_download_manager/locales"
+	"letgo/internal/api"
+	"letgo/internal/remotehttp"
+	"letgo/locales"
 )
 
 func TestOAuthFormRoundTrip(t *testing.T) {

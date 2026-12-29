@@ -31,7 +31,7 @@ pwsh -File scripts\package_native.ps1 -Arch arm64
 
 | 工具 | 来源 | 用途 |
 | --- | --- | --- |
-| WiX Toolset CLI | .NET 工具包，`dotnet tool install --global wix --version 6.0.2` | 编译 `installer/lgdm.wxs` |
+| WiX Toolset CLI | .NET 工具包，`dotnet tool install --global wix --version 6.0.2` | 编译 `installer/letgo.wxs` |
 | Inno Setup 6 | 已安装则直接使用；开发机缺失时通过 winget 安装 | 编译 `installer/installer.iss` |
 
 `-SkipToolInstall` 关闭自动获取，`-WixPath`、`-IsccPath` 可指定已有工具。
@@ -85,7 +85,7 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 | `-Version` | `git describe --tags --always --dirty` | 写入二进制与包文件名 |
 | `-WinVersion` | 从 `-Version` 推导 | MSI `ProductVersion` / `VersionInfoVersion` 的 `X.Y.Z.W` |
 | `-OutputDir` | `<repo>\dist` | 产物目录 |
-| `-SkipBuild` | 关 | 复用 `bin\lgdm-<arch>.exe`、`bin\lgdm-ui-<arch>.exe`、`bin\lgdm-engine-<arch>.exe` 与 `bin\lgdm-tui-<arch>.exe`，仍校验 PE 架构 |
+| `-SkipBuild` | 关 | 复用 `bin\letgo-<arch>.exe`、`bin\letgo-ui-<arch>.exe`、`bin\letgo-engine-<arch>.exe` 与 `bin\letgo-tui-<arch>.exe`，仍校验 PE 架构 |
 | `-SkipToolInstall` | 关 | 工具缺失时直接报错 |
 | `-WixPath` / `-IsccPath` | 自动查找 | 指定 `wix.exe` / `ISCC.exe` |
 
@@ -101,19 +101,19 @@ pwsh -File scripts\package.ps1 -Version v1.0.0 -WinVersion 1.0.0.0
 ## 产物
 
 ```text
-dist\lgdm-setup-<版本>-x64.msi       dist\lgdm-setup-<版本>-arm64.msi
-dist\lgdm-setup-<版本>-x64.exe       dist\lgdm-setup-<版本>-arm64.exe
-bin\lgdm-x64.exe                     bin\lgdm-arm64.exe
-bin\lgdm-ui-x64.exe                  bin\lgdm-ui-arm64.exe
-bin\lgdm-engine-x64.exe              bin\lgdm-engine-arm64.exe
-bin\lgdm-tui-x64.exe                 bin\lgdm-tui-arm64.exe
+dist\letgo-setup-<版本>-x64.msi       dist\letgo-setup-<版本>-arm64.msi
+dist\letgo-setup-<版本>-x64.exe       dist\letgo-setup-<版本>-arm64.exe
+bin\letgo-x64.exe                     bin\letgo-arm64.exe
+bin\letgo-ui-x64.exe                  bin\letgo-ui-arm64.exe
+bin\letgo-engine-x64.exe              bin\letgo-engine-arm64.exe
+bin\letgo-tui-x64.exe                 bin\letgo-tui-arm64.exe
 ```
 
 MSI 一个包只能承载一种架构，因此每个架构单独出包；同一架构的 MSI 与 EXE 功能对等，
-任选一个即可。安装后分别命名为 `lgdm.exe`、同目录的 `lgdm-ui.exe`、
-`lgdm-engine.exe` 与 `lgdm-tui.exe`：托盘主进程负责托盘与监督，UI 子进程只承载界面，
-下载引擎子进程承载调度、存储与下载协议并在空闲时由托盘释放，`lgdm-tui.exe` 提供
-`lgdm tui` 终端界面。`dist/`、`bin/` 和中间产物
+任选一个即可。安装后分别命名为 `letgo.exe`、同目录的 `letgo-ui.exe`、
+`letgo-engine.exe` 与 `letgo-tui.exe`：托盘主进程负责托盘与监督，UI 子进程只承载界面，
+下载引擎子进程承载调度、存储与下载协议并在空闲时由托盘释放，`letgo-tui.exe` 提供
+`letgo tui` 终端界面。`dist/`、`bin/` 和中间产物
 `*.wixpdb` 已被 Git 忽略。
 
 ## 纯 Go 构建
@@ -124,55 +124,55 @@ MSI 一个包只能承载一种架构，因此每个架构单独出包；同一�
 ```powershell
 $env:GOARCH='arm64'
 $env:CGO_ENABLED='0'
-go build -trimpath -ldflags '-H windowsgui' -o bin\lgdm-arm64.exe .
-go build -trimpath -ldflags '-H windowsgui' -o bin\lgdm-ui-arm64.exe ./cmd/lgdm-ui
-go build -trimpath -ldflags '-H windowsgui' -o bin\lgdm-engine-arm64.exe ./cmd/lgdm-engine
-go build -trimpath -ldflags '-s -w' -o bin\lgdm-tui-arm64.exe ./cmd/lgdm-tui
+go build -trimpath -ldflags '-H windowsgui' -o bin\letgo-arm64.exe .
+go build -trimpath -ldflags '-H windowsgui' -o bin\letgo-ui-arm64.exe ./cmd/letgo-ui
+go build -trimpath -ldflags '-H windowsgui' -o bin\letgo-engine-arm64.exe ./cmd/letgo-engine
+go build -trimpath -ldflags '-s -w' -o bin\letgo-tui-arm64.exe ./cmd/letgo-tui
 ```
 
-`lgdm-tui.exe` 是控制台程序，不要加 `-H windowsgui`，否则没有可用的终端窗口。
+`letgo-tui.exe` 是控制台程序，不要加 `-H windowsgui`，否则没有可用的终端窗口。
 
 出包前脚本读取 PE 头 `Machine` 字段校验架构：x64 为 `0x8664`，arm64 为 `0xAA64`，
 防止 `-SkipBuild` 复用错误架构的二进制。
 
 ## 安装、升级与卸载
 
-- 用户态安装到 `%LOCALAPPDATA%\Programs\lgo_download_manager`，不需要管理员权限，
+- 用户态安装到 `%LOCALAPPDATA%\Programs\letgo`，不需要管理员权限，
   不安装服务，不改 PATH。MSI 使用 `Scope="perUser"`，EXE 固定使用 HKCU。
-- 注册 `HKCU\Software\Classes\lgom`，命令行是
-  `"<install>\lgdm.exe" "%1"`，`DefaultIcon` 指向 `lgdm.ico`。
+- 注册 `HKCU\Software\Classes\letgo`，命令行是
+  `"<install>\letgo.exe" "%1"`，`DefaultIcon` 指向 `letgo.ico`。
 - 注册 `.torrent` 文件关联：`HKCU\Software\Classes\.torrent` 默认值指向
-  `LGDM.Torrent`，并写入 `OpenWithProgids`、`DefaultIcon` 与
-  `"<install>\lgdm.exe" "%1"` 打开命令；卸载时清理这些自建键。EXE 安装包启用
+  `LetGo.Torrent`，并写入 `OpenWithProgids`、`DefaultIcon` 与
+  `"<install>\letgo.exe" "%1"` 打开命令；卸载时清理这些自建键。EXE 安装包启用
   `ChangesAssociations=yes`，安装/卸载后通知资源管理器刷新关联与图标。若之前已通过
   “打开方式”为 `.torrent` 指定过其他默认程序（Windows 的 `UserChoice`），系统会
-  保留该选择，请在“打开方式”里改选 lgdm。
-- 同时安装同目录的 `lgdm-ui.exe`、`lgdm-engine.exe` 与 `lgdm-tui.exe`；托盘按需
-  启动 UI/引擎，`lgdm tui` 启动 TUI，缺失时会明确报错。
+  保留该选择，请在“打开方式”里改选 letgo。
+- 同时安装同目录的 `letgo-ui.exe`、`letgo-engine.exe` 与 `letgo-tui.exe`；托盘按需
+  启动 UI/引擎，`letgo tui` 启动 TUI，缺失时会明确报错。
 - 创建开始菜单快捷方式；EXE 安装包还提供桌面快捷方式选项，MSI 直接创建。
-- 安装、升级、卸载前结束正在运行的 `lgdm.exe`、`lgdm-ui.exe`、`lgdm-engine.exe` 与 `lgdm-tui.exe`。
-- 升级保留 `%LOCALAPPDATA%\lgo_download_manager` 中的数据库、日志和 socket；
+- 安装、升级、卸载前结束正在运行的 `letgo.exe`、`letgo-ui.exe`、`letgo-engine.exe` 与 `letgo-tui.exe`。
+- 升级保留 `%LOCALAPPDATA%\letgo` 中的数据库、日志和 socket；
   卸载会删除安装目录、协议键、快捷方式以及该用户数据目录。
 
 静默安装和卸载：
 
 ```powershell
-msiexec /i dist\lgdm-setup-v1.0.0-x64.msi /qn
-.\dist\lgdm-setup-v1.0.0-x64.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
+msiexec /i dist\letgo-setup-v1.0.0-x64.msi /qn
+.\dist\letgo-setup-v1.0.0-x64.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
 msiexec /x {ProductCode} /qn
-& "$env:LOCALAPPDATA\Programs\lgo_download_manager\unins000.exe" /VERYSILENT
+& "$env:LOCALAPPDATA\Programs\letgo\unins000.exe" /VERYSILENT
 ```
 
-安装完成后，浏览器或资源管理器中的 `lgom://download?url=...` 会启动 lgdm 并加入
-队列。双击 `.torrent` 文件或通过“打开方式”选择 lgdm 时，资源管理器把本地路径作为
-参数交给 `lgdm.exe`，同样会进入新建任务对话框（`-no-gui` 下直接入队）。已有托盘
+安装完成后，浏览器或资源管理器中的 `letgo://download?url=...` 会启动 letgo 并加入
+队列。双击 `.torrent` 文件或通过“打开方式”选择 letgo 时，资源管理器把本地路径作为
+参数交给 `letgo.exe`，同样会进入新建任务对话框（`-no-gui` 下直接入队）。已有托盘
 实例时，新进程通过命名管道转交 URL/种子路径后退出。
 
 ## 已验证与限制
 
 在 x64 Windows 上已经验证：
 
-- x64 MSI/EXE 静默安装、从 `C:\Windows\System32` 冷启动 `lgom://`、运行中转发、
+- x64 MSI/EXE 静默安装、从 `C:\Windows\System32` 冷启动 `letgo://`、运行中转发、
   卸载清理安装目录/数据目录/注册表/快捷方式/ARP，以及同版本覆盖安装保留任务库。
 - arm64 MSI 的 `Template=Arm64`，载荷 PE `machine=0xAA64`；在 x64 上安装被 1633
   正确拒绝。
@@ -195,7 +195,7 @@ msiexec /x {ProductCode} /qn
 | `msiexec 解包 WiX CLI 失败,退出码 1603` | 官方 MSI 管理安装失败；使用 `dotnet tool` |
 | `缺少 Win...且系统里没有 winget` | 使用 `package_native.ps1`，它不依赖 winget；也可手工指定工具路径 |
 | `找不到 wix.exe,也没有 dotnet` | 安装 .NET SDK，或用 `-WixPath` |
-| `WIX0103: Cannot find ... bin\lgdm{,-ui,-engine,-tui}-<arch>.exe` | 对应架构的托盘、UI、引擎或 TUI 程序未构建；去掉 `-SkipBuild` 或先构建 |
+| `WIX0103: Cannot find ... bin\letgo{,-ui,-engine,-tui}-<arch>.exe` | 对应架构的托盘、UI、引擎或 TUI 程序未构建；去掉 `-SkipBuild` 或先构建 |
 | 安装报 1633 | 架构不匹配；改用对应架构产物 |
 | winget 返回 `-1978335189` | 已有其它版本；脚本会继续查找已安装工具 |
 | 编辑 `package.ps1` 后 PowerShell 5.1 语法错误 | 文件含中文，保存为 UTF-8 with BOM |

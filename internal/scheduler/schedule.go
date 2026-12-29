@@ -10,8 +10,8 @@ import (
 	"fmt"
 	"time"
 
-	"lgo_download_manager/internal/logging"
-	"lgo_download_manager/internal/store"
+	"letgo/internal/logging"
+	"letgo/internal/store"
 )
 
 // ProcessScheduledTasks 执行所有到期的定时计划：

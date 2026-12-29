@@ -21,8 +21,8 @@ import (
 	"testing"
 	"time"
 
-	"lgo_download_manager/internal/prealloc"
-	"lgo_download_manager/internal/protocol"
+	"letgo/internal/prealloc"
+	"letgo/internal/protocol"
 )
 
 // scriptedController 是按脚本返回并发指令的测试控制器。

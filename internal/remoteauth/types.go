@@ -8,7 +8,7 @@
 //
 // 它只保存唯一内置用户、会话、OAuth 绑定与可访问路径，不含任何下载任务
 // 数据——业务请求在进程内直接交给主引擎 appservice，与本地桌面用户共用
-// 主 lgdm.sqlite。库中只有一个内置用户，OAuth 只绑定该用户，不创建任何账号。
+// 主 letgo.sqlite。库中只有一个内置用户，OAuth 只绑定该用户，不创建任何账号。
 package remoteauth
 
 import "time"

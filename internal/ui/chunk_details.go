@@ -15,10 +15,10 @@ import (
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/internal/rpc"
+	"letgo/internal/api"
+	"letgo/internal/rpc"
 
-	"lgo_download_manager/locales"
+	"letgo/locales"
 )
 
 // httpDetailsPanel 是 HTTP/FTP 等普通任务的详情面板：状态/进度/速度/

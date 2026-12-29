@@ -25,8 +25,8 @@ import (
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
 
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/locales"
+	"letgo/internal/api"
+	"letgo/locales"
 )
 
 // rowActionSvc 记录任务行上触发过的动作调用。其余 rpc.Client 方法由

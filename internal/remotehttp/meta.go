@@ -13,9 +13,9 @@ import (
 	"path/filepath"
 	"strings"
 
-	"lgo_download_manager/internal/logging"
-	"lgo_download_manager/internal/remoteauth"
-	"lgo_download_manager/internal/version"
+	"letgo/internal/logging"
+	"letgo/internal/remoteauth"
+	"letgo/internal/version"
 )
 
 // logTailMaxBytes 是读取日志尾部时的字节上限：只从文件末尾往前取这么多
@@ -68,7 +68,7 @@ func (s *Server) handleLogs(w http.ResponseWriter, r *http.Request, _ *remoteaut
 	writeJSON(w, http.StatusOK, map[string]any{
 		"ok":    true,
 		"unset": false,
-		"lines": readLogTail(filepath.Join(dir, "lgdm.log"), logTailLines),
+		"lines": readLogTail(filepath.Join(dir, "letgo.log"), logTailLines),
 	})
 }
 

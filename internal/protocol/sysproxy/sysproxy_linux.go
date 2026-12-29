@@ -38,7 +38,7 @@ const gnomeProbeTimeout = 2 * time.Second
 //
 // Flatpak 沙箱内的 dconf 默认是应用私有空库，gsettings 读宿主 GNOME
 // 代理永远返回 'none'。manifest 需放行宿主 dconf（见
-// org.langbiantianya.LGDM.yml）；在旧安装包或未放行时，探测会经
+// org.langbiantianya.LetGo.yml）；在旧安装包或未放行时，探测会经
 // flatpak-spawn --host 到宿主执行一次 gsettings 作为兜底。
 func detectLinux() (Config, bool) {
 	switch currentDesktopKind() {

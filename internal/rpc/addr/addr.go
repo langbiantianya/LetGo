@@ -58,7 +58,7 @@ func Parse(s string) (Addr, error) {
 	case strings.Contains(s, ":"):
 		return Addr{Network: "tcp", Address: s}, nil
 	default:
-		return Addr{}, fmt.Errorf("addr: 无法识别的地址 %q（示例：unix:/tmp/lgdm.sock 或 tcp:127.0.0.1:17830）", s)
+		return Addr{}, fmt.Errorf("addr: 无法识别的地址 %q（示例：unix:/tmp/letgo.sock 或 tcp:127.0.0.1:17830）", s)
 	}
 }
 

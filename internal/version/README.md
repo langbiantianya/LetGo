@@ -20,9 +20,9 @@ var (
 打包脚本通过链接参数写入真实值：
 
 ```sh
-go build -ldflags "-X lgo_download_manager/internal/version.Version=$(git describe --tags --always --dirty) \
-  -X lgo_download_manager/internal/version.Commit=$(git rev-parse --short HEAD) \
-  -X lgo_download_manager/internal/version.Date=$(date -u +%Y-%m-%dT%H:%M:%SZ)" .
+go build -ldflags "-X letgo/internal/version.Version=$(git describe --tags --always --dirty) \
+  -X letgo/internal/version.Commit=$(git rev-parse --short HEAD) \
+  -X letgo/internal/version.Date=$(date -u +%Y-%m-%dT%H:%M:%SZ)" .
 ```
 
 Windows 用 `scripts/package_native.ps1`，Linux 用 `scripts/build_flatpak_native.sh`。
@@ -37,7 +37,7 @@ func String() string
 版本信息：
 
 ```text
-lgdm-engine 0.0.0-dev (commit unknown, built unknown)
+letgo-engine 0.0.0-dev (commit unknown, built unknown)
 ```
 
 设置页的「关于」页签展示同一份信息，并提供复制按钮与检查更新入口。

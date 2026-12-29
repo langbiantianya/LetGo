@@ -4,20 +4,20 @@
 //
 // Copyright (c) 2026 langbiantianya
 
-// lgdm（lgo_download_manager）默认作为托盘主进程运行。整个应用拆成三个
+// LetGo（命令行 letgo）默认作为托盘主进程运行。整个应用拆成三个
 // 进程：
 //
 //  1. 托盘主进程（本程序）：常驻系统托盘、单实例锁与 URL 转发、浏览器
 //     handoff、UI 子进程管理与下载引擎子进程监督。主 goroutine 交给
 //     mygo 的事件循环——托盘要在 mygo App 就绪后才能创建（见 internal/tray
 //     的包注释）。
-//  2. UI 子进程（同目录独立 lgdm-ui）：只包含窗口、设置与对话框，经
+//  2. UI 子进程（同目录独立 letgo-ui）：只包含窗口、设置与对话框，经
 //     internal/rpc 连回托盘主进程。
-//  3. 下载引擎子进程（同目录独立 lgdm-engine）：承载 SQLite store、
+//  3. 下载引擎子进程（同目录独立 letgo-engine）：承载 SQLite store、
 //     scheduler、协议/BitTorrent、设置与 appservice；由托盘按需拉起，
 //     在没有 UI 会话且没有活动任务时释放。
 //
-// 另有同目录独立 lgdm-tui：仅在用户执行 `lgdm tui` / `lgdm config tui`
+// 另有同目录独立 letgo-tui：仅在用户执行 `letgo tui` / `letgo config tui`
 // 时由本程序转交启动，提供不依赖图形界面的终端任务与设置管理。
 //
 // 托盘进程刻意不链接 internal/ui、store、scheduler、engine、protocol、
@@ -28,9 +28,9 @@
 //
 //  1. 本地端口（internal/handoff）：托盘主进程在 127.0.0.1 的候选端口
 //     上收 JSON 请求，不弹确认框、不开标签页、不依赖额外安装；
-//  2. URL scheme（本文件的最后手段）：lgom://download?url=<encoded>
+//  2. URL scheme（本文件的最后手段）：letgo://download?url=<encoded>
 //     [&name=<encoded>[&ua=<encoded>[&headers=<encoded>[&cookies=<encoded>]]]]
-//     —— 能冷启动客户端，但浏览器会弹「打开 LGOM？」确认框。
+//     —— 能冷启动客户端，但浏览器会弹「打开 LetGo？」确认框。
 package main
 
 import (
@@ -57,20 +57,21 @@ import (
 
 	"github.com/egoist/mygo"
 
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/internal/downloaddir"
-	"lgo_download_manager/internal/enginemgr"
-	"lgo_download_manager/internal/handoff"
-	"lgo_download_manager/internal/limitswitch"
-	"lgo_download_manager/internal/logging"
-	"lgo_download_manager/internal/postaction"
-	"lgo_download_manager/internal/rpc"
-	"lgo_download_manager/internal/tray"
-	"lgo_download_manager/internal/uimgr"
-	"lgo_download_manager/internal/urlkind"
-	"lgo_download_manager/internal/urllauncher"
-	"lgo_download_manager/internal/version"
-	"lgo_download_manager/locales"
+	"letgo/internal/api"
+	"letgo/internal/apppath"
+	"letgo/internal/downloaddir"
+	"letgo/internal/enginemgr"
+	"letgo/internal/handoff"
+	"letgo/internal/limitswitch"
+	"letgo/internal/logging"
+	"letgo/internal/postaction"
+	"letgo/internal/rpc"
+	"letgo/internal/tray"
+	"letgo/internal/uimgr"
+	"letgo/internal/urlkind"
+	"letgo/internal/urllauncher"
+	"letgo/internal/version"
+	"letgo/locales"
 )
 
 // memoryLimitBytes 是 Go 运行时的软内存上限（GOMEMLIMIT）。
@@ -130,9 +131,9 @@ func main() {
 	debug.SetMemoryLimit(memoryLimitBytes)
 	debug.SetGCPercent(gcPercent)
 
-	configPath := flag.String("config", defaultConfigPath(), "directory for lgdm runtime files (db + logs)")
+	configPath := flag.String("config", defaultConfigPath(), "directory for letgo runtime files (db + logs)")
 	noGUI := flag.Bool("no-gui", false, "start without spawning the UI child")
-	openURL := flag.String("open-url", "", "download URL or local .torrent path (lgom://... or file path)")
+	openURL := flag.String("open-url", "", "download URL or local .torrent path (letgo://... or file path)")
 	light := flag.Bool("light", false, "force lightweight mode (destroy UI on close)")
 	debugFlag := flag.Bool("debug", false, "log to stderr instead of rotating file (also enables pprof on 127.0.0.1:6060)")
 	remoteTrustProxy := flag.Bool("remote-trust-proxy", false, "trust X-Forwarded-For/Proto headers for the remote HTTP service (only enable behind a trusted reverse proxy)")
@@ -147,7 +148,7 @@ func main() {
 	flag.Parse()
 	startup := startupMode{noGUI: *noGUI, autostart: *autostartSilent}
 
-	// UI 通道的监听地址：命令行优先，其次环境变量 LDM_RPC_LISTEN，
+	// UI 通道的监听地址：命令行优先，其次环境变量 LETGO_RPC_LISTEN，
 	// 都没有时由 uimgr 自动生成 unix socket 路径。uimgr 在 Start() 时
 	// 读取这个变量，并把最终地址透传给 UI 子进程。
 	if *rpcListen != "" {
@@ -168,7 +169,7 @@ func main() {
 	if logDir == "" {
 		logDir = "."
 	}
-	// 独立 lgdm-ui / lgdm-engine 没有主程序命令行参数，靠这个环境变量
+	// 独立 letgo-ui / letgo-engine 没有主程序命令行参数，靠这个环境变量
 	// 找到同一份轮转日志。
 	os.Setenv(logging.EnvLogDir, logDir)
 	logLevel := slog.LevelInfo
@@ -185,20 +186,20 @@ func main() {
 	}
 	defer logging.Close()
 
-	logging.Printf("lgdm %s", version.String())
+	logging.Printf("letgo %s", version.String())
 
 	// 角色边界：UI 与下载引擎各有独立入口，误用本程序扮演这些角色时
 	// 必须明确失败，而不是继续按托盘逻辑启动。
 	if os.Getenv(rpc.EnvUIChild) == "1" {
-		fmt.Fprintln(os.Stderr, "lgdm: UI 角色已迁移到独立进程 lgdm-ui；请改用同目录的 lgdm-ui 可执行文件")
+		fmt.Fprintln(os.Stderr, "letgo: UI 角色已迁移到独立进程 letgo-ui；请改用同目录的 letgo-ui 可执行文件")
 		os.Exit(2)
 	}
 	if os.Getenv(rpc.EnvEngineChild) == "1" {
-		fmt.Fprintln(os.Stderr, "lgdm: 下载引擎角色已迁移到独立进程 lgdm-engine；请改用同目录的 lgdm-engine 可执行文件")
+		fmt.Fprintln(os.Stderr, "letgo: 下载引擎角色已迁移到独立进程 letgo-engine；请改用同目录的 letgo-engine 可执行文件")
 		os.Exit(2)
 	}
 
-	// 收集打开参数：--open-url 与位置参数两种来源都支持 lgom:// URL、
+	// 收集打开参数：--open-url 与位置参数两种来源都支持 letgo:// URL、
 	// 本地 .torrent 路径与 file:// 形式的种子地址。
 	var urls []string
 	if *openURL != "" {
@@ -307,7 +308,7 @@ func main() {
 		})
 	})
 
-	// UI 管理器：在托盘进程内起 UI 通道服务并拉起独立 lgdm-ui；业务调用
+	// UI 管理器：在托盘进程内起 UI 通道服务并拉起独立 letgo-ui；业务调用
 	// 与事件流由 enginemgr 转发到下载引擎子进程。
 	uim := uimgr.New(eng)
 	uim.SetSettings(cur)
@@ -338,7 +339,7 @@ func main() {
 	// 空闲回收：UI 关闭且没有活动任务连续达到宽限期后释放引擎子进程。
 	go eng.WatchIdle(ctx, uim.Running)
 
-	// handleRequest 是「本地端口」与「lgom:// URL」两条通道共用的落地逻辑:
+	// handleRequest 是「本地端口」与「letgo:// URL」两条通道共用的落地逻辑:
 	// 把一条下载请求的预填值交给 UI 子进程的「新建下载任务」对话框,任务
 	// 提交由用户在该对话框中确认后触发;与 UI 内点「新建任务」按钮走的是
 	// 同一条 IPC + 客户端 AddTask/Start 路径,只在是否预填
@@ -400,11 +401,11 @@ func main() {
 
 	// 本地端口通道：浏览器扩展的首选交接方式（不弹确认框、不开标签页、
 	// 也不需要用户在本地装任何组件），直接投递下载请求；扩展侧按
-	// 「本地端口 → lgom:// URL」的顺序尝试，所以这里失败
+	// 「本地端口 → letgo:// URL」的顺序尝试，所以这里失败
 	// 只降级、不致命（扩展会退到 URL 协议，那条路仍能冷启动业务进程）。
 	//
 	// 与 URL 通道的差别只在参数怎么送过来：端口通道是 JSON 正文，
-	// URL 通道是 lgom:// 查询串，落地路径完全共用 handleRequest。
+	// URL 通道是 letgo:// 查询串，落地路径完全共用 handleRequest。
 	if hs, err := handoff.Start(func(r handoff.Request) error {
 		return handleRequest(&urllauncher.DownloadRequest{
 			URL:     r.URL,
@@ -426,7 +427,7 @@ func main() {
 	}
 
 	// macOS 的 LaunchServices 对 .app bundle 通过 AppleEvent（而非 argv）投递
-	// lgom:// URL（CFBundleURLTypes）与双击打开的 .torrent 文件
+	// letgo:// URL（CFBundleURLTypes）与双击打开的 .torrent 文件
 	//（CFBundleDocumentTypes），mygo 收到 application:openURLs: /
 	// application:openFiles: 后分别回调 OnOpenURL / OnOpenFiles。其余平台的
 	// 外部打开走 argv 与本地转发服务，不挂这两个回调以免重复处理。
@@ -597,7 +598,7 @@ func main() {
 	<-done
 }
 
-// configSubcommand 识别 `lgdm config ...`、`lgdm settings ...`、`lgdm tui ...`
+// configSubcommand 识别 `letgo config ...`、`letgo settings ...`、`letgo tui ...`
 // （以及前置 `-config DIR` 的写法），返回传给配置 CLI 的参数与可选的运行时目录。
 // 未命中时 ok=false，按托盘主进程启动。
 func configSubcommand(args []string) (rest []string, configDir string, ok bool) {
@@ -623,14 +624,14 @@ func configSubcommand(args []string) (rest []string, configDir string, ok bool) 
 	return nil, "", false
 }
 
-// runConfigSubcommand 把配置子命令转交给同目录的 lgdm-engine 执行：托盘主进程
+// runConfigSubcommand 把配置子命令转交给同目录的 letgo-engine 执行：托盘主进程
 // 按架构边界不链接 store/settings，而引擎程序已经承载设置读写逻辑。
 func runConfigSubcommand(rest []string, configDir string) int {
 	// Windows 的 GUI 子系统程序从终端启动时先挂到父控制台，让子进程输出可见。
 	_ = logging.AttachParentConsole()
 	exe, err := enginemgr.ResolveExecutable()
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "lgdm config: %v\n", err)
+		fmt.Fprintf(os.Stderr, "letgo config: %v\n", err)
 		return 1
 	}
 	args := []string{"config"}
@@ -642,7 +643,7 @@ func runConfigSubcommand(rest []string, configDir string) int {
 		case "config", "settings":
 			args = append(args, rest[1:]...)
 		default:
-			// tui 已在上游转交 lgdm-tui，这里仅为兼容保留透传。
+			// tui 已在上游转交 letgo-tui，这里仅为兼容保留透传。
 			args = append(args, rest...)
 		}
 	}
@@ -655,14 +656,14 @@ func runConfigSubcommand(rest []string, configDir string) int {
 		if errors.As(err, &exitErr) {
 			return exitErr.ExitCode()
 		}
-		fmt.Fprintf(os.Stderr, "lgdm config: 启动 %s 失败: %v\n", exe, err)
+		fmt.Fprintf(os.Stderr, "letgo config: 启动 %s 失败: %v\n", exe, err)
 		return 1
 	}
 	return 0
 }
 
-// tuiSubcommandArgs 从 `lgdm tui ...` 或 `lgdm config tui ...` 中提取传给
-// 独立 lgdm-tui 的参数；不是 TUI 调用时返回 false。
+// tuiSubcommandArgs 从 `letgo tui ...` 或 `letgo config tui ...` 中提取传给
+// 独立 letgo-tui 的参数；不是 TUI 调用时返回 false。
 func tuiSubcommandArgs(rest []string, configDir string) ([]string, bool) {
 	if len(rest) == 0 {
 		return nil, false
@@ -708,12 +709,12 @@ func configFirstPositional(args []string) string {
 	return ""
 }
 
-// runTUICommand 把 TUI 会话转交给同目录的独立 lgdm-tui 可执行文件。
+// runTUICommand 把 TUI 会话转交给同目录的独立 letgo-tui 可执行文件。
 func runTUICommand(args []string) int {
 	_ = logging.AttachParentConsole()
 	exe, err := resolveTUIExecutable()
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "lgdm tui: %v\n", err)
+		fmt.Fprintf(os.Stderr, "letgo tui: %v\n", err)
 		return 1
 	}
 	cmd := exec.Command(exe, args...)
@@ -725,7 +726,7 @@ func runTUICommand(args []string) int {
 		if errors.As(err, &exitErr) {
 			return exitErr.ExitCode()
 		}
-		fmt.Fprintf(os.Stderr, "lgdm tui: 启动 %s 失败: %v\n", exe, err)
+		fmt.Fprintf(os.Stderr, "letgo tui: 启动 %s 失败: %v\n", exe, err)
 		return 1
 	}
 	return 0
@@ -740,7 +741,7 @@ func resolveTUIExecutable() (string, error) {
 }
 
 func resolveTUIExecutableIn(dir string) (string, error) {
-	name := "lgdm-tui"
+	name := "letgo-tui"
 	if runtime.GOOS == "windows" {
 		name += ".exe"
 	}
@@ -904,14 +905,15 @@ func requestQuitWithConfirm(eng *enginemgr.Manager, quit func()) {
 	quit()
 }
 
-// isOpenArg 判断命令行参数是否是程序接受的外部下载来源：lgom:// 协议 URL
+// isOpenArg 判断命令行参数是否是程序接受的外部下载来源：letgo:// 协议 URL
 // 或 BT 源（本地 .torrent 路径、file:// 种子地址、磁力链接、.torrent HTTP URL）。
 func isOpenArg(raw string) bool {
 	trimmed := strings.TrimSpace(raw)
 	if trimmed == "" {
 		return false
 	}
-	return strings.HasPrefix(strings.ToLower(trimmed), "lgom://") || urlkind.IsBitTorrent(trimmed)
+	lower := strings.ToLower(trimmed)
+	return strings.HasPrefix(lower, "letgo://") || strings.HasPrefix(lower, "lgom://") || urlkind.IsBitTorrent(trimmed)
 }
 
 // normalizeOpenArg 把本地路径/ file:// 种子地址规范化成绝对路径，避免
@@ -958,7 +960,8 @@ func (d *openArgDeduper) skip(raw string) bool {
 // downloadRequestFromArg 把命令行/单实例转发收到的参数解析成下载请求。
 func downloadRequestFromArg(raw string) (*urllauncher.DownloadRequest, error) {
 	normalized := normalizeOpenArg(raw)
-	if strings.HasPrefix(strings.ToLower(normalized), "lgom://") {
+	lower := strings.ToLower(normalized)
+	if strings.HasPrefix(lower, "letgo://") || strings.HasPrefix(lower, "lgom://") {
 		return urllauncher.HandleURL(normalized)
 	}
 	if urlkind.IsBitTorrent(normalized) {
@@ -994,7 +997,7 @@ func savePathFor(s api.Settings, rawURL, name string) string {
 	return filepath.Join(saveDir, name)
 }
 
-// addAndStartFromURL 把一个 lgom:// 解析出的 DownloadRequest 直接落地到
+// addAndStartFromURL 把一个 letgo:// 解析出的 DownloadRequest 直接落地到
 // 引擎：探测协议（由引擎在 AddTask 中完成）、Add + Start。
 //
 // 仅在 --no-gui 这条路径上调用——没有 UI 可弹,托盘完成所有转发工作;
@@ -1081,29 +1084,21 @@ func resumeAllFromTray(eng *enginemgr.Manager) {
 // defaultConfigPath 返回默认的配置目录(SQLite 与日志都落在它里面)。
 //
 // Windows 上默认值必须落在用户级数据目录,不能是相对路径:安装后
-// 的 lgdm 会被 lgom:// 协议从任意工作目录拉起(资源管理器/浏览器的
+// 的 letgo 会被 letgo:// 协议从任意工作目录拉起(资源管理器/浏览器的
 // CWD 可能是 System32,普通用户不可写),相对路径会让冷启动直接
 // 开库失败;即使能写,托盘实例与协议实例的工作目录不同也会落到两份
 // 不同的库里,任务列表对不上。
 //
-// 其它平台沿用 XDG 风格的 ~/.config/lgo_download_manager:即便 CWD
-// 是任意目录(例如 lgom:// 协议从 System32 拉起),也总能落在用户
+// 其它平台沿用 XDG 风格的 ~/.config/letgo:即便 CWD
+// 是任意目录(例如 letgo:// 协议从 System32 拉起),也总能落在用户
 // 自己的可写位置上。$HOME 不可用时回退到 ./,留给桌面环境/安装器决定。
 func defaultConfigPath() string {
-	if runtime.GOOS == "windows" {
-		if dir := os.Getenv("LOCALAPPDATA"); dir != "" {
-			return filepath.Join(dir, "lgo_download_manager")
-		}
-	}
-	if home, err := os.UserHomeDir(); err == nil && home != "" {
-		return filepath.Join(home, ".config", "lgo_download_manager")
-	}
-	return "."
+	return apppath.DefaultConfigPath()
 }
 
 // pickLogTarget 把 logging.InitLevel 的 dir 解析出来:
 //   - stderr=true 时传 "",触发 InitLevel 走 stderr handler;
-//   - 否则传 logDir,让日志落到配置目录里的 lgdm.log。
+//   - 否则传 logDir,让日志落到配置目录里的 letgo.log。
 //
 // 仅作为日志目标的归一化入口,本身没有副作用。
 func pickLogTarget(stderr bool, logDir string) string {

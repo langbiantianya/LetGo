@@ -18,15 +18,15 @@ import (
 
 	"github.com/egoist/mygo"
 
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/internal/rpc"
-	"lgo_download_manager/locales"
+	"letgo/internal/api"
+	"letgo/internal/rpc"
+	"letgo/locales"
 )
 
 const (
 	backupFormatVersion  = 1
-	taskBackupFileName   = "lgom-tasks.json"
-	configBackupFileName = "lgom-config.json"
+	taskBackupFileName   = "letgo-tasks.json"
+	configBackupFileName = "letgo-config.json"
 	// backupFileMaxBytes 防止误选超大文件时把整个文件读进内存。
 	backupFileMaxBytes = 16 << 20
 )

@@ -12,7 +12,7 @@ import (
 )
 
 func TestHandleURL(t *testing.T) {
-	rawURL := "lgom://download?url=https%3A%2F%2Fexample.com%2Ffile.zip&name=file.zip&ua=Mozilla%2F5.0"
+	rawURL := "letgo://download?url=https%3A%2F%2Fexample.com%2Ffile.zip&name=file.zip&ua=Mozilla%2F5.0"
 	req, err := HandleURL(rawURL)
 	if err != nil {
 		t.Fatalf("HandleURL failed: %v", err)
@@ -25,6 +25,16 @@ func TestHandleURL(t *testing.T) {
 	}
 	if req.UA != "Mozilla/5.0" {
 		t.Errorf("UA = %q, want %q", req.UA, "Mozilla/5.0")
+	}
+}
+
+func TestHandleURLAcceptsLegacyScheme(t *testing.T) {
+	req, err := HandleURL("lgom://download?url=https%3A%2F%2Fexample.com%2Flegacy.zip")
+	if err != nil {
+		t.Fatalf("HandleURL legacy lgom:// failed: %v", err)
+	}
+	if req.URL != "https://example.com/legacy.zip" {
+		t.Fatalf("URL = %q", req.URL)
 	}
 }
 

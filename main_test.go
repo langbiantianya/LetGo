@@ -18,9 +18,9 @@ import (
 	"testing"
 	"time"
 
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/internal/downloaddir"
-	"lgo_download_manager/internal/postaction"
+	"letgo/internal/api"
+	"letgo/internal/downloaddir"
+	"letgo/internal/postaction"
 )
 
 // TestBusinessProcessDoesNotLinkUI 守住「托盘主进程不链接 internal/ui」这条
@@ -33,10 +33,10 @@ func TestBusinessProcessDoesNotLinkUI(t *testing.T) {
 	if err != nil {
 		t.Fatalf("go list -deps 失败: %v", err)
 	}
-	const uiPkg = "lgo_download_manager/internal/ui"
+	const uiPkg = "letgo/internal/ui"
 	for _, dep := range strings.Split(string(out), "\n") {
 		if strings.TrimSpace(dep) == uiPkg {
-			t.Fatalf("业务进程不得依赖 %s（UI 只能由独立的 lgdm-ui 提供）", uiPkg)
+			t.Fatalf("业务进程不得依赖 %s（UI 只能由独立的 letgo-ui 提供）", uiPkg)
 		}
 	}
 }
@@ -47,7 +47,7 @@ func TestBusinessProcessStillLinksTray(t *testing.T) {
 	if err != nil {
 		t.Fatalf("go list -deps 失败: %v", err)
 	}
-	const trayPkg = "lgo_download_manager/internal/tray"
+	const trayPkg = "letgo/internal/tray"
 	for _, dep := range strings.Split(string(out), "\n") {
 		if strings.TrimSpace(dep) == trayPkg {
 			return
@@ -129,7 +129,7 @@ func TestTUISubcommandArgs(t *testing.T) {
 
 func TestResolveTUIExecutable(t *testing.T) {
 	dir := t.TempDir()
-	name := "lgdm-tui"
+	name := "letgo-tui"
 	if runtime.GOOS == "windows" {
 		name += ".exe"
 	}
@@ -144,8 +144,8 @@ func TestResolveTUIExecutable(t *testing.T) {
 	if got != exe {
 		t.Fatalf("resolveTUIExecutableIn() = %q, want %q", got, exe)
 	}
-	if _, err := resolveTUIExecutableIn(t.TempDir()); err == nil || !strings.Contains(err.Error(), "lgdm-tui") {
-		t.Fatalf("缺失 lgdm-tui 时应点名报错, got %v", err)
+	if _, err := resolveTUIExecutableIn(t.TempDir()); err == nil || !strings.Contains(err.Error(), "letgo-tui") {
+		t.Fatalf("缺失 letgo-tui 时应点名报错, got %v", err)
 	}
 	badDir := t.TempDir()
 	if err := os.Mkdir(filepath.Join(badDir, name), 0o755); err != nil {
@@ -212,7 +212,8 @@ func TestSavePathForUsesFilenameCarriedByQueryOrPreset(t *testing.T) {
 
 func TestIsOpenArgAcceptsLocalTorrentSources(t *testing.T) {
 	trueCases := []string{
-		"lgom://download?url=https%3A%2F%2Fexample.com%2Fa.zip",
+		"letgo://download?url=https%3A%2F%2Fexample.com%2Fa.zip",
+		"lgom://download?url=https%3A%2F%2Fexample.com%2Flegacy.zip",
 		"/tmp/ubuntu.torrent",
 		"relative/seed.torrent",
 		"file:///tmp/ubuntu.torrent",
@@ -232,7 +233,7 @@ func TestIsOpenArgAcceptsLocalTorrentSources(t *testing.T) {
 }
 
 func TestOpenArgDeduperSkipsInitialLaunchArgsOnce(t *testing.T) {
-	u := "lgom://download?url=https%3A%2F%2Fexample.com%2Fa.zip"
+	u := "letgo://download?url=https%3A%2F%2Fexample.com%2Fa.zip"
 	tor := filepath.Join(t.TempDir(), "seed.torrent")
 	d := newOpenArgDeduper([]string{u, tor, u})
 
@@ -248,7 +249,7 @@ func TestOpenArgDeduperSkipsInitialLaunchArgsOnce(t *testing.T) {
 		t.Error("subsequent .torrent open event was swallowed")
 	}
 	// 非初始参数不拦截。
-	if d.skip("lgom://download?url=https%3A%2F%2Fexample.com%2Fb.zip") {
+	if d.skip("letgo://download?url=https%3A%2F%2Fexample.com%2Fb.zip") {
 		t.Error("unrelated URL was skipped")
 	}
 }
@@ -295,12 +296,12 @@ func TestDownloadRequestFromArg(t *testing.T) {
 		}
 	}
 
-	req, err := downloadRequestFromArg("lgom://download?url=https%3A%2F%2Fexample.com%2Fa.zip")
+	req, err := downloadRequestFromArg("letgo://download?url=https%3A%2F%2Fexample.com%2Fa.zip")
 	if err != nil {
-		t.Fatalf("lgom URL: %v", err)
+		t.Fatalf("letgo URL: %v", err)
 	}
 	if req.URL != "https://example.com/a.zip" {
-		t.Errorf("lgom URL parsed = %q, want https://example.com/a.zip", req.URL)
+		t.Errorf("letgo URL parsed = %q, want https://example.com/a.zip", req.URL)
 	}
 
 	if _, err := downloadRequestFromArg("https://example.com/a.zip"); err == nil {
@@ -327,14 +328,14 @@ func TestTrayProcessDoesNotLinkBusinessPackages(t *testing.T) {
 		t.Fatalf("go list -deps 失败: %v", err)
 	}
 	forbidden := map[string]bool{
-		"lgo_download_manager/internal/store":      true,
-		"lgo_download_manager/internal/scheduler":  true,
-		"lgo_download_manager/internal/engine":     true,
-		"lgo_download_manager/internal/protocol":   true,
-		"lgo_download_manager/internal/bittorrent": true,
-		"lgo_download_manager/internal/appservice": true,
-		"lgo_download_manager/internal/settings":   true,
-		"lgo_download_manager/internal/ui":         true,
+		"letgo/internal/store":      true,
+		"letgo/internal/scheduler":  true,
+		"letgo/internal/engine":     true,
+		"letgo/internal/protocol":   true,
+		"letgo/internal/bittorrent": true,
+		"letgo/internal/appservice": true,
+		"letgo/internal/settings":   true,
+		"letgo/internal/ui":         true,
 	}
 	for _, dep := range strings.Split(string(out), "\n") {
 		if forbidden[strings.TrimSpace(dep)] {
@@ -344,13 +345,13 @@ func TestTrayProcessDoesNotLinkBusinessPackages(t *testing.T) {
 }
 
 // TestTrayProcessLinksEngineManager 守住托盘必须持有引擎管理器依赖，
-// 由它按需拉起与释放 lgdm-engine。
+// 由它按需拉起与释放 letgo-engine。
 func TestTrayProcessLinksEngineManager(t *testing.T) {
 	out, err := exec.Command("go", "list", "-deps", ".").Output()
 	if err != nil {
 		t.Fatalf("go list -deps 失败: %v", err)
 	}
-	const pkg = "lgo_download_manager/internal/enginemgr"
+	const pkg = "letgo/internal/enginemgr"
 	for _, dep := range strings.Split(string(out), "\n") {
 		if strings.TrimSpace(dep) == pkg {
 			return

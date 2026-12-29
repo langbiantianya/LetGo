@@ -103,7 +103,7 @@ func TestDetailPieceBucketsReflectCompleteData(t *testing.T) {
 	_, torrentBytes := makeSingleFileTorrent(t, "verify.bin", content, pieceLength)
 
 	// 数据先放好:anacrolix 的文件存储按「正式文件在不在、长度对不对」
-	// 认下已完成的分片(与 lgdm 断点续传的判定口径一致)。
+	// 认下已完成的分片(与 letgo 断点续传的判定口径一致)。
 	dir := t.TempDir()
 	if err := os.WriteFile(filepath.Join(dir, "verify.bin"), content, 0o644); err != nil {
 		t.Fatalf("write data: %v", err)

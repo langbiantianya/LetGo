@@ -11,8 +11,8 @@ import (
 	"os"
 	"path/filepath"
 
-	"lgo_download_manager/internal/diskstat"
-	"lgo_download_manager/internal/protocol"
+	"letgo/internal/diskstat"
+	"letgo/internal/protocol"
 )
 
 // checkAvailableDiskSpace 在创建或预分配目标文件前检查最近一个已存在

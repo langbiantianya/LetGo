@@ -14,7 +14,7 @@ import (
 	"strconv"
 	"strings"
 
-	"lgo_download_manager/internal/urlkind"
+	"letgo/internal/urlkind"
 )
 
 // webdavDriver 基于 HTTP 语义实现 ProtocolDriver：使用 PROPFIND

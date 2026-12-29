@@ -9,8 +9,8 @@ package tray
 import (
 	"testing"
 
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/locales"
+	"letgo/internal/api"
+	"letgo/locales"
 )
 
 // TestTaskNotification 校验完成/失败事件生成的通知内容与过滤规则。

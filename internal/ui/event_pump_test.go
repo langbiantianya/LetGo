@@ -10,7 +10,7 @@ import (
 	"reflect"
 	"testing"
 
-	"lgo_download_manager/internal/api"
+	"letgo/internal/api"
 )
 
 func TestUIEventPumpCoalescesProgressAndKeepsStates(t *testing.T) {

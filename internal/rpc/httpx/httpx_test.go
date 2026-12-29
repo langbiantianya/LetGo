@@ -21,8 +21,8 @@ import (
 	"testing"
 	"time"
 
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/internal/rpc/addr"
+	"letgo/internal/api"
+	"letgo/internal/rpc/addr"
 )
 
 // stubHandler 是最小业务侧实现。
@@ -65,7 +65,7 @@ func (s *stubHandler) Controls() <-chan api.Message { return s.controls }
 // startServer 在临时目录里的 unix socket 上启动服务，返回监听地址。
 func startServer(t *testing.T, h Handler, token string) addr.Addr {
 	t.Helper()
-	a := addr.Addr{Network: "unix", Address: filepath.Join(t.TempDir(), "lgdm.sock")}
+	a := addr.Addr{Network: "unix", Address: filepath.Join(t.TempDir(), "letgo.sock")}
 	ctx, cancel := context.WithCancel(context.Background())
 	t.Cleanup(cancel)
 	go func() { _ = Serve(ctx, a, token, h) }()

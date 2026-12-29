@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# lgo_download_manager (lgdm) macOS 安装包构建脚本。
+# LetGo macOS 安装包构建脚本。
 #
 # 输出：
-#   - LGDM.app：标准 macOS 应用包。主程序 lgdm 与 lgdm-ui / lgdm-engine /
-#     lgdm-tui 三个子进程二进制同放在 Contents/MacOS/（uimgr、enginemgr
-#     与 `lgdm tui` 都按可执行文件同目录查找它们）。
+#   - LetGo.app：标准 macOS 应用包。主程序 letgo 与 letgo-ui / letgo-engine /
+#     letgo-tui 三个子进程二进制同放在 Contents/MacOS/（uimgr、enginemgr
+#     与 `letgo tui` 都按可执行文件同目录查找它们）。
 #   - DMG（默认）：带 /Applications 拖放链接的压缩只读磁盘映像。
 #   - ZIP（可选）：保留签名的 .app 压缩包。
 #   - PKG（可选）：安装到 /Applications 的 component installer 包。
@@ -18,7 +18,7 @@
 #   ./scripts/package_macos.sh --arch arm64
 #   ./scripts/package_macos.sh --arch universal --format dmg,zip
 #   MACOS_SIGNING_IDENTITY="Developer ID Application: ..." \
-#     ./scripts/package_macos.sh --arch universal --notarize-profile LGDM
+#     ./scripts/package_macos.sh --arch universal --notarize-profile LetGo
 #   # 在非 macOS 主机上只验证交叉编译与 .app 目录结构：
 #   ./scripts/package_macos.sh --arch arm64 --stage-only
 
@@ -28,8 +28,8 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PLIST_TEMPLATE="$REPO_ROOT/installer/macos/Info.plist"
 ICON_PNG="$REPO_ROOT/assets/icon-1024.png"
 
-APP_NAME="LGDM"
-BUNDLE_ID="org.langbiantianya.LGDM"
+APP_NAME="LetGo"
+BUNDLE_ID="org.langbiantianya.LetGo"
 MIN_SYSTEM_VERSION="13.0"
 
 ARCH=""
@@ -180,17 +180,17 @@ PY
 )"
 
 ARCH_LABEL="$ARCH"
-FILE_BASE="lgdm-${SHORT_VERSION}-${ARCH_LABEL}"
+FILE_BASE="letgo-${SHORT_VERSION}-${ARCH_LABEL}"
 
 LDFLAGS="-s -w"
-LDFLAGS+=" -X lgo_download_manager/internal/version.Version=${RAW_VERSION}"
-LDFLAGS+=" -X lgo_download_manager/internal/version.Commit=${COMMIT}"
-LDFLAGS+=" -X lgo_download_manager/internal/version.Date=${BUILD_DATE_ISO}"
+LDFLAGS+=" -X letgo/internal/version.Version=${RAW_VERSION}"
+LDFLAGS+=" -X letgo/internal/version.Commit=${COMMIT}"
+LDFLAGS+=" -X letgo/internal/version.Date=${BUILD_DATE_ISO}"
 LDFLAGS+=" -X github.com/egoist/mygo.production=1"
 LDFLAGS+=" -X github.com/egoist/mygo.packageName=${APP_NAME}"
 LDFLAGS+=" -X github.com/egoist/mygo.packageVersion=${SHORT_VERSION}"
 LDFLAGS+=" -X github.com/egoist/mygo.packageIdentifier=${BUNDLE_ID}"
-LDFLAGS+=" -X github.com/egoist/mygo.packageURLSchemes=lgom"
+LDFLAGS+=" -X github.com/egoist/mygo.packageURLSchemes=letgo"
 
 # 与 `mygo build` 正式构建一致关闭下载器自检和 inspector。
 GO_TAGS="mygo_nodownload,mygo_noinspector"
@@ -206,8 +206,8 @@ trap 'rm -rf "$APP_STAGE"' EXIT
 # 编译四个二进制并放进 Contents/MacOS（与主可执行文件同目录）
 # ---------------------------------------------------------------------------
 
-BIN_DIR_NAMES=(lgdm lgdm-ui lgdm-engine lgdm-tui)
-BIN_PKG_PATHS=(. ./cmd/lgdm-ui ./cmd/lgdm-engine ./cmd/lgdm-tui)
+BIN_DIR_NAMES=(letgo letgo-ui letgo-engine letgo-tui)
+BIN_PKG_PATHS=(. ./cmd/letgo-ui ./cmd/letgo-engine ./cmd/letgo-tui)
 
 build_slice() {
     local goarch="$1"
@@ -292,8 +292,8 @@ with open(src, "rb") as f:
     text = f.read().decode("utf-8")
 text = text.replace("@CFBundleShortVersionString@", ver).replace("@CFBundleVersion@", ver)
 plist = plistlib.loads(text.encode("utf-8"))
-if plist.get("CFBundleExecutable") != "lgdm":
-    raise SystemExit("Info.plist 模板的 CFBundleExecutable 必须是 lgdm")
+if plist.get("CFBundleExecutable") != "letgo":
+    raise SystemExit("Info.plist 模板的 CFBundleExecutable 必须是 letgo")
 with open(dst, "wb") as f:
     f.write(plistlib.dumps(plist, fmt=plistlib.FMT_XML, sort_keys=False))
 PY
@@ -351,7 +351,7 @@ if [[ "$STAGE_ONLY" == "0" ]]; then
         sign_args+=(--options runtime --timestamp)
     fi
     # 先签内部可执行文件，再签外层 bundle，避免 --deep 覆盖嵌套二进制权限。
-    for name in lgdm-ui lgdm-engine lgdm-tui lgdm; do
+    for name in letgo-ui letgo-engine letgo-tui letgo; do
         codesign "${sign_args[@]}" "$MACOS_DIR/$name"
     done
     codesign "${sign_args[@]}" "$APP_DIR"

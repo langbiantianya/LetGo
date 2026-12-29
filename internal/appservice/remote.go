@@ -11,8 +11,8 @@ import (
 	"fmt"
 	"strings"
 
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/internal/remoteauth"
+	"letgo/internal/api"
+	"letgo/internal/remoteauth"
 )
 
 // 远程 HTTP 服务的管理端点。它们走的是 UI → 引擎的已鉴权本地业务通道，

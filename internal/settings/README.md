@@ -1,8 +1,8 @@
 # 设置
 
-设置保存在 `lgdm.sqlite` 的 `settings` 表中，修改后立即持久化。GUI 的「设置」
-页面是主要编辑入口；无 GUI 环境可通过 `lgdm config` 子命令查看与修改全部配置项，
-或用 `lgdm tui`（等价 `lgdm config tui`）在终端界面中编辑任务与设置
+设置保存在 `letgo.sqlite` 的 `settings` 表中，修改后立即持久化。GUI 的「设置」
+页面是主要编辑入口；无 GUI 环境可通过 `letgo config` 子命令查看与修改全部配置项，
+或用 `letgo tui`（等价 `letgo config tui`）在终端界面中编辑任务与设置
 （见 [使用指南](../../docs/usage.md#命令行配置无-gui)）。引擎运行时，两者都会通过
 `engine.json` 发现文件连接引擎的本地 RPC，与 GUI 保存走同一条应用路径并
 实时生效；引擎未运行时才回退为离线写库。保存时由引擎进程归一化并应用到

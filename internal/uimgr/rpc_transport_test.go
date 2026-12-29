@@ -9,8 +9,8 @@ package uimgr
 import (
 	"testing"
 
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/internal/rpc"
+	"letgo/internal/api"
+	"letgo/internal/rpc"
 )
 
 // TestTransportFromEnvDefaultsToSettings 验证未设置环境变量时不由环境

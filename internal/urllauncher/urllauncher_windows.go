@@ -31,7 +31,7 @@ import (
 //       - NT 对象名里的反斜杠是命名空间分隔符,所以不能把 lockPath
 //         (含 C:\...) 原样嵌进去,必须先拍平。
 //  2. URL 转发。主实例在 `\\.\pipe\<instanceName>` 上监听,次级实例
-//     把 lgom:// URL 写进去后退出 —— 与 Unix 侧的 Unix domain socket
+//     把 letgo:// URL 写进去后退出 —— 与 Unix 侧的 Unix domain socket
 //     语义一致,线上格式也共用(见 urllauncher.go)。
 //
 // 管道句柄由创建者进程的默认 DACL 保护(当前用户 + SYSTEM +
@@ -67,12 +67,12 @@ var dialRetryWindow = 2 * time.Second
 // 只作为互斥体/管道名的推导来源。
 func defaultBaseDir() string {
 	if dir := os.Getenv("LOCALAPPDATA"); dir != "" {
-		return filepath.Join(dir, "lgo_download_manager")
+		return filepath.Join(dir, "letgo")
 	}
 	if dir, err := os.UserConfigDir(); err == nil && dir != "" {
-		return filepath.Join(dir, "lgo_download_manager")
+		return filepath.Join(dir, "letgo")
 	}
-	return filepath.Join(os.TempDir(), "lgo_download_manager")
+	return filepath.Join(os.TempDir(), "letgo")
 }
 
 // instanceName 把 lockPath 拍平成一个 NT 对象名,互斥体与管道共用。

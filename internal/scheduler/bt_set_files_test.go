@@ -11,13 +11,13 @@ import (
 	"strings"
 	"testing"
 
-	"lgo_download_manager/internal/bittorrent"
-	"lgo_download_manager/internal/store"
+	"letgo/internal/bittorrent"
+	"letgo/internal/store"
 )
 
 func newSetBTFilesScheduler(t *testing.T) (*Scheduler, *store.Store) {
 	t.Helper()
-	st, err := store.Open(filepath.Join(t.TempDir(), "lgdm.db"))
+	st, err := store.Open(filepath.Join(t.TempDir(), "letgo.db"))
 	if err != nil {
 		t.Fatal(err)
 	}

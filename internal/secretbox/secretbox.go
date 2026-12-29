@@ -36,7 +36,7 @@ const (
 	keySize   = 32
 	nonceSize = 12
 	// aad 把密文绑定到本用途，避免同一主密钥加密的其他字段被替换进来。
-	aad = "lgo_download_manager/remote_oauth_client_secret/v1"
+	aad = "letgo/remote_oauth_client_secret/v1"
 )
 
 // Box 持有一个 AES-256-GCM 密钥与初始化好的 AEAD。

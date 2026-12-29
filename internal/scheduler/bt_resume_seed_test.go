@@ -23,9 +23,9 @@ import (
 	"github.com/anacrolix/torrent/bencode"
 	"github.com/anacrolix/torrent/metainfo"
 
-	"lgo_download_manager/internal/bittorrent"
-	"lgo_download_manager/internal/protocol"
-	"lgo_download_manager/internal/store"
+	"letgo/internal/bittorrent"
+	"letgo/internal/protocol"
+	"letgo/internal/store"
 )
 
 type seedResumeTracker struct {
@@ -158,7 +158,7 @@ func TestResumeCompletedSeedsUploadsToLeecher(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	st, err := store.Open(filepath.Join(t.TempDir(), "lgdm.db"))
+	st, err := store.Open(filepath.Join(t.TempDir(), "letgo.db"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -238,7 +238,7 @@ func TestResumeCompletedSeedsUploadsToLeecher(t *testing.T) {
 }
 
 func TestResetTaskClearsPersistedBTUploaded(t *testing.T) {
-	st, err := store.Open(filepath.Join(t.TempDir(), "lgdm.db"))
+	st, err := store.Open(filepath.Join(t.TempDir(), "letgo.db"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -289,7 +289,7 @@ func TestResumeCompletedSeedsSkipsIneligibleTasks(t *testing.T) {
 		if err := os.WriteFile(filepath.Join(saveDir, "s.bin"), content, 0o644); err != nil {
 			t.Fatal(err)
 		}
-		st, err := store.Open(filepath.Join(t.TempDir(), "lgdm.db"))
+		st, err := store.Open(filepath.Join(t.TempDir(), "letgo.db"))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -315,7 +315,7 @@ func TestResumeCompletedSeedsSkipsIneligibleTasks(t *testing.T) {
 
 	t.Run("missing_file", func(t *testing.T) {
 		saveDir := t.TempDir()
-		st, err := store.Open(filepath.Join(t.TempDir(), "lgdm.db"))
+		st, err := store.Open(filepath.Join(t.TempDir(), "letgo.db"))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -372,7 +372,7 @@ func TestResumeCompletedSeedsSkipsIneligibleTasks(t *testing.T) {
 		if err := os.WriteFile(filepath.Join(saveDir, "pkg", "a.bin"), a, 0o644); err != nil {
 			t.Fatal(err)
 		}
-		st, err := store.Open(filepath.Join(t.TempDir(), "lgdm.db"))
+		st, err := store.Open(filepath.Join(t.TempDir(), "letgo.db"))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -501,7 +501,7 @@ func TestResumeSeedingStatusTransitions(t *testing.T) {
 		if err := os.WriteFile(filepath.Join(saveDir, "s.bin"), content, 0o644); err != nil {
 			t.Fatal(err)
 		}
-		st, err := store.Open(filepath.Join(t.TempDir(), "lgdm.db"))
+		st, err := store.Open(filepath.Join(t.TempDir(), "letgo.db"))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -594,7 +594,7 @@ func TestManualResumeSeedingBypassesRatioAndSurvivesRestart(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(saveDir, "s.bin"), content, 0o644); err != nil {
 		t.Fatal(err)
 	}
-	st, err := store.Open(filepath.Join(t.TempDir(), "lgdm.db"))
+	st, err := store.Open(filepath.Join(t.TempDir(), "letgo.db"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -698,7 +698,7 @@ func TestManualResumeSeedingBypassesReachedRatio(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(saveDir, "s.bin"), content, 0o644); err != nil {
 		t.Fatal(err)
 	}
-	st, err := store.Open(filepath.Join(t.TempDir(), "lgdm.db"))
+	st, err := store.Open(filepath.Join(t.TempDir(), "letgo.db"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -743,7 +743,7 @@ func TestResumeCompletedSeedsResumesForcedCompletedWhenSeedingDisabled(t *testin
 	if err := os.WriteFile(filepath.Join(saveDir, "s.bin"), content, 0o644); err != nil {
 		t.Fatal(err)
 	}
-	st, err := store.Open(filepath.Join(t.TempDir(), "lgdm.db"))
+	st, err := store.Open(filepath.Join(t.TempDir(), "letgo.db"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -779,7 +779,7 @@ func TestManualResumeSeedingRejectsMissingFiles(t *testing.T) {
 	if err := os.WriteFile(torrentPath, torrentBytes, 0o644); err != nil {
 		t.Fatal(err)
 	}
-	st, err := store.Open(filepath.Join(t.TempDir(), "lgdm.db"))
+	st, err := store.Open(filepath.Join(t.TempDir(), "letgo.db"))
 	if err != nil {
 		t.Fatal(err)
 	}

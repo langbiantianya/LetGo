@@ -19,11 +19,11 @@ import (
 	"testing"
 	"time"
 
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/internal/engineinfo"
-	"lgo_download_manager/internal/rpc"
-	"lgo_download_manager/internal/rpc/httpx"
-	"lgo_download_manager/internal/settings"
+	"letgo/internal/api"
+	"letgo/internal/engineinfo"
+	"letgo/internal/rpc"
+	"letgo/internal/rpc/httpx"
+	"letgo/internal/settings"
 )
 
 // fakeConfigHandler 模拟运行中引擎的设置/远程服务 RPC，行为对齐 appservice。

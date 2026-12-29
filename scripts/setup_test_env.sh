@@ -2,7 +2,7 @@
 #
 # scripts/setup_test_env.sh
 #
-# 初始化 lgo_download_manager 项目所需的测试依赖环境。
+# 初始化 letgo 项目所需的测试依赖环境。
 #
 # 当前依赖:
 #   - Python 3 + pyftpdlib（用于 FTP 协议测试）
@@ -117,7 +117,7 @@ install_pyftpdlib() {
 # ---------------------------------------------------------------------------
 main() {
     echo "============================================"
-    echo " lgo_download_manager 测试环境初始化"
+    echo " letgo 测试环境初始化"
     echo "============================================"
     echo ""
 

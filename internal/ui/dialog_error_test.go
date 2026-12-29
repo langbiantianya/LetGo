@@ -10,7 +10,7 @@
 //   - TestShowErrorWithMainWindowDoesNotPanic 原样保留会变成「有窗口时真的
 //     弹对话框」：mygo.Dialog.Message 要等 App 就绪并由原生后端渲染，单元
 //     测试里没有可用的后端，调用会落到后台 goroutine 里失败。这条改为只
-//     断言「没有窗口可挂」时不 panic、不执行回调，也就是 lgom:// 转发路径
+//     断言「没有窗口可挂」时不 panic、不执行回调，也就是 letgo:// 转发路径
 //     曾经带走整个 UI 进程的那条崩溃路径。
 //   - fyne.Window 相关的类型断言与 test.NewWindow：parent 现在是
 //     *mygo.Window，纯逻辑用例用零值占位即可（不调用任何窗口方法）。
@@ -30,7 +30,7 @@ import (
 // TestErrorParentPrefersExplicitWindow 校验错误对话框的宿主窗口选取：
 // 显式传入的窗口优先，其次是全局主窗口，最后才是「没有」。
 //
-// lgom:// 转发路径（ShowAddTaskDialogForURL）没有主窗口可传，传进来的是
+// letgo:// 转发路径（ShowAddTaskDialogForURL）没有主窗口可传，传进来的是
 // nil——mygo 的对话框接受 nil 父窗口，但那会让对话框脱离主窗口独立摆放，
 // 所以这里贴回全局主窗口；都没有时返回 nil，由调用方决定「只记日志」。
 func TestErrorParentPrefersExplicitWindow(t *testing.T) {
@@ -59,7 +59,7 @@ func TestErrorParentPrefersExplicitWindow(t *testing.T) {
 }
 
 // TestShowErrorWithoutParentDoesNotPanic 校验「没有窗口可挂」时弹错误
-// 不会 panic——这是 lgom:// 转发路径曾经把整个 UI 进程带走的崩溃点。
+// 不会 panic——这是 letgo:// 转发路径曾经把整个 UI 进程带走的崩溃点。
 func TestShowErrorWithoutParentDoesNotPanic(t *testing.T) {
 	old := globalWin
 	t.Cleanup(func() { globalWin = old })

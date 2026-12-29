@@ -13,9 +13,9 @@ import (
 
 	"golang.org/x/time/rate"
 
-	"lgo_download_manager/internal/adaptive"
-	"lgo_download_manager/internal/protocol"
-	"lgo_download_manager/internal/store"
+	"letgo/internal/adaptive"
+	"letgo/internal/protocol"
+	"letgo/internal/store"
 )
 
 func TestSchedulerTaskLimitAddAndEdit(t *testing.T) {

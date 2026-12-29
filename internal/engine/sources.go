@@ -12,7 +12,7 @@ import (
 	"errors"
 	"sync/atomic"
 
-	"lgo_download_manager/internal/protocol"
+	"letgo/internal/protocol"
 )
 
 // maxChunkFailsPerSource 是同一分片在同一源上连续失败多少次后触发换源

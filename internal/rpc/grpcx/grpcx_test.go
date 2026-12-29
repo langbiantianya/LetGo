@@ -20,8 +20,8 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/internal/rpc/addr"
+	"letgo/internal/api"
+	"letgo/internal/rpc/addr"
 )
 
 const testToken = "tok-123"
@@ -162,7 +162,7 @@ func (m *mockHandler) Controls() <-chan api.Message { return m.controls }
 // startServer 在临时目录里的 unix socket 上启动服务，返回监听地址。
 func startServer(t *testing.T, h Handler, token string) addr.Addr {
 	t.Helper()
-	a := addr.Addr{Network: "unix", Address: filepath.Join(t.TempDir(), "lgdm.sock")}
+	a := addr.Addr{Network: "unix", Address: filepath.Join(t.TempDir(), "letgo.sock")}
 	ctx, cancel := context.WithCancel(context.Background())
 	t.Cleanup(cancel)
 	go func() { _ = Serve(ctx, a, token, h) }()
@@ -429,7 +429,7 @@ func TestServerRejectsEmptyToken(t *testing.T) {
 // 不结束——那样 Serve 会永久阻塞。
 func TestServeStopsOnContextCancelWithActiveStream(t *testing.T) {
 	h := newMockHandler()
-	a := addr.Addr{Network: "unix", Address: filepath.Join(t.TempDir(), "lgdm.sock")}
+	a := addr.Addr{Network: "unix", Address: filepath.Join(t.TempDir(), "letgo.sock")}
 	ctx, cancel := context.WithCancel(context.Background())
 
 	served := make(chan error, 1)
@@ -475,7 +475,7 @@ func TestServeStopsOnContextCancelWithActiveStream(t *testing.T) {
 // TestServeStopsOnContextCancelWithoutStream 覆盖没有活跃流的停机。
 func TestServeStopsOnContextCancelWithoutStream(t *testing.T) {
 	h := newMockHandler()
-	a := addr.Addr{Network: "unix", Address: filepath.Join(t.TempDir(), "lgdm.sock")}
+	a := addr.Addr{Network: "unix", Address: filepath.Join(t.TempDir(), "letgo.sock")}
 	ctx, cancel := context.WithCancel(context.Background())
 
 	served := make(chan error, 1)

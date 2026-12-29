@@ -9,7 +9,7 @@ package limitswitch
 import (
 	"testing"
 
-	"lgo_download_manager/internal/api"
+	"letgo/internal/api"
 )
 
 func TestToggleKeepsConfiguredLimits(t *testing.T) {

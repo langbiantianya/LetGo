@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-    lgo_download_manager (lgdm) 的**原生架构**打包脚本:在当前机器自己的架构上
+    LetGo 的**原生架构**打包脚本:在当前机器自己的架构上
     编译并出 Windows 安装包(MSI / EXE),不做任何交叉编译。
 
 .DESCRIPTION
@@ -45,7 +45,7 @@
     安装包输出目录,默认 <repo>\dist。
 
 .PARAMETER SkipBuild
-    跳过 go build,直接使用已有的 bin\lgdm-<arch>.exe(仍校验 PE 架构)。
+    跳过 go build,直接使用已有的 bin\letgo-<arch>.exe(仍校验 PE 架构)。
 
 .PARAMETER SkipToolInstall
     工具缺失时直接报错,不尝试自动获取(下载 / winget)。
@@ -89,8 +89,8 @@ $RepoRoot = Split-Path -Parent $PSScriptRoot
 if (-not $OutputDir) { $OutputDir = Join-Path $RepoRoot 'dist' }
 
 $BinDir = Join-Path $RepoRoot 'bin'
-$IconPath = Join-Path $RepoRoot 'assets\lgdm.ico'
-$WxsPath = Join-Path $RepoRoot 'installer\lgdm.wxs'
+$IconPath = Join-Path $RepoRoot 'assets\letgo.ico'
+$WxsPath = Join-Path $RepoRoot 'installer\letgo.wxs'
 $IssPath = Join-Path $RepoRoot 'installer\installer.iss'
 # dotnet tool --global 的安装目录(WiX CLI 装在这里)。
 $DotnetToolsDir = Join-Path $env:USERPROFILE '.dotnet\tools'
@@ -180,18 +180,18 @@ if ($slug -eq 'arm64') {
     $goarch = 'arm64'
     $wixArch = 'arm64'
     $peMachine = $PeMachineArm64
-    $exePath = Join-Path $BinDir 'lgdm-arm64.exe'
-    $uiExePath = Join-Path $BinDir 'lgdm-ui-arm64.exe'
-    $engineExePath = Join-Path $BinDir 'lgdm-engine-arm64.exe'
-    $tuiExePath = Join-Path $BinDir 'lgdm-tui-arm64.exe'
+    $exePath = Join-Path $BinDir 'letgo-arm64.exe'
+    $uiExePath = Join-Path $BinDir 'letgo-ui-arm64.exe'
+    $engineExePath = Join-Path $BinDir 'letgo-engine-arm64.exe'
+    $tuiExePath = Join-Path $BinDir 'letgo-tui-arm64.exe'
 } else {
     $goarch = 'amd64'
     $wixArch = 'x64'
     $peMachine = $PeMachineX64
-    $exePath = Join-Path $BinDir 'lgdm-x64.exe'
-    $uiExePath = Join-Path $BinDir 'lgdm-ui-x64.exe'
-    $engineExePath = Join-Path $BinDir 'lgdm-engine-x64.exe'
-    $tuiExePath = Join-Path $BinDir 'lgdm-tui-x64.exe'
+    $exePath = Join-Path $BinDir 'letgo-x64.exe'
+    $uiExePath = Join-Path $BinDir 'letgo-ui-x64.exe'
+    $engineExePath = Join-Path $BinDir 'letgo-engine-x64.exe'
+    $tuiExePath = Join-Path $BinDir 'letgo-tui-x64.exe'
 }
 
 # 读 PE 头的 Machine 字段。防的是「-SkipBuild 复用了另一个架构的 bin 文件」——
@@ -330,15 +330,15 @@ function Invoke-Build {
     $date = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
 
     New-Item -ItemType Directory -Path $BinDir -Force | Out-Null
-    # -H windowsgui 让 Windows 不再为 lgdm 弹 console 窗口(浏览器 lgom://
+    # -H windowsgui 让 Windows 不再为 letgo 弹 console 窗口(浏览器 letgo://
     # 协议/资源管理器拉起时不再闪黑窗);用户加 --debug 时内部 AttachConsole
     # 把日志挂回终端,行为不变。
     #
     # 纯 Go 构建(CGO_ENABLED=0):不链接任何 C 运行时,产物只依赖系统 DLL。
     $versionLdflags = @(
-        '-X', "lgo_download_manager/internal/version.Version=$v",
-        '-X', "lgo_download_manager/internal/version.Commit=$commit",
-        '-X', "lgo_download_manager/internal/version.Date=$date"
+        '-X', "letgo/internal/version.Version=$v",
+        '-X', "letgo/internal/version.Commit=$commit",
+        '-X', "letgo/internal/version.Date=$date"
     )
     $ldflags = (@('-s', '-w', '-H', 'windowsgui') + $versionLdflags) -join ' '
     # 独立 UI 的「关于」页直接读 internal/version，需注入与主程序一致的版本信息。
@@ -352,9 +352,9 @@ function Invoke-Build {
     $env:CGO_ENABLED = '0'
     try {
         Invoke-Native 'go' @('build', '-trimpath', '-ldflags', $ldflags, '-o', $exePath, '.') $RepoRoot
-        Invoke-Native 'go' @('build', '-trimpath', '-ldflags', $uiLdflags, '-o', $uiExePath, './cmd/lgdm-ui') $RepoRoot
-        Invoke-Native 'go' @('build', '-trimpath', '-ldflags', $ldflags, '-o', $engineExePath, './cmd/lgdm-engine') $RepoRoot
-        Invoke-Native 'go' @('build', '-trimpath', '-ldflags', $tuiLdflags, '-o', $tuiExePath, './cmd/lgdm-tui') $RepoRoot
+        Invoke-Native 'go' @('build', '-trimpath', '-ldflags', $uiLdflags, '-o', $uiExePath, './cmd/letgo-ui') $RepoRoot
+        Invoke-Native 'go' @('build', '-trimpath', '-ldflags', $ldflags, '-o', $engineExePath, './cmd/letgo-engine') $RepoRoot
+        Invoke-Native 'go' @('build', '-trimpath', '-ldflags', $tuiLdflags, '-o', $tuiExePath, './cmd/letgo-tui') $RepoRoot
     } finally {
         Remove-Item Env:GOOS, Env:GOARCH, Env:CGO_ENABLED -ErrorAction SilentlyContinue
     }
@@ -474,7 +474,7 @@ wix.exe 是 v$($wix.Major)($($wix.Path)),它的二进制发布物要求在遵守
 "@
     }
 
-    $outMsi = Join-Path $OutputDir ("lgdm-setup-{0}-{1}.msi" -f $BuildVersion, $slug)
+    $outMsi = Join-Path $OutputDir ("letgo-setup-{0}-{1}.msi" -f $BuildVersion, $slug)
     # -arch 决定 <Package> 的平台,-d Arch 决定打哪个二进制,两者必须一致。
     Invoke-Native $wix.Path @(
         'build', $WxsPath,
@@ -501,16 +501,16 @@ function New-ExePackage([string]$BuildVersion, [string]$NumericVersion) {
 
     # .iss 从环境变量读版本号(ISPP 的 GetEnv),/DMyArch 选架构与载荷,
     # 输出目录用 ISCC 的 /O 覆盖 .iss 里的 OutputDir。
-    $env:LDM_VERSION = $BuildVersion
-    $env:LDM_WIN_VERSION = $NumericVersion
+    $env:LETGO_VERSION = $BuildVersion
+    $env:LETGO_WIN_VERSION = $NumericVersion
     try {
         Invoke-Native $iscc @(('/DMyArch={0}' -f $slug), ('/O{0}' -f $OutputDir), $IssPath) $RepoRoot
     } finally {
-        Remove-Item Env:LDM_VERSION -ErrorAction SilentlyContinue
-        Remove-Item Env:LDM_WIN_VERSION -ErrorAction SilentlyContinue
+        Remove-Item Env:LETGO_VERSION -ErrorAction SilentlyContinue
+        Remove-Item Env:LETGO_WIN_VERSION -ErrorAction SilentlyContinue
     }
 
-    return (Join-Path $OutputDir ("lgdm-setup-{0}-{1}.exe" -f $BuildVersion, $slug))
+    return (Join-Path $OutputDir ("letgo-setup-{0}-{1}.exe" -f $BuildVersion, $slug))
 }
 
 # ---------------------------------------------------------------------------
@@ -526,7 +526,7 @@ foreach ($required in @($WxsPath, $IssPath, $IconPath)) {
 $buildVersion = Get-BuildVersion
 $numericVersion = Get-WindowsVersion $buildVersion
 
-Write-Step "打包 lgo_download_manager(原生 ${slug})"
+Write-Step "打包 letgo(原生 ${slug})"
 Write-Note "repo        $RepoRoot"
 Write-Note "host         $hostSlug"
 Write-Note "arch         $slug (GOARCH=$goarch)"

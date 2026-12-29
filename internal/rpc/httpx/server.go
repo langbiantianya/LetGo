@@ -16,9 +16,9 @@ import (
 	"strings"
 	"time"
 
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/internal/logging"
-	"lgo_download_manager/internal/rpc/addr"
+	"letgo/internal/api"
+	"letgo/internal/logging"
+	"letgo/internal/rpc/addr"
 )
 
 // maxRequestBody 是请求体上限（1 MiB）。本机 socket + token 鉴权之下风险

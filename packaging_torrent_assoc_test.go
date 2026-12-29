@@ -34,14 +34,14 @@ func requireFragments(t *testing.T, name, content string, fragments ...string) {
 // 的关联声明，避免只改了 macOS 而 Linux / Windows 的安装入口悄悄退化：
 //   - Linux 原生包与 Flatpak 的桌面入口声明 application/x-bittorrent，Exec 使用 %U
 //     以接收一个或多个种子文件/URL；
-//   - Windows MSI(WiX) 与 EXE(Inno Setup) 把 .torrent 关联到 LGDM.Torrent，打开命令
-//     是 "<install>\lgdm.exe" "%1"，EXE 另开 ChangesAssociations 让资源管理器刷新；
+//   - Windows MSI(WiX) 与 EXE(Inno Setup) 把 .torrent 关联到 LetGo.Torrent，打开命令
+//     是 "<install>\letgo.exe" "%1"，EXE 另开 ChangesAssociations 让资源管理器刷新；
 //   - macOS Info.plist 声明 .torrent 文档类型。
 func TestTorrentDoubleClickAssociationAcrossInstallers(t *testing.T) {
 	t.Run("linux desktop entry", func(t *testing.T) {
-		desktop := readPackagingFile(t, "conf/lgo_download_manager.desktop")
+		desktop := readPackagingFile(t, "conf/letgo.desktop")
 		requireFragments(t, "desktop entry", desktop,
-			"MimeType=x-scheme-handler/lgom;application/x-bittorrent;",
+			"MimeType=x-scheme-handler/letgo;application/x-bittorrent;",
 		)
 		var execLine string
 		for _, line := range strings.Split(desktop, "\n") {
@@ -57,41 +57,41 @@ func TestTorrentDoubleClickAssociationAcrossInstallers(t *testing.T) {
 	t.Run("linux native package scripts", func(t *testing.T) {
 		script := readPackagingFile(t, "scripts/package_linux.sh")
 		requireFragments(t, "package_linux.sh", script,
-			"Exec=lgdm %U",
+			"Exec=letgo %U",
 			"application/x-bittorrent",
 			"update-desktop-database",
 		)
 	})
 
 	t.Run("linux flatpak", func(t *testing.T) {
-		manifest := readPackagingFile(t, "org.langbiantianya.LGDM.yml")
+		manifest := readPackagingFile(t, "org.langbiantianya.LetGo.yml")
 		requireFragments(t, "flatpak manifest", manifest,
-			"path: conf/lgo_download_manager.desktop",
+			"path: conf/letgo.desktop",
 			"--filesystem=home",
 		)
-		metainfo := readPackagingFile(t, "flatpak/org.langbiantianya.LGDM.metainfo.xml")
+		metainfo := readPackagingFile(t, "flatpak/org.langbiantianya.LetGo.metainfo.xml")
 		requireFragments(t, "flatpak metainfo", metainfo,
 			"<mediatype>application/x-bittorrent</mediatype>",
 		)
 	})
 
 	t.Run("windows msi", func(t *testing.T) {
-		wxs := readPackagingFile(t, "installer/lgdm.wxs")
-		requireFragments(t, "installer/lgdm.wxs", wxs,
+		wxs := readPackagingFile(t, "installer/letgo.wxs")
+		requireFragments(t, "installer/letgo.wxs", wxs,
 			`Key="Software\Classes\.torrent"`,
-			`Value="LGDM.Torrent"`,
+			`Value="LetGo.Torrent"`,
 			`Key="Software\Classes\.torrent\OpenWithProgids"`,
-			`Key="Software\Classes\LGDM.Torrent\shell\open\command"`,
-			`Value="&quot;[INSTALLFOLDER]lgdm.exe&quot; &quot;%1&quot;"`,
+			`Key="Software\Classes\LetGo.Torrent\shell\open\command"`,
+			`Value="&quot;[INSTALLFOLDER]letgo.exe&quot; &quot;%1&quot;"`,
 		)
 	})
 
 	t.Run("windows exe", func(t *testing.T) {
 		iss := readPackagingFile(t, "installer/installer.iss")
 		requireFragments(t, "installer/installer.iss", iss,
-			`Subkey: "Software\Classes\.torrent"; ValueType: string; ValueName: ""; ValueData: "LGDM.Torrent"`,
-			`Subkey: "Software\Classes\.torrent\OpenWithProgids"; ValueType: string; ValueName: "LGDM.Torrent"`,
-			`Subkey: "Software\Classes\LGDM.Torrent\shell\open\command"`,
+			`Subkey: "Software\Classes\.torrent"; ValueType: string; ValueName: ""; ValueData: "LetGo.Torrent"`,
+			`Subkey: "Software\Classes\.torrent\OpenWithProgids"; ValueType: string; ValueName: "LetGo.Torrent"`,
+			`Subkey: "Software\Classes\LetGo.Torrent\shell\open\command"`,
 			`ValueData: """{app}\{#MyAppExeName}"" ""%1"""`,
 			"ChangesAssociations=yes",
 		)
@@ -104,7 +104,7 @@ func TestTorrentDoubleClickAssociationAcrossInstallers(t *testing.T) {
 			"<key>CFBundleTypeExtensions</key>",
 			"<string>torrent</string>",
 			"<string>application/x-bittorrent</string>",
-			"<string>lgom</string>",
+			"<string>letgo</string>",
 		)
 	})
 }

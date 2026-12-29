@@ -16,9 +16,9 @@ import (
 	"strings"
 	"testing"
 
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/internal/remoteauth"
-	"lgo_download_manager/internal/store"
+	"letgo/internal/api"
+	"letgo/internal/remoteauth"
+	"letgo/internal/store"
 )
 
 func runCLI(t *testing.T, args ...string) (int, string, string) {
@@ -551,7 +551,7 @@ func TestResetSourceProfiles(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("init: %s", errOut)
 	}
-	st, err := store.Open(filepath.Join(dir, "lgdm.sqlite"))
+	st, err := store.Open(filepath.Join(dir, "letgo.sqlite"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -564,7 +564,7 @@ func TestResetSourceProfiles(t *testing.T) {
 	if code != 0 || !strings.Contains(out, "已清空源画像") {
 		t.Fatalf("reset-source-profiles exit=%d stdout=%s stderr=%s", code, out, errOut)
 	}
-	st, err = store.Open(filepath.Join(dir, "lgdm.sqlite"))
+	st, err = store.Open(filepath.Join(dir, "letgo.sqlite"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -602,7 +602,7 @@ func TestKeysAndHelp(t *testing.T) {
 	}
 
 	code, out, _ = runCLI(t, "help")
-	if code != 0 || !strings.Contains(out, "lgdm config") {
+	if code != 0 || !strings.Contains(out, "letgo config") {
 		t.Errorf("help 输出异常: code=%d out=%s", code, out)
 	}
 	code, _, errOut = runCLI(t, "no-such-command")

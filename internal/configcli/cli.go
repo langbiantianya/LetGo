@@ -4,13 +4,13 @@
 //
 // Copyright (c) 2026 langbiantianya
 
-// Package configcli 提供 `lgdm config` 子命令，让没有 GUI 的环境也能查看与
+// Package configcli 提供 `letgo config` 子命令，让没有 GUI 的环境也能查看与
 // 修改全部设置项。
 //
-// 如果 <config>/engine.json 发现文件指向一个正在运行的 lgdm-engine，CLI 会
+// 如果 <config>/engine.json 发现文件指向一个正在运行的 letgo-engine，CLI 会
 // 通过 RPC 读取并保存设置，修改立即生效；发现文件缺失、过期或连接失败时，
-// 回退到离线模式直接读写 <config>/lgdm.sqlite 的 settings 表（以及远程服务
-// 内置用户所在的 auth.sqlite），修改会在下次启动 lgdm / 引擎时生效。
+// 回退到离线模式直接读写 <config>/letgo.sqlite 的 settings 表（以及远程服务
+// 内置用户所在的 auth.sqlite），修改会在下次启动 letgo / 引擎时生效。
 package configcli
 
 import (
@@ -22,32 +22,32 @@ import (
 	"io"
 	"os"
 	"path/filepath"
-	"runtime"
 	"sort"
 	"strconv"
 	"strings"
 	"time"
 
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/internal/engineinfo"
-	"lgo_download_manager/internal/logging"
-	"lgo_download_manager/internal/remoteauth"
-	"lgo_download_manager/internal/rpc"
-	"lgo_download_manager/internal/settings"
-	"lgo_download_manager/internal/store"
+	"letgo/internal/api"
+	"letgo/internal/apppath"
+	"letgo/internal/engineinfo"
+	"letgo/internal/logging"
+	"letgo/internal/remoteauth"
+	"letgo/internal/rpc"
+	"letgo/internal/settings"
+	"letgo/internal/store"
 )
 
 const (
 	backupFormatVersion = 1
 	backupFileMaxBytes  = 16 << 20
-	defaultDBFile       = "lgdm.sqlite"
+	defaultDBFile       = "letgo.sqlite"
 	defaultAuthDBFile   = "auth.sqlite"
-	restartHint         = "提示: 未检测到正在运行的引擎，修改已写入配置数据库，将在下次启动 lgdm 时生效。"
+	restartHint         = "提示: 未检测到正在运行的引擎，修改已写入配置数据库，将在下次启动 letgo 时生效。"
 	usageText           = `用法:
-  lgdm config [选项] <命令> [参数...]
+  letgo config [选项] <命令> [参数...]
 
 选项:
-  -config DIR        运行时目录（默认与 lgdm 一致）
+  -config DIR        运行时目录（默认与 letgo 一致）
   --json             以 JSON 输出
   --show-secrets     查看时显示敏感字段明文（如 remote_oauth_config 的 client_secret）
   -y, --yes          确认执行恢复默认设置
@@ -65,22 +65,22 @@ const (
   reset-source-profiles            清空自适应学习到的源画像
   oauth-bindings                   查看远程服务的 OAuth 身份绑定
   unbind-oauth <provider> <subject>  解绑一条 OAuth 身份
-  tui                              打开交互式配置界面（也可用 lgdm tui）
+  tui                              打开交互式配置界面（也可用 letgo tui）
 
 示例:
-  lgdm config list
-  lgdm config get default_save_dir max_concurrent
-  lgdm config set default_save_dir=/data/downloads max_concurrent=6
-  lgdm config set download_limit_kib 1024 limit_enabled true
-  lgdm config set proxy_mode=manual proxy_url=http://127.0.0.1:7890
-  lgdm config set min_chunk_size=8MiB
-  lgdm config --json get bt_port
-  lgdm config --config /srv/lgdm list
-  lgdm config tui
-  lgdm tui
+  letgo config list
+  letgo config get default_save_dir max_concurrent
+  letgo config set default_save_dir=/data/downloads max_concurrent=6
+  letgo config set download_limit_kib 1024 limit_enabled true
+  letgo config set proxy_mode=manual proxy_url=http://127.0.0.1:7890
+  letgo config set min_chunk_size=8MiB
+  letgo config --json get bt_port
+  letgo config --config /srv/letgo list
+  letgo config tui
+  letgo tui
 
 如果 <config>/engine.json 发现文件指向正在运行的引擎，修改会通过 RPC
-立即生效；否则直接读写 <config>/lgdm.sqlite，并在下次启动 lgdm 时生效。
+立即生效；否则直接读写 <config>/letgo.sqlite，并在下次启动 letgo 时生效。
 `
 )
 
@@ -108,7 +108,7 @@ type env struct {
 	live      bool
 
 	// autoStartApp 仅在 TUI 会话打开：发现文件缺失或失效时拉起同目录完整
-	// lgdm 主程序，由主程序启动并监督引擎；退出 TUI 后主程序继续运行。
+	// letgo 主程序，由主程序启动并监督引擎；退出 TUI 后主程序继续运行。
 	// CLI 子命令保持纯观察/离线语义。
 	autoStartApp bool
 	appStartErr  error
@@ -118,9 +118,9 @@ type env struct {
 	remoteDisabled *bool
 }
 
-// Main 是 lgdm-engine config 的入口，返回进程退出码。
+// Main 是 letgo-engine config 的入口，返回进程退出码。
 func Main(args []string) int {
-	// Windows 上 lgdm / lgdm-engine 用 -H windowsgui 构建：从终端调用时先挂到
+	// Windows 上 letgo / letgo-engine 用 -H windowsgui 构建：从终端调用时先挂到
 	// 父进程控制台，否则输出不会显示在 cmd/PowerShell 里。
 	logging.AttachParentConsole()
 	return Run(args, os.Stdin, os.Stdout, os.Stderr)
@@ -185,7 +185,7 @@ func (e *env) dispatch(cmd string, rest []string) (int, error) {
 	case "tui":
 		return e.cmdTUI(rest)
 	default:
-		return 2, fmt.Errorf("未知命令 %q（可用命令见 `lgdm config --help`）", cmd)
+		return 2, fmt.Errorf("未知命令 %q（可用命令见 `letgo config --help`）", cmd)
 	}
 }
 
@@ -231,15 +231,7 @@ func parseArgs(args []string) (options, string, []string, error) {
 }
 
 func defaultConfigPath() string {
-	if runtime.GOOS == "windows" {
-		if dir := os.Getenv("LOCALAPPDATA"); dir != "" {
-			return filepath.Join(dir, "lgo_download_manager")
-		}
-	}
-	if home, err := os.UserHomeDir(); err == nil && home != "" {
-		return filepath.Join(home, ".config", "lgo_download_manager")
-	}
-	return "."
+	return apppath.DefaultConfigPath()
 }
 
 func (e *env) dir() string {
@@ -935,7 +927,7 @@ func (e *env) clearSourceProfiles() error {
 }
 
 func unknownKeyError(key string) error {
-	return fmt.Errorf("未知配置项 %q（可用 `lgdm config keys` 查看全部配置项）", key)
+	return fmt.Errorf("未知配置项 %q（可用 `letgo config keys` 查看全部配置项）", key)
 }
 
 func writeJSON(w io.Writer, v any) error {

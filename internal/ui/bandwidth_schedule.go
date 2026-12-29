@@ -15,7 +15,7 @@ import (
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
-	"lgo_download_manager/locales"
+	"letgo/locales"
 )
 
 // bandwidthScheduleEntry 是时段限速 JSON 的条目结构。

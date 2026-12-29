@@ -11,14 +11,14 @@ import (
 	"path/filepath"
 	"testing"
 
-	"lgo_download_manager/internal/protocol"
-	"lgo_download_manager/internal/store"
+	"letgo/internal/protocol"
+	"letgo/internal/store"
 )
 
 // TestDeleteCanKeepDownloadedFiles 验证删除任务时可以选择保留磁盘文件。
 func TestDeleteCanKeepDownloadedFiles(t *testing.T) {
 	dir := t.TempDir()
-	st, err := store.Open(filepath.Join(dir, "lgdm.db"))
+	st, err := store.Open(filepath.Join(dir, "letgo.db"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -69,7 +69,7 @@ func TestDeleteCanKeepDownloadedFiles(t *testing.T) {
 // 也只移除任务记录：原数据早已丢失，同路径后来出现的同名文件/目录不能误删。
 func TestDeleteFileLostOnlyRemovesTaskRecord(t *testing.T) {
 	dir := t.TempDir()
-	st, err := store.Open(filepath.Join(dir, "lgdm.db"))
+	st, err := store.Open(filepath.Join(dir, "letgo.db"))
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -395,7 +395,7 @@ const SettingsPage = (() => {
     if (parsed && parsed.provider) {
       // 把配置里的 provider 名记下来：登录页拿不到设置（get_settings 要鉴权），
       // 靠这份缓存才能在登录页找到自定义 provider 的 OAuth 入口。
-      try { localStorage.setItem('lgdm.oauth.provider', parsed.provider); } catch (e) { /* 忽略 */ }
+      try { localStorage.setItem('letgo.oauth.provider', parsed.provider); } catch (e) { /* 忽略 */ }
     }
 
     function row(label, control) {
@@ -489,8 +489,8 @@ const SettingsPage = (() => {
           await API.call('save_settings', payload);
           settings = payload;
           try {
-            if (nextRaw) localStorage.setItem('lgdm.oauth.provider', JSON.parse(nextRaw).provider);
-            else localStorage.removeItem('lgdm.oauth.provider');
+            if (nextRaw) localStorage.setItem('letgo.oauth.provider', JSON.parse(nextRaw).provider);
+            else localStorage.removeItem('letgo.oauth.provider');
           } catch (e) { /* 忽略 */ }
           UI.toast(I18n.t('settingsRemoteOAuthSaved'));
         } catch (e) {
@@ -810,7 +810,7 @@ const SettingsPage = (() => {
     return box;
   }
 
-  // exportTasks 导出任务列表备份（与桌面端 lgom-tasks.json 同格式）。
+  // exportTasks 导出任务列表备份（与桌面端 letgo-tasks.json 同格式）。
   async function exportTasks() {
     try {
       const res = await API.call('list', { filter: 'all', sort: 'created_asc' });
@@ -837,7 +837,7 @@ const SettingsPage = (() => {
           upload_limit_kib: t.upload_limit_kib || 0,
         })),
       };
-      downloadJSON('lgom-tasks.json', doc);
+      downloadJSON('letgo-tasks.json', doc);
     } catch (e) {
       UI.toast(e.message || I18n.t('commonError'), 'bad');
     }
@@ -958,11 +958,11 @@ const SettingsPage = (() => {
     }
   }
 
-  // exportConfig 导出配置备份（与桌面端 lgom-config.json 同格式）。
+  // exportConfig 导出配置备份（与桌面端 letgo-config.json 同格式）。
   async function exportConfig() {
     try {
       const s = await API.call('get_settings', {});
-      downloadJSON('lgom-config.json', {
+      downloadJSON('letgo-config.json', {
         version: 1,
         exported_at: new Date().toISOString(),
         settings: s || {},

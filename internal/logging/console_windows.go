@@ -16,9 +16,9 @@ import "syscall"
 //
 // 返回值:
 //   - true  :挂接成功,本进程后续对 os.Stdout/os.Stderr 的写入会出现在
-//            父进程的 console 窗口里。
+//     父进程的 console 窗口里。
 //   - false :没有父 console(例如从 Explorer/浏览器 URL 协议拉起),
-//            或者 OS 拒绝了挂接。这种情况下日志应当走文件回退路径。
+//     或者 OS 拒绝了挂接。这种情况下日志应当走文件回退路径。
 //
 // 该函数只对用 -H windowsgui 编译出来的二进制有意义:console 子系统
 // 的二进制天然就有 console,不需要重挂。

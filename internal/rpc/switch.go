@@ -13,8 +13,8 @@ import (
 	"sync"
 	"time"
 
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/internal/logging"
+	"letgo/internal/api"
+	"letgo/internal/logging"
 )
 
 // 重连退避。五次尝试总共约 4.6 秒：UI 侧一次会话断线，用户能接受的实际等待
@@ -382,7 +382,7 @@ func (s *ResilientClient) fireAddTask(p api.ShowAddTaskParams) {
 	s.hookMu.Lock()
 	f := s.onAddTask
 	if f == nil {
-		// 队列容量 1：同一会话内连续 lgom:// 转发是异常路径，保留最新一条
+		// 队列容量 1：同一会话内连续 letgo:// 转发是异常路径，保留最新一条
 		// 与 client 内的队列语义一致。
 		s.pendingAdd = []api.ShowAddTaskParams{p}
 		s.hookMu.Unlock()

@@ -13,7 +13,7 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"lgo_download_manager/locales"
+	"letgo/locales"
 )
 
 // TestBandwidthScheduleEditor_JSONRoundTrip 验证时段表在 JSON 与可编辑行

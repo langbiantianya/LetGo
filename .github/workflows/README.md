@@ -33,7 +33,7 @@ GitHub Release。`ci.yml` 与 `linux.yml` 的触发条件相同：push 到 `mast
   linux / darwin / windows × amd64 / arm64。
 - `test`：全量 `go test ./...`，以及契约、边界、RPC、UI 等包的 `go test -race`。
 - `proto-sync`：固定版本的 buf / protoc 插件重新生成 protobuf，确认
-  `internal/rpc/grpcx/pb` 与 `proto/lgdm/v1/lgdm.proto` 同步。
+  `internal/rpc/grpcx/pb` 与 `proto/letgo/v1/letgo.proto` 同步。
 
 ## 原生脚本与交叉脚本
 
@@ -76,14 +76,14 @@ flathub 使用 `https://dl.flathub.org/repo/flathub.flatpakrepo` 的未过滤 UR
 
 | arch | Go | deb 架构 | rpm 架构 | Arch 架构 | 产物 |
 | --- | --- | --- | --- | --- | --- |
-| x86_64 | amd64 | amd64 | x86_64 | x86_64 | `lgdm-<版本>-amd64.deb`、`lgdm-<版本>-x86_64.rpm`、`lgdm-<版本>-1-x86_64.pkg.tar.zst` |
-| aarch64 | arm64 | arm64 | aarch64 | aarch64 | `lgdm-<版本>-arm64.deb`、`lgdm-<版本>-aarch64.rpm`、`lgdm-<版本>-1-aarch64.pkg.tar.zst` |
-| armv7 | arm（`GOARM=7`） | armhf | armv7hl | armv7h | `lgdm-<版本>-armhf.deb`、`lgdm-<版本>-armv7hl.rpm`、`lgdm-<版本>-1-armv7h.pkg.tar.zst` |
+| x86_64 | amd64 | amd64 | x86_64 | x86_64 | `letgo-<版本>-amd64.deb`、`letgo-<版本>-x86_64.rpm`、`letgo-<版本>-1-x86_64.pkg.tar.zst` |
+| aarch64 | arm64 | arm64 | aarch64 | aarch64 | `letgo-<版本>-arm64.deb`、`letgo-<版本>-aarch64.rpm`、`letgo-<版本>-1-aarch64.pkg.tar.zst` |
+| armv7 | arm（`GOARM=7`） | armhf | armv7hl | armv7h | `letgo-<版本>-armhf.deb`、`letgo-<版本>-armv7hl.rpm`、`letgo-<版本>-1-armv7h.pkg.tar.zst` |
 
 deb 缺失 `dpkg-deb` 时脚本回退到 `ar` + `tar` + `xz`；rpm 使用 `rpmbuild
 --target`；Arch 包使用 `tar --zstd` 手工封装，内部生成标准 `.PKGINFO`、
-`.MTREE` 与 `.INSTALL`。产物上传为 `lgdm-linux-x86_64` /
-`lgdm-linux-aarch64` / `lgdm-linux-armv7`。
+`.MTREE` 与 `.INSTALL`。产物上传为 `letgo-linux-x86_64` /
+`letgo-linux-aarch64` / `letgo-linux-armv7`。
 
 ## 龙芯 LoongArch（deb / rpm / Arch）
 
@@ -107,9 +107,9 @@ Go 在临时副本中执行 `go mod vendor`，再把 `go.mod` 与 `vendor/module
 语言版本标注下调到 1.27.1，然后用龙芯工具链以 `-mod=vendor` 编译；工作区的
 `go.mod` 不会被修改。
 
-产物上传为 `lgdm-loong64-old` / `lgdm-loong64-new`。deb/rpm 文件名形如
-`lgdm-<版本>-<架构>-abi<ABI>.{deb,rpm}`；新世界 Arch 包为
-`lgdm-<版本>-1-loong64.pkg.tar.zst`（Arch Linux LoongArch 是新世界 ABI 2.0，
+产物上传为 `letgo-loong64-old` / `letgo-loong64-new`。deb/rpm 文件名形如
+`letgo-<版本>-<架构>-abi<ABI>.{deb,rpm}`；新世界 Arch 包为
+`letgo-<版本>-1-loong64.pkg.tar.zst`（Arch Linux LoongArch 是新世界 ABI 2.0，
 旧世界不提供 Arch 包）。`v*` tag 时全部包与其他平台产物一起发布到 Release。
 
 ## macOS 安装包（DMG / ZIP / PKG）
@@ -120,8 +120,8 @@ DMG、ZIP 与 PKG 三种产物（旧标签 `macos-14` / `macos-13` 已退役）�
 
 | arch | Go | 产物 |
 | --- | --- | --- |
-| arm64 | arm64 | `lgdm-<版本>-arm64.{dmg,zip,pkg}` |
-| amd64 | amd64 | `lgdm-<版本>-amd64.{dmg,zip,pkg}` |
+| arm64 | arm64 | `letgo-<版本>-arm64.{dmg,zip,pkg}` |
+| amd64 | amd64 | `letgo-<版本>-amd64.{dmg,zip,pkg}` |
 
 默认使用 ad-hoc 代码签名（保证 bundle 封包签名完整，首次在其他 Mac 打开需右键
 「打开」放行）；`universal` 胖二进制可用 `--arch universal` 在本地单独构建。
@@ -138,4 +138,4 @@ DMG、ZIP 与 PKG 三种产物（旧标签 `macos-14` / `macos-13` 已退役）�
 - macOS 包默认 ad-hoc 签名、未做 Apple 公证；迁移到 `macos-15` / `macos-15-intel`
   后的 job 尚未在真实 GitHub runner 上运行验证，首次运行即为其验证。
 - 扩展包版本号取 tag 去掉 `v`。`CHROME_EXTENSION_KEY`、`AMO_API_KEY`、
-  `AMO_API_SECRET` 的语义见 [扩展 README](../../lgom-extension/README.md)。
+  `AMO_API_SECRET` 的语义见 [扩展 README](../../letgo-extension/README.md)。

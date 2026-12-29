@@ -6,7 +6,7 @@
 
 package ui
 
-import "lgo_download_manager/locales"
+import "letgo/locales"
 
 // btEncryptionLabel 返回 BT 协议混淆/加密策略的本地化标签。
 func btEncryptionLabel(v string) string {

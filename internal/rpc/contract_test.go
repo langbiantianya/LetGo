@@ -29,11 +29,11 @@ import (
 	"testing"
 	"time"
 
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/internal/rpc"
-	"lgo_download_manager/internal/rpc/addr"
-	"lgo_download_manager/internal/rpc/grpcx"
-	"lgo_download_manager/internal/rpc/httpx"
+	"letgo/internal/api"
+	"letgo/internal/rpc"
+	"letgo/internal/rpc/addr"
+	"letgo/internal/rpc/grpcx"
+	"letgo/internal/rpc/httpx"
 )
 
 // 编译期断言：两种传输的客户端都满足 Transport 契约，业务侧契约与两个
@@ -281,7 +281,7 @@ func contractTasks() []*api.Task {
 	return []*api.Task{{
 		ID:               "t1",
 		URL:              "http://example.com/a",
-		SavePath:         "/data/lgdm",
+		SavePath:         "/data/letgo",
 		Protocol:         string(api.ProtoHTTP),
 		Status:           api.StatusDownloading,
 		TotalSize:        1024,
@@ -325,10 +325,10 @@ func contractTasks() []*api.Task {
 // （未知取值的分歧另有用例单独钉）。
 func contractSettings() api.Settings {
 	return api.Settings{
-		DefaultSaveDir:            "/data/lgdm",
+		DefaultSaveDir:            "/data/letgo",
 		DefaultThreads:            8,
 		MinChunkSize:              1048576,
-		UserAgent:                 "lgdm/1.0",
+		UserAgent:                 "letgo/1.0",
 		Cookies:                   "a=b",
 		FTPPassive:                true,
 		Prealloc:                  true,
@@ -461,7 +461,7 @@ func newContractEnv(t *testing.T, transport string, beforeDial func(*stubHandler
 // 契约测试不碰真实网络：全部走 unix socket。
 func startContractServer(t *testing.T, transport, token string, h *stubHandler) (string, func()) {
 	t.Helper()
-	sock := filepath.Join(t.TempDir(), "lgdm.sock")
+	sock := filepath.Join(t.TempDir(), "letgo.sock")
 	ctx, cancel := context.WithCancel(context.Background())
 	served := make(chan error, 1)
 	go func() {
@@ -702,7 +702,7 @@ func caseAddTask(t *testing.T, env *contractEnv) {
 	stop := start.Add(2 * time.Hour)
 	task, err := env.cli.AddTask(api.AddTaskInput{
 		URL:              "http://example.com/b",
-		SavePath:         "/data/lgdm",
+		SavePath:         "/data/letgo",
 		Protocol:         api.ProtoHTTP,
 		ChunkCount:       4,
 		MinChunkSize:     1024,
@@ -1087,7 +1087,7 @@ func caseShowAddTaskDirect(t *testing.T, env *contractEnv) {
 
 // caseShowAddTaskReplay 断言「注册前到达的 show_add_task 会被补发」。
 //
-// 这是契约里最容易悄悄坏掉的一条：业务进程的 lgom:// 转发可能在 UI
+// 这是契约里最容易悄悄坏掉的一条：业务进程的 letgo:// 转发可能在 UI
 // 子进程还没注册回调时就发过来了，注册之后必须补发，否则主窗口被拉起
 // 却看不到对话框（旧 IPC 客户端修过这个坑，契约层必须保住它）。
 //

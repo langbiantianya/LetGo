@@ -43,7 +43,7 @@ func TestUploadWhileDownloadingWithDownloadLimit(t *testing.T) {
 	const pieceLength = 64 << 10
 	mi, torrentBytes := makeSingleFileTorrent(t, "u.bin", content, pieceLength)
 
-	seedDir, err := os.MkdirTemp("", "lgdm-bt-upload-seed-")
+	seedDir, err := os.MkdirTemp("", "letgo-bt-upload-seed-")
 	if err != nil {
 		t.Fatalf("seed dir: %v", err)
 	}

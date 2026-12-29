@@ -43,7 +43,7 @@ import (
 	"sync"
 	"time"
 
-	"lgo_download_manager/internal/protocol"
+	"letgo/internal/protocol"
 
 	_ "modernc.org/sqlite" // 纯 Go 实现的 sqlite 驱动
 )
@@ -1919,7 +1919,7 @@ const (
 //     64 KiB 请求被 reject,做种直接失效。上游 CLI 自己也用
 //     max(值, 256 KiB) 兜底。
 //   - 候选 peer 地址上限:上游 wantPeers() 用 TorrentPeersLowWater
-//     (默认 50,lgdm 未覆盖)判断「要不要再找 peer」,而 addPeer 会把
+//     (默认 50,letgo 未覆盖)判断「要不要再找 peer」,而 addPeer 会把
 //     地址簿裁到 HighWater。HighWater < LowWater 时会陷入「刚拿到
 //     地址就被裁掉、于是又去要地址」的抖动。
 //   - 未校验数据上限:上游按**整片长度**累加未校验字节,一旦达到

@@ -173,7 +173,7 @@ func TestDownloadFromLoopbackPeer(t *testing.T) {
 	// 删不掉,Go 的 TempDir 清理会直接报 "The process cannot access the file
 	// because it is being used by another process" 让用例失败。Linux 上删
 	// 打开着的文件是允许的,所以同一段代码在 Linux 上一直是绿的。
-	seedDir, err := os.MkdirTemp("", "lgdm-bt-seed-")
+	seedDir, err := os.MkdirTemp("", "letgo-bt-seed-")
 	if err != nil {
 		t.Fatalf("seed dir: %v", err)
 	}
@@ -224,7 +224,7 @@ func TestDownloadFromLoopbackPeer(t *testing.T) {
 		t.Fatal("seeder has no TCP listen address")
 	}
 
-	// ---- 下载端:lgdm 的 Manager ----
+	// ---- 下载端:letgo 的 Manager ----
 	dlDir := t.TempDir()
 	m, err := New(Config{
 		MaxPeersPerTorrent: 8,

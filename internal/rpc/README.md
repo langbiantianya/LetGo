@@ -16,11 +16,11 @@
 `internal/ui` 只依赖契约层和接口层，不认识 `store`、`scheduler`、`protocol` 的
 具体类型。`internal/uimgr` 负责 UI 通道装配，`internal/enginemgr` 负责托盘到下载
 引擎的通道装配与生命周期管理。边界测试位于 `internal/ui/boundary_test.go`、
-`internal/rpc/boundary_test.go` 与各 `cmd/lgdm-*` 入口。
+`internal/rpc/boundary_test.go` 与各 `cmd/letgo-*` 入口。
 
 托盘主进程为每个 UI 会话只启动**一种**协议服务（gRPC 或 net/http），不再在
 同一地址同时启动两套服务端，避免两套协议栈同时常驻占用内存。协议取自持久化
-设置的 `rpc_transport`（缺省 gRPC），也可用 `LDM_UI_TRANSPORT=grpc|http` 强制：
+设置的 `rpc_transport`（缺省 gRPC），也可用 `LETGO_UI_TRANSPORT=grpc|http` 强制：
 
 - 在「设置 → 连接协议」里修改后只落盘设置，状态行提示需要重新打开界面；
   下次打开界面（新的 UI 会话）时托盘按新协议启动服务、子进程按新协议
@@ -29,7 +29,7 @@
   会通知界面重新拉取状态（`rpc.Resyncer`），不再需要重启 UI 子进程。
 
 HTTP 传输适合 curl、Swagger UI 和协议调试。gRPC 契约权威源是
-`proto/lgdm/v1/lgdm.proto`，生成物位于 `internal/rpc/grpcx/pb`，使用
+`proto/letgo/v1/letgo.proto`，生成物位于 `internal/rpc/grpcx/pb`，使用
 `scripts/gen_proto.sh` 更新。
 
 ## 三方消息
@@ -61,29 +61,29 @@ HTTP 传输适合 curl、Swagger UI 和协议调试。gRPC 契约权威源是
 
 | 环境变量 | 含义 |
 | --- | --- |
-| `LDM_UI_CHILD` | `1` 表示当前进程是 UI 子进程 |
-| `LDM_UI_LISTEN` | 托盘监听地址，`unix:<path>` 或 `tcp:<host:port>` |
-| `LDM_UI_TOKEN` | 握手 token |
-| `LDM_UI_TRANSPORT` | 本会话唯一使用的协议：`grpc` 或 `http`。由持久化设置 `rpc_transport` 决定；托盘侧也可用同名环境变量强制覆盖（旧值 `auto` 按跟随设置处理） |
+| `LETGO_UI_CHILD` | `1` 表示当前进程是 UI 子进程 |
+| `LETGO_UI_LISTEN` | 托盘监听地址，`unix:<path>` 或 `tcp:<host:port>` |
+| `LETGO_UI_TOKEN` | 握手 token |
+| `LETGO_UI_TRANSPORT` | 本会话唯一使用的协议：`grpc` 或 `http`。由持久化设置 `rpc_transport` 决定；托盘侧也可用同名环境变量强制覆盖（旧值 `auto` 按跟随设置处理） |
 
-监听地址也可通过 `--rpc-listen` 或 `LDM_RPC_LISTEN` 配置，命令行优先。留空时使用
+监听地址也可通过 `--rpc-listen` 或 `LETGO_RPC_LISTEN` 配置，命令行优先。留空时使用
 默认 Unix socket，权限 `0600`，路径位于
-`$XDG_CACHE_HOME/lgo_download_manager/ui-<随机后缀>.sock` 一带。
+`$XDG_CACHE_HOME/letgo/ui-<随机后缀>.sock` 一带。
 
 TCP 默认只绑回环地址。绑定到非回环地址时程序会告警，因为此时 token 是唯一防线。
 
 ## 下载引擎通道
 
-托盘主进程通过 `internal/enginemgr` 拉起并连接同目录的 `lgdm-engine`，同样复用
+托盘主进程通过 `internal/enginemgr` 拉起并连接同目录的 `letgo-engine`，同样复用
 `internal/rpc` 的契约与传输实现，内部默认使用 HTTP JSON，以完整携带
 `api.Settings` 中的 `rpc_transport` 字段。引擎子进程由以下环境变量接收通道参数：
 
 | 环境变量 | 含义 |
 | --- | --- |
-| `LDM_ENGINE_CHILD` | `1` 表示当前进程是下载引擎子进程；直接运行 `lgdm-engine` 会立即退出 |
-| `LDM_ENGINE_LISTEN` | 引擎监听地址，`unix:<path>` 或 `tcp:<host:port>` |
-| `LDM_ENGINE_TOKEN` | 握手 token |
-| `LDM_ENGINE_TRANSPORT` | 内部通道协议，默认 `http` |
+| `LETGO_ENGINE_CHILD` | `1` 表示当前进程是下载引擎子进程；直接运行 `letgo-engine` 会立即退出 |
+| `LETGO_ENGINE_LISTEN` | 引擎监听地址，`unix:<path>` 或 `tcp:<host:port>` |
+| `LETGO_ENGINE_TOKEN` | 握手 token |
+| `LETGO_ENGINE_TRANSPORT` | 内部通道协议，默认 `http` |
 
 托盘侧的 `enginemgr` 实现 `rpc.Handler`，把 UI 的调用与事件转发给引擎；没有 UI、
 没有进行中的调用且没有 Pending/Downloading/Seeding 任务时，托盘会在空闲宽限期后
@@ -91,10 +91,10 @@ TCP 默认只绑回环地址。绑定到非回环地址时程序会告警，因�
 
 ```sh
 # TCP，仅本机
-lgdm --rpc-listen tcp:127.0.0.1:17830
+letgo --rpc-listen tcp:127.0.0.1:17830
 
 # 用 HTTP 传输启动（强制覆盖设置里的连接协议）
-LDM_UI_TRANSPORT=http lgdm
+LETGO_UI_TRANSPORT=http letgo
 ```
 
 ## HTTP 文档端点
@@ -102,7 +102,7 @@ LDM_UI_TRANSPORT=http lgdm
 HTTP 传输会同时提供离线内嵌的 OpenAPI 文档：
 
 ```sh
-LDM_UI_TRANSPORT=http lgdm --rpc-listen tcp:127.0.0.1:17830
+LETGO_UI_TRANSPORT=http letgo --rpc-listen tcp:127.0.0.1:17830
 # 浏览器打开 http://127.0.0.1:17830/docs/
 ```
 
@@ -111,7 +111,7 @@ Swagger UI 的静态资源已打进二进制，不引用外链。规范文件是
 文档端点不需要 token；业务端点仍需要。
 
 ```sh
-curl -i -X POST http://127.0.0.1:17830/lgdm.v1.DownloadService/list \
+curl -i -X POST http://127.0.0.1:17830/letgo.v1.DownloadService/list \
   -H 'Authorization: Bearer <token>' \
   -H 'Content-Type: application/json' \
   -d '{"filter":"all"}'

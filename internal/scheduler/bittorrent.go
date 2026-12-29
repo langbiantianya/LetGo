@@ -20,11 +20,11 @@ import (
 	"strings"
 	"time"
 
-	"lgo_download_manager/internal/bittorrent"
-	"lgo_download_manager/internal/engine"
-	"lgo_download_manager/internal/logging"
-	"lgo_download_manager/internal/protocol"
-	"lgo_download_manager/internal/store"
+	"letgo/internal/bittorrent"
+	"letgo/internal/engine"
+	"letgo/internal/logging"
+	"letgo/internal/protocol"
+	"letgo/internal/store"
 )
 
 // btProgressEvery 是 BT 任务的进度采样周期。BT 的字节数由客户端在连接层
@@ -1895,7 +1895,7 @@ func (s *Scheduler) PreviewBTFiles(ctx context.Context, raw string) (string, []b
 	if err != nil {
 		return "", nil, err
 	}
-	tmp, err := os.MkdirTemp("", "lgdm-bt-preview-*")
+	tmp, err := os.MkdirTemp("", "letgo-bt-preview-*")
 	if err != nil {
 		return "", nil, fmt.Errorf("scheduler: create bt preview dir: %w", err)
 	}
@@ -2444,7 +2444,7 @@ func IsBittorrentTask(tk *store.Task) bool {
 }
 
 // removeTaskData 删除任务在磁盘上的数据。普通任务的 SavePath 是一个文件;
-// BT 任务的 SavePath 是 lgdm 为该任务专建的目录(种子内容与 .part 临时
+// BT 任务的 SavePath 是 letgo 为该任务专建的目录(种子内容与 .part 临时
 // 文件都在里面),因此整体删除。
 func removeTaskData(tk *store.Task) {
 	if tk == nil || tk.SavePath == "" {

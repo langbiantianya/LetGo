@@ -22,7 +22,7 @@ const App = (() => {
     { id: 'filelost', labelKey: 'mainFilterFilelost' },
   ];
 
-  const THEME_KEY = 'lgdm.theme';
+  const THEME_KEY = 'letgo.theme';
   const THEME_ORDER = ['auto', 'light', 'dark'];
 
   // searchDebounceDelay 是搜索框的输入合并窗口，与桌面端
@@ -554,13 +554,13 @@ const App = (() => {
     const methods = await API.authMethods();
     if (methods) {
       if (!methods.oauth || !methods.oauth_provider) return null;
-      try { localStorage.setItem('lgdm.oauth.provider', methods.oauth_provider); } catch (e) { /* 忽略 */ }
+      try { localStorage.setItem('letgo.oauth.provider', methods.oauth_provider); } catch (e) { /* 忽略 */ }
       return methods.oauth_provider;
     }
 
     const candidates = [];
     try {
-      const cached = localStorage.getItem('lgdm.oauth.provider');
+      const cached = localStorage.getItem('letgo.oauth.provider');
       if (cached) candidates.push(cached);
     } catch (e) { /* 忽略 */ }
     if (candidates.indexOf('oidc') < 0) candidates.push('oidc');
@@ -568,7 +568,7 @@ const App = (() => {
     for (const provider of candidates) {
       try {
         if (await API.oauthProbe(provider)) {
-          try { localStorage.setItem('lgdm.oauth.provider', provider); } catch (e) { /* 忽略 */ }
+          try { localStorage.setItem('letgo.oauth.provider', provider); } catch (e) { /* 忽略 */ }
           return provider;
         }
       } catch (e) { /* 试下一个候选 */ }

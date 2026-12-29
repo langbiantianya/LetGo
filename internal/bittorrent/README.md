@@ -8,7 +8,7 @@ BT 任务与 HTTP 分片任务共用任务列表、状态机和排序，底层�
 ## 添加任务
 
 把下列任意 URL 填入「新建任务」，也可用「选择本地种子...」、拖入 `.torrent` 文件、
-命令行参数、系统文件关联，或经 `lgom://` / 浏览器扩展转发：
+命令行参数、系统文件关联，或经 `letgo://` / 浏览器扩展转发：
 
 | URL 形态 | 处理方式 |
 | --- | --- |
@@ -35,7 +35,7 @@ BT 保存路径是任务目录。默认目录名来自磁力链接 `dn` 参数�
 
 暂停会摘除种子并断开 peer。恢复时重新添加同一个种子，客户端识别已完成文件和
 `.part`，只补缺失部分。首次取得磁力元数据后，info 字典缓存到
-`lgdm.sqlite` 的 `bt_metainfo` 表，之后即使离线或 tracker 不可用也可继续。
+`letgo.sqlite` 的 `bt_metainfo` 表，之后即使离线或 tracker 不可用也可继续。
 引擎进程异常退出后的 `ReclaimDownloadingTasks` 对 BT 同样生效。
 
 ## 做种与连接
@@ -75,7 +75,7 @@ BT 任务的累计上传字节数持久化在 `tasks.bt_uploaded`。引擎重新
 - 种子 announce-list / 任务 tracker 中带尾随 `\r`、`\n` 等空白的地址会在进入
   客户端前清理，避免上游因 URL 含控制字符而丢弃 tracker。
 - 首次启动探测可同时绑定 TCP/UDP 的端口并持久化；设 `0` 表示每次启动随机分配。
-- 要提升入站连接速度，需要配置固定端口并在路由器映射；lgdm 不启用
+- 要提升入站连接速度，需要配置固定端口并在路由器映射；letgo 不启用
   UPnP/NAT-PMP。
 - DHT 和 PEX 默认开启，磁力链接没有 tracker 时主要依赖它们寻找 peer。
 - 任务可持久化自己的 `bt_trackers`（编辑任务窗口配置），启动、恢复与做种时追加到
@@ -125,7 +125,7 @@ go test -v ./internal/bittorrent/
 go test -v ./internal/scheduler/ -run Bittorrent
 ```
 
-`TestDownloadFromLoopbackPeer` 是端到端用例：启动本机做种端，用 lgdm Manager
+`TestDownloadFromLoopbackPeer` 是端到端用例：启动本机做种端，用 letgo Manager
 下载并验证进度、文件列表、内容、`.part` 重命名和真实上传。`TestUploadWhileDownloadingWithDownloadLimit`
 验证下载限速令牌耗尽时仍接受新 peer 连接，并在下载未完成时向 leecher 上传已有分片。
 需要监听回环端口的用例在受限沙箱中会跳过。

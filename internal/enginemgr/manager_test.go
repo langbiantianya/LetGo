@@ -18,12 +18,12 @@ import (
 	"testing"
 	"time"
 
-	"lgo_download_manager/internal/api"
-	"lgo_download_manager/internal/engineinfo"
-	"lgo_download_manager/internal/rpc"
+	"letgo/internal/api"
+	"letgo/internal/engineinfo"
+	"letgo/internal/rpc"
 )
 
-const helperEnv = "LDM_TEST_ENGINE_HELPER"
+const helperEnv = "LETGO_TEST_ENGINE_HELPER"
 
 func TestMain(m *testing.M) {
 	if os.Getenv(helperEnv) == "1" {
@@ -48,7 +48,7 @@ type helperEngine struct {
 func newHelperEngine() *helperEngine {
 	return &helperEngine{
 		settings: api.Settings{
-			DefaultSaveDir: "/tmp/lgdm-test",
+			DefaultSaveDir: "/tmp/letgo-test",
 			Language:       "zh-Hans",
 			RpcTransport:   rpc.TransportHTTP,
 		},
@@ -73,7 +73,7 @@ func (h *helperEngine) Call(ctx context.Context, method string, in, out any) err
 		return nil
 	case api.MethodResetSettings:
 		h.settings = api.Settings{
-			DefaultSaveDir: "/tmp/lgdm-test",
+			DefaultSaveDir: "/tmp/letgo-test",
 			Language:       "zh-Hans",
 			RpcTransport:   rpc.TransportHTTP,
 		}
@@ -448,7 +448,7 @@ func TestEngineExitMarksNotRunningAndRestartsOnEnsure(t *testing.T) {
 
 func TestResolveEngineExecutableAndEnvContract(t *testing.T) {
 	dir := t.TempDir()
-	name := "lgdm-engine"
+	name := "letgo-engine"
 	if runtime.GOOS == "windows" {
 		name += ".exe"
 	}
@@ -460,14 +460,14 @@ func TestResolveEngineExecutableAndEnvContract(t *testing.T) {
 	if err != nil || got != exe {
 		t.Fatalf("resolveEngineExecutableIn = %q, %v; want %q", got, err, exe)
 	}
-	if _, err := resolveEngineExecutableIn(t.TempDir()); err == nil || !strings.Contains(err.Error(), "lgdm-engine") {
-		t.Fatalf("缺失 lgdm-engine 时应点名报错, got %v", err)
+	if _, err := resolveEngineExecutableIn(t.TempDir()); err == nil || !strings.Contains(err.Error(), "letgo-engine") {
+		t.Fatalf("缺失 letgo-engine 时应点名报错, got %v", err)
 	}
 	cases := []struct{ got, want string }{
-		{rpc.EnvEngineChild, "LDM_ENGINE_CHILD"},
-		{rpc.EnvEngineListen, "LDM_ENGINE_LISTEN"},
-		{rpc.EnvEngineToken, "LDM_ENGINE_TOKEN"},
-		{rpc.EnvEngineTransport, "LDM_ENGINE_TRANSPORT"},
+		{rpc.EnvEngineChild, "LETGO_ENGINE_CHILD"},
+		{rpc.EnvEngineListen, "LETGO_ENGINE_LISTEN"},
+		{rpc.EnvEngineToken, "LETGO_ENGINE_TOKEN"},
+		{rpc.EnvEngineTransport, "LETGO_ENGINE_TRANSPORT"},
 	}
 	for _, c := range cases {
 		if c.got != c.want {
@@ -532,7 +532,7 @@ func TestDispatcherCoversEveryContractMethod(t *testing.T) {
 }
 
 // TestDiscoveryFileLifecycle 验证运行期间写入通道发现文件、退出后清理，
-// 这是 `lgdm config` 实时连引擎的基础。
+// 这是 `letgo config` 实时连引擎的基础。
 func TestDiscoveryFileLifecycle(t *testing.T) {
 	t.Setenv(helperEnv, "1")
 	exe, err := os.Executable()
