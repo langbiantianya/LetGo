@@ -166,6 +166,10 @@ func (p *httpDetailsPanel) view() {
 		return
 	}
 	titleStr := locales.DetailsTitle(taskName(t))
+	liquidGlassWindow(func() { p.viewContent(titleStr, t) })
+}
+
+func (p *httpDetailsPanel) viewContent(titleStr string, t *api.Task) {
 	ui.Column().Style(s.Of(s.Width(s.Fill), s.Height(s.Fill), s.Gap(8), s.Padding(12))).Children(func() {
 		ui.Row().Style(s.Of(s.Gap(8), s.Align(s.Center))).Children(func() {
 			ui.Text(titleStr).Style(s.Of(s.FontSize(16), s.FontWeight(s.Bold), s.Grow(1)))

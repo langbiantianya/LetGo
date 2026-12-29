@@ -567,6 +567,11 @@ func buildSettingsContent(svc rpc.Client, onChange func(), suppressPersist func(
 		GlobalSettings.LightMode = on
 		persist()
 	})
+	liquidGlass := ui.NewSignal(GlobalSettings.LiquidGlass)
+	watchChange(liquidGlass, func(on bool) {
+		GlobalSettings.LiquidGlass = on
+		persist()
+	})
 	resumeOnStartup := ui.NewSignal(GlobalSettings.ResumeOnStartup)
 	watchChange(resumeOnStartup, func(on bool) {
 		GlobalSettings.ResumeOnStartup = on
@@ -1323,6 +1328,16 @@ func buildSettingsContent(svc rpc.Client, onChange func(), suppressPersist func(
 		})
 	}
 
+	labPane := func() {
+		ui.Form(func() {
+			ui.Field(locales.SettingsLabelLiquidGlass(), func() {
+				ui.Switch(liquidGlass, "")
+			}).Description(func() string {
+				return locales.SettingsLiquidGlassDesc()
+			})
+		})
+	}
+
 	remotePane := func() {
 		ui.Form(func() {
 			ui.Field(locales.SettingsRemoteEnableLabel(), func() {
@@ -1487,11 +1502,12 @@ func buildSettingsContent(svc rpc.Client, onChange func(), suppressPersist func(
 			locales.SettingsTabNetwork(),
 			locales.SettingsTabBittorrent(),
 			locales.SettingsTabRemote(),
+			locales.SettingsTabLab(),
 			locales.SettingsTabAbout(),
 		)
 		ui.ScrollView().Style(s.Grow(1), s.MinHeight(360)).Children(func() {
 			ui.TabPanels(tab, generalPane, downloadPane, limitPane, networkPane, bittorrentPane,
-				remotePane, aboutPane)
+				remotePane, labPane, aboutPane)
 		})
 	})
 }

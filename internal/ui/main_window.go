@@ -24,6 +24,7 @@ import (
 
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/i18n"
+	"github.com/egoist/mygo/plugins/glass"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
@@ -61,6 +62,9 @@ type MainWindow struct {
 	settingsPage *ui.Signal[bool]
 	// settingsRevision 递增时重建设置页表单，刷新未绑定的控件初值与文案。
 	settingsRevision *ui.Signal[uint64]
+	// liquidGlass 镜像 GlobalSettings.LiquidGlass，让设置页里切换开关时
+	// 当前窗口的玻璃材质立即重绘；为 nil 时回退读 GlobalSettings。
+	liquidGlass *ui.Signal[bool]
 
 	taskList *taskList
 
@@ -127,6 +131,7 @@ func NewMainWindow(svc rpc.Client) *MainWindow {
 		searchApplied:    ui.NewSignal(""),
 		settingsPage:     ui.NewSignal(false),
 		settingsRevision: ui.NewSignal(uint64(0)),
+		liquidGlass:      ui.NewSignal(GlobalSettings.LiquidGlass),
 		speedDown:        ui.NewSignal(""),
 		speedUp:          ui.NewSignal(""),
 		totalDown:        ui.NewSignal(locales.MainStatusTotalDownFormat(formatBytes(0))),
@@ -236,6 +241,14 @@ func (m *MainWindow) attach(win *mygo.Window) {
 	})
 }
 
+// glassOn 返回当前是否启用 Liquid Glass，在可用的信号上读取以便驱动重绘。
+func (m *MainWindow) glassOn() bool {
+	if m != nil && m.liquidGlass != nil {
+		return m.liquidGlass.Get()
+	}
+	return GlobalSettings.LiquidGlass
+}
+
 // view 是主窗口的根视图：工具栏 + 侧边栏/列表 + 状态栏。
 // 窗口里只有两个互斥的整窗页面:主视图与设置页。
 //
@@ -267,37 +280,78 @@ func (m *MainWindow) viewMain() {
 	ui.Shortcut(0, ui.KeyEscape, func() {
 		m.handleEscape()
 	})
+	if m.glassOn() {
+		ui.Box().Style(s.Of(s.Width(s.Fill), s.Height(s.Fill))).Children(func() {
+			liquidGlassBackdrop()
+			ui.Column().Style(s.Of(s.Width(s.Fill), s.Height(s.Fill), s.Padding(8))).Children(func() {
+				ui.Column().
+					Style(s.Of(s.Width(s.Fill), s.Height(s.Fill), s.Gap(8), s.Radius(16), s.Overflow(s.Clip))).
+					Material(glass.Glass{Clarity: 0.15}).
+					Children(func() { m.viewMainBody() })
+			})
+		})
+		return
+	}
+	m.viewMainBody()
+}
+
+// viewMainBody 渲染主视图的内容：工具栏 + 侧边栏/任务列表 + 状态栏。
+func (m *MainWindow) viewMainBody() {
 	m.viewToolbar()
-	ui.Row().Style(s.Of(s.Grow(1), s.Width(s.Fill))).Children(func() {
-		m.viewSidebar()
-		ui.Column().Style(s.Of(s.Grow(1), s.Height(s.Fill))).Children(func() {
-			m.taskList.view()
+	if m.glassOn() {
+		ui.Row().Style(s.Of(s.Grow(1), s.Width(s.Fill), s.Gap(8))).Children(func() {
+			m.viewSidebar()
+			ui.Column().
+				Style(s.Of(s.Grow(1), s.Height(s.Fill), s.Radius(16), s.Overflow(s.Clip))).
+				Material(glass.Glass{Clarity: 0.25}).
+				Children(func() {
+					m.taskList.view()
+				})
 		})
+	} else {
+		ui.Row().Style(s.Of(s.Grow(1), s.Width(s.Fill))).Children(func() {
+			m.viewSidebar()
+			ui.Column().Style(s.Of(s.Grow(1), s.Height(s.Fill))).Children(func() {
+				m.taskList.view()
+			})
+		})
+	}
+	if m.glassOn() {
+		ui.Row().
+			Style(s.Of(s.Width(s.Fill), s.Padding(s.Pad(6, 12)), s.Align(s.Center),
+				s.Radius(14), s.Overflow(s.Clip))).
+			Material(glass.Glass{}).
+			Children(func() { m.viewStatusBar() })
+	} else {
+		// 状态栏：左侧是全局累计流量（下载总量/上传总量），中间是全局上下行
+		// 速度，右侧是任务统计（共 x · 下载中 y · 已完成 z）。
+		ui.Divider()
+		ui.Row().Style(s.Of(s.Width(s.Fill), s.Padding(s.Pad(4, 12)), s.Align(s.Center))).
+			Children(func() { m.viewStatusBar() })
+	}
+}
+
+// viewStatusBar 渲染状态栏的三段内容。
+func (m *MainWindow) viewStatusBar() {
+	// 三段都用 Grow(1)（基准宽度为 0）等分整行，中间速度组才会真正居中，
+	// 任务统计也固定贴到右端而不是跟在速度后面。
+	ui.Row().Style(s.Of(s.Grow(1), s.Gap(8), s.Align(s.Center), s.Justify(s.Start))).Children(func() {
+		ui.Text(func() string { return m.totalDown.Get() }).
+			Style(s.Of(s.FontSize(12), s.TextColor(s.Palette.TextMuted), s.NoWrap(true)))
+		ui.Text(func() string { return m.totalUp.Get() }).
+			Style(s.Of(s.FontSize(12), s.TextColor(s.Palette.TextMuted), s.NoWrap(true)))
 	})
-	// 状态栏：左侧是全局累计流量（下载总量/上传总量），中间是全局上下行
-	// 速度，右侧是任务统计（共 x · 下载中 y · 已完成 z）。
-	ui.Divider()
-	ui.Row().Style(s.Of(s.Width(s.Fill), s.Padding(s.Pad(4, 12)), s.Align(s.Center))).Children(func() {
-		// 三段都用 Grow(1)（基准宽度为 0）等分整行，中间速度组才会真正居中，
-		// 任务统计也固定贴到右端而不是跟在速度后面。
-		ui.Row().Style(s.Of(s.Grow(1), s.Gap(8), s.Align(s.Center), s.Justify(s.Start))).Children(func() {
-			ui.Text(func() string { return m.totalDown.Get() }).
+	ui.Row().Style(s.Of(s.Grow(1), s.Gap(12), s.Align(s.Center), s.Justify(s.Center))).Children(func() {
+		ui.Text(func() string { return m.speedDown.Get() }).
+			Style(s.Of(s.FontSize(12), s.TextColor(s.Palette.TextMuted), s.NoWrap(true)))
+		ui.Text(func() string { return m.speedUp.Get() }).
+			Style(s.Of(s.FontSize(12), s.TextColor(s.Palette.TextMuted), s.NoWrap(true)))
+	})
+	ui.Row().Style(s.Of(s.Grow(1), s.Gap(8), s.Align(s.Center), s.Justify(s.End))).Children(func() {
+		if m.taskStats != nil {
+			ui.Text(func() string { return m.taskStats.Get() }).
 				Style(s.Of(s.FontSize(12), s.TextColor(s.Palette.TextMuted), s.NoWrap(true)))
-			ui.Text(func() string { return m.totalUp.Get() }).
-				Style(s.Of(s.FontSize(12), s.TextColor(s.Palette.TextMuted), s.NoWrap(true)))
-		})
-		ui.Row().Style(s.Of(s.Grow(1), s.Gap(12), s.Align(s.Center), s.Justify(s.Center))).Children(func() {
-			ui.Text(func() string { return m.speedDown.Get() }).
-				Style(s.Of(s.FontSize(12), s.TextColor(s.Palette.TextMuted), s.NoWrap(true)))
-			ui.Text(func() string { return m.speedUp.Get() }).
-				Style(s.Of(s.FontSize(12), s.TextColor(s.Palette.TextMuted), s.NoWrap(true)))
-		})
-		ui.Row().Style(s.Of(s.Grow(1), s.Gap(8), s.Align(s.Center), s.Justify(s.End))).Children(func() {
-			if m.taskStats != nil {
-				ui.Text(func() string { return m.taskStats.Get() }).
-					Style(s.Of(s.FontSize(12), s.TextColor(s.Palette.TextMuted), s.NoWrap(true)))
-			}
-		})
+		}
 	})
 }
 
@@ -314,7 +368,7 @@ func (m *MainWindow) viewToolbar() {
 			m.applyTaskSort(sort)
 		}
 	})
-	ui.Toolbar(func() {
+	tb := ui.Toolbar(func() {
 		iconButton(iconPlus, locales.MainToolbarNew(), locales.MainToolbarNew(), func() {
 			showAddTaskDialog(m.win, m.svc)
 		})
@@ -384,6 +438,10 @@ func (m *MainWindow) viewToolbar() {
 			m.openSettings()
 		})
 	}).Label(locales.MainWindowTitle()).Style(s.Width(s.Fill))
+	if m.glassOn() {
+		tb.Style(s.Of(s.Radius(14), s.Padding(s.Pad(6, 10)), s.Overflow(s.Clip))).
+			Material(glass.Glass{})
+	}
 }
 
 // 排序下拉框宽度的计算参数：按当前语言下最长选项的实际渲染宽度自适应，
@@ -532,7 +590,14 @@ func (m *MainWindow) viewSidebar() {
 		})
 	}
 
-	ui.Column().Style(s.Of(s.Width(200), s.Height(s.Fill), s.Background(s.Palette.Surface))).Children(func() {
+	sidebar := ui.Column()
+	if m.glassOn() {
+		sidebar.Style(s.Of(s.Width(200), s.Height(s.Fill), s.Radius(14), s.Overflow(s.Clip))).
+			Material(glass.Glass{Clarity: 0.35})
+	} else {
+		sidebar.Style(s.Of(s.Width(200), s.Height(s.Fill), s.Background(s.Palette.Surface)))
+	}
+	sidebar.Children(func() {
 		ui.Sidebar(m.filter, func() {
 			ui.SidebarSection(locales.MainSidebarHeader(), nil, func() {
 				for _, fv := range sidebarFilters {
@@ -566,27 +631,57 @@ func (m *MainWindow) viewSidebar() {
 
 // viewSettings 渲染设置页：返回图标按钮 + 标题 + 表单。
 func (m *MainWindow) viewSettings() {
-	ui.Column().Style(s.Of(s.Width(s.Fill), s.Height(s.Fill), s.Gap(8), s.Padding(s.Pad(12)))).Children(func() {
-		ui.Row().Style(s.Of(s.Gap(8), s.Align(s.Center))).Children(func() {
-			iconButton(iconBack, locales.SettingsHeaderBack(), locales.SettingsHeaderBack(), func() {
-				m.settingsPage.Set(false)
-			})
-			ui.Text(locales.SettingsHeaderTitle()).Style(s.FontWeight(s.Bold))
-		})
-		ui.ScrollView().Style(s.Grow(1)).Children(func() {
-			ui.Column().Style(s.Width(s.Fill)).Children(func() {
-				ui.DynamicOn(m.settingsRevision.Get, func(rev uint64) {
-					if rev > 0 {
-						m.suppressPersist = true
-						defer func() { m.suppressPersist = false }()
+	on := func() bool { return m.glassOn() }
+	ui.Box().Style(s.Of(s.Width(s.Fill), s.Height(s.Fill))).Children(func() {
+		ui.Show(on, liquidGlassBackdrop)
+		ui.Column().Style(
+			s.Of(s.Width(s.Fill), s.Height(s.Fill)),
+			s.Dynamic(func() s.Attr {
+				if on() {
+					return s.Padding(8)
+				}
+				return s.Padding(0)
+			}),
+		).Children(func() {
+			ui.Column().Style(
+				s.Of(s.Width(s.Fill), s.Height(s.Fill), s.Gap(8), s.Padding(12)),
+				s.Dynamic(func() s.Attr {
+					if on() {
+						return s.Of(s.Radius(16), s.Overflow(s.Clip))
 					}
-					buildSettingsContent(m.svc, func() {
-						m.taskList.refresh()
-						m.refreshStatsLabels()
-						m.syncClipboardWatch()
-					}, func() bool {
-						return m.suppressPersist
-					}, m.applyLanguage)
+					return s.Of()
+				}),
+			).MaterialFunc(func() ui.Material {
+				if on() {
+					return glass.Glass{Clarity: 0.15}
+				}
+				return nil
+			}).Children(func() {
+				ui.Row().Style(s.Of(s.Gap(8), s.Align(s.Center))).Children(func() {
+					iconButton(iconBack, locales.SettingsHeaderBack(), locales.SettingsHeaderBack(), func() {
+						m.settingsPage.Set(false)
+					})
+					ui.Text(locales.SettingsHeaderTitle()).Style(s.FontWeight(s.Bold))
+				})
+				ui.ScrollView().Style(s.Grow(1)).Children(func() {
+					ui.Column().Style(s.Width(s.Fill)).Children(func() {
+						ui.DynamicOn(m.settingsRevision.Get, func(rev uint64) {
+							if rev > 0 {
+								m.suppressPersist = true
+								defer func() { m.suppressPersist = false }()
+							}
+							buildSettingsContent(m.svc, func() {
+								m.taskList.refresh()
+								m.refreshStatsLabels()
+								m.syncClipboardWatch()
+								if m.liquidGlass != nil {
+									m.liquidGlass.Set(GlobalSettings.LiquidGlass)
+								}
+							}, func() bool {
+								return m.suppressPersist
+							}, m.applyLanguage)
+						})
+					})
 				})
 			})
 		})
@@ -688,6 +783,9 @@ func (m *MainWindow) applyLanguage() {
 // 缓存里的任务快照与设置镜像都可能已经过期。
 func (m *MainWindow) resync() {
 	GlobalSettings = m.svc.Settings()
+	if m.liquidGlass != nil {
+		m.liquidGlass.Set(GlobalSettings.LiquidGlass)
+	}
 	applyConfiguredLanguage(GlobalSettings.Language)
 	// 断线期间速度读数已经过期，等下一次 speed 事件再刷新。
 	m.setTrafficSpeed(0, 0)
@@ -900,6 +998,9 @@ func (m *MainWindow) openSettings() {
 			logging.Printf("ui: refresh settings: %v", err)
 		} else {
 			GlobalSettings = s
+			if m.liquidGlass != nil {
+				m.liquidGlass.Set(s.LiquidGlass)
+			}
 		}
 	}
 	if m.settingsPage == nil {

@@ -135,6 +135,7 @@ func TestBuildSettingsContent_CategorizedTabs(t *testing.T) {
 		locales.SettingsTabLimit,
 		locales.SettingsTabNetwork,
 		locales.SettingsTabBittorrent,
+		locales.SettingsTabLab,
 		locales.SettingsTabAbout,
 	} {
 		if !tt.HasText(label()) {

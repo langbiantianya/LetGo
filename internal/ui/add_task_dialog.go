@@ -418,6 +418,10 @@ func (f *addTaskForm) view() {
 		f.probe.Trigger(func(seq uint64) { f.probeMetadata(urls[0], seq) })
 	})
 
+	liquidGlassWindow(f.viewContent)
+}
+
+func (f *addTaskForm) viewContent() {
 	ui.Column().
 		Style(s.Of(
 			s.Width(s.Fill),
