@@ -1,7 +1,9 @@
-# Cloudflare Pages：保证 wasm 以可流式实例化的 MIME 提供，并给内容哈希
-# 命名的 wasm 资源加长缓存。加载页自身另有 arrayBuffer 兜底。
-/demo-desktop/*.wasm
-  Content-Type: application/wasm
+# Cloudflare Pages 资源头。
+# 注意：桌面演示的 wasm 以 .wasm.gz 原样分发，由加载页用
+# DecompressionStream('gzip') 在前端解压。**不能**给 .gz 设 Content-Encoding: gzip，
+# 否则 Cloudflare 会先解压、导致前端二次解压拿到裸字节而失败。
+/demo-desktop/*.wasm.gz
+  Content-Type: application/octet-stream
   Cache-Control: public, max-age=2592000, immutable
 
 /screens/*
