@@ -291,6 +291,10 @@ func newEditTaskForm(parent *mygo.Window, t *api.Task, svc rpc.Client) *editTask
 }
 
 func (f *editTaskForm) view() {
+	liquidGlassWindow(f.viewContent)
+}
+
+func (f *editTaskForm) viewContent() {
 	ui.Column().
 		Style(s.Of(s.Width(s.Fill), s.Height(s.Fill), s.Padding(s.Pad(8, 12)), s.Gap(12))).
 		Children(func() {

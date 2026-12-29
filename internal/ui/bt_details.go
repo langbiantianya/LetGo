@@ -353,6 +353,10 @@ func (p *btDetailsPanel) content() *ui.Content {
 
 // contentView 构建整页内容,拆出来供测试直接渲染。
 func (p *btDetailsPanel) contentView() {
+	liquidGlassWindow(p.contentBody)
+}
+
+func (p *btDetailsPanel) contentBody() {
 	ui.Column().Style(s.Of(s.Width(s.Fill), s.Height(s.Fill), s.Padding(12))).Children(func() {
 		ui.ScrollView().Style(s.Grow(1)).Children(func() {
 			ui.Column().Style(s.Of(s.Width(s.Fill), s.Gap(8))).Children(func() {

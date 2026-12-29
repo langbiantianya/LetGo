@@ -4651,6 +4651,36 @@ func (msgs Messages) TaskScheduleStopBeforeStart() string {
 	return Catalog.Format(msgs.locale, "taskScheduleStopBeforeStart", nil)
 }
 
+// SettingsTabLab says "实验室"
+// in the language the app shows.
+func SettingsTabLab() string { return In(i18n.Locale()).SettingsTabLab() }
+
+// SettingsTabLab says "实验室"
+// in the language of msgs.
+func (msgs Messages) SettingsTabLab() string {
+	return Catalog.Format(msgs.locale, "settingsTabLab", nil)
+}
+
+// SettingsLabelLiquidGlass says "Liquid Glass"
+// in the language the app shows.
+func SettingsLabelLiquidGlass() string { return In(i18n.Locale()).SettingsLabelLiquidGlass() }
+
+// SettingsLabelLiquidGlass says "Liquid Glass"
+// in the language of msgs.
+func (msgs Messages) SettingsLabelLiquidGlass() string {
+	return Catalog.Format(msgs.locale, "settingsLabelLiquidGlass", nil)
+}
+
+// SettingsLiquidGlassDesc says "为原生界面启用实验性的 Liquid Glass 玻璃材质，返回主界面后生效"
+// in the language the app shows.
+func SettingsLiquidGlassDesc() string { return In(i18n.Locale()).SettingsLiquidGlassDesc() }
+
+// SettingsLiquidGlassDesc says "为原生界面启用实验性的 Liquid Glass 玻璃材质，返回主界面后生效"
+// in the language of msgs.
+func (msgs Messages) SettingsLiquidGlassDesc() string {
+	return Catalog.Format(msgs.locale, "settingsLiquidGlassDesc", nil)
+}
+
 // SettingsTabAbout says "关于"
 // in the language the app shows.
 func SettingsTabAbout() string { return In(i18n.Locale()).SettingsTabAbout() }

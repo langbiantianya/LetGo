@@ -82,8 +82,10 @@ type Settings struct {
 	DownloadLimitKiB int `json:"download_limit_kib"`
 	// UploadLimitKiB 是全局上行限速（KiB/s，0=不限速），与
 	// DownloadLimitKiB 彼此独立，约束所有上行流量（BT 上传/做种）。
-	UploadLimitKiB  int  `json:"upload_limit_kib"`
-	LightMode       bool `json:"light_mode"`
+	UploadLimitKiB int  `json:"upload_limit_kib"`
+	LightMode      bool `json:"light_mode"`
+	// LiquidGlass 控制 mygo 原生 UI 是否启用实验性的 Liquid Glass 玻璃效果。
+	LiquidGlass     bool `json:"liquid_glass"`
 	MaxConcurrent   int  `json:"max_concurrent"`
 	MaxRetries      int  `json:"max_retries"`
 	StallTimeoutSec int  `json:"stall_timeout_sec"`

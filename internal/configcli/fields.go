@@ -514,6 +514,7 @@ func buildFields() []fieldSpec {
 		boolField("auto_start", catGeneral, "系统登录后自动启动托盘主进程", func(s *store.Settings) *bool { return &s.AutoStart }),
 		boolField("start_minimized", catGeneral, "启动时只保留托盘与后台任务，不拉起主窗口", func(s *store.Settings) *bool { return &s.StartMinimized }),
 		boolField("light_mode", catGeneral, "关闭主窗口时退出 UI 子进程并释放内存", func(s *store.Settings) *bool { return &s.LightMode }),
+		boolField("liquid_glass", catGeneral, "为 mygo 原生 UI 启用实验性 Liquid Glass 玻璃效果", func(s *store.Settings) *bool { return &s.LiquidGlass }),
 		boolField("resume_on_startup", catGeneral, "启动时自动恢复上次未完成的下载", func(s *store.Settings) *bool { return &s.ResumeOnStartup }),
 		boolField("confirm_before_exit", catGeneral, "仍有活动任务时退出前弹确认", func(s *store.Settings) *bool { return &s.ConfirmBeforeExit }),
 		boolField("desktop_notifications", catGeneral, "任务完成/失败时发送系统桌面通知", func(s *store.Settings) *bool { return &s.DesktopNotifications }),
