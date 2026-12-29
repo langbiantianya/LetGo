@@ -3,6 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="demo-wasm" content="{{WASM}}" />
     <title>LetGo 桌面界面 · 在线演示</title>
     <style>
       :root { color-scheme: dark; }
@@ -40,13 +41,24 @@
     <p class="hint" id="hint">正在把桌面界面编译的 WebAssembly 载入你的浏览器（约 46 MB，首次加载稍慢）…</p>
     <script src="wasm_exec.js"></script>
     <script>
+      // instantiateStreaming 需要 application/wasm 的 MIME；本地预览或某些
+      // 静态服务器给的是 octet-stream，这时退回 arrayBuffer 兜底。
+      const WASM = document.querySelector('meta[name="demo-wasm"]')?.content || '{{WASM}}';
       const go = new Go();
-      const WASM = document.querySelector('meta[name="demo-wasm"]')?.content ||
-        'letgo-ui-demo.7abceb61b115.wasm';
-      WebAssembly.instantiateStreaming(fetch(WASM), go.importObject)
-        .then((r) => {
+      async function boot() {
+        try {
+          const r = await WebAssembly.instantiateStreaming(fetch(WASM), go.importObject);
+          return r.instance;
+        } catch (e) {
+          const buf = await (await fetch(WASM)).arrayBuffer();
+          const r = await WebAssembly.instantiate(buf, go.importObject);
+          return r.instance;
+        }
+      }
+      boot()
+        .then((instance) => {
           document.body.replaceChildren();
-          go.run(r.instance);
+          go.run(instance);
         })
         .catch((e) => {
           const p = document.createElement('p');

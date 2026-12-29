@@ -1,3 +1,7 @@
 node_modules/
 dist/
 .astro/
+.build/
+# 在线试用产物由 scripts/build-demos.mjs 生成，不入库
+public/demo-desktop/
+public/demo-remote/
