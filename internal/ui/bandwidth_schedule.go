@@ -160,7 +160,7 @@ func (e *bandwidthScheduleEditor) view() {
 			return s.Of(s.Height(height), s.Width(s.Fill))
 		}))
 		ui.Row().Style(s.Of(s.Gap(8), s.Align(s.Center))).Children(func() {
-			ui.Button(locales.SettingsBandwidthScheduleAdd()).OnClick(func() { e.addRow() })
+			glassButton(locales.SettingsBandwidthScheduleAdd()).OnClick(func() { e.addRow() })
 		})
 		ui.Text(locales.SettingsBandwidthScheduleHint()).
 			Style(s.Of(s.FontSize(11), s.Italic(true), s.TextColor(s.Palette.TextMuted)))
@@ -169,7 +169,7 @@ func (e *bandwidthScheduleEditor) view() {
 
 func (e *bandwidthScheduleEditor) rowView(r *bandwidthScheduleRow) {
 	hourInput := func(sig *ui.Signal[time.Time], tip string) ui.Element {
-		return ui.TimeInput(sig).
+		return glassTimeInput(sig).
 			Tooltip(tip).
 			Label(tip).
 			Style(s.Width(96), s.NoShrink(true)).
@@ -180,14 +180,16 @@ func (e *bandwidthScheduleEditor) rowView(r *bandwidthScheduleRow) {
 				e.onChanged()
 			})
 	}
-	ui.Row().Style(s.Of(s.Gap(6), s.Align(s.Center), s.Padding(s.Pad(2, 0)))).Children(func() {
+	row := ui.Row().Style(s.Of(s.Gap(6), s.Align(s.Center), s.Padding(s.Pad(2, 0))))
+	applyGlassRadius(row, 0.35, false, 8)
+	row.Children(func() {
 		hourInput(r.start, locales.SettingsBandwidthScheduleStart())
 		ui.Text("~").Style(s.Of(s.TextColor(s.Palette.TextMuted), s.NoShrink(true)))
 		hourInput(r.end, locales.SettingsBandwidthScheduleEnd())
-		ui.TextInput(r.limit).
+		glassTextInput(r.limit).
 			Placeholder(locales.SettingsBandwidthScheduleLimit()).
 			Style(s.Grow(1)).
 			OnChange(func() { e.onChanged() })
-		ui.Button(locales.SettingsBandwidthScheduleRemove()).OnClick(func() { e.removeRow(r) })
+		glassButton(locales.SettingsBandwidthScheduleRemove()).OnClick(func() { e.removeRow(r) })
 	})
 }

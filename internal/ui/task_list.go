@@ -128,7 +128,9 @@ func newTaskList(svc rpc.Client, filter *ui.Signal[string], groupFilter ...*ui.S
 func (tl *taskList) view() {
 	ui.Column().Style(s.Of(s.Gap(0), s.Grow(1), s.Width(s.Fill))).Children(func() {
 		// 表头：列顺序与任务行第一行保持一致（名称 / 优先级 / 大小 / 状态）。
-		ui.Row().Style(s.Of(s.Gap(8), s.Padding(s.Pad(8, 12)), s.Align(s.Center))).Children(func() {
+		header := ui.Row().Style(s.Of(s.Gap(8), s.Padding(s.Pad(8, 12)), s.Align(s.Center)))
+		applyGlassRadius(header, 0.25, false, 8)
+		header.Children(func() {
 			ui.Text(func() string { return tl.headerName.Get() }).
 				Style(s.Of(s.Grow(1), s.FontWeight(s.Bold))).
 				OnClick(func() { tl.toggleSort(tl.headerNameSort()) })
@@ -145,7 +147,7 @@ func (tl *taskList) view() {
 			ui.Row().Style(s.Of(s.Gap(8), s.Padding(s.Pad(8, 12)), s.Align(s.Center))).Children(func() {
 				ui.Text(func() string { return tl.loadErrorText.Get() }).
 					Style(s.Of(s.Grow(1), s.TextColor(s.Palette.Danger), s.SingleLine(true)))
-				ui.Button(locales.CommonRetry()).OnClick(func() { tl.retry() })
+				glassButton(locales.CommonRetry()).OnClick(func() { tl.retry() })
 			})
 		})
 		// 加载态 / 空状态 / 列表三选一：取数还没回来时显示加载中，

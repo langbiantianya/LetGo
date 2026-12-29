@@ -434,12 +434,12 @@ func (f *addTaskForm) viewContent() {
 				ui.Form(func() {
 					ui.Field(locales.AddTaskUrlLabel(), func() {
 						ui.Row().Style(s.Gap(8), s.Align(s.Start)).Children(func() {
-							ui.TextArea(f.url).
+							glassTextArea(f.url).
 								Placeholder(locales.AddTaskUrlPlaceholder()).
 								Lines(3, 3).
 								OnSubmit(f.startDownload).
 								Style(s.Grow(1))
-							ui.Button(locales.AddTaskPickTorrent()).OnClick(f.pickTorrent)
+							glassButton(locales.AddTaskPickTorrent()).OnClick(f.pickTorrent)
 						})
 					}).Error(func() string {
 						// 提交失败之前不打扰用户;之后空 URL 会标红并给出提示。
@@ -467,10 +467,10 @@ func (f *addTaskForm) viewContent() {
 						}
 						ui.Field(label, func() {
 							ui.Row().Style(s.Gap(8)).Children(func() {
-								ui.TextInput(f.savePath).
+								glassTextInput(f.savePath).
 									OnSubmit(f.startDownload).
 									Style(s.Grow(1), s.MinWidth(240))
-								ui.Button(locales.AddTaskBrowse()).OnClick(f.browse)
+								glassButton(locales.AddTaskBrowse()).OnClick(f.browse)
 							})
 						}).Description(func() string {
 							if !f.btHint.Get() {
@@ -481,7 +481,7 @@ func (f *addTaskForm) viewContent() {
 					})
 
 					ui.Field(locales.AddTaskPriorityLabel(), func() {
-						ui.Select(f.priority, []string{
+						glassSelect(f.priority, []string{
 							locales.AddTaskPriorityNormal(),
 							locales.AddTaskPriorityHigh(),
 							locales.AddTaskPriorityUrgent(),
@@ -489,22 +489,22 @@ func (f *addTaskForm) viewContent() {
 					})
 
 					ui.Field(locales.AddTaskStartNowLabel(), func() {
-						ui.Checkbox(f.startNow, locales.AddTaskStartNowCheck())
+						glassCheckbox(f.startNow, locales.AddTaskStartNowCheck())
 					})
 
 					// FTP / WebDAV 通常必须登录，账号密码直接放在基础区。
 					ui.DynamicOn(f.features.Get, func(feat urlkind.TaskFormFeatures) {
 						if feat.InlineCredentials {
 							ui.Field(locales.TaskAuthUsernameLabel(), func() {
-								ui.TextInput(f.username)
+								glassTextInput(f.username)
 							})
 							ui.Field(locales.TaskAuthPasswordLabel(), func() {
-								ui.TextInput(f.password)
+								glassTextInput(f.password)
 							})
 						}
 					})
 
-					ui.Collapsible(locales.AddTaskAdvancedLabel(), f.advancedOpen, func() {
+					glassCollapsible(locales.AddTaskAdvancedLabel(), f.advancedOpen, func() {
 						ui.Field(locales.AddTaskScheduleStartLabel(), func() {
 							f.scheduleStart.view()
 						}).Description(func() string { return locales.AddTaskSchedulePickerHint() })
@@ -513,21 +513,21 @@ func (f *addTaskForm) viewContent() {
 						})
 
 						ui.Field(locales.AddTaskGroupLabel(), func() {
-							ui.TextInput(f.group).
+							glassTextInput(f.group).
 								Placeholder(locales.AddTaskGroupPlaceholder())
 						})
 
 						ui.Field(locales.AddTaskDownloadLimitLabel(), func() {
-							ui.TextInput(f.downloadLimit).
+							glassTextInput(f.downloadLimit).
 								Placeholder(locales.AddTaskLimitPlaceholder())
 						})
 						ui.Field(locales.AddTaskUploadLimitLabel(), func() {
-							ui.TextInput(f.uploadLimit).
+							glassTextInput(f.uploadLimit).
 								Placeholder(locales.AddTaskLimitPlaceholder())
 						}).Description(func() string { return locales.AddTaskLimitHint() })
 
 						ui.Field(locales.AddTaskMirrorsLabel(), func() {
-							ui.TextArea(f.mirrors).
+							glassTextArea(f.mirrors).
 								Placeholder(locales.AddTaskMirrorsPlaceholder()).
 								Lines(2, 4)
 						})
@@ -537,7 +537,7 @@ func (f *addTaskForm) viewContent() {
 						ui.DynamicOn(f.features.Get, func(feat urlkind.TaskFormFeatures) {
 							if feat.BT {
 								ui.Field(locales.AddTaskBtSequentialLabel(), func() {
-									ui.Checkbox(f.btSequential, locales.AddTaskBtSequentialCheck())
+									glassCheckbox(f.btSequential, locales.AddTaskBtSequentialCheck())
 								})
 								ui.Field(locales.AddTaskBtFilesLabel(), func() {
 									f.btFilesField()
@@ -545,35 +545,35 @@ func (f *addTaskForm) viewContent() {
 							}
 							if feat.HTTPHeaders {
 								ui.Field(locales.EditTaskUserAgentLabel(), func() {
-									ui.TextInput(f.userAgent).Style(s.Grow(1))
+									glassTextInput(f.userAgent).Style(s.Grow(1))
 								})
 								ui.Field(locales.EditTaskCookiesLabel(), func() {
-									ui.TextArea(f.cookies).
+									glassTextArea(f.cookies).
 										Placeholder(locales.SettingsCookiesPlaceholder()).
 										Lines(2, 4)
 								})
 							}
 							if feat.Credentials && !feat.InlineCredentials {
 								ui.Field(locales.TaskAuthUsernameLabel(), func() {
-									ui.TextInput(f.username)
+									glassTextInput(f.username)
 								})
 								ui.Field(locales.TaskAuthPasswordLabel(), func() {
-									ui.TextInput(f.password)
+									glassTextInput(f.password)
 								})
 							}
 							if feat.HTTPHeaders {
 								ui.Field(locales.TaskAuthRefererLabel(), func() {
-									ui.TextInput(f.referer)
+									glassTextInput(f.referer)
 								})
 								ui.Field(locales.TaskAuthHeadersLabel(), func() {
-									ui.TextArea(f.headers).
+									glassTextArea(f.headers).
 										Placeholder(locales.TaskAuthHeadersPlaceholder()).
 										Lines(4, 12)
 								})
 							}
 							if feat.InsecureTLS {
 								ui.Field(locales.TaskAuthInsecureTLSLabel(), func() {
-									ui.Switch(f.insecureSkip, "")
+									glassSwitch(f.insecureSkip, "")
 								})
 							}
 						})
@@ -586,10 +586,10 @@ func (f *addTaskForm) viewContent() {
 				Hidden(func() bool { return !f.submitShown.Get() })
 
 			ui.Row().Style(s.Justify(s.End), s.Gap(8)).Children(func() {
-				ui.Button(locales.AddTaskCancel()).
+				glassButton(locales.AddTaskCancel()).
 					OnClick(f.close).
 					Disabled(func() bool { return f.submitting.Get() })
-				ui.PrimaryButton(func() string {
+				glassPrimaryButton(func() string {
 					if f.startNow.Get() && !f.scheduleStart.enabled.Get() {
 						return locales.AddTaskStart()
 					}
@@ -788,20 +788,20 @@ func (f *addTaskForm) btFilesField() {
 			ui.Row().Style(s.Gap(8), s.Align(s.Center)).Children(func() {
 				ui.Text(locales.AddTaskBtPreviewSummary(strconv.Itoa(len(opts)), formatBytes(total))).
 					Style(s.FontSize(12), s.TextColor(s.Palette.TextMuted), s.Grow(1), s.SingleLine(true))
-				ui.Button(locales.AddTaskBtSelectAll()).OnClick(func() { f.setAllBTFiles(true) })
-				ui.Button(locales.AddTaskBtSelectNone()).OnClick(func() { f.setAllBTFiles(false) })
+				glassButton(locales.AddTaskBtSelectAll()).OnClick(func() { f.setAllBTFiles(true) })
+				glassButton(locales.AddTaskBtSelectNone()).OnClick(func() { f.setAllBTFiles(false) })
 			})
 			ui.ScrollView().Style(s.Height(132), s.MinWidth(320)).Children(func() {
 				ui.Column().Style(s.Gap(4)).Children(func() {
 					ui.For(opts, func(o *btFileOption) string { return o.path }, func(o *btFileOption) {
-						ui.Checkbox(o.checked, o.label())
+						glassCheckbox(o.checked, o.label())
 					})
 				})
 			})
 		case btPreviewUnavailable:
 			ui.Text(locales.AddTaskBtPreviewUnavailable()).
 				Style(s.FontSize(12), s.TextColor(s.Palette.TextMuted))
-			ui.TextArea(f.btFiles).
+			glassTextArea(f.btFiles).
 				Placeholder(locales.AddTaskBtFilesPlaceholder()).
 				Lines(2, 4)
 		default:

@@ -341,6 +341,7 @@ func contractSettings() api.Settings {
 		DownloadLimitKiB:          1024,
 		UploadLimitKiB:            512,
 		LightMode:                 true,
+		LiquidGlass:               true,
 		MaxConcurrent:             5,
 		MaxRetries:                6,
 		StallTimeoutSec:           90,

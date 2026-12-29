@@ -174,12 +174,12 @@ func (p *httpDetailsPanel) viewContent(titleStr string, t *api.Task) {
 		ui.Row().Style(s.Of(s.Gap(8), s.Align(s.Center))).Children(func() {
 			ui.Text(titleStr).Style(s.Of(s.FontSize(16), s.FontWeight(s.Bold), s.Grow(1)))
 			ui.Show(func() bool { return p.showStart.Get() }, func() {
-				ui.Button(locales.TaskRowActionStart()).OnClick(func() { p.start() })
+				glassButton(locales.TaskRowActionStart()).OnClick(func() { p.start() })
 			})
 			ui.Show(func() bool { return p.showPause.Get() }, func() {
-				ui.Button(locales.TaskRowActionPause()).OnClick(func() { p.pause() })
+				glassButton(locales.TaskRowActionPause()).OnClick(func() { p.pause() })
 			})
-			ui.Button(locales.TaskRowActionDelete()).OnClick(func() { p.deleteSelf() })
+			glassButton(locales.TaskRowActionDelete()).OnClick(func() { p.deleteSelf() })
 		})
 		ui.Divider()
 		ui.ScrollView().Style(s.Grow(1)).Children(func() {

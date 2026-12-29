@@ -12,6 +12,7 @@ import (
 	"github.com/egoist/mygo/ui"
 
 	"letgo/internal/api"
+	"letgo/internal/store"
 	"letgo/locales"
 )
 
@@ -119,5 +120,35 @@ func TestLiquidGlassWindowRenders(t *testing.T) {
 	tt.Frame()
 	if !tt.HasText("Inside glass") {
 		t.Fatalf("glass window content missing; texts = %q", tt.Texts())
+	}
+}
+
+func TestLiquidGlassSettingPersistsAcrossTransports(t *testing.T) {
+	for _, tr := range testTransports {
+		t.Run(tr, func(t *testing.T) {
+			env := startUIE2E(t, tr, store.Settings{
+				DefaultSaveDir: t.TempDir(),
+				Language:       "en",
+				LiquidGlass:    true,
+			})
+			if !env.client.Settings().LiquidGlass {
+				t.Fatalf("%s 握手设置丢失 LiquidGlass=true", tr)
+			}
+			snap := env.client.Settings()
+			snap.LiquidGlass = false
+			if err := env.client.SaveSettings(snap); err != nil {
+				t.Fatalf("SaveSettings(false): %v", err)
+			}
+			if env.client.Settings().LiquidGlass {
+				t.Fatalf("%s SaveSettings(false) 后快照仍为 true", tr)
+			}
+			snap.LiquidGlass = true
+			if err := env.client.SaveSettings(snap); err != nil {
+				t.Fatalf("SaveSettings(true): %v", err)
+			}
+			if !env.client.Settings().LiquidGlass {
+				t.Fatalf("%s SaveSettings(true) 后快照仍为 false", tr)
+			}
+		})
 	}
 }

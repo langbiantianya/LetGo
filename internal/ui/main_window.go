@@ -122,6 +122,7 @@ type MainWindow struct {
 // child.go 创建，再交给 attach()。
 func NewMainWindow(svc rpc.Client) *MainWindow {
 	GlobalSettings = svc.Settings()
+	syncLiquidGlass(GlobalSettings.LiquidGlass)
 	setGlobalSvc(svc)
 	m := &MainWindow{
 		svc:              svc,
@@ -282,7 +283,6 @@ func (m *MainWindow) viewMain() {
 	})
 	if m.glassOn() {
 		ui.Box().Style(s.Of(s.Width(s.Fill), s.Height(s.Fill))).Children(func() {
-			liquidGlassBackdrop()
 			ui.Column().Style(s.Of(s.Width(s.Fill), s.Height(s.Fill), s.Padding(8))).Children(func() {
 				ui.Column().
 					Style(s.Of(s.Width(s.Fill), s.Height(s.Fill), s.Gap(8), s.Radius(16), s.Overflow(s.Clip))).
@@ -387,7 +387,7 @@ func (m *MainWindow) viewToolbar() {
 			q := m.bulkQuery()
 			go m.retryFailedTasksFor(q)
 		})
-		ui.Button("").Label(locales.MainToolbarCleanup()).Tooltip(locales.MainToolbarCleanup()).
+		glassButton("").Label(locales.MainToolbarCleanup()).Tooltip(locales.MainToolbarCleanup()).
 			Menu(func(menu *ui.Menu) {
 				menu.Item(locales.MainToolbarClearFailed()).OnClick(func() {
 					m.confirmClearStatus(api.FilterFailed,
@@ -402,7 +402,7 @@ func (m *MainWindow) viewToolbar() {
 				ui.Icon(iconTrash).Style(s.Width(16), s.Height(16))
 			})
 		ui.Spacer()
-		ui.TextInput(m.searchDraft).
+		glassTextInput(m.searchDraft).
 			Placeholder(locales.MainToolbarSearchPlaceholder()).
 			OnChange(func() {
 				// OnChange 不带参数：草稿已经在 m.searchDraft 里了。
@@ -427,7 +427,7 @@ func (m *MainWindow) viewToolbar() {
 				m.clearSearch()
 			})
 		})
-		ui.Select(m.sortLabelSig, func() []string {
+		glassSelect(m.sortLabelSig, func() []string {
 			opts, _ := taskSortLabels()
 			return opts
 		}).
@@ -582,10 +582,10 @@ func (m *MainWindow) viewSidebar() {
 	if m.taskList != nil && m.taskList.groupFilter == nil {
 		m.taskList.groupFilter = m.groupFilter
 	}
-	sidebarItem := func(id, label string, count *ui.Signal[string]) {
-		ui.SidebarItem(id, nil, label).Children(func() {
+	sidebarItem := func(sel *ui.Signal[string], id, label string, count *ui.Signal[string]) {
+		glassSidebarItemSelected(sel, id, nil, label).Children(func() {
 			ui.Show(func() bool { return count.Get() != "" }, func() {
-				ui.Badge(func() string { return count.Get() })
+				glassBadge(func() string { return count.Get() })
 			})
 		})
 	}
@@ -598,23 +598,23 @@ func (m *MainWindow) viewSidebar() {
 		sidebar.Style(s.Of(s.Width(200), s.Height(s.Fill), s.Background(s.Palette.Surface)))
 	}
 	sidebar.Children(func() {
-		ui.Sidebar(m.filter, func() {
+		glassSidebar(m.filter, func() {
 			ui.SidebarSection(locales.MainSidebarHeader(), nil, func() {
 				for _, fv := range sidebarFilters {
-					sidebarItem(fv, m.sidebarLabel(fv), m.sidebarCountSignal(fv))
+					sidebarItem(m.filter, fv, m.sidebarLabel(fv), m.sidebarCountSignal(fv))
 				}
 			})
 		}).Label(locales.MainSidebarHeader()).
 			Style(s.Of(s.Width(s.Fill), s.NoShrink(true), s.Padding(s.Pad(10, 10, 2, 10))))
 
-		ui.Sidebar(m.groupFilter, func() {
+		glassSidebar(m.groupFilter, func() {
 			ui.SidebarSection(locales.MainSidebarGroups(), nil, func() {
 				// 分组区「全部」只取消分组过滤，保留当前状态筛选。
-				sidebarItem(filterAll, locales.MainFilterAll(), m.sidebarCountSignal(filterAll))
-				sidebarItem(groupFilterID(""), locales.MainFilterUngrouped(), m.sidebarCountSignal(groupFilterID("")))
+				sidebarItem(m.groupFilter, filterAll, locales.MainFilterAll(), m.sidebarCountSignal(filterAll))
+				sidebarItem(m.groupFilter, groupFilterID(""), locales.MainFilterUngrouped(), m.sidebarCountSignal(groupFilterID("")))
 				ui.For(m.groupList, func(g string) string { return g }, func(g string) {
 					id := groupFilterID(g)
-					sidebarItem(id, g, m.sidebarCountSignal(id))
+					sidebarItem(m.groupFilter, id, g, m.sidebarCountSignal(id))
 				})
 			})
 		}).Label(locales.MainSidebarGroups()).
@@ -633,7 +633,6 @@ func (m *MainWindow) viewSidebar() {
 func (m *MainWindow) viewSettings() {
 	on := func() bool { return m.glassOn() }
 	ui.Box().Style(s.Of(s.Width(s.Fill), s.Height(s.Fill))).Children(func() {
-		ui.Show(on, liquidGlassBackdrop)
 		ui.Column().Style(
 			s.Of(s.Width(s.Fill), s.Height(s.Fill)),
 			s.Dynamic(func() s.Attr {
@@ -677,6 +676,7 @@ func (m *MainWindow) viewSettings() {
 								if m.liquidGlass != nil {
 									m.liquidGlass.Set(GlobalSettings.LiquidGlass)
 								}
+								syncLiquidGlass(GlobalSettings.LiquidGlass)
 							}, func() bool {
 								return m.suppressPersist
 							}, m.applyLanguage)
@@ -783,6 +783,7 @@ func (m *MainWindow) applyLanguage() {
 // 缓存里的任务快照与设置镜像都可能已经过期。
 func (m *MainWindow) resync() {
 	GlobalSettings = m.svc.Settings()
+	syncLiquidGlass(GlobalSettings.LiquidGlass)
 	if m.liquidGlass != nil {
 		m.liquidGlass.Set(GlobalSettings.LiquidGlass)
 	}
@@ -998,6 +999,7 @@ func (m *MainWindow) openSettings() {
 			logging.Printf("ui: refresh settings: %v", err)
 		} else {
 			GlobalSettings = s
+			syncLiquidGlass(s.LiquidGlass)
 			if m.liquidGlass != nil {
 				m.liquidGlass.Set(s.LiquidGlass)
 			}

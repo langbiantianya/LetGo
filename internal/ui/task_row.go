@@ -349,8 +349,9 @@ func buildTaskRow(s *taskRowSignals) {
 		st.GroupHover(st.Opacity(1)),
 		st.GroupFocusWithin(st.Opacity(1)),
 	)
-	ui.Column().Style(st.Of(st.Gap(6), st.Padding(st.Pad(10, 12)))).
-		ContextMenu(func(m *ui.Menu) { s.buildContextMenu(m) }).
+	row := ui.Column().Style(st.Of(st.Gap(6), st.Padding(st.Pad(10, 12))))
+	applyGlassRadius(row, 0.45, false, 10)
+	row.ContextMenu(func(m *ui.Menu) { s.buildContextMenu(m) }).
 		Group().
 		Children(func() {
 			// 第一行：名称（占据剩余宽度）+ 大小 + 状态
@@ -371,7 +372,7 @@ func buildTaskRow(s *taskRowSignals) {
 				ui.Text(func() string { return s.status.Get() }).Style(muted, st.NoWrap(true))
 			})
 			// 第二行：进度条
-			ui.ProgressBar(func() float64 { return s.pct.Get() }).Style(st.Height(6))
+			glassProgressBar(func() float64 { return s.pct.Get() }).Style(st.Height(6))
 			// 第三行：左侧操作按钮，右侧速度 + 剩余时间 + 添加时间
 			ui.Row().Style(st.Of(st.Gap(6), st.Align(st.Center))).Children(func() {
 				ui.Row().Style(st.Of(actions, st.Gap(6), st.Align(st.Center))).Children(func() {
@@ -408,7 +409,7 @@ func buildTaskRow(s *taskRowSignals) {
 
 func (s *taskRowSignals) startButton() {
 	ui.Show(func() bool { return s.showStart.Get() }, func() {
-		b := ui.Button("").Label(locales.TaskRowActionStart()).
+		b := glassButton("").Label(locales.TaskRowActionStart()).
 			Tooltip(locales.TaskRowActionStart()).
 			OnClick(func() { s.start() })
 		b.Children(func() {
