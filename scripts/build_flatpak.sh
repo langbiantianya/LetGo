@@ -13,7 +13,7 @@
 #   ./scripts/build_flatpak.sh --version=v1.0.0
 #
 # 产物:
-#   dist/letgo-<版本>-<架构>.flatpak        安装包(flatpak install <文件>)
+#   dist/letgo-linux-<版本>-<架构>.flatpak        安装包(flatpak install <文件>)
 #   bin/letgo-<架构>        托盘主进程
 #   bin/letgo-ui-<架构>                     独立 UI 进程
 #   bin/letgo-engine-<架构>                 独立下载引擎进程
@@ -244,7 +244,7 @@ for arch in "${ARCHES[@]}"; do
     ENGINE_BIN_PATH="${REPO_ROOT}/bin/${ENGINE_BIN_NAME}-${arch}"
     TUI_BIN_PATH="${REPO_ROOT}/bin/${TUI_BIN_NAME}-${arch}"
     BUILD_ROOT="${DIST_DIR}/flatpak/${arch}"
-    OUT_PATH="${DIST_DIR}/letgo-${VERSION}-${arch}.flatpak"
+    OUT_PATH="${DIST_DIR}/letgo-linux-${VERSION}-${arch}.flatpak"
 
     if $SKIP_BUILD; then
         for path in "$BIN_PATH" "$UI_BIN_PATH" "$ENGINE_BIN_PATH" "$TUI_BIN_PATH"; do
@@ -330,7 +330,7 @@ if $DO_INSTALL; then
         *" ${HOST_ARCH} "*) ;;
         *) exit 0 ;;
     esac
-    host_bundle="${DIST_DIR}/letgo-${VERSION}-${HOST_ARCH}.flatpak"
+    host_bundle="${DIST_DIR}/letgo-linux-${VERSION}-${HOST_ARCH}.flatpak"
     log_step "flatpak install --user $host_bundle"
     flatpak install --user --noninteractive --assumeyes "$host_bundle"
     log_ok "已安装到用户安装(${APP_ID}//${BRANCH},${HOST_ARCH})"
@@ -339,9 +339,9 @@ fi
 echo
 echo "本次产物:"
 for arch in "${ARCHES[@]}"; do
-    echo "  ${DIST_DIR}/letgo-${VERSION}-${arch}.flatpak"
+    echo "  ${DIST_DIR}/letgo-linux-${VERSION}-${arch}.flatpak"
 done
 echo
-echo "安装(x86_64 那份为例): flatpak install --user dist/letgo-${VERSION}-x86_64.flatpak"
+echo "安装(x86_64 那份为例): flatpak install --user dist/letgo-linux-${VERSION}-x86_64.flatpak"
 echo "运行:                      flatpak run ${APP_ID}"
 echo "卸载:                      flatpak uninstall --user ${APP_ID}"

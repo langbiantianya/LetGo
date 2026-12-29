@@ -13,8 +13,8 @@
 | `linux.yml` | `flatpak-aarch64` | `ubuntu-24.04-arm` | `scripts/build_flatpak_native.sh --arch=aarch64` | aarch64 Flatpak |
 | `linux.yml` | `linux-packages` | `ubuntu-24.04` | `scripts/package_linux.sh --arch x86_64\|aarch64\|armv7` | x86_64 / aarch64 / armv7 `.deb` / `.rpm` / Arch 包 |
 | `linux.yml` | `loong64-packages` | `ubuntu-24.04` | `scripts/package_loong64.sh --world old\|new` | LoongArch `.deb` / `.rpm`（旧世界 ABI 1.0、新世界 ABI 2.0），新世界额外提供 Arch 包 |
-| `macos.yml` | `macos-arm64` | `macos-15` | `scripts/package_macos.sh --arch arm64 --format all` | arm64 DMG / ZIP / PKG |
-| `macos.yml` | `macos-amd64` | `macos-15-intel` | `scripts/package_macos.sh --arch amd64 --format all` | amd64 DMG / ZIP / PKG |
+| `macos.yml` | `macos-arm64` | `macos-15-intel`（交叉编译 arm64） | `scripts/package_macos.sh --arch arm64 --format all` | arm64 DMG / ZIP / PKG（`letgo-macos-<版本>-arm64.*`） |
+| `macos.yml` | `macos-amd64` | `macos-15-intel` | `scripts/package_macos.sh --arch amd64 --format all` | amd64 DMG / ZIP / PKG（`letgo-macos-<版本>-amd64.*`） |
 | `extension.yml` | `extension-chrome` | `ubuntu-latest` | `npm run package:chrome` | Chrome zip/crx |
 | `extension.yml` | `extension-firefox` | `ubuntu-latest` | `npm run package:firefox` | Firefox zip/xpi |
 

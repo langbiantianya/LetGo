@@ -16,9 +16,9 @@ C/C++ 工具链；签名、图标封装、DMG/ZIP/PKG 制作全部使用 macOS �
 
 | 格式 | 文件名 | 说明 |
 | --- | --- | --- |
-| DMG | `letgo-<版本>-<arch>.dmg` | 带 `/Applications` 快捷方式的压缩只读磁盘映像，拖入「应用程序」即完成安装（默认） |
-| ZIP | `letgo-<版本>-<arch>.zip` | `ditto --sequesterRsrc --keepParent` 封装的 `.app` 压缩包，保留签名与权限 |
-| PKG | `letgo-<版本>-<arch>.pkg` | `pkgbuild` 生成的安装器包，安装位置固定为 `/Applications` |
+| DMG | `letgo-macos-<版本>-<arch>.dmg` | 带 `/Applications` 快捷方式的压缩只读磁盘映像，拖入「应用程序」即完成安装（默认） |
+| ZIP | `letgo-macos-<版本>-<arch>.zip` | `ditto --sequesterRsrc --keepParent` 封装的 `.app` 压缩包，保留签名与权限 |
+| PKG | `letgo-macos-<版本>-<arch>.pkg` | `pkgbuild` 生成的安装器包，安装位置固定为 `/Applications` |
 
 ## 应用包结构
 
@@ -123,7 +123,7 @@ Xcode Command Line Tools 后齐备）：
 
 | job | runner | 命令 | artifact |
 | --- | --- | --- | --- |
-| `macos-arm64` | `macos-15`（原生 Apple Silicon） | `./scripts/package_macos.sh --arch arm64 --format all` | `letgo-macos-arm64`（DMG/ZIP/PKG） |
+| `macos-arm64` | `macos-15-intel`（交叉编译 arm64） | `./scripts/package_macos.sh --arch arm64 --format all` | `letgo-macos-arm64`（DMG/ZIP/PKG） |
 | `macos-amd64` | `macos-15-intel`（原生 Intel） | `./scripts/package_macos.sh --arch amd64 --format all` | `letgo-macos-amd64`（DMG/ZIP/PKG） |
 
 - 触发条件：push 到 `master`、推送 `v*` tag、PR 到 `master`、手动 `workflow_dispatch`。

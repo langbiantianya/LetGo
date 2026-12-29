@@ -180,7 +180,7 @@ PY
 )"
 
 ARCH_LABEL="$ARCH"
-FILE_BASE="letgo-${SHORT_VERSION}-${ARCH_LABEL}"
+FILE_BASE="letgo-macos-${SHORT_VERSION}-${ARCH_LABEL}"
 
 LDFLAGS="-s -w"
 LDFLAGS+=" -X letgo/internal/version.Version=${RAW_VERSION}"

@@ -33,24 +33,24 @@ flatpak run --arch=aarch64 org.langbiantianya.LetGo  # 已安装 aarch64 版本�
 主流 Linux 发行版提供 `.deb` / `.rpm` / Arch `.pkg.tar.zst` 安装包：
 
 ```sh
-sudo apt install ./letgo-<版本>-amd64.deb           # Debian/Ubuntu x86_64
-sudo apt install ./letgo-<版本>-arm64.deb           # Debian/Ubuntu arm64
-sudo apt install ./letgo-<版本>-armhf.deb           # Debian/Ubuntu 32 位 ARM
-sudo dnf install ./letgo-<版本>-x86_64.rpm          # Fedora/RHEL x86_64
-sudo dnf install ./letgo-<版本>-aarch64.rpm         # Fedora/RHEL arm64
-sudo dnf install ./letgo-<版本>-armv7hl.rpm         # Fedora/RHEL 32 位 ARM
-sudo pacman -U letgo-<版本>-1-x86_64.pkg.tar.zst    # Arch Linux x86_64
-sudo pacman -U letgo-<版本>-1-aarch64.pkg.tar.zst   # Arch Linux ARM 64 位
-sudo pacman -U letgo-<版本>-1-armv7h.pkg.tar.zst    # Arch Linux ARM 32 位
+sudo apt install ./letgo-linux-<版本>-amd64.deb           # Debian/Ubuntu x86_64
+sudo apt install ./letgo-linux-<版本>-arm64.deb           # Debian/Ubuntu arm64
+sudo apt install ./letgo-linux-<版本>-armhf.deb           # Debian/Ubuntu 32 位 ARM
+sudo dnf install ./letgo-linux-<版本>-x86_64.rpm          # Fedora/RHEL x86_64
+sudo dnf install ./letgo-linux-<版本>-aarch64.rpm         # Fedora/RHEL arm64
+sudo dnf install ./letgo-linux-<版本>-armv7hl.rpm         # Fedora/RHEL 32 位 ARM
+sudo pacman -U letgo-linux-<版本>-1-x86_64.pkg.tar.zst    # Arch Linux x86_64
+sudo pacman -U letgo-linux-<版本>-1-aarch64.pkg.tar.zst   # Arch Linux ARM 64 位
+sudo pacman -U letgo-linux-<版本>-1-armv7h.pkg.tar.zst    # Arch Linux ARM 32 位
 ```
 
 龙芯 LoongArch 系统需按系统 ABI 选择对应包：旧世界用 `abi1.0`，新世界用
 `abi2.0`。旧世界只提供 `.deb` / `.rpm`；新世界还提供 Arch Linux 安装包。
 
 ```sh
-sudo apt install ./letgo-<版本>-loong64-abi2.0.deb              # Debian/Ubuntu 新世界
-sudo rpm -Uvh letgo-<版本>-loongarch64-abi2.0.rpm               # RPM 系发行版新世界
-sudo pacman -U letgo-<版本>-1-loong64.pkg.tar.zst               # Arch Linux LoongArch
+sudo apt install ./letgo-linux-<版本>-loong64-abi2.0.deb              # Debian/Ubuntu 新世界
+sudo rpm -Uvh letgo-linux-<版本>-loongarch64-abi2.0.rpm               # RPM 系发行版新世界
+sudo pacman -U letgo-linux-<版本>-1-loong64.pkg.tar.zst               # Arch Linux LoongArch
 ```
 
 ## 命令行参数

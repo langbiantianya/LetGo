@@ -116,7 +116,7 @@ MergeDuplicateFiles=yes
 
 ; 路径一律锚在脚本所在目录,便于从任意 CWD 调用 ISCC。
 OutputDir={#SourcePath}\..\dist
-OutputBaseFilename=letgo-setup-{#MyAppVersionStr}-{#MyArch}
+OutputBaseFilename=letgo-windows-setup-{#MyAppVersionStr}-{#MyArch}
 SetupIconFile={#SourcePath}\..\assets\letgo.ico
 
 [Languages]

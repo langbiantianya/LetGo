@@ -25,8 +25,8 @@
 #                                   仅 loong64：龙芯官方 Go 工具链来源
 #
 # 产物:
-#   dist/letgo-<版本>-<deb架构>[-abi<ABI>].deb
-#   dist/letgo-<版本>-<rpm架构>[-abi<ABI>].rpm
+#   dist/letgo-linux-<版本>-<deb架构>[-abi<ABI>].deb
+#   dist/letgo-linux-<版本>-<rpm架构>[-abi<ABI>].rpm
 #   dist/letgo-<版本>-1-<Arch架构>.pkg.tar.zst
 #
 # 架构与 ABI:
@@ -563,7 +563,7 @@ OUTPUTS=()
 # ---------------------------------------------------------------------------
 
 build_deb() {
-    local out_deb="${OUTPUT_DIR}/letgo-${PKG_VERSION}-${DEB_ARCH}${WORLD_TAG:+-${WORLD_TAG}}.deb"
+    local out_deb="${OUTPUT_DIR}/letgo-linux-${PKG_VERSION}-${DEB_ARCH}${WORLD_TAG:+-${WORLD_TAG}}.deb"
     local deb_dir="${WORK_DIR}/deb"
     rm -rf "$deb_dir"
     cp -a "$STAGE" "$deb_dir"
@@ -626,7 +626,7 @@ build_rpm() {
     command -v rpmbuild >/dev/null 2>&1 ||
         die "缺少 rpmbuild（Ubuntu: sudo apt-get install -y rpm）"
 
-    local out_rpm="${OUTPUT_DIR}/letgo-${PKG_VERSION}-${RPM_ARCH}${WORLD_TAG:+-${WORLD_TAG}}.rpm"
+    local out_rpm="${OUTPUT_DIR}/letgo-linux-${PKG_VERSION}-${RPM_ARCH}${WORLD_TAG:+-${WORLD_TAG}}.rpm"
     local rpmbuild_top="${WORK_DIR}/rpmbuild"
     rm -rf "$rpmbuild_top"
     mkdir -p "$rpmbuild_top"/{BUILD,RPMS,SOURCES,SPECS,SRPMS}
@@ -754,7 +754,7 @@ EOF
     find "$arch_root" -exec touch -h -d "@${BUILD_DATE_EPOCH}" {} +
     python3 "${SCRIPT_DIR}/gen_arch_mtree.py" "$arch_root" > "$arch_root/.MTREE"
 
-    local out_pkg="${OUTPUT_DIR}/letgo-${ARCH_PKGVER}-1-${ARCH_PKG_ARCH}.pkg.tar.zst"
+    local out_pkg="${OUTPUT_DIR}/letgo-linux-${ARCH_PKGVER}-1-${ARCH_PKG_ARCH}.pkg.tar.zst"
     rm -f "$out_pkg"
     tar --zstd -cf "$out_pkg" \
         --sort=name --owner=0 --group=0 --numeric-owner \

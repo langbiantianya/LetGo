@@ -101,8 +101,8 @@ pwsh -File scripts\package.ps1 -Version v1.0.0 -WinVersion 1.0.0.0
 ## 产物
 
 ```text
-dist\letgo-setup-<版本>-x64.msi       dist\letgo-setup-<版本>-arm64.msi
-dist\letgo-setup-<版本>-x64.exe       dist\letgo-setup-<版本>-arm64.exe
+dist\letgo-windows-setup-<版本>-x64.msi       dist\letgo-windows-setup-<版本>-arm64.msi
+dist\letgo-windows-setup-<版本>-x64.exe       dist\letgo-windows-setup-<版本>-arm64.exe
 bin\letgo-x64.exe                     bin\letgo-arm64.exe
 bin\letgo-ui-x64.exe                  bin\letgo-ui-arm64.exe
 bin\letgo-engine-x64.exe              bin\letgo-engine-arm64.exe
@@ -157,8 +157,8 @@ go build -trimpath -ldflags '-s -w' -o bin\letgo-tui-arm64.exe ./cmd/letgo-tui
 静默安装和卸载：
 
 ```powershell
-msiexec /i dist\letgo-setup-v1.0.0-x64.msi /qn
-.\dist\letgo-setup-v1.0.0-x64.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
+msiexec /i dist\letgo-windows-setup-v1.0.0-x64.msi /qn
+.\dist\letgo-windows-setup-v1.0.0-x64.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
 msiexec /x {ProductCode} /qn
 & "$env:LOCALAPPDATA\Programs\letgo\unins000.exe" /VERYSILENT
 ```

@@ -55,8 +55,8 @@ jobs:
         with:
           name: letgo-windows-x64
           path: |
-            dist/letgo-setup-*-x64.msi
-            dist/letgo-setup-*-x64.exe
+            dist/letgo-windows-setup-*-x64.msi
+            dist/letgo-windows-setup-*-x64.exe
           if-no-files-found: error
           retention-days: 30
 
@@ -87,8 +87,8 @@ jobs:
         with:
           name: letgo-windows-arm64
           path: |
-            dist/letgo-setup-*-arm64.msi
-            dist/letgo-setup-*-arm64.exe
+            dist/letgo-windows-setup-*-arm64.msi
+            dist/letgo-windows-setup-*-arm64.exe
           if-no-files-found: error
           retention-days: 30
 

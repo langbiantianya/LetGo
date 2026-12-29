@@ -13,7 +13,7 @@
 #   ./scripts/build_flatpak_native.sh --version=v1.0.0
 #
 # 产物:
-#   dist/letgo-<版本>-<架构>.flatpak        安装包(flatpak install <文件>)
+#   dist/letgo-linux-<版本>-<架构>.flatpak        安装包(flatpak install <文件>)
 #   bin/letgo-<架构>        托盘主进程
 #   bin/letgo-ui-<架构>                     独立 UI 进程
 #   bin/letgo-engine-<架构>                 独立下载引擎进程
@@ -197,7 +197,7 @@ UI_BIN_PATH="${REPO_ROOT}/bin/${UI_BIN_NAME}-${ARCH}"
 ENGINE_BIN_PATH="${REPO_ROOT}/bin/${ENGINE_BIN_NAME}-${ARCH}"
 TUI_BIN_PATH="${REPO_ROOT}/bin/${TUI_BIN_NAME}-${ARCH}"
 BUILD_ROOT="${DIST_DIR}/flatpak/${ARCH}"
-OUT_PATH="${DIST_DIR}/letgo-${VERSION}-${ARCH}.flatpak"
+OUT_PATH="${DIST_DIR}/letgo-linux-${VERSION}-${ARCH}.flatpak"
 
 if $SKIP_BUILD; then
     for path in "$BIN_PATH" "$UI_BIN_PATH" "$ENGINE_BIN_PATH" "$TUI_BIN_PATH"; do
@@ -287,6 +287,6 @@ echo
 echo "本次产物:"
 echo "  ${OUT_PATH}"
 echo
-echo "安装: flatpak install --user dist/letgo-${VERSION}-${ARCH}.flatpak"
+echo "安装: flatpak install --user dist/letgo-linux-${VERSION}-${ARCH}.flatpak"
 echo "运行: flatpak run ${APP_ID}"
 echo "卸载: flatpak uninstall --user ${APP_ID}"

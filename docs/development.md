@@ -58,9 +58,9 @@ pwsh -File scripts\package.ps1
 
 产物写到 `dist/`：
 
-- `.deb`：`letgo-<版本>-<deb架构>.deb`，龙芯额外带 `-abi1.0` / `-abi2.0`
-- `.rpm`：`letgo-<版本>-<rpm架构>.rpm`，龙芯额外带 `-abi1.0` / `-abi2.0`
-- Arch：`letgo-<版本>-1-<Arch架构>.pkg.tar.zst`（旧世界不支持 Arch 包）
+- `.deb`：`letgo-linux-<版本>-<deb架构>.deb`，龙芯额外带 `-abi1.0` / `-abi2.0`
+- `.rpm`：`letgo-linux-<版本>-<rpm架构>.rpm`，龙芯额外带 `-abi1.0` / `-abi2.0`
+- Arch：`letgo-linux-<版本>-1-<Arch架构>.pkg.tar.zst`（旧世界不支持 Arch 包）
 
 `--formats deb,rpm` 可以只生成指定格式。deb 在缺少 `dpkg-deb` 时回退到
 `ar` + `tar` + `xz`；rpm 使用 `rpmbuild`；Arch 包内生成标准 `.PKGINFO`、

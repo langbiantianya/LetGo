@@ -5,7 +5,7 @@
   由 scripts/package.ps1 调用,一般不手工执行:
 
       wix build installer\letgo.wxs -arch x64 -d ProductVersion=0.1.0.0 -d Arch=x64 \
-          -o dist\letgo-setup-0.1.0-x64.msi
+          -o dist\letgo-windows-setup-0.1.0-x64.msi
 
   设计要点(与 installer/installer.iss 的 EXE 安装包保持一致):
 

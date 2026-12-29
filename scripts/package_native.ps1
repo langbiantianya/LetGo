@@ -474,7 +474,7 @@ wix.exe 是 v$($wix.Major)($($wix.Path)),它的二进制发布物要求在遵守
 "@
     }
 
-    $outMsi = Join-Path $OutputDir ("letgo-setup-{0}-{1}.msi" -f $BuildVersion, $slug)
+    $outMsi = Join-Path $OutputDir ("letgo-windows-setup-{0}-{1}.msi" -f $BuildVersion, $slug)
     # -arch 决定 <Package> 的平台,-d Arch 决定打哪个二进制,两者必须一致。
     Invoke-Native $wix.Path @(
         'build', $WxsPath,
@@ -510,7 +510,7 @@ function New-ExePackage([string]$BuildVersion, [string]$NumericVersion) {
         Remove-Item Env:LETGO_WIN_VERSION -ErrorAction SilentlyContinue
     }
 
-    return (Join-Path $OutputDir ("letgo-setup-{0}-{1}.exe" -f $BuildVersion, $slug))
+    return (Join-Path $OutputDir ("letgo-windows-setup-{0}-{1}.exe" -f $BuildVersion, $slug))
 }
 
 # ---------------------------------------------------------------------------

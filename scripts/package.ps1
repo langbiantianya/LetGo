@@ -13,8 +13,8 @@
 
     产物:
 
-        dist\letgo-setup-<版本>-x64.msi     dist\letgo-setup-<版本>-arm64.msi
-        dist\letgo-setup-<版本>-x64.exe     dist\letgo-setup-<版本>-arm64.exe
+        dist\letgo-windows-setup-<版本>-x64.msi     dist\letgo-windows-setup-<版本>-arm64.msi
+        dist\letgo-windows-setup-<版本>-x64.exe     dist\letgo-windows-setup-<版本>-arm64.exe
 
     MSI 一个包只能承载一种架构,所以必须按架构分开;两个安装包(MSI / EXE)
     功能对等,同一架构上**任选其一**安装即可(不要同时装两个):
@@ -483,7 +483,7 @@ wix.exe 是 v$($wix.Major)($($wix.Path)),它的二进制发布物要求在遵守
 "@
     }
 
-    $outMsi = Join-Path $OutputDir ("letgo-setup-{0}-{1}.msi" -f $BuildVersion, $Spec.Slug)
+    $outMsi = Join-Path $OutputDir ("letgo-windows-setup-{0}-{1}.msi" -f $BuildVersion, $Spec.Slug)
     # -arch 决定 <Package> 的平台,-d Arch 决定打哪个二进制,两者必须一致。
     Invoke-Native $wix.Path @(
         'build', $WxsPath,
@@ -521,8 +521,8 @@ function New-ExePackage {
         Remove-Item Env:LETGO_WIN_VERSION -ErrorAction SilentlyContinue
     }
 
-    # .iss 里 OutputBaseFilename = letgo-setup-<版本>-<架构>.exe。
-    return (Join-Path $OutputDir ("letgo-setup-{0}-{1}.exe" -f $BuildVersion, $Spec.Slug))
+    # .iss 里 OutputBaseFilename = letgo-windows-setup-<版本>-<架构>.exe。
+    return (Join-Path $OutputDir ("letgo-windows-setup-{0}-{1}.exe" -f $BuildVersion, $Spec.Slug))
 }
 
 # ---------------------------------------------------------------------------
