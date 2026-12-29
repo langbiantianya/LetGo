@@ -167,16 +167,6 @@ func (msgs Messages) MainToolbarCleanup() string {
 	return Catalog.Format(msgs.locale, "mainToolbarCleanup", nil)
 }
 
-// MainToolbarClearCompleted says "清除已完成"
-// in the language the app shows.
-func MainToolbarClearCompleted() string { return In(i18n.Locale()).MainToolbarClearCompleted() }
-
-// MainToolbarClearCompleted says "清除已完成"
-// in the language of msgs.
-func (msgs Messages) MainToolbarClearCompleted() string {
-	return Catalog.Format(msgs.locale, "mainToolbarClearCompleted", nil)
-}
-
 // MainToolbarClearFailed says "清除失败"
 // in the language the app shows.
 func MainToolbarClearFailed() string { return In(i18n.Locale()).MainToolbarClearFailed() }
@@ -185,6 +175,16 @@ func MainToolbarClearFailed() string { return In(i18n.Locale()).MainToolbarClear
 // in the language of msgs.
 func (msgs Messages) MainToolbarClearFailed() string {
 	return Catalog.Format(msgs.locale, "mainToolbarClearFailed", nil)
+}
+
+// MainToolbarClearFileLost says "清除文件丢失"
+// in the language the app shows.
+func MainToolbarClearFileLost() string { return In(i18n.Locale()).MainToolbarClearFileLost() }
+
+// MainToolbarClearFileLost says "清除文件丢失"
+// in the language of msgs.
+func (msgs Messages) MainToolbarClearFileLost() string {
+	return Catalog.Format(msgs.locale, "mainToolbarClearFileLost", nil)
 }
 
 // MainToolbarSettings says "设置"
@@ -3151,16 +3151,6 @@ func (msgs Messages) CommonOk() string {
 	return Catalog.Format(msgs.locale, "commonOk", nil)
 }
 
-// MainClearCompletedConfirm says "确定清除所有已完成任务吗？已下载的文件会保留。"
-// in the language the app shows.
-func MainClearCompletedConfirm() string { return In(i18n.Locale()).MainClearCompletedConfirm() }
-
-// MainClearCompletedConfirm says "确定清除所有已完成任务吗？已下载的文件会保留。"
-// in the language of msgs.
-func (msgs Messages) MainClearCompletedConfirm() string {
-	return Catalog.Format(msgs.locale, "mainClearCompletedConfirm", nil)
-}
-
 // MainClearFailedConfirm says "确定清除所有失败任务吗？已下载的文件会保留。"
 // in the language the app shows.
 func MainClearFailedConfirm() string { return In(i18n.Locale()).MainClearFailedConfirm() }
@@ -3169,6 +3159,16 @@ func MainClearFailedConfirm() string { return In(i18n.Locale()).MainClearFailedC
 // in the language of msgs.
 func (msgs Messages) MainClearFailedConfirm() string {
 	return Catalog.Format(msgs.locale, "mainClearFailedConfirm", nil)
+}
+
+// MainClearFileLostConfirm says "确定清除所有文件丢失任务吗？仅移除任务记录。"
+// in the language the app shows.
+func MainClearFileLostConfirm() string { return In(i18n.Locale()).MainClearFileLostConfirm() }
+
+// MainClearFileLostConfirm says "确定清除所有文件丢失任务吗？仅移除任务记录。"
+// in the language of msgs.
+func (msgs Messages) MainClearFileLostConfirm() string {
+	return Catalog.Format(msgs.locale, "mainClearFileLostConfirm", nil)
 }
 
 // MainClearConfirmBtn says "清除"

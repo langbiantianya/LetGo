@@ -311,12 +311,12 @@ const App = (() => {
     wrap.appendChild(btn);
 
     menu.appendChild(UI.el('button', {
-      type: 'button', class: 'menu-item', text: I18n.t('mainToolbarClearCompleted'),
-      onClick: () => { menu.hidden = true; bulk('clear-completed'); },
-    }));
-    menu.appendChild(UI.el('button', {
       type: 'button', class: 'menu-item', text: I18n.t('mainToolbarClearFailed'),
       onClick: () => { menu.hidden = true; bulk('clear-failed'); },
+    }));
+    menu.appendChild(UI.el('button', {
+      type: 'button', class: 'menu-item', text: I18n.t('mainToolbarClearFileLost'),
+      onClick: () => { menu.hidden = true; bulk('clear-filelost'); },
     }));
     wrap.appendChild(menu);
     host.appendChild(wrap);
@@ -999,13 +999,13 @@ const App = (() => {
     const rows = visibleTasks();
     if (!rows.length) return;
 
-    if (action === 'clear-completed' || action === 'clear-failed') {
-      const want = action === 'clear-completed' ? 'Completed' : 'Failed';
-      const message = action === 'clear-completed'
-        ? I18n.t('mainClearCompletedConfirm')
-        : I18n.t('mainClearFailedConfirm');
+    if (action === 'clear-failed' || action === 'clear-filelost') {
+      const want = action === 'clear-failed' ? 'Failed' : 'FileLost';
+      const message = action === 'clear-failed'
+        ? I18n.t('mainClearFailedConfirm')
+        : I18n.t('mainClearFileLostConfirm');
       const ok = await UI.confirmDialog({
-        title: I18n.t(action === 'clear-completed' ? 'mainToolbarClearCompleted' : 'mainToolbarClearFailed'),
+        title: I18n.t(action === 'clear-failed' ? 'mainToolbarClearFailed' : 'mainToolbarClearFileLost'),
         message: message,
         buttons: [
           { value: 'cancel', label: I18n.t('commonCancel') },

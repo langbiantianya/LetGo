@@ -335,13 +335,13 @@ func (m *MainWindow) viewToolbar() {
 		})
 		ui.Button("").Label(locales.MainToolbarCleanup()).Tooltip(locales.MainToolbarCleanup()).
 			Menu(func(menu *ui.Menu) {
-				menu.Item(locales.MainToolbarClearCompleted()).OnClick(func() {
-					m.confirmClearStatus(api.FilterCompleted,
-						locales.MainToolbarClearCompleted(), locales.MainClearCompletedConfirm())
-				})
 				menu.Item(locales.MainToolbarClearFailed()).OnClick(func() {
 					m.confirmClearStatus(api.FilterFailed,
 						locales.MainToolbarClearFailed(), locales.MainClearFailedConfirm())
+				})
+				menu.Item(locales.MainToolbarClearFileLost()).OnClick(func() {
+					m.confirmClearStatus(api.FilterFileLost,
+						locales.MainToolbarClearFileLost(), locales.MainClearFileLostConfirm())
 				})
 			}).
 			Children(func() {
@@ -852,7 +852,7 @@ func (m *MainWindow) retryFailedTasksFor(q bulkQuery) {
 	m.reportBulkFailures(failures)
 }
 
-// confirmClearStatus 在清除已完成/失败任务前先确认，再在后台逐条删除。
+// confirmClearStatus 在清除指定状态的任务前先确认，再在后台逐条删除。
 // 清除只移除任务记录，保留磁盘上已下载的文件（deleteFiles=false）。
 func (m *MainWindow) confirmClearStatus(filter api.StatusFilter, title, message string) {
 	showConfirmDialog(globalWin, title, message, locales.MainClearConfirmBtn(), func() {

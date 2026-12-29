@@ -182,34 +182,33 @@ func TestBulkActionsRespectFilterAndSearch(t *testing.T) {
 	}
 }
 
-// TestClearTasksPreservesFiles 清除已完成/失败任务只删记录、保留文件。
+// TestClearTasksPreservesFiles 清除失败/文件丢失任务只删记录、保留文件。
 func TestClearTasksPreservesFiles(t *testing.T) {
 	svc := &bulkActionService{tasks: []*api.Task{
 		{ID: "done-1", Status: api.StatusCompleted},
 		{ID: "done-2", Status: api.StatusCompleted},
 		{ID: "fail-1", Status: api.StatusFailed},
+		{ID: "lost-1", Status: api.StatusFileLost},
 		{ID: "run-1", Status: api.StatusDownloading},
 	}}
 	m := &MainWindow{svc: svc, taskList: &taskList{rowMap: map[string]*taskRowSignals{}}}
 
-	m.clearTasksWithStatus(api.FilterCompleted, api.SortCreatedDesc)
-	if got, want := strings.Join(svc.deleted, ","), "done-1,done-2"; got != want {
-		t.Fatalf("清除已完成删除的任务 = %q, want %q", got, want)
-	}
-	for i, withFiles := range svc.deletedWithFiles {
-		if withFiles {
-			t.Fatalf("第 %d 次清除误删了磁盘文件", i)
-		}
-	}
-
-	svc.deleted = nil
-	svc.deletedWithFiles = nil
 	m.clearTasksWithStatus(api.FilterFailed, api.SortCreatedDesc)
 	if got, want := strings.Join(svc.deleted, ","), "fail-1"; got != want {
 		t.Fatalf("清除失败删除的任务 = %q, want %q", got, want)
 	}
 	if len(svc.deletedWithFiles) != 1 || svc.deletedWithFiles[0] {
 		t.Fatalf("清除失败应保留文件: %v", svc.deletedWithFiles)
+	}
+
+	svc.deleted = nil
+	svc.deletedWithFiles = nil
+	m.clearTasksWithStatus(api.FilterFileLost, api.SortCreatedDesc)
+	if got, want := strings.Join(svc.deleted, ","), "lost-1"; got != want {
+		t.Fatalf("清除文件丢失删除的任务 = %q, want %q", got, want)
+	}
+	if len(svc.deletedWithFiles) != 1 || svc.deletedWithFiles[0] {
+		t.Fatalf("清除文件丢失应保留文件: %v", svc.deletedWithFiles)
 	}
 }
 
