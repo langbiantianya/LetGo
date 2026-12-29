@@ -1,0 +1,47 @@
+---
+import { marked } from 'marked';
+import Base from '../layouts/Base.astro';
+import releases from '../data/releases.json';
+import { cleanBody, fmtDate } from '../lib/releases';
+
+marked.setOptions({ gfm: true, breaks: false });
+const items = [];
+for (const r of releases) {
+  items.push({ ...r, html: await marked.parse(cleanBody(r.body)) });
+}
+---
+
+<Base title="更新历史 · LetGo">
+  <section class="block" style="padding-top: 56px;">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>更新历史</h2>
+        <p>
+          共 {items.length} 个版本，数据来自
+          <a href="https://github.com/langbiantianya/LetGo/releases" rel="noopener">GitHub Releases</a>
+          （本页为构建期快照；下载按钮实时指向最新版本）。
+        </p>
+      </div>
+
+      <div class="chips" style="margin-bottom: 40px;">
+        {items.map((r) => (
+          <a class="chip" href={`#release-${r.tag}`} style="color: inherit;"><b>{r.tag}</b></a>
+        ))}
+      </div>
+
+      {items.map((r) => (
+        <article class="release" id={`release-${r.tag}`}>
+          <div class="release-head">
+            <h3>{r.tag}</h3>
+            <time datetime={r.publishedAt}>{fmtDate(r.publishedAt)}</time>
+            <span class="links">
+              <a href={r.htmlUrl} rel="noopener">Release 页</a>
+              <a href={`/download/#v=${r.tag}`} rel="noopener">下载 {r.assets.length} 个文件</a>
+            </span>
+          </div>
+          <div class="md" set:html={r.html} />
+        </article>
+      ))}
+    </div>
+  </section>
+</Base>

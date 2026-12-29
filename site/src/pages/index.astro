@@ -1,0 +1,193 @@
+---
+import Base from '../layouts/Base.astro';
+import releases from '../data/releases.json';
+import { cleanBody } from '../lib/releases';
+
+const latest = releases[0];
+const features = [
+  {
+    title: '并发分片下载',
+    desc: 'HTTP / HTTPS / FTP / WebDAV 并发分片、断点续传、完整性校验；AIMD 自适应并发、多镜像故障转移、按 host 熔断与智能重试。',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg>',
+  },
+  {
+    title: 'BitTorrent 内置',
+    desc: '磁力链接与种子下载、做种、DHT / PEX、分享率与做种时长上限、选择性下载与顺序下载（边下边播）、导出 .torrent。',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l7 4v10l-7 4-7-4V7z"/><path d="M12 12v9"/><path d="m5 7 7 5 7-5"/></svg>',
+  },
+  {
+    title: '远程 Web 管理',
+    desc: '可选远程 HTTP 服务自带 Web 前端：手机或另一台电脑即可管理任务；支持 TLS 终止、内置用户 + OIDC OAuth 登录与登录限速。',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"/></svg>',
+  },
+  {
+    title: '原生界面，极低内存',
+    desc: 'UI 用 mygo 原生控件自绘，整个项目 CGO_ENABLED=0 纯 Go，无 Electron / Qt；托盘常驻内存比 Electron 类方案低一个数量级。',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h6v6H9z"/><path d="M9 2v2M15 2v2M9 20v2M15 20v2M2 9h2M2 15h2M20 9h2M20 15h2"/></svg>',
+  },
+  {
+    title: '浏览器接力与 letgo://',
+    desc: 'Chrome / Firefox 扩展经本地端口一键接管下载，letgo:// URL 协议支持冷启动与单实例转发；剪贴板监视自动弹出新建任务。',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="m8.6 10.6 6.8-3.2M8.6 13.4l6.8 3.2"/></svg>',
+  },
+  {
+    title: '全平台安装包',
+    desc: 'Windows MSI/EXE、macOS DMG/ZIP/PKG、Linux Flatpak 与 x86_64 / aarch64 / armv7 / LoongArch 的 deb、rpm、Arch 包；六种界面语言。',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>',
+  },
+];
+const procs = [
+  ['letgo', '托盘、单实例锁、letgo:// 转发、浏览器接力，UI 与引擎的进程管理', '常驻'],
+  ['letgo-ui', 'mygo 原生窗口：任务列表、设置、详情面板', '有界面时'],
+  ['letgo-engine', 'SQLite、调度器、下载引擎、协议、BitTorrent', '有任务或远程服务时'],
+  ['letgo-tui', '基于 Bubble Tea 的全屏终端界面，独立二进制', '手动运行时'],
+];
+const platforms = [
+  { os: 'Windows', arch: 'x86_64 · ARM64', fmt: 'MSI / EXE' },
+  { os: 'macOS', arch: 'Apple Silicon · Intel', fmt: 'DMG / ZIP / PKG' },
+  { os: 'Linux', arch: 'x86_64 · ARM64 · ARMv7', fmt: 'Flatpak · deb · rpm · Arch' },
+  { os: 'LoongArch', arch: '旧世界 ABI 1.0 · 新世界 ABI 2.0', fmt: 'deb · rpm · Arch' },
+];
+---
+
+<Base title="LetGo —— 用 Go 从零实现的跨平台下载管理器">
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <span class="kicker">Go Native · CGO_ENABLED=0</span>
+        <h1 class="hero-title">轻如空气的<br /><em>跨平台下载管理器</em></h1>
+        <p class="hero-sub">
+          原生 mygo 界面、并发分片下载、BitTorrent、浏览器接力，以及自带的远程 Web 管理。
+          不依赖 Electron、不依赖 Qt——整个项目是纯 Go。
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="/download/" data-latest id="hero-dl">下载最新版</a>
+          <a class="btn btn-ghost" href="/demo/desktop/">在线试用桌面版</a>
+          <a href="https://github.com/langbiantianya/LetGo" rel="noopener">查看源码 →</a>
+        </div>
+        <div class="hero-meta">
+          <span data-latest id="hero-version">最新版本加载中…</span>
+          <span><strong>MIT/MPL 2.0</strong> 开源</span>
+          <span><strong>6</strong> 种界面语言</span>
+        </div>
+      </div>
+      <div class="shot">
+        <div class="bar"><i></i><i></i><i></i></div>
+        <img src="/screens/windows.png" alt="LetGo Windows 界面截图" loading="eager" />
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="features">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>该有的能力，一个不少</h2>
+        <p>从普通文件到种子做种，从桌面托盘到远程 Web，全部围绕低资源占用设计。</p>
+      </div>
+      <div class="grid cols-3">
+        {features.map((f) => (
+          <div class="card">
+            <div class="icon" set:html={f.icon} />
+            <h3>{f.title}</h3>
+            <p>{f.desc}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="arch">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>拆成四个进程，各自只知道自己该知道的</h2>
+        <p>
+          契约先行的三进程架构（外加独立 TUI）：释放引擎后，常驻内存里只剩托盘本身。
+          所有跨进程调用走同一份方法契约，桌面端、远程 API 与 Web 前端自动同步。
+        </p>
+      </div>
+      <table class="procs">
+        <thead>
+          <tr><th>进程</th><th>职责</th><th>何时存在</th></tr>
+        </thead>
+        <tbody>
+          {procs.map(([name, duty, when]) => (
+            <tr><td>{name}</td><td>{duty}</td><td>{when}</td></tr>
+          ))}
+        </tbody>
+      </table>
+      <div class="chips" style="margin-top: 28px;">
+        {platforms.map((p) => (
+          <span class="chip"><b>{p.os}</b> · {p.arch} · {p.fmt}</span>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="demos">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>先试，再装</h2>
+        <p>两个界面都在你的浏览器里真实运行：桌面端是 Go 编译的 WebAssembly，远程端是内嵌 Web 前端的演示实例。数据均为演示数据。</p>
+      </div>
+      <div class="grid cols-2">
+        <div class="card demo-card">
+          <div class="preview">
+            <img src="/screens/windows.png" alt="桌面版预览" loading="lazy" />
+          </div>
+          <div>
+            <h3>桌面版界面 · mygo 原生 UI → WASM</h3>
+            <p>mygoui 编译为 wasm 在浏览器中运行，任务进度、BT 详情、设置页全部可点。</p>
+          </div>
+          <a class="btn btn-ghost btn-sm" href="/demo/desktop/">打开桌面演示</a>
+        </div>
+        <div class="card demo-card">
+          <div class="preview" style="padding: 16px;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" style="width: 64px; height: 64px;"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"/></svg>
+          </div>
+          <div>
+            <h3>远程 Web 管理 · 内置前端演示</h3>
+            <p>与发行版完全相同的 Web 前端，配一层内存 mock 服务：登录、任务管理、限速设置均可交互。</p>
+          </div>
+          <a class="btn btn-ghost btn-sm" href="/demo/remote/">打开远程演示</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="latest">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>最近更新</h2>
+        <p>
+          {latest ? `最新版本 ${latest.tag}，发布于 ${latest.publishedAt.slice(0, 10)}。` : ''}
+          <a href="/changelog/">查看完整更新历史 →</a>
+        </p>
+      </div>
+      {latest?.body && (
+        <div class="card md" set:html={cleanBody(latest.body)} />
+      )}
+    </div>
+  </section>
+</Base>
+
+<script is:inline>
+  document.addEventListener('DOMContentLoaded', () => {});
+  document.querySelectorAll('[data-latest]').forEach((el) => {
+    el.addEventListener('latest', (ev) => {
+      const rel = ev.detail;
+      if (el.id === 'hero-dl') {
+        el.textContent = '下载 ' + rel.tag_name;
+      }
+      if (el.id === 'hero-version') {
+        el.innerHTML = '<strong>最新版本</strong> ' + rel.tag_name + '（' + rel.published_at.slice(0, 10) + '）';
+      }
+    });
+    el.addEventListener('latest-fail', () => {
+      if (el.id === 'hero-version') el.textContent = '版本号获取失败，前往下载页查看';
+    });
+  });
+  if (window.__letgoLatest) {
+    document.querySelectorAll('[data-latest]').forEach((el) =>
+      el.dispatchEvent(new CustomEvent('latest', { detail: window.__letgoLatest })));
+  }
+</script>

@@ -1,0 +1,8 @@
+# Cloudflare Pages：保证 wasm 以可流式实例化的 MIME 提供，并给内容哈希
+# 命名的 wasm 资源加长缓存。加载页自身另有 arrayBuffer 兜底。
+/demo-desktop/*.wasm
+  Content-Type: application/wasm
+  Cache-Control: public, max-age=2592000, immutable
+
+/screens/*
+  Cache-Control: public, max-age=2592000, immutable

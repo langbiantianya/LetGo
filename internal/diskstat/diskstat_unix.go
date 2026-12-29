@@ -4,7 +4,7 @@
 //
 // Copyright (c) 2026 langbiantianya
 
-//go:build !windows
+//go:build !windows && !js
 
 package diskstat
 

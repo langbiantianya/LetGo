@@ -1,0 +1,79 @@
+---
+import '../styles/global.css';
+
+const GITHUB = 'https://github.com/langbiantianya/LetGo';
+const { title, desc = 'LetGo —— 用 Go 从零实现的跨平台下载管理器：原生界面、BitTorrent、远程 Web 管理，纯 Go 无 Electron。' } = Astro.props;
+const nav = [
+  { href: '/#features', label: '功能' },
+  { href: '/#arch', label: '架构' },
+  { href: '/demo/desktop/', label: '在线试用' },
+  { href: '/changelog/', label: '更新历史' },
+  { href: '/download/', label: '下载' },
+];
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={desc} />
+    <link rel="icon" type="image/png" href="/letgo-icon.png" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="/">
+          <img src="/letgo-icon.png" alt="LetGo 图标" />
+          LetGo
+        </a>
+        <nav class="nav">
+          {nav.map((n) => <a href={n.href}>{n.label}</a>)}
+        </nav>
+        <a class="btn btn-ghost btn-sm" href={GITHUB} rel="noopener">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.49 0-.24-.01-1.05-.01-1.9-2.78.62-3.37-1.2-3.37-1.2-.45-1.18-1.11-1.5-1.11-1.5-.91-.63.07-.62.07-.62 1 .07 1.53 1.06 1.53 1.06.9 1.57 2.35 1.12 2.92.85.09-.66.35-1.11.63-1.37-2.22-.25-4.56-1.14-4.56-4.99 0-1.1.39-2 1.03-2.71-.1-.26-.45-1.29.1-2.68 0 0 .84-.28 2.75 1.05a9.36 9.36 0 0 1 5 0c1.91-1.33 2.75-1.05 2.75-1.05.55 1.39.2 2.42.1 2.68.64.71 1.03 1.61 1.03 2.71 0 3.86-2.34 4.73-4.57 4.99.36.32.68.94.68 1.9 0 1.37-.01 2.47-.01 2.81 0 .27.18.6.69.49A10.26 10.26 0 0 0 22 12.25C22 6.58 17.52 2 12 2Z"/></svg>
+          GitHub
+        </a>
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <span>LetGo · 纯 Go 跨平台下载管理器 · Mozilla Public License 2.0</span>
+        <nav>
+          <a href={GITHUB}>源码仓库</a>
+          <a href={`${GITHUB}/issues`}>反馈问题</a>
+          <a href={`${GITHUB}/blob/master/docs/usage.md`}>使用指南</a>
+          <a href={`${GITHUB}/blob/master/docs/architecture.md`}>架构文档</a>
+        </nav>
+      </div>
+    </footer>
+    <script>
+      // 实时获取 GitHub 最新 release：所有 data-latest 元素都会收到事件，
+      // 由各自决定如何呈现（版本号、跳转地址、推荐资产）。
+      const REPO = 'langbiantianya/LetGo';
+      async function loadLatest() {
+        try {
+          const res = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, {
+            headers: { accept: 'application/vnd.github+json' },
+          });
+          if (!res.ok) throw new Error(`GitHub API ${res.status}`);
+          const rel = await res.json();
+          window.__letgoLatest = rel;
+          document.querySelectorAll('[data-latest]').forEach((el) =>
+            el.dispatchEvent(new CustomEvent('latest', { detail: rel })),
+          );
+        } catch (err) {
+          document.querySelectorAll('[data-latest]').forEach((el) =>
+            el.dispatchEvent(new CustomEvent('latest-fail', { detail: err })),
+          );
+        }
+      }
+      loadLatest();
+    </script>
+  </body>
+</html>

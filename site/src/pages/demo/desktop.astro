@@ -1,0 +1,25 @@
+---
+import Base from '../../layouts/Base.astro';
+---
+
+<Base title="在线试用桌面版 · LetGo">
+  <section class="demo-frame">
+    <div class="wrap">
+      <div class="bar">
+        <span>桌面版演示 —— mygoui 编译为 WebAssembly，在你的浏览器里运行</span>
+        <span style="margin-left:auto;">演示数据 · 不连接任何后端</span>
+        <a href="/demo/remote/">远程版 →</a>
+        <a href="/">← 返回</a>
+      </div>
+      <iframe
+        src="/demo-desktop/index.html"
+        title="LetGo 桌面版在线演示"
+        allow="clipboard-read; clipboard-write"
+      ></iframe>
+      <p class="demo-note" style="margin-top: 12px;">
+        首次加载需下载约 46 MB 的 wasm 二进制；界面中的任务进度为模拟数据，
+        添加、暂停、删除、设置等操作都真实走通了应用的 UI 代码路径。
+      </p>
+    </div>
+  </section>
+</Base>

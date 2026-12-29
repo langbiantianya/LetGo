@@ -1,0 +1,1512 @@
+[
+  {
+    "tag": "v0.1.10",
+    "name": "v0.1.10",
+    "htmlUrl": "https://github.com/langbiantianya/LetGo/releases/tag/v0.1.10",
+    "publishedAt": "2026-12-29T06:36:14Z",
+    "prerelease": false,
+    "body": "**Full Changelog**: https://github.com/langbiantianya/LetGo/compare/v0.1.9...v0.1.10\n\n**Full Changelog**: https://github.com/langbiantianya/LetGo/compare/v0.1.9...v0.1.10\n\n**Full Changelog**: https://github.com/langbiantianya/LetGo/compare/v0.1.9...v0.1.10\n\n**Full Changelog**: https://github.com/langbiantianya/LetGo/compare/v0.1.9...v0.1.10\n\n**Full Changelog**: https://github.com/langbiantianya/LetGo/compare/v0.1.9...v0.1.10",
+    "assets": [
+      {
+        "name": "letgo-extension-chrome-0.1.10.crx",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.10/letgo-extension-chrome-0.1.10.crx",
+        "size": 97770
+      },
+      {
+        "name": "letgo-extension-chrome-0.1.10.zip",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.10/letgo-extension-chrome-0.1.10.zip",
+        "size": 96665
+      },
+      {
+        "name": "letgo-extension-firefox-0.1.10.xpi",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.10/letgo-extension-firefox-0.1.10.xpi",
+        "size": 96194
+      },
+      {
+        "name": "letgo-extension-firefox-0.1.10.zip",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.10/letgo-extension-firefox-0.1.10.zip",
+        "size": 96194
+      },
+      {
+        "name": "letgo-linux-0.1.10-1-aarch64.pkg.tar.zst",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.10/letgo-linux-0.1.10-1-aarch64.pkg.tar.zst",
+        "size": 40834314
+      },
+      {
+        "name": "letgo-linux-0.1.10-1-armv7h.pkg.tar.zst",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.10/letgo-linux-0.1.10-1-armv7h.pkg.tar.zst",
+        "size": 40691196
+      },
+      {
+        "name": "letgo-linux-0.1.10-1-loong64.pkg.tar.zst",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.10/letgo-linux-0.1.10-1-loong64.pkg.tar.zst",
+        "size": 42374557
+      },
+      {
+        "name": "letgo-linux-0.1.10-1-x86_64.pkg.tar.zst",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.10/letgo-linux-0.1.10-1-x86_64.pkg.tar.zst",
+        "size": 45095331
+      },
+      {
+        "name": "letgo-linux-0.1.10-aarch64.rpm",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.10/letgo-linux-0.1.10-aarch64.rpm",
+        "size": 40855753
+      },
+      {
+        "name": "letgo-linux-0.1.10-amd64.deb",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.10/letgo-linux-0.1.10-amd64.deb",
+        "size": 34303076
+      },
+      {
+        "name": "letgo-linux-0.1.10-arm64.deb",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.10/letgo-linux-0.1.10-arm64.deb",
+        "size": 29367144
+      },
+      {
+        "name": "letgo-linux-0.1.10-armhf.deb",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.10/letgo-linux-0.1.10-armhf.deb",
+        "size": 28982684
+      },
+      {
+        "name": "letgo-linux-0.1.10-armv7hl.rpm",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.10/letgo-linux-0.1.10-armv7hl.rpm",
+        "size": 40995067
+      },
+      {
+        "name": "letgo-linux-0.1.10-loong64-abi2.0.deb",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.10/letgo-linux-0.1.10-loong64-abi2.0.deb",
+        "size": 30504024
+      },
+      {
+        "name": "letgo-linux-0.1.10-loongarch64-abi1.0.deb",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.10/letgo-linux-0.1.10-loongarch64-abi1.0.deb",
+        "size": 31391636
+      },
+      {
+        "name": "letgo-linux-0.1.10-loongarch64-abi1.0.rpm",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.10/letgo-linux-0.1.10-loongarch64-abi1.0.rpm",
+        "size": 44119865
+      },
+      {
+        "name": "letgo-linux-0.1.10-loongarch64-abi2.0.rpm",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.10/letgo-linux-0.1.10-loongarch64-abi2.0.rpm",
+        "size": 42922847
+      },
+      {
+        "name": "letgo-linux-0.1.10-x86_64.rpm",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.10/letgo-linux-0.1.10-x86_64.rpm",
+        "size": 45047113
+      },
+      {
+        "name": "letgo-linux-v0.1.10-aarch64.flatpak",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.10/letgo-linux-v0.1.10-aarch64.flatpak",
+        "size": 29205736
+      },
+      {
+        "name": "letgo-linux-v0.1.10-x86_64.flatpak",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.10/letgo-linux-v0.1.10-x86_64.flatpak",
+        "size": 34027792
+      },
+      {
+        "name": "letgo-macos-0.1.10-amd64.dmg",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.10/letgo-macos-0.1.10-amd64.dmg",
+        "size": 56453157
+      },
+      {
+        "name": "letgo-macos-0.1.10-amd64.pkg",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.10/letgo-macos-0.1.10-amd64.pkg",
+        "size": 49534590
+      },
+      {
+        "name": "letgo-macos-0.1.10-amd64.zip",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.10/letgo-macos-0.1.10-amd64.zip",
+        "size": 49530879
+      },
+      {
+        "name": "letgo-macos-0.1.10-arm64.dmg",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.10/letgo-macos-0.1.10-arm64.dmg",
+        "size": 50853499
+      },
+      {
+        "name": "letgo-macos-0.1.10-arm64.pkg",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.10/letgo-macos-0.1.10-arm64.pkg",
+        "size": 45273264
+      },
+      {
+        "name": "letgo-macos-0.1.10-arm64.zip",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.10/letgo-macos-0.1.10-arm64.zip",
+        "size": 45270003
+      },
+      {
+        "name": "letgo-windows-setup-v0.1.10-arm64.exe",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.10/letgo-windows-setup-v0.1.10-arm64.exe",
+        "size": 21153778
+      },
+      {
+        "name": "letgo-windows-setup-v0.1.10-arm64.msi",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.10/letgo-windows-setup-v0.1.10-arm64.msi",
+        "size": 35074048
+      },
+      {
+        "name": "letgo-windows-setup-v0.1.10-x64.exe",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.10/letgo-windows-setup-v0.1.10-x64.exe",
+        "size": 23562111
+      },
+      {
+        "name": "letgo-windows-setup-v0.1.10-x64.msi",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.10/letgo-windows-setup-v0.1.10-x64.msi",
+        "size": 39874560
+      }
+    ]
+  },
+  {
+    "tag": "v0.1.9",
+    "name": "v0.1.9",
+    "htmlUrl": "https://github.com/langbiantianya/LetGo/releases/tag/v0.1.9",
+    "publishedAt": "2026-12-28T08:31:29Z",
+    "prerelease": false,
+    "body": "## 新功能\r\n\r\n\r\n\r\n- **命令行配置** (`b15f3ae`)\r\n  \r\n  \r\n  - 新增 `lgdm config` 子命令，覆盖设置页的全部配置项，并支持管理内置用户和 OAuth 绑定。\r\n  - 引擎会写出 `engine.json` 发现文件；CLI 优先通过本地 RPC 实时读写并立即生效，失败时回退到离线 SQLite。\r\n  - 修复了代理字段在加载时未回填到设置结构的问题。\r\n- **独立终端界面（TUI）** (`574f279`, `69620f1`)\r\n  \r\n  \r\n  - 新增 `lgdm-tui`，支持管理任务和设置。\r\n  - 复用 mygo 语言包，支持六种语言即时切换。\r\n  - 引擎未运行时自动拉起完整的 `lgdm` 主程序，退出 TUI 后继续在后台运行；通过单实例通道适配已有主实例的空闲释放。\r\n- **macOS 安装包构建** (`5f89be7`)\r\n  \r\n  \r\n  - 新增 `scripts/package_macos.sh`，支持 arm64、amd64、universal 构建，可组装 `LGDM.app`，生成签名和公证过的 DMG、ZIP、PKG 安装包。\r\n  - 支持 `lgom://` URL scheme 与 `.torrent` 文档关联，主程序会响应 LaunchServices 打开事件并去重。\r\n\r\n\r\n\r\n## 改进与优化\r\n\r\n\r\n\r\n- **设置页与详情整理** (`3ba7a2a`)\r\n  \r\n  \r\n  - 桌面端和 Web 端将“自适应”与“下载”设置页合并，并隐藏启用自适应或智能重试后失效的字段，保存时不清零原值。\r\n  - HTTP、FTP 详情移除内部分块信息与热力图组件，BT 详情保持不变。\r\n- **主界面状态栏调整** (`b32a51c`)\r\n  \r\n  \r\n  - 移除状态栏中的磁盘占用显示；状态栏改为三段布局：左侧显示累计流量，中间显示全局上下行速度，右侧显示任务统计。\r\n- **关闭窗口不再确认** (`46f3f2c`)\r\n  \r\n  \r\n  - 关闭主窗口时直接隐藏或退出 UI 子进程，下载由引擎继续；只有托盘真正退出时才保留确认。\r\n- **累计流量持久化** (`5ec744b`)\r\n  \r\n  \r\n  - 新增 `traffic_stats` 表与触发器，只累加正增量；删除任务、进度回退或重启后不再减少。\r\n- **移除托盘的运行时 YAML 依赖** (`e57db67`)\r\n  \r\n  \r\n  - 预生成并内嵌 `openapi.json`，运行期不再链接 `yaml.v3`，并增加生成物同步测试。\r\n- **进程内存上限调整** (`3e4a74f`)\r\n  \r\n  \r\n  - 托盘上限收紧至 30 MiB；独立 UI 进程设为 256 MiB、GOGC 50；下载引擎保持 256 MiB。\r\n\r\n\r\n\r\n## 问题修复\r\n\r\n\r\n\r\n- **Linux 托盘图标无法显示** (`a7d697a`)\r\n  \r\n  \r\n  - 托盘图标改为透明背景，Linux 下不再启用模板着色，修复深色主题下图标异常。\r\n- **文件丢失任务误删文件** (`2c055e5`)\r\n  \r\n  \r\n  - 对 FileLost 任务，删除时强制忽略“同时删除文件”选项，只移除任务记录；桌面端、TUI 和 Web 端都只提供“仅删除任务”确认。\r\n- **.torrent 双击关联不完整** (`20d98fb`)\r\n  \r\n  \r\n  - Linux 桌面入口与打包脚本的 `Exec` 从 `%u` 改为 `%U`；Windows Inno Setup 启用 `ChangesAssociations=yes` 并刷新关联缓存；补充跨平台关联声明测试。\r\n- **macOS CI runner 标签退役** (`003c2d5`)\r\n  \r\n  \r\n  - 工作流从 `macos-14`、`macos-13` 迁移到 `macos-15` 与 `macos-15-intel`。\r\n\r\n**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.1.8...v0.1.9\r\n\r\n**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.1.8...v0.1.9",
+    "assets": [
+      {
+        "name": "lgdm-0.1.9-1-aarch64.pkg.tar.zst",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.9/lgdm-0.1.9-1-aarch64.pkg.tar.zst",
+        "size": 40744277
+      },
+      {
+        "name": "lgdm-0.1.9-1-armv7h.pkg.tar.zst",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.9/lgdm-0.1.9-1-armv7h.pkg.tar.zst",
+        "size": 40629492
+      },
+      {
+        "name": "lgdm-0.1.9-1-loong64.pkg.tar.zst",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.9/lgdm-0.1.9-1-loong64.pkg.tar.zst",
+        "size": 42272120
+      },
+      {
+        "name": "lgdm-0.1.9-1-x86_64.pkg.tar.zst",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.9/lgdm-0.1.9-1-x86_64.pkg.tar.zst",
+        "size": 45019281
+      },
+      {
+        "name": "lgdm-0.1.9-aarch64.rpm",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.9/lgdm-0.1.9-aarch64.rpm",
+        "size": 40774999
+      },
+      {
+        "name": "lgdm-0.1.9-amd64.deb",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.9/lgdm-0.1.9-amd64.deb",
+        "size": 34235164
+      },
+      {
+        "name": "lgdm-0.1.9-amd64.dmg",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.9/lgdm-0.1.9-amd64.dmg",
+        "size": 52738621
+      },
+      {
+        "name": "lgdm-0.1.9-arm64.deb",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.9/lgdm-0.1.9-arm64.deb",
+        "size": 29305280
+      },
+      {
+        "name": "lgdm-0.1.9-armhf.deb",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.9/lgdm-0.1.9-armhf.deb",
+        "size": 28918156
+      },
+      {
+        "name": "lgdm-0.1.9-armv7hl.rpm",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.9/lgdm-0.1.9-armv7hl.rpm",
+        "size": 40915042
+      },
+      {
+        "name": "lgdm-0.1.9-loong64-abi2.0.deb",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.9/lgdm-0.1.9-loong64-abi2.0.deb",
+        "size": 30441136
+      },
+      {
+        "name": "lgdm-0.1.9-loongarch64-abi1.0.deb",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.9/lgdm-0.1.9-loongarch64-abi1.0.deb",
+        "size": 31323664
+      },
+      {
+        "name": "lgdm-0.1.9-loongarch64-abi1.0.rpm",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.9/lgdm-0.1.9-loongarch64-abi1.0.rpm",
+        "size": 44029383
+      },
+      {
+        "name": "lgdm-0.1.9-loongarch64-abi2.0.rpm",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.9/lgdm-0.1.9-loongarch64-abi2.0.rpm",
+        "size": 42837623
+      },
+      {
+        "name": "lgdm-0.1.9-x86_64.rpm",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.9/lgdm-0.1.9-x86_64.rpm",
+        "size": 44968119
+      },
+      {
+        "name": "lgdm-setup-v0.1.9-arm64.exe",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.9/lgdm-setup-v0.1.9-arm64.exe",
+        "size": 20370197
+      },
+      {
+        "name": "lgdm-setup-v0.1.9-arm64.msi",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.9/lgdm-setup-v0.1.9-arm64.msi",
+        "size": 34426880
+      },
+      {
+        "name": "lgdm-setup-v0.1.9-x64.exe",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.9/lgdm-setup-v0.1.9-x64.exe",
+        "size": 22758209
+      },
+      {
+        "name": "lgdm-setup-v0.1.9-x64.msi",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.9/lgdm-setup-v0.1.9-x64.msi",
+        "size": 39190528
+      },
+      {
+        "name": "lgdm-v0.1.9-aarch64.flatpak",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.9/lgdm-v0.1.9-aarch64.flatpak",
+        "size": 29128496
+      },
+      {
+        "name": "lgdm-v0.1.9-x86_64.flatpak",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.9/lgdm-v0.1.9-x86_64.flatpak",
+        "size": 33951664
+      },
+      {
+        "name": "lgom-extension-chrome-0.1.9.crx",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.9/lgom-extension-chrome-0.1.9.crx",
+        "size": 42904
+      },
+      {
+        "name": "lgom-extension-chrome-0.1.9.zip",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.9/lgom-extension-chrome-0.1.9.zip",
+        "size": 41799
+      },
+      {
+        "name": "lgom-extension-firefox-0.1.9.xpi",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.9/lgom-extension-firefox-0.1.9.xpi",
+        "size": 41440
+      },
+      {
+        "name": "lgom-extension-firefox-0.1.9.zip",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.9/lgom-extension-firefox-0.1.9.zip",
+        "size": 41440
+      }
+    ]
+  },
+  {
+    "tag": "v0.1.8",
+    "name": "v0.1.8",
+    "htmlUrl": "https://github.com/langbiantianya/LetGo/releases/tag/v0.1.8",
+    "publishedAt": "2026-12-25T07:56:31Z",
+    "prerelease": false,
+    "body": "**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.1.7...v0.1.8\n\n**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.1.7...v0.1.8\n\n**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.1.7...v0.1.8\n\n**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.1.7...v0.1.8",
+    "assets": [
+      {
+        "name": "lgdm-0.1.8-1-aarch64.pkg.tar.zst",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.8/lgdm-0.1.8-1-aarch64.pkg.tar.zst",
+        "size": 30877024
+      },
+      {
+        "name": "lgdm-0.1.8-1-armv7h.pkg.tar.zst",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.8/lgdm-0.1.8-1-armv7h.pkg.tar.zst",
+        "size": 30461355
+      },
+      {
+        "name": "lgdm-0.1.8-1-loong64.pkg.tar.zst",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.8/lgdm-0.1.8-1-loong64.pkg.tar.zst",
+        "size": 32030124
+      },
+      {
+        "name": "lgdm-0.1.8-1-x86_64.pkg.tar.zst",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.8/lgdm-0.1.8-1-x86_64.pkg.tar.zst",
+        "size": 34190355
+      },
+      {
+        "name": "lgdm-0.1.8-aarch64.rpm",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.8/lgdm-0.1.8-aarch64.rpm",
+        "size": 30976396
+      },
+      {
+        "name": "lgdm-0.1.8-amd64.deb",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.8/lgdm-0.1.8-amd64.deb",
+        "size": 26073048
+      },
+      {
+        "name": "lgdm-0.1.8-arm64.deb",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.8/lgdm-0.1.8-arm64.deb",
+        "size": 22314324
+      },
+      {
+        "name": "lgdm-0.1.8-armhf.deb",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.8/lgdm-0.1.8-armhf.deb",
+        "size": 21799008
+      },
+      {
+        "name": "lgdm-0.1.8-armv7hl.rpm",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.8/lgdm-0.1.8-armv7hl.rpm",
+        "size": 30746661
+      },
+      {
+        "name": "lgdm-0.1.8-loong64-abi2.0.deb",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.8/lgdm-0.1.8-loong64-abi2.0.deb",
+        "size": 23142976
+      },
+      {
+        "name": "lgdm-0.1.8-loongarch64-abi1.0.deb",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.8/lgdm-0.1.8-loongarch64-abi1.0.deb",
+        "size": 23804428
+      },
+      {
+        "name": "lgdm-0.1.8-loongarch64-abi1.0.rpm",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.8/lgdm-0.1.8-loongarch64-abi1.0.rpm",
+        "size": 33448807
+      },
+      {
+        "name": "lgdm-0.1.8-loongarch64-abi2.0.rpm",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.8/lgdm-0.1.8-loongarch64-abi2.0.rpm",
+        "size": 32560345
+      },
+      {
+        "name": "lgdm-0.1.8-x86_64.rpm",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.8/lgdm-0.1.8-x86_64.rpm",
+        "size": 34233459
+      },
+      {
+        "name": "lgdm-setup-v0.1.8-arm64.exe",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.8/lgdm-setup-v0.1.8-arm64.exe",
+        "size": 18132016
+      },
+      {
+        "name": "lgdm-setup-v0.1.8-arm64.msi",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.8/lgdm-setup-v0.1.8-arm64.msi",
+        "size": 26206208
+      },
+      {
+        "name": "lgdm-setup-v0.1.8-x64.exe",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.8/lgdm-setup-v0.1.8-x64.exe",
+        "size": 20194213
+      },
+      {
+        "name": "lgdm-setup-v0.1.8-x64.msi",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.8/lgdm-setup-v0.1.8-x64.msi",
+        "size": 29786112
+      },
+      {
+        "name": "lgdm-v0.1.8-aarch64.flatpak",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.8/lgdm-v0.1.8-aarch64.flatpak",
+        "size": 22160224
+      },
+      {
+        "name": "lgdm-v0.1.8-x86_64.flatpak",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.8/lgdm-v0.1.8-x86_64.flatpak",
+        "size": 25874760
+      },
+      {
+        "name": "lgom-extension-chrome-0.1.8.crx",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.8/lgom-extension-chrome-0.1.8.crx",
+        "size": 42903
+      },
+      {
+        "name": "lgom-extension-chrome-0.1.8.zip",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.8/lgom-extension-chrome-0.1.8.zip",
+        "size": 41798
+      },
+      {
+        "name": "lgom-extension-firefox-0.1.8.xpi",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.8/lgom-extension-firefox-0.1.8.xpi",
+        "size": 41440
+      },
+      {
+        "name": "lgom-extension-firefox-0.1.8.zip",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.8/lgom-extension-firefox-0.1.8.zip",
+        "size": 41440
+      }
+    ]
+  },
+  {
+    "tag": "v0.1.7",
+    "name": "v0.1.7",
+    "htmlUrl": "https://github.com/langbiantianya/LetGo/releases/tag/v0.1.7",
+    "publishedAt": "2026-12-25T05:07:45Z",
+    "prerelease": false,
+    "body": "**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.1.6...v0.1.7\n\n**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.1.6...v0.1.7\n\n**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.1.6...v0.1.7\n\n**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.1.6...v0.1.7",
+    "assets": [
+      {
+        "name": "lgdm-setup-v0.1.7-arm64.exe",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.7/lgdm-setup-v0.1.7-arm64.exe",
+        "size": 18131229
+      },
+      {
+        "name": "lgdm-setup-v0.1.7-arm64.msi",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.7/lgdm-setup-v0.1.7-arm64.msi",
+        "size": 26210304
+      },
+      {
+        "name": "lgdm-setup-v0.1.7-x64.exe",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.7/lgdm-setup-v0.1.7-x64.exe",
+        "size": 20188153
+      },
+      {
+        "name": "lgdm-setup-v0.1.7-x64.msi",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.7/lgdm-setup-v0.1.7-x64.msi",
+        "size": 29802496
+      },
+      {
+        "name": "lgdm-v0.1.7-aarch64.flatpak",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.7/lgdm-v0.1.7-aarch64.flatpak",
+        "size": 22161912
+      },
+      {
+        "name": "lgdm-v0.1.7-x86_64.flatpak",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.7/lgdm-v0.1.7-x86_64.flatpak",
+        "size": 25868280
+      },
+      {
+        "name": "lgom-extension-chrome-0.1.7.crx",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.7/lgom-extension-chrome-0.1.7.crx",
+        "size": 42904
+      },
+      {
+        "name": "lgom-extension-chrome-0.1.7.zip",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.7/lgom-extension-chrome-0.1.7.zip",
+        "size": 41799
+      },
+      {
+        "name": "lgom-extension-firefox-0.1.7.xpi",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.7/lgom-extension-firefox-0.1.7.xpi",
+        "size": 41440
+      },
+      {
+        "name": "lgom-extension-firefox-0.1.7.zip",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.7/lgom-extension-firefox-0.1.7.zip",
+        "size": 41440
+      }
+    ]
+  },
+  {
+    "tag": "v0.1.6",
+    "name": "v0.1.6",
+    "htmlUrl": "https://github.com/langbiantianya/LetGo/releases/tag/v0.1.6",
+    "publishedAt": "2026-12-24T09:59:39Z",
+    "prerelease": false,
+    "body": "**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.1.5...v0.1.6\n\n**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.1.5...v0.1.6\n\n**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.1.5...v0.1.6\n\n**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.1.5...v0.1.6",
+    "assets": [
+      {
+        "name": "lgdm-setup-v0.1.6-arm64.exe",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.6/lgdm-setup-v0.1.6-arm64.exe",
+        "size": 17624059
+      },
+      {
+        "name": "lgdm-setup-v0.1.6-arm64.msi",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.6/lgdm-setup-v0.1.6-arm64.msi",
+        "size": 25575424
+      },
+      {
+        "name": "lgdm-setup-v0.1.6-x64.exe",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.6/lgdm-setup-v0.1.6-x64.exe",
+        "size": 19603822
+      },
+      {
+        "name": "lgdm-setup-v0.1.6-x64.msi",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.6/lgdm-setup-v0.1.6-x64.msi",
+        "size": 29032448
+      },
+      {
+        "name": "lgdm-v0.1.6-aarch64.flatpak",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.6/lgdm-v0.1.6-aarch64.flatpak",
+        "size": 21675448
+      },
+      {
+        "name": "lgdm-v0.1.6-x86_64.flatpak",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.6/lgdm-v0.1.6-x86_64.flatpak",
+        "size": 25291688
+      },
+      {
+        "name": "lgom-extension-chrome-0.1.6.crx",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.6/lgom-extension-chrome-0.1.6.crx",
+        "size": 42903
+      },
+      {
+        "name": "lgom-extension-chrome-0.1.6.zip",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.6/lgom-extension-chrome-0.1.6.zip",
+        "size": 41798
+      },
+      {
+        "name": "lgom-extension-firefox-0.1.6.xpi",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.6/lgom-extension-firefox-0.1.6.xpi",
+        "size": 41440
+      },
+      {
+        "name": "lgom-extension-firefox-0.1.6.zip",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.6/lgom-extension-firefox-0.1.6.zip",
+        "size": 41440
+      }
+    ]
+  },
+  {
+    "tag": "v0.1.5",
+    "name": "v0.1.5",
+    "htmlUrl": "https://github.com/langbiantianya/LetGo/releases/tag/v0.1.5",
+    "publishedAt": "2026-12-21T10:06:18Z",
+    "prerelease": false,
+    "body": "**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.1.4...v0.1.5\n\n**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.1.4...v0.1.5\n\n**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.1.4...v0.1.5\n\n**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.1.4...v0.1.5",
+    "assets": [
+      {
+        "name": "lgdm-setup-v0.1.5-arm64.exe",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.5/lgdm-setup-v0.1.5-arm64.exe",
+        "size": 17456891
+      },
+      {
+        "name": "lgdm-setup-v0.1.5-arm64.msi",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.5/lgdm-setup-v0.1.5-arm64.msi",
+        "size": 25333760
+      },
+      {
+        "name": "lgdm-setup-v0.1.5-x64.exe",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.5/lgdm-setup-v0.1.5-x64.exe",
+        "size": 19406060
+      },
+      {
+        "name": "lgdm-setup-v0.1.5-x64.msi",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.5/lgdm-setup-v0.1.5-x64.msi",
+        "size": 28778496
+      },
+      {
+        "name": "lgdm-v0.1.5-aarch64.flatpak",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.5/lgdm-v0.1.5-aarch64.flatpak",
+        "size": 21470648
+      },
+      {
+        "name": "lgdm-v0.1.5-x86_64.flatpak",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.5/lgdm-v0.1.5-x86_64.flatpak",
+        "size": 25065984
+      },
+      {
+        "name": "lgom-extension-chrome-0.1.5.crx",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.5/lgom-extension-chrome-0.1.5.crx",
+        "size": 42904
+      },
+      {
+        "name": "lgom-extension-chrome-0.1.5.zip",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.5/lgom-extension-chrome-0.1.5.zip",
+        "size": 41799
+      },
+      {
+        "name": "lgom-extension-firefox-0.1.5.xpi",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.5/lgom-extension-firefox-0.1.5.xpi",
+        "size": 41440
+      },
+      {
+        "name": "lgom-extension-firefox-0.1.5.zip",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.5/lgom-extension-firefox-0.1.5.zip",
+        "size": 41440
+      }
+    ]
+  },
+  {
+    "tag": "v0.1.4",
+    "name": "v0.1.4",
+    "htmlUrl": "https://github.com/langbiantianya/LetGo/releases/tag/v0.1.4",
+    "publishedAt": "2026-12-17T07:47:15Z",
+    "prerelease": false,
+    "body": "**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.1.2...v0.1.4\n\n**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.1.2...v0.1.4\n\n**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.1.2...v0.1.4\n\n**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.1.2...v0.1.4",
+    "assets": [
+      {
+        "name": "lgdm-setup-v0.1.4-arm64.exe",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.4/lgdm-setup-v0.1.4-arm64.exe",
+        "size": 17176996
+      },
+      {
+        "name": "lgdm-setup-v0.1.4-arm64.msi",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.4/lgdm-setup-v0.1.4-arm64.msi",
+        "size": 24981504
+      },
+      {
+        "name": "lgdm-setup-v0.1.4-x64.exe",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.4/lgdm-setup-v0.1.4-x64.exe",
+        "size": 19112957
+      },
+      {
+        "name": "lgdm-setup-v0.1.4-x64.msi",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.4/lgdm-setup-v0.1.4-x64.msi",
+        "size": 28377088
+      },
+      {
+        "name": "lgdm-v0.1.4-aarch64.flatpak",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.4/lgdm-v0.1.4-aarch64.flatpak",
+        "size": 21173880
+      },
+      {
+        "name": "lgdm-v0.1.4-x86_64.flatpak",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.4/lgdm-v0.1.4-x86_64.flatpak",
+        "size": 24726888
+      },
+      {
+        "name": "lgom-extension-chrome-0.1.4.crx",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.4/lgom-extension-chrome-0.1.4.crx",
+        "size": 42903
+      },
+      {
+        "name": "lgom-extension-chrome-0.1.4.zip",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.4/lgom-extension-chrome-0.1.4.zip",
+        "size": 41798
+      },
+      {
+        "name": "lgom-extension-firefox-0.1.4.xpi",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.4/lgom-extension-firefox-0.1.4.xpi",
+        "size": 41440
+      },
+      {
+        "name": "lgom-extension-firefox-0.1.4.zip",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.4/lgom-extension-firefox-0.1.4.zip",
+        "size": 41440
+      }
+    ]
+  },
+  {
+    "tag": "v0.1.3",
+    "name": "v0.1.3",
+    "htmlUrl": "https://github.com/langbiantianya/LetGo/releases/tag/v0.1.3",
+    "publishedAt": "2026-12-17T07:39:13Z",
+    "prerelease": false,
+    "body": "**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.1.1...v0.1.3\n\n**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.1.1...v0.1.3\n\n**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.1.1...v0.1.3\n\n**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.1.1...v0.1.3",
+    "assets": [
+      {
+        "name": "lgdm-setup-v0.1.2-arm64.exe",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.3/lgdm-setup-v0.1.2-arm64.exe",
+        "size": 17166043
+      },
+      {
+        "name": "lgdm-setup-v0.1.2-arm64.msi",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.3/lgdm-setup-v0.1.2-arm64.msi",
+        "size": 24952832
+      },
+      {
+        "name": "lgdm-setup-v0.1.2-x64.exe",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.3/lgdm-setup-v0.1.2-x64.exe",
+        "size": 19101344
+      },
+      {
+        "name": "lgdm-setup-v0.1.2-x64.msi",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.3/lgdm-setup-v0.1.2-x64.msi",
+        "size": 28352512
+      },
+      {
+        "name": "lgdm-v0.1.2-aarch64.flatpak",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.3/lgdm-v0.1.2-aarch64.flatpak",
+        "size": 21160744
+      },
+      {
+        "name": "lgdm-v0.1.2-x86_64.flatpak",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.3/lgdm-v0.1.2-x86_64.flatpak",
+        "size": 24712840
+      },
+      {
+        "name": "lgom-extension-chrome-0.1.3.crx",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.3/lgom-extension-chrome-0.1.3.crx",
+        "size": 42903
+      },
+      {
+        "name": "lgom-extension-chrome-0.1.3.zip",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.3/lgom-extension-chrome-0.1.3.zip",
+        "size": 41798
+      },
+      {
+        "name": "lgom-extension-firefox-0.1.3.xpi",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.3/lgom-extension-firefox-0.1.3.xpi",
+        "size": 41440
+      },
+      {
+        "name": "lgom-extension-firefox-0.1.3.zip",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.3/lgom-extension-firefox-0.1.3.zip",
+        "size": 41440
+      }
+    ]
+  },
+  {
+    "tag": "v0.1.2",
+    "name": "v0.1.2",
+    "htmlUrl": "https://github.com/langbiantianya/LetGo/releases/tag/v0.1.2",
+    "publishedAt": "2026-12-17T07:02:16Z",
+    "prerelease": false,
+    "body": "**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.1.1...v0.1.2\n\n**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.1.1...v0.1.2\n\n**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.1.1...v0.1.2\n\n**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.1.1...v0.1.2",
+    "assets": [
+      {
+        "name": "lgdm-setup-v0.1.2-arm64.exe",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.2/lgdm-setup-v0.1.2-arm64.exe",
+        "size": 17167534
+      },
+      {
+        "name": "lgdm-setup-v0.1.2-arm64.msi",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.2/lgdm-setup-v0.1.2-arm64.msi",
+        "size": 24973312
+      },
+      {
+        "name": "lgdm-setup-v0.1.2-x64.exe",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.2/lgdm-setup-v0.1.2-x64.exe",
+        "size": 19109230
+      },
+      {
+        "name": "lgdm-setup-v0.1.2-x64.msi",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.2/lgdm-setup-v0.1.2-x64.msi",
+        "size": 28364800
+      },
+      {
+        "name": "lgdm-v0.1.2-aarch64.flatpak",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.2/lgdm-v0.1.2-aarch64.flatpak",
+        "size": 21162520
+      },
+      {
+        "name": "lgdm-v0.1.2-x86_64.flatpak",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.2/lgdm-v0.1.2-x86_64.flatpak",
+        "size": 24713088
+      },
+      {
+        "name": "lgom-extension-chrome-0.1.2.crx",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.2/lgom-extension-chrome-0.1.2.crx",
+        "size": 42902
+      },
+      {
+        "name": "lgom-extension-chrome-0.1.2.zip",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.2/lgom-extension-chrome-0.1.2.zip",
+        "size": 41797
+      },
+      {
+        "name": "lgom-extension-firefox-0.1.2.xpi",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.2/lgom-extension-firefox-0.1.2.xpi",
+        "size": 41440
+      },
+      {
+        "name": "lgom-extension-firefox-0.1.2.zip",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.2/lgom-extension-firefox-0.1.2.zip",
+        "size": 41440
+      }
+    ]
+  },
+  {
+    "tag": "v0.1.1",
+    "name": "v0.1.1",
+    "htmlUrl": "https://github.com/langbiantianya/LetGo/releases/tag/v0.1.1",
+    "publishedAt": "2026-12-17T05:08:48Z",
+    "prerelease": false,
+    "body": "**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.1.0...v0.1.1\n\n**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.1.0...v0.1.1\n\n**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.1.0...v0.1.1\n\n**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.1.0...v0.1.1",
+    "assets": [
+      {
+        "name": "lgdm-setup-v0.1.1-arm64.exe",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.1/lgdm-setup-v0.1.1-arm64.exe",
+        "size": 17150584
+      },
+      {
+        "name": "lgdm-setup-v0.1.1-arm64.msi",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.1/lgdm-setup-v0.1.1-arm64.msi",
+        "size": 24944640
+      },
+      {
+        "name": "lgdm-setup-v0.1.1-x64.exe",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.1/lgdm-setup-v0.1.1-x64.exe",
+        "size": 19082700
+      },
+      {
+        "name": "lgdm-setup-v0.1.1-x64.msi",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.1/lgdm-setup-v0.1.1-x64.msi",
+        "size": 28323840
+      },
+      {
+        "name": "lgdm-v0.1.1-aarch64.flatpak",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.1/lgdm-v0.1.1-aarch64.flatpak",
+        "size": 21144520
+      },
+      {
+        "name": "lgdm-v0.1.1-x86_64.flatpak",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.1/lgdm-v0.1.1-x86_64.flatpak",
+        "size": 24693552
+      },
+      {
+        "name": "lgom-extension-chrome-0.1.1.crx",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.1/lgom-extension-chrome-0.1.1.crx",
+        "size": 42903
+      },
+      {
+        "name": "lgom-extension-chrome-0.1.1.zip",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.1/lgom-extension-chrome-0.1.1.zip",
+        "size": 41798
+      },
+      {
+        "name": "lgom-extension-firefox-0.1.1.xpi",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.1/lgom-extension-firefox-0.1.1.xpi",
+        "size": 41440
+      },
+      {
+        "name": "lgom-extension-firefox-0.1.1.zip",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.1/lgom-extension-firefox-0.1.1.zip",
+        "size": 41440
+      }
+    ]
+  },
+  {
+    "tag": "v0.1.0",
+    "name": "v0.1.0",
+    "htmlUrl": "https://github.com/langbiantianya/LetGo/releases/tag/v0.1.0",
+    "publishedAt": "2026-12-16T08:01:37Z",
+    "prerelease": false,
+    "body": "**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.0.11...v0.1.0\n\n**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.0.11...v0.1.0\n\n**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.0.11...v0.1.0\n\n**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.0.11...v0.1.0",
+    "assets": [
+      {
+        "name": "lgdm-setup-v0.1.0-arm64.exe",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.0/lgdm-setup-v0.1.0-arm64.exe",
+        "size": 15874208
+      },
+      {
+        "name": "lgdm-setup-v0.1.0-arm64.msi",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.0/lgdm-setup-v0.1.0-arm64.msi",
+        "size": 19759104
+      },
+      {
+        "name": "lgdm-setup-v0.1.0-x64.exe",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.0/lgdm-setup-v0.1.0-x64.exe",
+        "size": 17711166
+      },
+      {
+        "name": "lgdm-setup-v0.1.0-x64.msi",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.0/lgdm-setup-v0.1.0-x64.msi",
+        "size": 22556672
+      },
+      {
+        "name": "lgdm-v0.1.0-aarch64.flatpak",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.0/lgdm-v0.1.0-aarch64.flatpak",
+        "size": 16661320
+      },
+      {
+        "name": "lgdm-v0.1.0-x86_64.flatpak",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.0/lgdm-v0.1.0-x86_64.flatpak",
+        "size": 19508712
+      },
+      {
+        "name": "lgom-extension-chrome-0.1.0.crx",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.0/lgom-extension-chrome-0.1.0.crx",
+        "size": 42903
+      },
+      {
+        "name": "lgom-extension-chrome-0.1.0.zip",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.0/lgom-extension-chrome-0.1.0.zip",
+        "size": 41798
+      },
+      {
+        "name": "lgom-extension-firefox-0.1.0.xpi",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.0/lgom-extension-firefox-0.1.0.xpi",
+        "size": 41441
+      },
+      {
+        "name": "lgom-extension-firefox-0.1.0.zip",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.1.0/lgom-extension-firefox-0.1.0.zip",
+        "size": 41441
+      }
+    ]
+  },
+  {
+    "tag": "v0.0.11",
+    "name": "v0.0.11",
+    "htmlUrl": "https://github.com/langbiantianya/LetGo/releases/tag/v0.0.11",
+    "publishedAt": "2026-12-10T03:48:25Z",
+    "prerelease": false,
+    "body": "**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.0.10...v0.0.11\n\n**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.0.10...v0.0.11\n\n**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.0.10...v0.0.11",
+    "assets": [
+      {
+        "name": "lgdm-setup-v0.0.11-arm64.exe",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.11/lgdm-setup-v0.0.11-arm64.exe",
+        "size": 20506658
+      },
+      {
+        "name": "lgdm-setup-v0.0.11-arm64.msi",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.11/lgdm-setup-v0.0.11-arm64.msi",
+        "size": 30625792
+      },
+      {
+        "name": "lgdm-setup-v0.0.11-x64.exe",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.11/lgdm-setup-v0.0.11-x64.exe",
+        "size": 22462312
+      },
+      {
+        "name": "lgdm-setup-v0.0.11-x64.msi",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.11/lgdm-setup-v0.0.11-x64.msi",
+        "size": 33710080
+      },
+      {
+        "name": "lgom-extension-chrome-0.0.11.crx",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.11/lgom-extension-chrome-0.0.11.crx",
+        "size": 42902
+      },
+      {
+        "name": "lgom-extension-chrome-0.0.11.zip",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.11/lgom-extension-chrome-0.0.11.zip",
+        "size": 41797
+      },
+      {
+        "name": "lgom-extension-firefox-0.0.11.xpi",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.11/lgom-extension-firefox-0.0.11.xpi",
+        "size": 41439
+      },
+      {
+        "name": "lgom-extension-firefox-0.0.11.zip",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.11/lgom-extension-firefox-0.0.11.zip",
+        "size": 41439
+      }
+    ]
+  },
+  {
+    "tag": "v0.0.10",
+    "name": "v0.0.10",
+    "htmlUrl": "https://github.com/langbiantianya/LetGo/releases/tag/v0.0.10",
+    "publishedAt": "2026-11-09T07:52:52Z",
+    "prerelease": false,
+    "body": "**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.0.9...v0.0.10\n\n**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.0.9...v0.0.10\n\n**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.0.9...v0.0.10",
+    "assets": [
+      {
+        "name": "lgdm-setup-v0.0.10-arm64.exe",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.10/lgdm-setup-v0.0.10-arm64.exe",
+        "size": 19871960
+      },
+      {
+        "name": "lgdm-setup-v0.0.10-arm64.msi",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.10/lgdm-setup-v0.0.10-arm64.msi",
+        "size": 29659136
+      },
+      {
+        "name": "lgdm-setup-v0.0.10-x64.exe",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.10/lgdm-setup-v0.0.10-x64.exe",
+        "size": 21597324
+      },
+      {
+        "name": "lgdm-setup-v0.0.10-x64.msi",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.10/lgdm-setup-v0.0.10-x64.msi",
+        "size": 32468992
+      },
+      {
+        "name": "lgdm-v0.0.10-aarch64.flatpak",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.10/lgdm-v0.0.10-aarch64.flatpak",
+        "size": 25686248
+      },
+      {
+        "name": "lgdm-v0.0.10-x86_64.flatpak",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.10/lgdm-v0.0.10-x86_64.flatpak",
+        "size": 28540744
+      },
+      {
+        "name": "lgom-extension-chrome-0.0.10.crx",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.10/lgom-extension-chrome-0.0.10.crx",
+        "size": 39878
+      },
+      {
+        "name": "lgom-extension-chrome-0.0.10.zip",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.10/lgom-extension-chrome-0.0.10.zip",
+        "size": 38773
+      },
+      {
+        "name": "lgom-extension-firefox-0.0.10.xpi",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.10/lgom-extension-firefox-0.0.10.xpi",
+        "size": 38479
+      },
+      {
+        "name": "lgom-extension-firefox-0.0.10.zip",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.10/lgom-extension-firefox-0.0.10.zip",
+        "size": 38479
+      }
+    ]
+  },
+  {
+    "tag": "v0.0.9",
+    "name": "v0.0.9",
+    "htmlUrl": "https://github.com/langbiantianya/LetGo/releases/tag/v0.0.9",
+    "publishedAt": "2026-11-04T06:27:47Z",
+    "prerelease": false,
+    "body": "## What's Changed\r\n* Feat/engine rpc layer by @langbiantianya in https://github.com/langbiantianya/lgo_download_manager/pull/1\r\n\r\n## New Contributors\r\n* @langbiantianya made their first contribution in https://github.com/langbiantianya/lgo_download_manager/pull/1\r\n\r\n**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.0.7...v0.0.9\n\n## What's Changed\n* Feat/engine rpc layer by @langbiantianya in https://github.com/langbiantianya/lgo_download_manager/pull/1\n\n## New Contributors\n* @langbiantianya made their first contribution in https://github.com/langbiantianya/lgo_download_manager/pull/1\n\n**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.0.7...v0.0.9\n\n## What's Changed\n* Feat/engine rpc layer by @langbiantianya in https://github.com/langbiantianya/lgo_download_manager/pull/1\n\n## New Contributors\n* @langbiantianya made their first contribution in https://github.com/langbiantianya/lgo_download_manager/pull/1\n\n**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.0.7...v0.0.9\n\n## What's Changed\n* Feat/engine rpc layer by @langbiantianya in https://github.com/langbiantianya/lgo_download_manager/pull/1\n\n## New Contributors\n* @langbiantianya made their first contribution in https://github.com/langbiantianya/lgo_download_manager/pull/1\n\n**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.0.7...v0.0.9",
+    "assets": [
+      {
+        "name": "lgdm-setup-v0.0.9-arm64.exe",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.9/lgdm-setup-v0.0.9-arm64.exe",
+        "size": 19773704
+      },
+      {
+        "name": "lgdm-setup-v0.0.9-arm64.msi",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.9/lgdm-setup-v0.0.9-arm64.msi",
+        "size": 29532160
+      },
+      {
+        "name": "lgdm-setup-v0.0.9-x64.exe",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.9/lgdm-setup-v0.0.9-x64.exe",
+        "size": 21469311
+      },
+      {
+        "name": "lgdm-setup-v0.0.9-x64.msi",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.9/lgdm-setup-v0.0.9-x64.msi",
+        "size": 32313344
+      },
+      {
+        "name": "lgdm-v0.0.9-aarch64.flatpak",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.9/lgdm-v0.0.9-aarch64.flatpak",
+        "size": 25593392
+      },
+      {
+        "name": "lgdm-v0.0.9-x86_64.flatpak",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.9/lgdm-v0.0.9-x86_64.flatpak",
+        "size": 28414552
+      },
+      {
+        "name": "lgom-extension-chrome-0.0.9.crx",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.9/lgom-extension-chrome-0.0.9.crx",
+        "size": 39878
+      },
+      {
+        "name": "lgom-extension-chrome-0.0.9.zip",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.9/lgom-extension-chrome-0.0.9.zip",
+        "size": 38773
+      },
+      {
+        "name": "lgom-extension-firefox-0.0.9.xpi",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.9/lgom-extension-firefox-0.0.9.xpi",
+        "size": 38480
+      },
+      {
+        "name": "lgom-extension-firefox-0.0.9.zip",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.9/lgom-extension-firefox-0.0.9.zip",
+        "size": 38480
+      }
+    ]
+  },
+  {
+    "tag": "v0.0.8b",
+    "name": "v0.0.8",
+    "htmlUrl": "https://github.com/langbiantianya/LetGo/releases/tag/v0.0.8b",
+    "publishedAt": "2026-11-04T05:40:12Z",
+    "prerelease": true,
+    "body": "**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.0.8a...v0.0.8b\n\n**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.0.8a...v0.0.8b\n\n**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.0.8a...v0.0.8b",
+    "assets": [
+      {
+        "name": "lgdm-setup-v0.0.8b-arm64.exe",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.8b/lgdm-setup-v0.0.8b-arm64.exe",
+        "size": 19769827
+      },
+      {
+        "name": "lgdm-setup-v0.0.8b-arm64.msi",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.8b/lgdm-setup-v0.0.8b-arm64.msi",
+        "size": 29532160
+      },
+      {
+        "name": "lgdm-setup-v0.0.8b-x64.exe",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.8b/lgdm-setup-v0.0.8b-x64.exe",
+        "size": 21473937
+      },
+      {
+        "name": "lgdm-setup-v0.0.8b-x64.msi",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.8b/lgdm-setup-v0.0.8b-x64.msi",
+        "size": 32292864
+      },
+      {
+        "name": "lgdm-v0.0.8b-aarch64.flatpak",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.8b/lgdm-v0.0.8b-aarch64.flatpak",
+        "size": 25583968
+      },
+      {
+        "name": "lgdm-v0.0.8b-x86_64.flatpak",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.8b/lgdm-v0.0.8b-x86_64.flatpak",
+        "size": 28409384
+      }
+    ]
+  },
+  {
+    "tag": "v0.0.8a",
+    "name": "v0.0.8a",
+    "htmlUrl": "https://github.com/langbiantianya/LetGo/releases/tag/v0.0.8a",
+    "publishedAt": "2026-11-03T09:50:58Z",
+    "prerelease": true,
+    "body": "修复了一堆bug的同时，大幅提高内存占用。\r\n## What's Changed\r\n* Feat/engine rpc layer by @langbiantianya in https://github.com/langbiantianya/lgo_download_manager/pull/1\r\n\r\n## New Contributors\r\n* @langbiantianya made their first contribution in https://github.com/langbiantianya/lgo_download_manager/pull/1\r\n\r\n**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.0.7...v0.0.8a\n\n## What's Changed\n* Feat/engine rpc layer by @langbiantianya in https://github.com/langbiantianya/lgo_download_manager/pull/1\n\n## New Contributors\n* @langbiantianya made their first contribution in https://github.com/langbiantianya/lgo_download_manager/pull/1\n\n**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.0.7...v0.0.8a\n\n## What's Changed\n* Feat/engine rpc layer by @langbiantianya in https://github.com/langbiantianya/lgo_download_manager/pull/1\n\n## New Contributors\n* @langbiantianya made their first contribution in https://github.com/langbiantianya/lgo_download_manager/pull/1\n\n**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.0.7...v0.0.8a",
+    "assets": [
+      {
+        "name": "lgdm-setup-v0.0.8a-arm64.exe",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.8a/lgdm-setup-v0.0.8a-arm64.exe",
+        "size": 18889526
+      },
+      {
+        "name": "lgdm-setup-v0.0.8a-arm64.msi",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.8a/lgdm-setup-v0.0.8a-arm64.msi",
+        "size": 20504576
+      },
+      {
+        "name": "lgdm-setup-v0.0.8a-x64.exe",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.8a/lgdm-setup-v0.0.8a-x64.exe",
+        "size": 20342220
+      },
+      {
+        "name": "lgdm-setup-v0.0.8a-x64.msi",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.8a/lgdm-setup-v0.0.8a-x64.msi",
+        "size": 21872640
+      },
+      {
+        "name": "lgdm-v0.0.8a-aarch64.flatpak",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.8a/lgdm-v0.0.8a-aarch64.flatpak",
+        "size": 16833544
+      },
+      {
+        "name": "lgdm-v0.0.8a-x86_64.flatpak",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.8a/lgdm-v0.0.8a-x86_64.flatpak",
+        "size": 18682760
+      }
+    ]
+  },
+  {
+    "tag": "v0.0.7",
+    "name": "v0.0.7",
+    "htmlUrl": "https://github.com/langbiantianya/LetGo/releases/tag/v0.0.7",
+    "publishedAt": "2026-10-29T07:11:07Z",
+    "prerelease": false,
+    "body": "**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.0.6...v0.0.7\n\n**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.0.6...v0.0.7\n\n**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.0.6...v0.0.7\n\n**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.0.6...v0.0.7",
+    "assets": [
+      {
+        "name": "lgdm-setup-v0.0.7-arm64.exe",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.7/lgdm-setup-v0.0.7-arm64.exe",
+        "size": 16654745
+      },
+      {
+        "name": "lgdm-setup-v0.0.7-arm64.msi",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.7/lgdm-setup-v0.0.7-arm64.msi",
+        "size": 17006592
+      },
+      {
+        "name": "lgdm-setup-v0.0.7-x64.exe",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.7/lgdm-setup-v0.0.7-x64.exe",
+        "size": 17950850
+      },
+      {
+        "name": "lgdm-setup-v0.0.7-x64.msi",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.7/lgdm-setup-v0.0.7-x64.msi",
+        "size": 18264064
+      },
+      {
+        "name": "lgdm-v0.0.7-aarch64.flatpak",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.7/lgdm-v0.0.7-aarch64.flatpak",
+        "size": 14597600
+      },
+      {
+        "name": "lgdm-v0.0.7-x86_64.flatpak",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.7/lgdm-v0.0.7-x86_64.flatpak",
+        "size": 16288056
+      },
+      {
+        "name": "lgom-extension-chrome-0.0.7.crx",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.7/lgom-extension-chrome-0.0.7.crx",
+        "size": 39181
+      },
+      {
+        "name": "lgom-extension-chrome-0.0.7.zip",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.7/lgom-extension-chrome-0.0.7.zip",
+        "size": 38076
+      },
+      {
+        "name": "lgom-extension-firefox-0.0.7.xpi",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.7/lgom-extension-firefox-0.0.7.xpi",
+        "size": 37777
+      },
+      {
+        "name": "lgom-extension-firefox-0.0.7.zip",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.7/lgom-extension-firefox-0.0.7.zip",
+        "size": 37777
+      }
+    ]
+  },
+  {
+    "tag": "v0.0.6",
+    "name": "v0.0.6",
+    "htmlUrl": "https://github.com/langbiantianya/LetGo/releases/tag/v0.0.6",
+    "publishedAt": "2026-10-27T07:55:17Z",
+    "prerelease": true,
+    "body": "**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.0.5...v0.0.6\n\n**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.0.5...v0.0.6\n\n**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.0.5...v0.0.6\n\n**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.0.5...v0.0.6",
+    "assets": [
+      {
+        "name": "lgdm-setup-v0.0.6-arm64.exe",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.6/lgdm-setup-v0.0.6-arm64.exe",
+        "size": 15254481
+      },
+      {
+        "name": "lgdm-setup-v0.0.6-arm64.msi",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.6/lgdm-setup-v0.0.6-arm64.msi",
+        "size": 15220736
+      },
+      {
+        "name": "lgdm-setup-v0.0.6-x64.exe",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.6/lgdm-setup-v0.0.6-x64.exe",
+        "size": 16347741
+      },
+      {
+        "name": "lgdm-setup-v0.0.6-x64.msi",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.6/lgdm-setup-v0.0.6-x64.msi",
+        "size": 16281600
+      },
+      {
+        "name": "lgdm-v0.0.6-aarch64.flatpak",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.6/lgdm-v0.0.6-aarch64.flatpak",
+        "size": 13192456
+      },
+      {
+        "name": "lgdm-v0.0.6-x86_64.flatpak",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.6/lgdm-v0.0.6-x86_64.flatpak",
+        "size": 14652656
+      },
+      {
+        "name": "lgom-extension-chrome-0.0.6.crx",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.6/lgom-extension-chrome-0.0.6.crx",
+        "size": 39014
+      },
+      {
+        "name": "lgom-extension-chrome-0.0.6.zip",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.6/lgom-extension-chrome-0.0.6.zip",
+        "size": 37909
+      },
+      {
+        "name": "lgom-extension-firefox-0.0.6.xpi",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.6/lgom-extension-firefox-0.0.6.xpi",
+        "size": 37573
+      },
+      {
+        "name": "lgom-extension-firefox-0.0.6.zip",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.6/lgom-extension-firefox-0.0.6.zip",
+        "size": 37573
+      }
+    ]
+  },
+  {
+    "tag": "v0.0.5",
+    "name": "v0.0.5",
+    "htmlUrl": "https://github.com/langbiantianya/LetGo/releases/tag/v0.0.5",
+    "publishedAt": "2026-10-20T10:16:39Z",
+    "prerelease": true,
+    "body": "**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.0.4...v0.0.5\n\n**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.0.4...v0.0.5\n\n**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.0.4...v0.0.5\n\n**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.0.4...v0.0.5",
+    "assets": [
+      {
+        "name": "lgdm-setup-v0.0.5-arm64.exe",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.5/lgdm-setup-v0.0.5-arm64.exe",
+        "size": 15246173
+      },
+      {
+        "name": "lgdm-setup-v0.0.5-arm64.msi",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.5/lgdm-setup-v0.0.5-arm64.msi",
+        "size": 15208448
+      },
+      {
+        "name": "lgdm-setup-v0.0.5-x64.exe",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.5/lgdm-setup-v0.0.5-x64.exe",
+        "size": 16335032
+      },
+      {
+        "name": "lgdm-setup-v0.0.5-x64.msi",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.5/lgdm-setup-v0.0.5-x64.msi",
+        "size": 16273408
+      },
+      {
+        "name": "lgdm-v0.0.5-aarch64.flatpak",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.5/lgdm-v0.0.5-aarch64.flatpak",
+        "size": 13183560
+      },
+      {
+        "name": "lgdm-v0.0.5-x86_64.flatpak",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.5/lgdm-v0.0.5-x86_64.flatpak",
+        "size": 14646424
+      },
+      {
+        "name": "lgom-extension-chrome-0.0.5.crx",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.5/lgom-extension-chrome-0.0.5.crx",
+        "size": 39014
+      },
+      {
+        "name": "lgom-extension-chrome-0.0.5.zip",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.5/lgom-extension-chrome-0.0.5.zip",
+        "size": 37909
+      },
+      {
+        "name": "lgom-extension-firefox-0.0.5.xpi",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.5/lgom-extension-firefox-0.0.5.xpi",
+        "size": 37572
+      },
+      {
+        "name": "lgom-extension-firefox-0.0.5.zip",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.5/lgom-extension-firefox-0.0.5.zip",
+        "size": 37572
+      }
+    ]
+  },
+  {
+    "tag": "v0.0.4",
+    "name": "v0.0.4 新增浏览器扩展支持",
+    "htmlUrl": "https://github.com/langbiantianya/LetGo/releases/tag/v0.0.4",
+    "publishedAt": "2026-09-22T03:49:14Z",
+    "prerelease": true,
+    "body": "**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.0.3...v0.0.4\n\n**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.0.3...v0.0.4\n\n**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.0.3...v0.0.4\n\n**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.0.3...v0.0.4",
+    "assets": [
+      {
+        "name": "lgdm-setup-v0.0.4-arm64.exe",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.4/lgdm-setup-v0.0.4-arm64.exe",
+        "size": 12135130
+      },
+      {
+        "name": "lgdm-setup-v0.0.4-arm64.msi",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.4/lgdm-setup-v0.0.4-arm64.msi",
+        "size": 11501568
+      },
+      {
+        "name": "lgdm-setup-v0.0.4-x64.exe",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.4/lgdm-setup-v0.0.4-x64.exe",
+        "size": 12906444
+      },
+      {
+        "name": "lgdm-setup-v0.0.4-x64.msi",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.4/lgdm-setup-v0.0.4-x64.msi",
+        "size": 12222464
+      },
+      {
+        "name": "lgdm-v0.0.4-aarch64.flatpak",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.4/lgdm-v0.0.4-aarch64.flatpak",
+        "size": 10120536
+      },
+      {
+        "name": "lgdm-v0.0.4-x86_64.flatpak",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.4/lgdm-v0.0.4-x86_64.flatpak",
+        "size": 11088784
+      },
+      {
+        "name": "lgom-extension-chrome-0.0.4.crx",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.4/lgom-extension-chrome-0.0.4.crx",
+        "size": 37258
+      },
+      {
+        "name": "lgom-extension-chrome-0.0.4.zip",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.4/lgom-extension-chrome-0.0.4.zip",
+        "size": 36153
+      },
+      {
+        "name": "lgom-extension-firefox-0.0.4.xpi",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.4/lgom-extension-firefox-0.0.4.xpi",
+        "size": 35538
+      },
+      {
+        "name": "lgom-extension-firefox-0.0.4.zip",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.4/lgom-extension-firefox-0.0.4.zip",
+        "size": 35538
+      },
+      {
+        "name": "lgom-native-host-0.0.4.tar.gz",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.4/lgom-native-host-0.0.4.tar.gz",
+        "size": 4279
+      }
+    ]
+  },
+  {
+    "tag": "v0.0.3",
+    "name": "v0.0.3",
+    "htmlUrl": "https://github.com/langbiantianya/LetGo/releases/tag/v0.0.3",
+    "publishedAt": "2026-09-21T06:21:17Z",
+    "prerelease": true,
+    "body": "更新Flatpak打包依赖\r\n**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.0.2...v0.0.3\n\n**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.0.2...v0.0.3\n\n**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/v0.0.2...v0.0.3",
+    "assets": [
+      {
+        "name": "lgdm-setup-v0.0.3-arm64.exe",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.3/lgdm-setup-v0.0.3-arm64.exe",
+        "size": 12136186
+      },
+      {
+        "name": "lgdm-setup-v0.0.3-arm64.msi",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.3/lgdm-setup-v0.0.3-arm64.msi",
+        "size": 11513856
+      },
+      {
+        "name": "lgdm-setup-v0.0.3-x64.exe",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.3/lgdm-setup-v0.0.3-x64.exe",
+        "size": 12903372
+      },
+      {
+        "name": "lgdm-setup-v0.0.3-x64.msi",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.3/lgdm-setup-v0.0.3-x64.msi",
+        "size": 12230656
+      },
+      {
+        "name": "lgdm-v0.0.3-aarch64.flatpak",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.3/lgdm-v0.0.3-aarch64.flatpak",
+        "size": 10121280
+      },
+      {
+        "name": "lgdm-v0.0.3-x86_64.flatpak",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.3/lgdm-v0.0.3-x86_64.flatpak",
+        "size": 11087136
+      }
+    ]
+  },
+  {
+    "tag": "v0.0.2",
+    "name": "0.0.2 新增多语言与linux支持",
+    "htmlUrl": "https://github.com/langbiantianya/LetGo/releases/tag/v0.0.2",
+    "publishedAt": "2026-09-18T07:01:18Z",
+    "prerelease": true,
+    "body": "系统支持\r\n- [ ] windows\r\n   - [x] amd64\r\n   - [x] arm64\r\n   - [ ] x86\r\n- [ ] linux\r\n  - [x] amd64\r\n  - [x] arm64\r\n  - [ ] x86\r\n  - [ ] armf\r\n  - [ ] loongArch\r\n\r\n已实现\r\n- 分片多线程下载\r\n- 断点续传\r\n- 网络代理\r\n- 轻量模式\r\n- 多语言支持(繁中、俄语、德语、日语、英语)\r\n- 开机自启\r\n\r\n计划中\r\n- 浏览器插件\r\n\r\n安装包下载地址\r\n[windows](https://github.com/langbiantianya/lgo_download_manager/actions/runs/35317467057)\r\n[linux flatpak](https://github.com/langbiantianya/lgo_download_manager/actions/runs/35317467115)\r\n\r\n**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/0.0.1...v0.0.2\n\n**Full Changelog**: https://github.com/langbiantianya/lgo_download_manager/compare/0.0.1...v0.0.2",
+    "assets": [
+      {
+        "name": "lgdm-setup-v0.0.2-arm64.exe",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.2/lgdm-setup-v0.0.2-arm64.exe",
+        "size": 12135063
+      },
+      {
+        "name": "lgdm-setup-v0.0.2-arm64.msi",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.2/lgdm-setup-v0.0.2-arm64.msi",
+        "size": 11505664
+      },
+      {
+        "name": "lgdm-setup-v0.0.2-x64.exe",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.2/lgdm-setup-v0.0.2-x64.exe",
+        "size": 12904147
+      },
+      {
+        "name": "lgdm-setup-v0.0.2-x64.msi",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.2/lgdm-setup-v0.0.2-x64.msi",
+        "size": 12230656
+      },
+      {
+        "name": "lgdm-v0.0.2-aarch64.flatpak",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.2/lgdm-v0.0.2-aarch64.flatpak",
+        "size": 10119560
+      },
+      {
+        "name": "lgdm-v0.0.2-x86_64.flatpak",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/v0.0.2/lgdm-v0.0.2-x86_64.flatpak",
+        "size": 11086208
+      }
+    ]
+  },
+  {
+    "tag": "0.0.1",
+    "name": "0.0.1 首个测试版本",
+    "htmlUrl": "https://github.com/langbiantianya/LetGo/releases/tag/0.0.1",
+    "publishedAt": "2026-09-16T09:50:34Z",
+    "prerelease": true,
+    "body": "系统支持\r\n- [ ] windows\r\n   - [x] amd64\r\n   - [x] arm64\r\n   - [ ] x86\r\n- [ ] linux\r\n  - [ ] amd64\r\n  - [ ] arm64\r\n  - [ ] x86\r\n  - [ ] armf\r\n  - [ ] loongArch\r\n\r\n已实现\r\n- 分片多线程下载\r\n- 断点续传\r\n- 网络代理\r\n- 轻量模式\r\n\r\n计划中\r\n- 开机自启\r\n- 浏览器插件\r\n- 多语言支持(繁中、俄语、德语、日语、英语)",
+    "assets": [
+      {
+        "name": "lgdm-setup-3434348-arm64.exe",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/0.0.1/lgdm-setup-3434348-arm64.exe",
+        "size": 12182752
+      },
+      {
+        "name": "lgdm-setup-3434348-arm64.msi",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/0.0.1/lgdm-setup-3434348-arm64.msi",
+        "size": 11567104
+      },
+      {
+        "name": "lgdm-setup-3434348-x64.exe",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/0.0.1/lgdm-setup-3434348-x64.exe",
+        "size": 12957346
+      },
+      {
+        "name": "lgdm-setup-3434348-x64.msi",
+        "url": "https://github.com/langbiantianya/LetGo/releases/download/0.0.1/lgdm-setup-3434348-x64.msi",
+        "size": 12296192
+      }
+    ]
+  }
+]

@@ -1,0 +1,22 @@
+{
+  "name": "letgo-landing",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "node scripts/build-demos.mjs --skip-wasm && astro dev",
+    "build": "node scripts/build-all.mjs",
+    "build:demos": "node scripts/build-demos.mjs",
+    "build:site": "astro build",
+    "release-data": "node scripts/fetch-releases.mjs",
+    "preview": "wrangler pages dev dist",
+    "deploy": "npm run build && wrangler pages deploy dist"
+  },
+  "dependencies": {
+    "astro": "^7.5.4",
+    "marked": "^18.4.5"
+  },
+  "devDependencies": {
+    "wrangler": "^4.177.0"
+  }
+}
