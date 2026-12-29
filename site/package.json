@@ -9,8 +9,8 @@
     "build:demos": "node scripts/build-demos.mjs",
     "build:site": "astro build",
     "release-data": "node scripts/fetch-releases.mjs",
-    "preview": "wrangler pages dev dist",
-    "deploy": "npm run build && wrangler pages deploy dist"
+    "preview": "wrangler dev",
+    "deploy": "npm run build && wrangler deploy"
   },
   "dependencies": {
     "astro": "^7.5.4",
