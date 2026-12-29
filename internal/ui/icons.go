@@ -56,7 +56,7 @@ var (
 // 空标签 + Children 里放 ui.Icon + 必须给 Label/Tooltip 供辅助技术。
 // 这里只是把那四行收成一个助手，没有替换任何原生组件。
 func iconButton(icon *ui.SVG, label, tooltip string, onClick func()) ui.Element {
-	b := ui.Button("").Label(label).Tooltip(tooltip).OnClick(onClick)
+	b := glassButton("").Label(label).Tooltip(tooltip).OnClick(onClick)
 	b.Children(func() {
 		ui.Icon(icon).Style(s.Width(16), s.Height(16))
 	})

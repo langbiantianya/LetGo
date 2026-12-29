@@ -186,7 +186,7 @@ func newUploadLimitSignal(persist func()) *ui.Signal[string] {
 func newSaveDirEntry(persist func()) (*ui.TextInputElement, *ui.Signal[string]) {
 	dir := ui.NewSignal(GlobalSettings.DefaultSaveDir)
 	last := GlobalSettings.DefaultSaveDir
-	entry := ui.TextInput(dir)
+	entry := glassTextInput(dir)
 	watchChange(dir, func(v string) {
 		if v == last {
 			// 建视图时的初值,或刚刚弹回的旧值:不是用户的新输入。
@@ -570,6 +570,7 @@ func buildSettingsContent(svc rpc.Client, onChange func(), suppressPersist func(
 	liquidGlass := ui.NewSignal(GlobalSettings.LiquidGlass)
 	watchChange(liquidGlass, func(on bool) {
 		GlobalSettings.LiquidGlass = on
+		syncLiquidGlass(on)
 		persist()
 	})
 	resumeOnStartup := ui.NewSignal(GlobalSettings.ResumeOnStartup)
@@ -914,60 +915,60 @@ func buildSettingsContent(svc rpc.Client, onChange func(), suppressPersist func(
 				buildRPCTransportSelect(svc, persist)
 			})
 			ui.Field(locales.SettingsLabelAutoStart(), func() {
-				ui.Switch(autoStart, "")
+				glassSwitch(autoStart, "")
 			})
 			ui.Field(locales.SettingsLabelStartMinimized(), func() {
-				ui.Switch(startMinimized, "")
+				glassSwitch(startMinimized, "")
 			})
 			ui.Field(locales.SettingsLabelLightMode(), func() {
-				ui.Switch(lightMode, "")
+				glassSwitch(lightMode, "")
 			})
 			ui.Field(locales.SettingsLabelResumeOnStartup(), func() {
-				ui.Switch(resumeOnStartup, "")
+				glassSwitch(resumeOnStartup, "")
 			})
 			ui.Field(locales.SettingsLabelConfirmBeforeExit(), func() {
-				ui.Switch(confirmBeforeExit, "")
+				glassSwitch(confirmBeforeExit, "")
 			})
 			ui.Field(locales.SettingsLabelDesktopNotifications(), func() {
-				ui.Switch(desktopNotifications, "")
+				glassSwitch(desktopNotifications, "")
 			})
 			ui.Field(locales.SettingsLabelClipboardWatch(), func() {
-				ui.Switch(clipboardWatch, "")
+				glassSwitch(clipboardWatch, "")
 			}).Description(func() string {
 				return locales.SettingsClipboardWatchDesc()
 			})
 			ui.Field(locales.SettingsLabelPostDownloadAction(), func() {
-				ui.Select(postAction, postActionOpts)
+				glassSelect(postAction, postActionOpts)
 			})
 			ui.Show(func() bool {
 				return postAction.Get() == locales.SettingsPostDownloadActionRunScript()
 			}, func() {
 				ui.Field(locales.SettingsLabelPostDownloadScript(), func() {
-					ui.TextInput(postScript).Placeholder(locales.SettingsPostDownloadScriptPlaceholder())
+					glassTextInput(postScript).Placeholder(locales.SettingsPostDownloadScriptPlaceholder())
 				})
 			})
 			ui.Field(locales.SettingsLabelTaskBackup(), func() {
 				ui.Row().Style(s.Gap(8)).Children(func() {
-					ui.Button(locales.SettingsExportTasksBtn()).OnClick(func() {
+					glassButton(locales.SettingsExportTasksBtn()).OnClick(func() {
 						exportTasksBackup(svc, globalWin)
 					})
-					ui.Button(locales.SettingsImportTasksBtn()).OnClick(func() {
+					glassButton(locales.SettingsImportTasksBtn()).OnClick(func() {
 						importTasksBackup(svc, globalWin, onChange)
 					})
 				})
 			})
 			ui.Field(locales.SettingsLabelConfigBackup(), func() {
 				ui.Row().Style(s.Gap(8)).Children(func() {
-					ui.Button(locales.SettingsExportConfigBtn()).OnClick(func() {
+					glassButton(locales.SettingsExportConfigBtn()).OnClick(func() {
 						exportConfigBackup(globalWin)
 					})
-					ui.Button(locales.SettingsImportConfigBtn()).OnClick(func() {
+					glassButton(locales.SettingsImportConfigBtn()).OnClick(func() {
 						importConfigBackup(svc, globalWin, onChange, onAfterReset)
 					})
 				})
 			})
 			ui.Field(locales.SettingsLabelResetDefaults(), func() {
-				ui.Button(locales.SettingsResetDefaultsBtn()).OnClick(func() {
+				glassButton(locales.SettingsResetDefaultsBtn()).OnClick(func() {
 					showConfirmDialog(globalWin,
 						locales.SettingsResetDefaultsConfirmTitle(),
 						locales.SettingsResetDefaultsConfirmMessage(),
@@ -1000,28 +1001,28 @@ func buildSettingsContent(svc rpc.Client, onChange func(), suppressPersist func(
 	downloadPane := func() {
 		ui.Form(func() {
 			ui.Field(locales.SettingsLabelAdaptiveEnabled(), func() {
-				ui.Switch(adaptiveEnabled, "")
+				glassSwitch(adaptiveEnabled, "")
 			})
 			ui.Show(adaptiveOn, func() {
 				ui.Field(locales.SettingsLabelAdaptiveConcurrency(), func() {
-					ui.Switch(adaptiveConcurrency, "")
+					glassSwitch(adaptiveConcurrency, "")
 				})
 				ui.Show(adaptiveConcurrencyOn, func() {
 					ui.Field(locales.SettingsLabelAdaptiveMinConcurrency(), func() {
-						ui.TextInput(adaptiveMin).Placeholder(locales.SettingsAdaptiveMinPlaceholder())
+						glassTextInput(adaptiveMin).Placeholder(locales.SettingsAdaptiveMinPlaceholder())
 					})
 					ui.Field(locales.SettingsLabelAdaptiveMaxConcurrency(), func() {
-						ui.TextInput(adaptiveMax).Placeholder(locales.SettingsAdaptiveMaxPlaceholder())
+						glassTextInput(adaptiveMax).Placeholder(locales.SettingsAdaptiveMaxPlaceholder())
 					})
 				})
 				ui.Field(locales.SettingsLabelAdaptiveRetry(), func() {
-					ui.Switch(adaptiveRetry, "")
+					glassSwitch(adaptiveRetry, "")
 				})
 				ui.Field(locales.SettingsLabelMultiSource(), func() {
-					ui.Switch(multiSource, "")
+					glassSwitch(multiSource, "")
 				})
 				ui.Field(locales.SettingsLabelResetSourceProfiles(), func() {
-					ui.Button(locales.SettingsResetSourceProfilesBtn()).OnClick(func() {
+					glassButton(locales.SettingsResetSourceProfilesBtn()).OnClick(func() {
 						showConfirmDialog(globalWin,
 							locales.SettingsResetSourceProfilesConfirmTitle(),
 							locales.SettingsResetSourceProfilesConfirmMessage(),
@@ -1040,39 +1041,39 @@ func buildSettingsContent(svc rpc.Client, onChange func(), suppressPersist func(
 					// 就挂到当前父节点上,提前建好再塞进来会留在别的层。
 					entry, dir := newSaveDirEntry(persist)
 					entry.Style(s.Grow(1))
-					ui.Button(locales.SettingsBrowse()).OnClick(func() {
+					glassButton(locales.SettingsBrowse()).OnClick(func() {
 						browseSaveDir(dir)
 					})
 				})
 			})
 			ui.Show(func() bool { return !adaptiveConcurrencyOn() }, func() {
 				ui.Field(locales.SettingsLabelThreads(), func() {
-					ui.TextInput(threads)
+					glassTextInput(threads)
 				})
 			})
 			ui.Field(locales.SettingsLabelMaxConcurrent(), func() {
-				ui.TextInput(maxConc)
+				glassTextInput(maxConc)
 			})
 			ui.Field(locales.SettingsLabelMinChunk(), func() {
 				unitRow(chunk, locales.SettingsLabelMinChunkUnit())
 			})
 			ui.Show(func() bool { return !adaptiveRetryOn() }, func() {
 				ui.Field(locales.SettingsLabelMaxRetries(), func() {
-					ui.TextInput(maxRetries)
+					glassTextInput(maxRetries)
 				}).Description(func() string {
 					return locales.SettingsMaxRetriesDesc()
 				})
 			})
 			ui.Field(locales.SettingsLabelStallTimeout(), func() {
-				ui.TextInput(stallTimeout)
+				glassTextInput(stallTimeout)
 			}).Description(func() string {
 				return locales.SettingsStallTimeoutDesc()
 			})
 			ui.Field(locales.SettingsLabelFtp(), func() {
-				ui.Switch(ftpPassive, "")
+				glassSwitch(ftpPassive, "")
 			})
 			ui.Field(locales.SettingsLabelPrealloc(), func() {
-				ui.Switch(prealloc, "")
+				glassSwitch(prealloc, "")
 			})
 		})
 	}
@@ -1080,7 +1081,7 @@ func buildSettingsContent(svc rpc.Client, onChange func(), suppressPersist func(
 	limitPane := func() {
 		ui.Form(func() {
 			ui.Field(locales.TrayMenuLimit(), func() {
-				ui.Switch(limitSwitch, "")
+				glassSwitch(limitSwitch, "")
 			}).Description(func() string {
 				return locales.TrayMenuLimitTooltip()
 			})
@@ -1092,11 +1093,11 @@ func buildSettingsContent(svc rpc.Client, onChange func(), suppressPersist func(
 			})
 			ui.Show(adaptiveOn, func() {
 				ui.Field(locales.SettingsLabelBandwidthBroker(), func() {
-					ui.Switch(bandwidthBroker, "")
+					glassSwitch(bandwidthBroker, "")
 				})
 				ui.Show(budgetOn, func() {
 					ui.Field(locales.SettingsLabelBandwidthBTDownloadWeight(), func() {
-						ui.TextInput(bwBTDl)
+						glassTextInput(bwBTDl)
 					})
 					// 「BT 上传权重」已随上下行预算拆分下线：上行预算独立后
 					// 当前只有 BT 上传一类上行流量，不再需要权重分配。
@@ -1111,25 +1112,25 @@ func buildSettingsContent(svc rpc.Client, onChange func(), suppressPersist func(
 	networkPane := func() {
 		ui.Form(func() {
 			ui.Field(locales.SettingsLabelUa(), func() {
-				ui.TextInput(ua).Placeholder(locales.SettingsUaPlaceholder())
+				glassTextInput(ua).Placeholder(locales.SettingsUaPlaceholder())
 			})
 			ui.Field(locales.SettingsLabelCookies(), func() {
-				ui.TextInput(cookies).Placeholder(locales.SettingsCookiesPlaceholder())
+				glassTextInput(cookies).Placeholder(locales.SettingsCookiesPlaceholder())
 			})
 			ui.Field(locales.SettingsLabelProxyMode(), func() {
-				ui.Select(proxyModeLabelSig, proxyModeOpts)
+				glassSelect(proxyModeLabelSig, proxyModeOpts)
 			})
 			ui.Show(func() bool { return proxyMode.Get() == api.ProxyModeSystem }, func() {
 				ui.Field(locales.SettingsLabelProxyPAC(), func() {
-					ui.TextInput(pacURL).Placeholder(locales.SettingsProxyPACPlaceholder())
+					glassTextInput(pacURL).Placeholder(locales.SettingsProxyPACPlaceholder())
 				})
 			})
 			ui.Show(func() bool { return proxyMode.Get() == api.ProxyModeManual }, func() {
 				ui.Field(locales.SettingsLabelProxyURL(), func() {
-					ui.TextInput(proxyURL).Placeholder(locales.SettingsProxyURLPlaceholder())
+					glassTextInput(proxyURL).Placeholder(locales.SettingsProxyURLPlaceholder())
 				})
 				ui.Field(locales.SettingsLabelProxyBypass(), func() {
-					ui.TextInput(proxyBypass).Placeholder(locales.SettingsProxyBypassPlaceholder())
+					glassTextInput(proxyBypass).Placeholder(locales.SettingsProxyBypassPlaceholder())
 				})
 			})
 		})
@@ -1139,77 +1140,77 @@ func buildSettingsContent(svc rpc.Client, onChange func(), suppressPersist func(
 		ui.Form(func() {
 			ui.Field(locales.SettingsLabelBtPort(), func() {
 				ui.Column().Style(s.Gap(2)).Children(func() {
-					ui.TextInput(btPort).Placeholder(locales.SettingsBtPortPlaceholder())
+					glassTextInput(btPort).Placeholder(locales.SettingsBtPortPlaceholder())
 					ui.Text(btPortHint).
 						Style(s.FontSize(11), s.Italic(true), s.TextColor(s.Palette.TextMuted)).
 						Hidden(func() bool { return btPortHint.Get() == "" })
 				})
 			})
 			ui.Field(locales.SettingsLabelBtMaxConcurrent(), func() {
-				ui.TextInput(btMaxConc).Placeholder(locales.SettingsBtMaxConcurrentPlaceholder())
+				glassTextInput(btMaxConc).Placeholder(locales.SettingsBtMaxConcurrentPlaceholder())
 			})
 			ui.Field(locales.SettingsLabelBtMaxSeeding(), func() {
-				ui.TextInput(btMaxSeeding).Placeholder(locales.SettingsBtMaxSeedingPlaceholder())
+				glassTextInput(btMaxSeeding).Placeholder(locales.SettingsBtMaxSeedingPlaceholder())
 			})
 			ui.Field(locales.SettingsLabelBtMaxUploading(), func() {
-				ui.TextInput(btMaxUploading).Placeholder(locales.SettingsBtMaxUploadingPlaceholder())
+				glassTextInput(btMaxUploading).Placeholder(locales.SettingsBtMaxUploadingPlaceholder())
 			})
 			ui.Field(locales.SettingsLabelBtSeedRotate(), func() {
-				ui.TextInput(btSeedRotate).Placeholder(locales.SettingsBtSeedRotatePlaceholder())
+				glassTextInput(btSeedRotate).Placeholder(locales.SettingsBtSeedRotatePlaceholder())
 			})
 			ui.Field(locales.SettingsLabelBtSeedMinDwell(), func() {
-				ui.TextInput(btSeedDwell).Placeholder(locales.SettingsBtSeedMinDwellPlaceholder())
+				glassTextInput(btSeedDwell).Placeholder(locales.SettingsBtSeedMinDwellPlaceholder())
 			})
 			ui.Field(locales.SettingsLabelBtMaxDownloadConns(), func() {
-				ui.TextInput(btDlConns).Placeholder(locales.SettingsBtMaxDownloadConnsPlaceholder())
+				glassTextInput(btDlConns).Placeholder(locales.SettingsBtMaxDownloadConnsPlaceholder())
 			})
 			ui.Field(locales.SettingsLabelBtMaxUploadConns(), func() {
-				ui.TextInput(btUlConns).Placeholder(locales.SettingsBtMaxUploadConnsPlaceholder())
+				glassTextInput(btUlConns).Placeholder(locales.SettingsBtMaxUploadConnsPlaceholder())
 			}).Description(func() string { return locales.SettingsBtConnsPerfHint() })
 			ui.Field(locales.SettingsLabelBtMaxUnverified(), func() {
-				ui.TextInput(btMaxUnverified).Placeholder(locales.SettingsBtMaxUnverifiedPlaceholder())
+				glassTextInput(btMaxUnverified).Placeholder(locales.SettingsBtMaxUnverifiedPlaceholder())
 			})
 			ui.Field(locales.SettingsLabelBtMaxPeerReq(), func() {
-				ui.TextInput(btMaxPeerReq).Placeholder(locales.SettingsBtMaxPeerReqPlaceholder())
+				glassTextInput(btMaxPeerReq).Placeholder(locales.SettingsBtMaxPeerReqPlaceholder())
 			})
 			ui.Field(locales.SettingsLabelBtPeersHighWater(), func() {
-				ui.TextInput(btPeersHighWater).Placeholder(locales.SettingsBtPeersHighWaterPlaceholder())
+				glassTextInput(btPeersHighWater).Placeholder(locales.SettingsBtPeersHighWaterPlaceholder())
 			})
 			ui.Field(locales.SettingsLabelBtDHT(), func() {
-				ui.Switch(btDHT, "")
+				glassSwitch(btDHT, "")
 			})
 			ui.Field(locales.SettingsLabelBtPEX(), func() {
-				ui.Switch(btPEX, "")
+				glassSwitch(btPEX, "")
 			})
 			ui.Field(locales.SettingsLabelBtEncryption(), func() {
-				ui.Select(btEncryption, btEncryptionOpts)
+				glassSelect(btEncryption, btEncryptionOpts)
 			}).Description(func() string { return locales.SettingsBtNetworkRestartHint() })
 			ui.Field(locales.SettingsLabelBtIPv6Mode(), func() {
-				ui.Select(btIPv6Mode, btIPv6Opts)
+				glassSelect(btIPv6Mode, btIPv6Opts)
 			})
 			ui.Field(locales.SettingsLabelBtHTTPTracker(), func() {
-				ui.Switch(btHTTPTracker, "")
+				glassSwitch(btHTTPTracker, "")
 			})
 			ui.Field(locales.SettingsLabelBtUDPTracker(), func() {
-				ui.Switch(btUDPTracker, "")
+				glassSwitch(btUDPTracker, "")
 			})
 			ui.Field(locales.SettingsLabelBtLSD(), func() {
-				ui.Switch(btLSD, "")
+				glassSwitch(btLSD, "")
 			})
 			ui.Field(locales.SettingsLabelBtUTP(), func() {
-				ui.Switch(btUTP, "")
+				glassSwitch(btUTP, "")
 			})
 			ui.Field(locales.SettingsLabelBtUPnP(), func() {
-				ui.Switch(btUPnP, "")
+				glassSwitch(btUPnP, "")
 			})
 			ui.Field(locales.SettingsLabelBtSeeding(), func() {
-				ui.TextInput(btSeeding).Placeholder(locales.SettingsBtSeedingPlaceholder())
+				glassTextInput(btSeeding).Placeholder(locales.SettingsBtSeedingPlaceholder())
 			})
 			ui.Field(locales.SettingsLabelBtSeedTimeLimit(), func() {
-				ui.TextInput(btSeedTimeLimit).Placeholder(locales.SettingsBtSeedTimeLimitPlaceholder())
+				glassTextInput(btSeedTimeLimit).Placeholder(locales.SettingsBtSeedTimeLimitPlaceholder())
 			})
 			ui.Field(locales.SettingsLabelBtTrackers(), func() {
-				ui.TextArea(btTrackers).
+				glassTextArea(btTrackers).
 					Placeholder(locales.SettingsBtTrackersPlaceholder()).
 					Style(s.Height(72))
 			})
@@ -1257,13 +1258,13 @@ func buildSettingsContent(svc rpc.Client, onChange func(), suppressPersist func(
 		refreshLog()
 		ui.Form(func() {
 			ui.Field(locales.SettingsLogLevelLabel(), func() {
-				ui.Select(logLevelSig, logLevelOpts)
+				glassSelect(logLevelSig, logLevelOpts)
 			})
 			ui.Field(locales.SettingsAboutVersionLabel(), func() {
 				ui.Row().Style(s.Gap(8), s.Align(s.Center)).Children(func() {
 					ui.Text(version.Version).Style(s.FontWeight(s.Bold))
 					ui.Spacer()
-					ui.Button(locales.SettingsAboutCopyVersionBtn()).OnClick(func() {
+					glassButton(locales.SettingsAboutCopyVersionBtn()).OnClick(func() {
 						copyText(version.String())
 					})
 				})
@@ -1275,7 +1276,7 @@ func buildSettingsContent(svc rpc.Client, onChange func(), suppressPersist func(
 				ui.Text(version.Date).Style(s.TextColor(s.Palette.TextMuted))
 			})
 			ui.Field(locales.SettingsAboutUpdatesLabel(), func() {
-				ui.Button(locales.SettingsAboutCheckUpdatesBtn()).OnClick(func() {
+				glassButton(locales.SettingsAboutCheckUpdatesBtn()).OnClick(func() {
 					openAboutURL(aboutReleasesURL)
 				})
 			})
@@ -1289,10 +1290,10 @@ func buildSettingsContent(svc rpc.Client, onChange func(), suppressPersist func(
 					ui.Text(logDir).
 						Style(s.TextColor(s.Palette.TextMuted), s.SingleLine(true))
 					ui.Row().Style(s.Gap(8)).Children(func() {
-						ui.Button(locales.SettingsAboutOpenLogDirBtn()).OnClick(func() {
+						glassButton(locales.SettingsAboutOpenLogDirBtn()).OnClick(func() {
 							openFolder(logDir)
 						})
-						ui.Button(locales.SettingsAboutOpenLogFileBtn()).OnClick(func() {
+						glassButton(locales.SettingsAboutOpenLogFileBtn()).OnClick(func() {
 							openFile(filepath.Join(logDir, "letgo.log"))
 						})
 					})
@@ -1311,10 +1312,10 @@ func buildSettingsContent(svc rpc.Client, onChange func(), suppressPersist func(
 								Style(s.TextColor(s.Palette.TextMuted))
 							return
 						}
-						ui.TextArea(logTail).ReadOnly(true).Lines(10, 18)
+						glassTextArea(logTail).ReadOnly(true).Lines(10, 18)
 					})
 					ui.Row().Style(s.Gap(8)).Children(func() {
-						ui.Button(locales.SettingsLogViewerRefreshBtn()).OnClick(refreshLog)
+						glassButton(locales.SettingsLogViewerRefreshBtn()).OnClick(refreshLog)
 					})
 				})
 			})
@@ -1331,7 +1332,7 @@ func buildSettingsContent(svc rpc.Client, onChange func(), suppressPersist func(
 	labPane := func() {
 		ui.Form(func() {
 			ui.Field(locales.SettingsLabelLiquidGlass(), func() {
-				ui.Switch(liquidGlass, "")
+				glassSwitch(liquidGlass, "")
 			}).Description(func() string {
 				return locales.SettingsLiquidGlassDesc()
 			})
@@ -1341,17 +1342,17 @@ func buildSettingsContent(svc rpc.Client, onChange func(), suppressPersist func(
 	remotePane := func() {
 		ui.Form(func() {
 			ui.Field(locales.SettingsRemoteEnableLabel(), func() {
-				ui.Switch(remoteEnabled, "")
+				glassSwitch(remoteEnabled, "")
 			})
 			ui.Field(locales.SettingsRemoteModeLabel(), func() {
-				ui.Select(remoteModeSig, remoteModeOpts)
+				glassSelect(remoteModeSig, remoteModeOpts)
 			})
 			ui.Field(locales.SettingsRemoteHostLabel(), func() {
-				ui.TextInput(remoteHost).Placeholder(api.DefaultRemoteHost)
+				glassTextInput(remoteHost).Placeholder(api.DefaultRemoteHost)
 			})
 			ui.Field(locales.SettingsRemotePortLabel(), func() {
 				ui.Column().Style(s.Gap(2)).Children(func() {
-					ui.TextInput(remotePort).Placeholder(strconv.Itoa(api.DefaultRemotePort))
+					glassTextInput(remotePort).Placeholder(strconv.Itoa(api.DefaultRemotePort))
 					ui.Text(remotePortHint).
 						Style(s.FontSize(11), s.Italic(true), s.TextColor(s.Palette.TextMuted)).
 						Hidden(func() bool { return remotePortHint.Get() == "" })
@@ -1359,14 +1360,14 @@ func buildSettingsContent(svc rpc.Client, onChange func(), suppressPersist func(
 			})
 			ui.Show(func() bool { return remoteModeSig.Get() == locales.SettingsRemoteModeStatic() }, func() {
 				ui.Field(locales.SettingsRemoteStaticDirLabel(), func() {
-					ui.TextInput(remoteStaticDir)
+					glassTextInput(remoteStaticDir)
 				}).Description(func() string { return locales.SettingsRemoteStaticDirHint() })
 			})
 			ui.Field(locales.SettingsRemoteTLSCertLabel(), func() {
-				ui.TextInput(remoteTLSCert).Placeholder("/path/to/fullchain.pem")
+				glassTextInput(remoteTLSCert).Placeholder("/path/to/fullchain.pem")
 			}).Description(func() string { return locales.SettingsRemoteTLSHint() })
 			ui.Field(locales.SettingsRemoteTLSKeyLabel(), func() {
-				ui.TextInput(remoteTLSKey).Placeholder("/path/to/privkey.pem")
+				glassTextInput(remoteTLSKey).Placeholder("/path/to/privkey.pem")
 			})
 			ui.Field(locales.SettingsRemoteStatusLabel(), func() {
 				ui.DynamicOn(remoteStatus.Get, func(text string) {
@@ -1378,55 +1379,55 @@ func buildSettingsContent(svc rpc.Client, onChange func(), suppressPersist func(
 				ui.Column().Style(s.Gap(8)).Children(func() {
 					ui.Text(builtinStatus).Style(s.TextColor(s.Palette.TextMuted))
 					ui.Field(locales.SettingsRemoteUsernameLabel(), func() {
-						ui.TextInput(builtinName)
+						glassTextInput(builtinName)
 					})
 					ui.Field(locales.SettingsRemotePasswordLabel(), func() {
-						ui.TextInput(builtinPassword).Password(true)
+						glassTextInput(builtinPassword).Password(true)
 					})
 					ui.Row().Style(s.Gap(8)).Children(func() {
-						ui.Button(locales.SettingsRemoteSaveUserBtn()).OnClick(saveBuiltin)
-						ui.Button(locales.SettingsLogViewerRefreshBtn()).OnClick(func() { refreshBuiltin(); refreshBindings() })
+						glassButton(locales.SettingsRemoteSaveUserBtn()).OnClick(saveBuiltin)
+						glassButton(locales.SettingsLogViewerRefreshBtn()).OnClick(func() { refreshBuiltin(); refreshBindings() })
 					})
 				})
 			})
 			ui.Field(locales.SettingsRemoteOAuthConfigLabel(), func() {
 				ui.Column().Style(s.Gap(8)).Children(func() {
-					ui.Switch(oauthEnabled, locales.SettingsRemoteOAuthEnableLabel())
+					glassSwitch(oauthEnabled, locales.SettingsRemoteOAuthEnableLabel())
 					ui.Show(oauthEnabled, func() {
 						ui.Column().Style(s.Gap(8)).Children(func() {
 							ui.Field(locales.SettingsRemoteOAuthProviderLabel(), func() {
-								ui.TextInput(oauthProvider).Placeholder("oidc")
+								glassTextInput(oauthProvider).Placeholder("oidc")
 							})
 							ui.Field(locales.SettingsRemoteOAuthIssuerLabel(), func() {
-								ui.TextInput(oauthIssuer).Placeholder("https://idp.example.com")
+								glassTextInput(oauthIssuer).Placeholder("https://idp.example.com")
 							}).Description(func() string { return locales.SettingsRemoteOAuthIssuerHint() })
 							ui.Field(locales.SettingsRemoteOAuthClientIDLabel(), func() {
-								ui.TextInput(oauthClientID)
+								glassTextInput(oauthClientID)
 							})
 							ui.Field(locales.SettingsRemoteOAuthClientSecretLabel(), func() {
-								ui.TextInput(oauthClientSecret).Password(true)
+								glassTextInput(oauthClientSecret).Password(true)
 							})
 							ui.Field(locales.SettingsRemoteOAuthScopesLabel(), func() {
-								ui.TextInput(oauthScopes).Placeholder("openid profile")
+								glassTextInput(oauthScopes).Placeholder("openid profile")
 							})
 							ui.Field(locales.SettingsRemoteOAuthUsernameClaimLabel(), func() {
-								ui.TextInput(oauthUsernameClaim).Placeholder("preferred_username")
+								glassTextInput(oauthUsernameClaim).Placeholder("preferred_username")
 							})
 							ui.Text(locales.SettingsRemoteOAuthEndpointsLabel()).
 								Style(s.FontSize(11), s.TextColor(s.Palette.TextMuted))
 							ui.Field(locales.SettingsRemoteOAuthAuthEndpointLabel(), func() {
-								ui.TextInput(oauthAuthEP)
+								glassTextInput(oauthAuthEP)
 							})
 							ui.Field(locales.SettingsRemoteOAuthTokenEndpointLabel(), func() {
-								ui.TextInput(oauthTokenEP)
+								glassTextInput(oauthTokenEP)
 							})
 							ui.Field(locales.SettingsRemoteOAuthUserinfoEndpointLabel(), func() {
-								ui.TextInput(oauthUserinfoEP)
+								glassTextInput(oauthUserinfoEP)
 							})
 						})
 					})
 					ui.Row().Style(s.Gap(8), s.Align(s.Center)).Children(func() {
-						ui.Button(locales.SettingsRemoteSaveOAuthBtn()).OnClick(saveOAuth)
+						glassButton(locales.SettingsRemoteSaveOAuthBtn()).OnClick(saveOAuth)
 						ui.DynamicOn(oauthSavedMsg.Get, func(txt string) {
 							if txt != "" {
 								ui.Text(txt).Style(s.TextColor(s.Palette.TextMuted))
@@ -1468,7 +1469,7 @@ func buildSettingsContent(svc rpc.Client, onChange func(), suppressPersist func(
 						ui.Row().Style(s.Gap(8), s.Align(s.Center)).Children(func() {
 							ui.Text(b.Provider+" · "+b.Username+" ("+b.Subject+")").
 								Style(s.Grow(1), s.TextColor(s.Palette.TextMuted))
-							ui.Button(locales.SettingsRemoteUnbindBtn()).OnClick(func() {
+							glassButton(locales.SettingsRemoteUnbindBtn()).OnClick(func() {
 								if svc == nil {
 									return
 								}
@@ -1495,7 +1496,7 @@ func buildSettingsContent(svc rpc.Client, onChange func(), suppressPersist func(
 	}
 
 	return ui.Column().Style(s.Gap(12)).Children(func() {
-		ui.Tabs(tab,
+		glassTabs(tab,
 			locales.SettingsTabGeneral(),
 			locales.SettingsTabDownload(),
 			locales.SettingsTabLimit(),
@@ -1515,7 +1516,7 @@ func buildSettingsContent(svc rpc.Client, onChange func(), suppressPersist func(
 // unitRow 是一条「输入框 + 右侧单位」的行(例如分块大小 "4 MB")。
 func unitRow(sig *ui.Signal[string], unit string) {
 	ui.Row().Style(s.Gap(8), s.Align(s.Center)).Children(func() {
-		ui.TextInput(sig).Style(s.Grow(1))
+		glassTextInput(sig).Style(s.Grow(1))
 		ui.Text(unit).Style(s.TextColor(s.Palette.TextMuted))
 	})
 }
@@ -1625,7 +1626,7 @@ func buildLanguageSelect(persist func()) ui.Element {
 		mygo.App.SetLocale(tag)
 		persist()
 	})
-	return ui.Select(lang, opts)
+	return glassSelect(lang, opts)
 }
 
 // languageOrder 是语言下拉框的展示顺序。
@@ -1757,7 +1758,7 @@ func buildRPCTransportSelect(svc rpc.Client, persist func()) ui.Element {
 	})
 
 	return ui.Column().Style(s.Gap(4)).Children(func() {
-		ui.Select(sel, []string{optionLabel(rpc.TransportGRPC), optionLabel(rpc.TransportHTTP)})
+		glassSelect(sel, []string{optionLabel(rpc.TransportGRPC), optionLabel(rpc.TransportHTTP)})
 		ui.Text(status).Style(s.FontSize(11), s.Italic(true), s.TextColor(s.Palette.TextMuted))
 	})
 }

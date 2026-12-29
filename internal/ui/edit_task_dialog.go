@@ -306,11 +306,11 @@ func (f *editTaskForm) viewContent() {
 					}
 					ui.Field(pathLabel, func() {
 						ui.Row().Style(s.Gap(8)).Children(func() {
-							ui.TextInput(f.savePath).
+							glassTextInput(f.savePath).
 								OnSubmit(f.submit).
 								Disabled(f.lockedPath).
 								Style(s.Grow(1), s.MinWidth(240))
-							ui.Button(locales.AddTaskBrowse()).
+							glassButton(locales.AddTaskBrowse()).
 								OnClick(f.browse).
 								Disabled(f.lockedPath)
 						})
@@ -326,12 +326,12 @@ func (f *editTaskForm) viewContent() {
 							return
 						}
 						ui.Field(locales.EditTaskThreadsLabel(), func() {
-							ui.TextInput(f.threads).Disabled(f.lockedPath)
+							glassTextInput(f.threads).Disabled(f.lockedPath)
 						})
 					})
 
 					ui.Field(locales.AddTaskPriorityLabel(), func() {
-						ui.Select(f.priority, []string{
+						glassSelect(f.priority, []string{
 							locales.AddTaskPriorityNormal(),
 							locales.AddTaskPriorityHigh(),
 							locales.AddTaskPriorityUrgent(),
@@ -355,16 +355,16 @@ func (f *editTaskForm) viewContent() {
 						return ""
 					})
 					ui.Field(locales.AddTaskGroupLabel(), func() {
-						ui.TextInput(f.group).
+						glassTextInput(f.group).
 							Placeholder(locales.AddTaskGroupPlaceholder())
 					})
 
 					ui.Field(locales.AddTaskDownloadLimitLabel(), func() {
-						ui.TextInput(f.downloadLimit).
+						glassTextInput(f.downloadLimit).
 							Placeholder(locales.AddTaskLimitPlaceholder())
 					})
 					ui.Field(locales.AddTaskUploadLimitLabel(), func() {
-						ui.TextInput(f.uploadLimit).
+						glassTextInput(f.uploadLimit).
 							Placeholder(locales.AddTaskLimitPlaceholder())
 					}).Description(func() string { return locales.AddTaskLimitHint() })
 
@@ -373,45 +373,45 @@ func (f *editTaskForm) viewContent() {
 							return
 						}
 						ui.Field(locales.AddTaskMirrorsLabel(), func() {
-							ui.TextArea(f.mirrors).
+							glassTextArea(f.mirrors).
 								Placeholder(locales.AddTaskMirrorsPlaceholder()).
 								Lines(2, 4)
 						})
 					})
 
 					ui.Field(locales.EditTaskUserAgentLabel(), func() {
-						ui.TextInput(f.userAgent)
+						glassTextInput(f.userAgent)
 					})
 
 					ui.Field(locales.EditTaskCookiesLabel(), func() {
-						ui.TextArea(f.cookies).Lines(2, 4)
+						glassTextArea(f.cookies).Lines(2, 4)
 					})
 
 					ui.Field(locales.TaskAuthUsernameLabel(), func() {
-						ui.TextInput(f.username)
+						glassTextInput(f.username)
 					})
 					ui.Field(locales.TaskAuthPasswordLabel(), func() {
-						ui.TextInput(f.password)
+						glassTextInput(f.password)
 					})
 					ui.Field(locales.TaskAuthRefererLabel(), func() {
-						ui.TextInput(f.referer)
+						glassTextInput(f.referer)
 					})
 					ui.Field(locales.TaskAuthHeadersLabel(), func() {
-						ui.TextArea(f.headers).
+						glassTextArea(f.headers).
 							Placeholder(locales.TaskAuthHeadersPlaceholder()).
 							Lines(2, 4)
 					})
 					ui.Field(locales.TaskAuthInsecureTLSLabel(), func() {
-						ui.Switch(f.insecure, "")
+						glassSwitch(f.insecure, "")
 					})
 				})
 			})
 
 			ui.Row().Style(s.Justify(s.End), s.Gap(8)).Children(func() {
-				ui.Button(locales.AddTaskCancel()).
+				glassButton(locales.AddTaskCancel()).
 					OnClick(f.close).
 					Disabled(func() bool { return f.submitting.Get() })
-				ui.PrimaryButton(locales.EditTaskSave()).
+				glassPrimaryButton(locales.EditTaskSave()).
 					OnClick(f.submit).
 					Disabled(func() bool { return f.submitting.Get() })
 			})

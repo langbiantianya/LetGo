@@ -382,21 +382,21 @@ func (p *btDetailsPanel) infoView() {
 			Style(s.Of(s.FontSize(16), s.FontWeight(s.Bold), s.SingleLine(true)))
 		ui.Row().Style(s.Of(s.Gap(8), s.Align(s.Center))).Children(func() {
 			ui.Show(func() bool { return p.showStart.Get() }, func() {
-				ui.Button(locales.TaskRowActionStart()).OnClick(func() { p.start() })
+				glassButton(locales.TaskRowActionStart()).OnClick(func() { p.start() })
 			})
 			ui.Show(func() bool { return p.showPause.Get() }, func() {
-				ui.Button(locales.TaskRowActionPause()).OnClick(func() { p.pause() })
+				glassButton(locales.TaskRowActionPause()).OnClick(func() { p.pause() })
 			})
 			ui.Show(func() bool { return p.showResumeSeeding.Get() }, func() {
-				ui.Button(locales.TaskRowActionResumeSeeding()).OnClick(func() { p.resumeSeeding() })
+				glassButton(locales.TaskRowActionResumeSeeding()).OnClick(func() { p.resumeSeeding() })
 			})
 			ui.Show(func() bool { return p.showStopSeeding.Get() }, func() {
-				ui.Button(locales.TaskRowActionStopSeeding()).OnClick(func() { p.stopSeeding() })
+				glassButton(locales.TaskRowActionStopSeeding()).OnClick(func() { p.stopSeeding() })
 			})
-			ui.Button(locales.TaskRowActionExportTorrent()).OnClick(func() {
+			glassButton(locales.TaskRowActionExportTorrent()).OnClick(func() {
 				exportTorrentTask(p.task, p.svc, p.win)
 			})
-			ui.Button(locales.TaskRowActionDelete()).OnClick(func() { p.deleteSelf() })
+			glassButton(locales.TaskRowActionDelete()).OnClick(func() { p.deleteSelf() })
 		})
 		ui.Divider()
 
@@ -455,7 +455,9 @@ func (p *btDetailsPanel) infoView() {
 		})
 		ui.Show(func() bool { return !p.peersEmpty.Get() }, func() {
 			ui.List(p.peersList, func(r *btPeerRow) *btPeerRow { return r }, func(r *btPeerRow, _ ui.ListRow) {
-				ui.Column().Style(s.Of(s.Gap(2), s.Padding(2, 0))).Children(func() {
+				row := ui.Column().Style(s.Of(s.Gap(2), s.Padding(2, 0)))
+				applyGlassRadius(row, 0.45, false, 8)
+				row.Children(func() {
 					ui.Text(r.addr).Style(s.Of(s.FontSize(12), s.FontWeight(s.Bold), s.SingleLine(true)))
 					ui.Text(r.info).Style(s.Of(s.FontSize(12), s.TextColor(s.Palette.TextMuted), s.SingleLine(true)))
 				})
@@ -470,7 +472,9 @@ func (p *btDetailsPanel) infoView() {
 		})
 		ui.Show(func() bool { return !p.trackersEmpty.Get() }, func() {
 			ui.List(p.trackers, func(r *btTrackerRow) *btTrackerRow { return r }, func(r *btTrackerRow, _ ui.ListRow) {
-				ui.Column().Style(s.Of(s.Gap(2), s.Padding(2, 0))).Children(func() {
+				row := ui.Column().Style(s.Of(s.Gap(2), s.Padding(2, 0)))
+				applyGlassRadius(row, 0.45, false, 8)
+				row.Children(func() {
 					ui.Text(r.url).Style(s.Of(s.FontSize(12), s.FontWeight(s.Bold), s.SingleLine(true)))
 					ui.Text(r.status).Style(s.Of(s.FontSize(12), s.TextColor(s.Palette.TextMuted), s.SingleLine(true)))
 				})
@@ -481,13 +485,15 @@ func (p *btDetailsPanel) infoView() {
 		btSectionLabel(locales.DetailsBtSectionFiles())
 		// 文件清单用原生虚拟化列表;运行中可通过复选框切换选择性下载。
 		ui.List(p.files, func(r *btFileRow) *btFileRow { return r }, func(r *btFileRow, _ ui.ListRow) {
-			ui.Row().Style(s.Of(s.Gap(6), s.Align(s.Center), s.Padding(2, 0))).Children(func() {
-				ui.Checkbox(r.selected, "").
+			row := ui.Row().Style(s.Of(s.Gap(6), s.Align(s.Center), s.Padding(2, 0)))
+			applyGlassRadius(row, 0.45, false, 8)
+			row.Children(func() {
+				glassCheckbox(r.selected, "").
 					Disabled(func() bool { return !p.canSelectFiles.Get() }).
 					OnChange(func() { p.toggleBTFile(r.path) })
 				ui.Column().Style(s.Of(s.Grow(1), s.Gap(2))).Children(func() {
 					ui.Text(r.path).Style(s.Of(s.FontSize(12), s.FontWeight(s.Bold), s.SingleLine(true)))
-					ui.ProgressBar(r.frac).Style(s.Height(6))
+					glassProgressBar(r.frac).Style(s.Height(6))
 					ui.Text(r.info).Style(s.Of(s.FontSize(12), s.TextColor(s.Palette.TextMuted), s.SingleLine(true)))
 				})
 			})

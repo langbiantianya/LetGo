@@ -90,13 +90,13 @@ func (in *taskScheduleInput) raw() string {
 // view 渲染启用开关、日期选择器与时刻选择器；未启用或被状态禁用时置灰。
 func (in *taskScheduleInput) view() {
 	ui.Row().Style(s.Of(s.Gap(8), s.Align(s.Center), s.Width(s.Fill))).Children(func() {
-		ui.Checkbox(in.enabled, locales.AddTaskScheduleEnable()).
+		glassCheckbox(in.enabled, locales.AddTaskScheduleEnable()).
 			Disabled(func() bool { return in.disabled.Get() }).
 			Style(s.NoShrink(true))
-		ui.DateInput(in.value).
+		glassDateInput(in.value).
 			Disabled(func() bool { return in.disabled.Get() || !in.enabled.Get() }).
 			Style(s.Grow(1))
-		ui.TimeInput(in.value).
+		glassTimeInput(in.value).
 			Disabled(func() bool { return in.disabled.Get() || !in.enabled.Get() }).
 			Style(s.NoShrink(true))
 	})

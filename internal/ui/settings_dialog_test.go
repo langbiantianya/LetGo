@@ -54,7 +54,11 @@ func settingsTestSettings(t *testing.T, s api.Settings) {
 	t.Helper()
 	prev := GlobalSettings
 	GlobalSettings = s
-	t.Cleanup(func() { GlobalSettings = prev })
+	syncLiquidGlass(s.LiquidGlass)
+	t.Cleanup(func() {
+		GlobalSettings = prev
+		syncLiquidGlass(prev.LiquidGlass)
+	})
 }
 
 // exactTextCount 统计当前画面中完全匹配的文案节点数量：部分设置项在
