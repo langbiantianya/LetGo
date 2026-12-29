@@ -860,7 +860,17 @@ func (d *httpDriver) probeOnce(ctx context.Context) (*DriverCapabilities, error)
 	defer resp.Body.Close()
 
 	if resp.StatusCode < 200 || resp.StatusCode >= 400 {
-		return nil, newHTTPStatusError("http probe", resp)
+		// HEAD 被拒也可能以状态码出现而非连接层错误：GitHub 在请求带
+		// logged_in/user_session 会话 Cookie 时对 releases 下载链接的
+		// HEAD 返回 401，同一条链接的 Range GET 却照常 206。因此这里
+		// 和"屏蔽 HEAD"同样处理：先试最小 Range GET，GET 也失败才把
+		// HEAD 的状态错误抛回（保留 404/429 等原始语义与 Retry-After）。
+		headErr := newHTTPStatusError("http probe", resp)
+		caps, getErr := d.probeWithRange(ctx)
+		if getErr == nil {
+			return caps, nil
+		}
+		return nil, headErr
 	}
 
 	finalURL, crossHost := d.adoptFinalURL(resp)

@@ -1060,6 +1060,53 @@ func TestHTTPProbeFallsBackAfterHeadTimeout(t *testing.T) {
 	_ = d.Close()
 }
 
+// TestHTTPProbeFallsBackAfterHeadStatus 验证 HEAD 探测被以 4xx 状态码拒绝时
+// （GitHub 带会话 Cookie 的 releases 链接返回 401，但 Range GET 正常 206），
+// 探测会回退到最小区间 GET；两条路都失败时才返回 HEAD 的原始状态错误。
+func TestHTTPProbeFallsBackAfterHeadStatus(t *testing.T) {
+	const size = 1024
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodHead {
+			http.Error(w, "nope", http.StatusUnauthorized)
+			return
+		}
+		if r.Header.Get("Range") == "bytes=0-0" {
+			w.Header().Set("Content-Range", fmt.Sprintf("bytes 0-0/%d", size))
+			w.Header().Set("Content-Length", "1")
+			w.WriteHeader(http.StatusPartialContent)
+			_, _ = w.Write([]byte{0})
+			return
+		}
+		http.Error(w, "unexpected", http.StatusBadRequest)
+	}))
+	defer srv.Close()
+
+	d := makeHTTPDriver(srv.URL).(*httpDriver)
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	defer cancel()
+	caps, err := d.Probe(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !caps.SupportRange || caps.TotalSize != size {
+		t.Fatalf("caps=%+v, want range size %d", caps, size)
+	}
+	_ = d.Close()
+
+	// Range GET 同样被拒时返回 HEAD 的状态错误，保留原始语义。
+	badSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.Error(w, "gone", http.StatusNotFound)
+	}))
+	defer badSrv.Close()
+	bad := makeHTTPDriver(badSrv.URL).(*httpDriver)
+	if _, err := bad.Probe(ctx); err == nil {
+		t.Fatal("want probe error when both HEAD and GET fail")
+	} else if code := HTTPStatus(err); code != http.StatusNotFound {
+		t.Fatalf("err=%v, want 404 status error", err)
+	}
+	_ = bad.Close()
+}
+
 func TestHTTPDownloadChunkRejectsChangedValidator(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Range", "bytes 0-1023/2048")
