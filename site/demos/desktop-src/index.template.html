@@ -41,18 +41,28 @@
     <p class="hint" id="hint">正在把桌面界面编译的 WebAssembly 载入你的浏览器（约 46 MB，首次加载稍慢）…</p>
     <script src="wasm_exec.js"></script>
     <script>
-      // instantiateStreaming 需要 application/wasm 的 MIME；本地预览或某些
-      // 静态服务器给的是 octet-stream，这时退回 arrayBuffer 兜底。
+      // 产物是 gzip 压缩的 wasm（.wasm.gz），以适配 Cloudflare Pages 25 MiB
+      // 单文件上限。加载时按后缀决定是否 DecompressionStream 解压；非 .gz 或
+      // 无该 API 时退回直接取字节实例化。
       const WASM = document.querySelector('meta[name="demo-wasm"]')?.content || '{{WASM}}';
       const go = new Go();
       async function boot() {
+        const res = await fetch(WASM);
+        if (!res.ok) throw new Error('HTTP ' + res.status + ' ' + WASM);
+        if (WASM.endsWith('.gz') && 'DecompressionStream' in window) {
+          const stream = res.body.pipeThrough(new DecompressionStream('gzip'));
+          const bytes = await new Response(stream).arrayBuffer();
+          return (await WebAssembly.instantiate(bytes, go.importObject)).instance;
+        }
+        if (WASM.endsWith('.gz')) {
+          const bytes = await res.arrayBuffer();
+          return (await WebAssembly.instantiate(bytes, go.importObject)).instance;
+        }
         try {
-          const r = await WebAssembly.instantiateStreaming(fetch(WASM), go.importObject);
-          return r.instance;
+          return (await WebAssembly.instantiateStreaming(res, go.importObject)).instance;
         } catch (e) {
-          const buf = await (await fetch(WASM)).arrayBuffer();
-          const r = await WebAssembly.instantiate(buf, go.importObject);
-          return r.instance;
+          const bytes = await (await fetch(WASM)).arrayBuffer();
+          return (await WebAssembly.instantiate(bytes, go.importObject)).instance;
         }
       }
       boot()

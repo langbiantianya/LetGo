@@ -11,7 +11,6 @@ import (
 	"fmt"
 
 	"letgo/internal/rpc/addr"
-	"letgo/internal/rpc/grpcx"
 	"letgo/internal/rpc/httpx"
 )
 
@@ -52,7 +51,7 @@ func Serve(ctx context.Context, opts ServerOptions, h Handler) error {
 	}
 	switch opts.Transport {
 	case "", TransportGRPC:
-		return grpcx.Serve(ctx, a, opts.Token, h)
+		return serveGRPC(ctx, a, opts.Token, h)
 	case TransportHTTP:
 		return httpx.Serve(ctx, a, opts.Token, h)
 	default:
@@ -78,7 +77,7 @@ func dialTransport(ctx context.Context, transport, endpoint, token string) (*cli
 	var tr Transport
 	switch transport {
 	case "", TransportGRPC:
-		tr, err = grpcx.Dial(ctx, a, token)
+		tr, err = dialGRPC(ctx, a, token)
 	case TransportHTTP:
 		tr, err = httpx.Dial(ctx, a, token)
 	default:
@@ -94,8 +93,5 @@ func dialTransport(ctx context.Context, transport, endpoint, token string) (*cli
 	return c, nil
 }
 
-// 编译期断言：两种传输实现都满足 Transport。
-var (
-	_ Transport = (*grpcx.Client)(nil)
-	_ Transport = (*httpx.Client)(nil)
-)
+// 编译期断言：http 传输实现满足 Transport（grpc 断言在 grpc 实现文件里）。
+var _ Transport = (*httpx.Client)(nil)
