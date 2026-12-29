@@ -277,9 +277,11 @@ func New(s *store.Store) *Scheduler {
 		// BT 客户端的首启默认配置:随机端口、DHT/PEX 开启、不限速、
 		// 完成后不做种。引擎启动时用持久化设置覆盖它。
 		btCfg: bittorrent.Config{
-			MaxPeersPerTorrent: store.DefaultBTMaxPeers,
-			EnableDHT:          true,
-			EnablePEX:          true,
+			MaxPeersPerTorrent:         store.DefaultBTMaxPeers,
+			MaxDownloadConnsPerTorrent: store.DefaultBTMaxDownloadConns,
+			MaxUploadConnsPerTorrent:   store.DefaultBTMaxUploadConns,
+			EnableDHT:                  true,
+			EnablePEX:                  true,
 		},
 	}
 	sc.prealloc.Store(true)

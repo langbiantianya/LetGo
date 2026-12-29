@@ -16,7 +16,8 @@
 internal/webassets/
 ├── webassets.go        go:embed 入口
 ├── tests/              前端浏览器测试（不进 dist/，不随二进制内嵌）
-│   └── picker.browser.test.mjs
+│   ├── picker.browser.test.mjs
+│   └── settings_bt_conns.browser.test.mjs  BitTorrent 下载/上传最大连接数渲染与保存测试
 └── dist/               前端产物：构建期内嵌进二进制
     ├── index.html      单页外壳：登录页 + 主界面 + 设置页 + 对话框
     ├── app.css         全部样式（CSS 自定义属性做深浅色主题）

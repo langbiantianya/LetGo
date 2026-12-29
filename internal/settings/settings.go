@@ -97,6 +97,8 @@ func Load(st *store.Store, forceLight bool) (store.Settings, error) {
 	}
 	// 内存相关参数同理:走 store 的 Effective*(含 [Min, Max] 夹取),
 	// UI/库里都不留 0 或越界值。
+	persisted.BTMaxDownloadConns = persisted.EffectiveBTMaxDownloadConns()
+	persisted.BTMaxUploadConns = persisted.EffectiveBTMaxUploadConns()
 	persisted.BTMaxUnverifiedMiB = persisted.EffectiveBTMaxUnverifiedMiB()
 	persisted.BTMaxPeerReqKiB = persisted.EffectiveBTMaxPeerReqKiB()
 	persisted.BTPeersHighWater = persisted.EffectiveBTPeersHighWater()
@@ -177,6 +179,8 @@ func applyDefaults(s *store.Settings) {
 	// 打开开关后才应用。
 	s.LimitEnabled = false
 	s.BTMaxPeers = store.DefaultBTMaxPeers
+	s.BTMaxDownloadConns = store.DefaultBTMaxDownloadConns
+	s.BTMaxUploadConns = store.DefaultBTMaxUploadConns
 	s.BTDownloadLimitKiB = 0
 	s.BTUploadLimitKiB = 0
 	s.BTDHT = true
@@ -273,6 +277,8 @@ func Normalize(s store.Settings) store.Settings {
 	s.LogLevel = logging.NormalizeLevel(s.LogLevel)
 	// 内存相关参数夹到 [Min, Max]:UI 之外的调用方(RPC 直连、旧版本
 	// 客户端)可能提交越界值,不能让它们原样落库。
+	s.BTMaxDownloadConns = s.EffectiveBTMaxDownloadConns()
+	s.BTMaxUploadConns = s.EffectiveBTMaxUploadConns()
 	s.BTMaxUnverifiedMiB = s.EffectiveBTMaxUnverifiedMiB()
 	s.BTMaxPeerReqKiB = s.EffectiveBTMaxPeerReqKiB()
 	s.BTPeersHighWater = s.EffectiveBTPeersHighWater()

@@ -552,6 +552,12 @@ CREATE INDEX IF NOT EXISTS idx_tasks_save_path    ON tasks(save_path ASC, id ASC
 	if err := s.addColumnIfMissing("settings", "bt_max_peers", `INTEGER NOT NULL DEFAULT 0`); err != nil {
 		return err
 	}
+	if err := s.addColumnIfMissing("settings", "bt_max_download_conns", `INTEGER NOT NULL DEFAULT 0`); err != nil {
+		return err
+	}
+	if err := s.addColumnIfMissing("settings", "bt_max_upload_conns", `INTEGER NOT NULL DEFAULT 0`); err != nil {
+		return err
+	}
 	if err := s.addColumnIfMissing("settings", "bt_download_limit", `INTEGER NOT NULL DEFAULT 0`); err != nil {
 		return err
 	}
@@ -1711,9 +1717,18 @@ type Settings struct {
 	// 0 表示由操作系统随机分配一个可用端口。
 	BTPort int
 
-	// BTMaxPeers 是每个 BT 任务允许建立的已连接 peer 数上限;
+	// BTMaxPeers 是每个 BT 任务允许建立的已连接 peer 数上限(旧版统一上限,
+	// 现作为 BTMaxDownloadConns / BTMaxUploadConns 未设置时的回退值);
 	// <=0 表示使用 DefaultBTMaxPeers。
 	BTMaxPeers int
+
+	// BTMaxDownloadConns 是每个 BT 任务在下载未完成时允许建立的已连接 peer
+	// 数上限;<=0 时回退到 EffectiveBTMaxPeers()。低性能设备建议 20–30,
+	// 高性能设备可调至 100–300。
+	BTMaxDownloadConns int
+	// BTMaxUploadConns 是每个 BT 任务在下载完成(做种/上传阶段)后允许建立
+	// 的已连接 peer 数上限;<=0 时回退到 EffectiveBTMaxPeers()。
+	BTMaxUploadConns int
 
 	// BTDownloadLimitKiB / BTUploadLimitKiB 是旧版本分开保存的 BT 下载/
 	// 上传限速(KiB/s)，仅为契约/存储兼容保留：限速已拆分为全局下行
@@ -1863,6 +1878,19 @@ const (
 // DefaultBTMaxPeers 是 BTMaxPeers 为 0/负数时的兜底默认值。50 与
 // anacrolix/torrent 自身的 EstablishedConnsPerTorrent 默认值一致。
 const DefaultBTMaxPeers = 50
+
+// DefaultBTMaxDownloadConns / DefaultBTMaxUploadConns 是分方向的每任务最大
+// 连接数默认值,与旧版统一上限保持一致(50)。
+const (
+	DefaultBTMaxDownloadConns = 50
+	DefaultBTMaxUploadConns   = 50
+)
+
+// MinBTMaxConns / MaxBTMaxConns 是下载/上传最大连接数允许的范围。
+const (
+	MinBTMaxConns = 1
+	MaxBTMaxConns = 1000
+)
 
 // DefaultBTSeedRatio 是首次运行与旧库迁移时使用的做种分享率。
 const DefaultBTSeedRatio = 2.0
@@ -2080,6 +2108,25 @@ func (s Settings) EffectiveBTMaxPeers() int {
 	return s.BTMaxPeers
 }
 
+// EffectiveBTMaxDownloadConns 返回 BT 下载阶段每任务最大连接数:
+// 自身 <=0 时回退到旧版统一上限 BTMaxPeers(兼容升级前的自定义值),
+// 再夹到 [MinBTMaxConns, MaxBTMaxConns]。
+func (s Settings) EffectiveBTMaxDownloadConns() int {
+	if s.BTMaxDownloadConns <= 0 {
+		return clampInt(s.EffectiveBTMaxPeers(), DefaultBTMaxDownloadConns, MinBTMaxConns, MaxBTMaxConns)
+	}
+	return clampInt(s.BTMaxDownloadConns, DefaultBTMaxDownloadConns, MinBTMaxConns, MaxBTMaxConns)
+}
+
+// EffectiveBTMaxUploadConns 返回 BT 上传/做种阶段每任务最大连接数:
+// 规则与 EffectiveBTMaxDownloadConns 一致。
+func (s Settings) EffectiveBTMaxUploadConns() int {
+	if s.BTMaxUploadConns <= 0 {
+		return clampInt(s.EffectiveBTMaxPeers(), DefaultBTMaxUploadConns, MinBTMaxConns, MaxBTMaxConns)
+	}
+	return clampInt(s.BTMaxUploadConns, DefaultBTMaxUploadConns, MinBTMaxConns, MaxBTMaxConns)
+}
+
 // EffectiveBTMaxUnverifiedMiB 返回未校验数据上限的有效值(MiB):
 // <=0 视为默认,超出 [Min, Max] 时夹到边界。
 func (s Settings) EffectiveBTMaxUnverifiedMiB() int {
@@ -2154,6 +2201,8 @@ func (s *Store) LoadSettingsEx() (Settings, bool, error) {
 		language            string
 		btPort              int
 		btMaxPeers          int
+		btMaxDlConns        int
+		btMaxUlConns        int
 		btDlLimit           int
 		btUlLimit           int
 		btDHT               int
@@ -2259,6 +2308,7 @@ func (s *Store) LoadSettingsEx() (Settings, bool, error) {
 		COALESCE(bt_local_discovery, 1),
 		COALESCE(bt_utp, 1),
 		COALESCE(bt_upnp, 1),
+		COALESCE(bt_max_download_conns, 0), COALESCE(bt_max_upload_conns, 0),
 		COALESCE(initialized, 0)
 		FROM settings WHERE id=1`, DefaultRemoteHost, DefaultRemotePort),
 	).Scan(&saveDir, &threads, &minChunk, &ua, &cookies, &passive, &prealloc, &taskSort,
@@ -2273,7 +2323,7 @@ func (s *Store) LoadSettingsEx() (Settings, bool, error) {
 		&remoteEnabled, &remoteMode, &remoteHost, &remotePort, &remoteStaticDir,
 		&remoteTLSCert, &remoteTLSKey, &remoteOAuthConfig,
 		&btEncryption, &btHTTPTracker, &btUDPTracker, &btIPv6Mode, &btLSD, &btUTP, &btUPnP,
-		&initialized)
+		&btMaxDlConns, &btMaxUlConns, &initialized)
 	if errors.Is(err, sql.ErrNoRows) {
 		// 首次运行：插入一条全零行，以便后续 LoadSettings 能读到。
 		// 该行的 initialized 保持 0 —— 它只是占位，不代表用户保存过设置。
@@ -2375,6 +2425,8 @@ func (s *Store) LoadSettingsEx() (Settings, bool, error) {
 		// 套用,旧库的 bt_seeding 布尔开关在上方迁移为分享率/并发默认值。
 		BTPort:                    btPort,
 		BTMaxPeers:                btMaxPeers,
+		BTMaxDownloadConns:        btMaxDlConns,
+		BTMaxUploadConns:          btMaxUlConns,
 		BTDownloadLimitKiB:        btDlLimit,
 		BTUploadLimitKiB:          btUlLimit,
 		BTDHT:                     btDHT != 0,
@@ -2441,8 +2493,9 @@ func (s *Store) SaveSettings(s2 Settings) error {
 		remote_enabled, remote_mode, remote_host, remote_port, remote_static_dir,
 		remote_tls_cert, remote_tls_key, remote_oauth_config,
 		bt_encryption, bt_http_tracker, bt_udp_tracker, bt_ipv6_mode, bt_local_discovery, bt_utp, bt_upnp,
+		bt_max_download_conns, bt_max_upload_conns,
 		initialized)
-	VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
+	VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
 	ON CONFLICT(id) DO UPDATE SET
 			default_save_dir=excluded.default_save_dir,
 			default_threads=excluded.default_threads,
@@ -2517,6 +2570,8 @@ func (s *Store) SaveSettings(s2 Settings) error {
 			bt_local_discovery=excluded.bt_local_discovery,
 			bt_utp=excluded.bt_utp,
 			bt_upnp=excluded.bt_upnp,
+			bt_max_download_conns=excluded.bt_max_download_conns,
+			bt_max_upload_conns=excluded.bt_max_upload_conns,
 			initialized=excluded.initialized`,
 		s2.DefaultSaveDir, s2.DefaultThreads, s2.MinChunkSize,
 		s2.UserAgent, s2.Cookies, boolToInt(s2.FTPPassive), boolToInt(s2.Prealloc),
@@ -2581,6 +2636,8 @@ func (s *Store) SaveSettings(s2 Settings) error {
 		boolToInt(s2.BTLocalDiscovery),
 		boolToInt(s2.BTUTP),
 		boolToInt(s2.BTUPnP),
+		s2.BTMaxDownloadConns,
+		s2.BTMaxUploadConns,
 	)
 	if err != nil {
 		return fmt.Errorf("settings save: %w", err)

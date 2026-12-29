@@ -48,7 +48,6 @@ const (
 	maxChunkMiB    = 1024
 	maxConcurrent  = 64
 	maxBTSeeding   = 64
-	maxBTPeers     = 1000
 	maxDownloadKiB = 10 * 1024 * 1024
 	// maxBTSeedTimeLimitMin 是 UI 输入框允许的最大做种时长（约一年）。
 	maxBTSeedTimeLimitMin = 365 * 24 * 60
@@ -448,10 +447,17 @@ func buildSettingsContent(svc rpc.Client, onChange func(), suppressPersist func(
 		GlobalSettings.BTSeedMinDwellMin = n
 	}, persist)
 
-	// 每任务最大连接数(留空/0 表示使用默认值)。
-	btPeers := ui.NewSignal(fmt.Sprintf("%d", effectiveBTMaxPeers(GlobalSettings)))
-	bindIntSetting(btPeers, 1, maxBTPeers, func(n int) {
-		GlobalSettings.BTMaxPeers = n
+	// 每任务最大下载/上传连接数:下载未完成用下载上限,做种/上传用上传上限。
+	// 均支持原地即时生效(见 bittorrent.Handle.applyMaxConnsWithComplete),
+	// 方便低性能设备压连接、高性能设备提吞吐。
+	btDlConns := ui.NewSignal(fmt.Sprintf("%d", effectiveBTMaxDownloadConns(GlobalSettings)))
+	bindIntSetting(btDlConns, minBTMaxConns, maxBTMaxConns, func(n int) {
+		GlobalSettings.BTMaxDownloadConns = n
+	}, persist)
+
+	btUlConns := ui.NewSignal(fmt.Sprintf("%d", effectiveBTMaxUploadConns(GlobalSettings)))
+	bindIntSetting(btUlConns, minBTMaxConns, maxBTMaxConns, func(n int) {
+		GlobalSettings.BTMaxUploadConns = n
 	}, persist)
 
 	// 内存相关参数:未校验数据上限(MiB)、每连接请求缓冲(KiB)、
@@ -1149,9 +1155,12 @@ func buildSettingsContent(svc rpc.Client, onChange func(), suppressPersist func(
 			ui.Field(locales.SettingsLabelBtSeedMinDwell(), func() {
 				ui.TextInput(btSeedDwell).Placeholder(locales.SettingsBtSeedMinDwellPlaceholder())
 			})
-			ui.Field(locales.SettingsLabelBtPeers(), func() {
-				ui.TextInput(btPeers).Placeholder(locales.SettingsBtPeersPlaceholder())
+			ui.Field(locales.SettingsLabelBtMaxDownloadConns(), func() {
+				ui.TextInput(btDlConns).Placeholder(locales.SettingsBtMaxDownloadConnsPlaceholder())
 			})
+			ui.Field(locales.SettingsLabelBtMaxUploadConns(), func() {
+				ui.TextInput(btUlConns).Placeholder(locales.SettingsBtMaxUploadConnsPlaceholder())
+			}).Description(func() string { return locales.SettingsBtConnsPerfHint() })
 			ui.Field(locales.SettingsLabelBtMaxUnverified(), func() {
 				ui.TextInput(btMaxUnverified).Placeholder(locales.SettingsBtMaxUnverifiedPlaceholder())
 			})

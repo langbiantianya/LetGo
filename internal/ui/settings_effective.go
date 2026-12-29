@@ -20,18 +20,20 @@ import (
 // 两处一旦漂移，设置页显示的数字就会和实际生效值对不上，
 // settings_effective_test.go 用硬编码期望值锁住这四个默认值。
 const (
-	defaultMaxConcurrent     = 3
-	defaultMaxRetries        = 8
-	maxRetriesLimit          = 32
-	defaultStallTimeoutSec   = 60
-	minStallTimeoutSec       = 5
-	maxStallTimeoutSec       = 3600
-	defaultBTMaxPeers        = 50
-	defaultBTMaxSeeding      = 2
-	defaultBTMaxUploading    = 2
-	defaultBTSeedRotateMin   = 10
-	defaultBTSeedMinDwellMin = 3
-	defaultBTMaxConcurrent   = 2
+	defaultMaxConcurrent      = 3
+	defaultMaxRetries         = 8
+	maxRetriesLimit           = 32
+	defaultStallTimeoutSec    = 60
+	minStallTimeoutSec        = 5
+	maxStallTimeoutSec        = 3600
+	defaultBTMaxPeers         = 50
+	defaultBTMaxDownloadConns = 50
+	defaultBTMaxUploadConns   = 50
+	defaultBTMaxSeeding       = 2
+	defaultBTMaxUploading     = 2
+	defaultBTSeedRotateMin    = 10
+	defaultBTSeedMinDwellMin  = 3
+	defaultBTMaxConcurrent    = 2
 	// 做种上传名额轮换相关参数的边界，与 internal/store 的 Max* 常量一致。
 	maxBTMaxUploading    = 64
 	maxBTSeedRotateMin   = 24 * 60
@@ -56,6 +58,9 @@ const (
 	maxBTMaxPeerReqKiB    = 65536
 	minBTPeersHighWater   = 100
 	maxBTPeersHighWater   = 10000
+	// 下载/上传每任务最大连接数的边界,与 internal/store 常量一致。
+	minBTMaxConns = 1
+	maxBTMaxConns = 1000
 	// 自适应并发边界默认值与上限,与 internal/store 常量一致。
 	defaultAdaptiveMinConcurrency = 1
 	defaultAdaptiveMaxConcurrency = 32
@@ -178,6 +183,25 @@ func effectiveBTMaxPeers(s api.Settings) int {
 		return defaultBTMaxPeers
 	}
 	return s.BTMaxPeers
+}
+
+// effectiveBTMaxDownloadConns 返回下载阶段每任务最大连接数：<=0 回退到
+// effectiveBTMaxPeers（兼容旧版统一上限），并夹到 [min, max]。
+func effectiveBTMaxDownloadConns(s api.Settings) int {
+	v := s.BTMaxDownloadConns
+	if v <= 0 {
+		v = effectiveBTMaxPeers(s)
+	}
+	return clampEffective(v, defaultBTMaxDownloadConns, minBTMaxConns, maxBTMaxConns)
+}
+
+// effectiveBTMaxUploadConns 返回上传/做种阶段每任务最大连接数：规则同上。
+func effectiveBTMaxUploadConns(s api.Settings) int {
+	v := s.BTMaxUploadConns
+	if v <= 0 {
+		v = effectiveBTMaxPeers(s)
+	}
+	return clampEffective(v, defaultBTMaxUploadConns, minBTMaxConns, maxBTMaxConns)
 }
 
 // effectiveBTMaxUnverifiedMiB 返回未校验数据上限的有效值(MiB)：

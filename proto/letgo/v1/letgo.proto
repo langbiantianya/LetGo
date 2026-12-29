@@ -394,6 +394,9 @@ message Settings {
   bool bt_utp = 70;
   // 是否通过 UPnP/NAT-PMP 在网关上开放入站端口。
   bool bt_upnp = 71;
+  // BT 下载阶段与上传/做种阶段的每任务最大已连接 peer 数上限。
+  int32 bt_max_download_conns = 72;
+  int32 bt_max_upload_conns = 73;
 }
 
 // RemoteBuiltinConfig 是唯一内置用户的配置快照。

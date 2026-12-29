@@ -87,7 +87,9 @@ scheduler、协议层与 BT 客户端。大多数字段立即生效；自适应�
 | BT seed min dwell | 3 | 最短驻留时间（分钟）：刚入选的种子在该时间内不被换下；0 不保护 |
 | BT seeding ratio | 2 | 分享率上限；0 表示下载完成后不做种 |
 | BT seeding time limit | 0 | 单个任务自下载完成起最长做种分钟数；0 不限制，手动恢复做种不受限 |
-| BT max peers | 50 | 单种子最大已连接 peer 数，上限 1000 |
+| BT max download conns | 50 | 下载未完成时单种子最大已连接 peer 数，范围 1–1000，修改即时生效 |
+| BT max upload conns | 50 | 做种/上传阶段单种子最大已连接 peer 数，范围 1–1000，修改即时生效 |
+| BT max peers（旧版回退） | 50 | 上述两项未单独设置（<=0）时回退的单种子统一连接数上限；低性能设备建议 20–30，高性能设备可调至 100–300 |
 | Unverified data limit | 32 MiB | 跨所有种子共享的未校验数据上限（范围 16–4096 MiB） |
 | Peer request buffer | 256 KiB | 每连接请求缓冲上限（范围 256 KiB–64 MiB） |
 | Candidate peer high water | 200 | 每种子候选 peer 地址上限（范围 100–10000） |

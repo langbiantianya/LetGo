@@ -253,6 +253,8 @@ func TestAllSettingsFieldsRoundTrip(t *testing.T) {
 		"bt_seed_rotate_min":           float64(15),
 		"bt_seed_min_dwell_min":        float64(6),
 		"bt_max_peers":                 float64(80),
+		"bt_max_download_conns":        float64(90),
+		"bt_max_upload_conns":          float64(70),
 		"bt_max_unverified_mib":        float64(64),
 		"bt_max_peer_req_kib":          float64(512),
 		"bt_peers_high_water":          float64(300),

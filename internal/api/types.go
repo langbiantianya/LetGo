@@ -111,6 +111,10 @@ type Settings struct {
 	RpcTransport string `json:"rpc_transport"`
 	BTPort       int    `json:"bt_port"`
 	BTMaxPeers   int    `json:"bt_max_peers"`
+	// BTMaxDownloadConns / BTMaxUploadConns 分别是每个 BT 任务在下载中
+	// 与做种/上传中的最大已连接 peer 数上限（修改即时生效，1–1000）。
+	BTMaxDownloadConns int `json:"bt_max_download_conns"`
+	BTMaxUploadConns   int `json:"bt_max_upload_conns"`
 	// BTDownloadLimitKiB / BTUploadLimitKiB 仅为旧数据/契约兼容保留，
 	// 不再作为独立限速生效（见 DownloadLimitKiB / UploadLimitKiB）。
 	BTDownloadLimitKiB int     `json:"bt_download_limit_kib"`

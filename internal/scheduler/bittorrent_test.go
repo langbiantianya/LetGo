@@ -54,6 +54,19 @@ func TestBittorrentConfigFromSettings(t *testing.T) {
 	if cfg.MaxPeersPerTorrent != 25 {
 		t.Errorf("MaxPeersPerTorrent = %d, want 25", cfg.MaxPeersPerTorrent)
 	}
+	// 未单独配置方向连接数时回退 BTMaxPeers。
+	if cfg.MaxDownloadConnsPerTorrent != 25 || cfg.MaxUploadConnsPerTorrent != 25 {
+		t.Errorf("directional max conns fallback = %d/%d, want 25/25",
+			cfg.MaxDownloadConnsPerTorrent, cfg.MaxUploadConnsPerTorrent)
+	}
+	sExplicit := s
+	sExplicit.BTMaxDownloadConns = 30
+	sExplicit.BTMaxUploadConns = 120
+	cfgExplicit := BittorrentConfigFrom(sExplicit)
+	if cfgExplicit.MaxDownloadConnsPerTorrent != 30 || cfgExplicit.MaxUploadConnsPerTorrent != 120 {
+		t.Errorf("explicit directional max conns = %d/%d, want 30/120",
+			cfgExplicit.MaxDownloadConnsPerTorrent, cfgExplicit.MaxUploadConnsPerTorrent)
+	}
 	// BT 下载/上传不再使用独立限速，统一由预算器按全局限速下发。
 	if cfg.DownloadLimit != 0 || cfg.UploadLimit != 0 {
 		t.Errorf("BT 独立限速 = %d/%d, want 0/0（由全局预算下发）",

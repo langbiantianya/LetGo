@@ -60,8 +60,17 @@ var ErrAlreadyAdded = errors.New("bittorrent: torrent already added")
 type Config struct {
 	// ListenPort 是 BT 客户端的 TCP/uTP 监听端口;0 表示由系统随机分配。
 	ListenPort int
-	// MaxPeersPerTorrent 是每个种子允许建立的已连接 peer 数上限;<=0 用默认值。
+	// MaxPeersPerTorrent 是旧版每个种子允许建立的已连接 peer 数上限,
+	// 现作为 MaxDownloadConnsPerTorrent / MaxUploadConnsPerTorrent
+	// 未设置(<=0)时的回退值;<=0 用默认值。
 	MaxPeersPerTorrent int
+	// MaxDownloadConnsPerTorrent 是下载未完成阶段每个种子允许建立的已连接
+	// peer 数上限;<=0 回退 MaxPeersPerTorrent。运行中通过 SetMaxEstablishedConns
+	// 原地生效,不需要重建客户端。
+	MaxDownloadConnsPerTorrent int
+	// MaxUploadConnsPerTorrent 是下载完成(做种/上传)阶段每个种子允许建立的
+	// 已连接 peer 数上限;<=0 回退 MaxPeersPerTorrent。运行中同样原地生效。
+	MaxUploadConnsPerTorrent int
 	// DownloadLimit / UploadLimit 是全局共享限速(字节/秒,所有种子合计);
 	// <=0 表示不限速。限速器挂在每个种子上,支持原地调整。
 	DownloadLimit int64
@@ -285,6 +294,9 @@ type Manager struct {
 	torrentLimiters map[*torrent.Torrent]*torrentLimiters
 	// active 是当前已加入客户端的种子数(下载中 + 做种中)。
 	active int
+	// handles 记录当前活动句柄,供 ApplyConfig 原地更新连接数上限;
+	// 与 active 一样由 m.mu 保护,仅在 m.active>0 时非空。
+	handles map[*Handle]struct{}
 	// restartPending 表示配置里存在只能在客户端构造期生效的改动,
 	// 等 active 归零后重建客户端。
 	restartPending bool
@@ -333,6 +345,12 @@ type Handle struct {
 	lastUpBytes  int64
 	lastUpSample time.Time
 	upSpeed      float64
+
+	// connsMu 保护 appliedMaxConns(最近一次下发给 SetMaxEstablishedConns
+	// 的每任务连接数上限,0 表示尚未下发),避免每次采样都重复调用上游接口。
+	// 锁序:connsMu 为叶子锁,持有时不再获取 m.mu 或 optsMu。
+	connsMu         sync.Mutex
+	appliedMaxConns int
 
 	// closed 在 Close 之后置位。Close 会把种子从客户端摘除,此后
 	// Torrent 上的统计/文件表都不再可信;而详情采样(UI 轮询)与做种
@@ -450,9 +468,9 @@ func New(cfg Config) (*Manager, error) {
 	return m, nil
 }
 
-// ApplyConfig 应用新的设置。限速会立刻生效;监听端口 / DHT / PEX /
-// 连接数上限等构造期参数只在客户端重建后生效——没有活动任务时立即
-// 重建,有任务时延后到最后一个任务结束(见 release)。
+// ApplyConfig 应用新的设置。限速与下载/上传连接数上限会立刻原地生效;
+// 监听端口 / DHT / PEX 等构造期参数只在客户端重建后生效——没有活动任务时
+// 立即重建,有任务时延后到最后一个任务结束(见 release)。
 func (m *Manager) ApplyConfig(cfg Config) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -463,6 +481,14 @@ func (m *Manager) ApplyConfig(cfg Config) {
 	}
 	if old.DownloadLimit != cfg.DownloadLimit || old.UploadLimit != cfg.UploadLimit {
 		m.setAllTorrentLimitsLocked(cfg.DownloadLimit, cfg.UploadLimit)
+	}
+	// 下载/上传最大连接数用 SetMaxEstablishedConns 按种子原地调整,不触发重建。
+	if old.MaxDownloadConnsPerTorrent != cfg.MaxDownloadConnsPerTorrent ||
+		old.MaxUploadConnsPerTorrent != cfg.MaxUploadConnsPerTorrent ||
+		old.MaxPeersPerTorrent != cfg.MaxPeersPerTorrent {
+		for h := range m.handles {
+			h.applyMaxConnsWith(cfg)
+		}
 	}
 	if requiresRestart(old, cfg) {
 		if m.active == 0 {
@@ -565,15 +591,15 @@ func (m *Manager) startClientLocked() error {
 	// 固化,用户运行中修改分享率或客户端早于设置创建时,AllowUpload 会失效,
 	// 任务完成后无法进入做种。
 	tc.Seed = true
-	maxPeers := cfg.MaxPeersPerTorrent
-	if maxPeers <= 0 {
-		maxPeers = defaultMaxPeersPerTorrent
-	}
-	tc.EstablishedConnsPerTorrent = maxPeers
-	tc.HalfOpenConnsPerTorrent = maxPeers / 2
-	if tc.HalfOpenConnsPerTorrent < 1 {
-		tc.HalfOpenConnsPerTorrent = 1
-	}
+	dlConns := cfg.effectiveDownloadConns()
+	ulConns := cfg.effectiveUploadConns()
+	// EstablishedConnsPerTorrent 只是新种子加入后、Handle 首次应用方向上限前
+	// 的初始水位;随后每任务上限统一由 applyMaxConns* 原地维护(下载未完成取
+	// 下载上限,完成后取上传上限),所以这里取两者较大值避免提前误杀连接。
+	tc.EstablishedConnsPerTorrent = max(dlConns, ulConns)
+	// 半开连接(并发拨号中)对低性能设备的 CPU/网络栈压力最直观,取两个方向
+	// 较小值的一半,并保证至少为 1。
+	tc.HalfOpenConnsPerTorrent = max(1, min(dlConns, ulConns)/2)
 	// 内存相关参数:不覆盖时全部沿用 anacrolix 的宽松默认
 	// (64 MiB 未校验数据 + 1 MiB × 每连接缓冲 + 500 个候选地址),
 	// 这些是 BT 客户端最值得压的水位。
@@ -725,6 +751,7 @@ func (m *Manager) clientLocked() (*torrent.Client, error) {
 // 生效的配置时重建客户端。
 func (m *Manager) release(h *Handle) {
 	m.mu.Lock()
+	delete(m.handles, h)
 	if h != nil && h.t != nil {
 		m.limMu.Lock()
 		delete(m.torrentLimiters, h.t)
@@ -1171,7 +1198,7 @@ func (m *Manager) addSpec(ctx context.Context, spec *torrent.TorrentSpec, dir st
 		t.AddWebSeeds(webseeds, torrent.WebSeedResponseBodyRateLimiter(dl))
 	}
 	m.active++
-	return &Handle{
+	h := &Handle{
 		m:              m,
 		t:              t,
 		dir:            dir,
@@ -1184,7 +1211,91 @@ func (m *Manager) addSpec(ctx context.Context, spec *torrent.TorrentSpec, dir st
 		lastUpSample:   time.Now(),
 		lastProgressAt: time.Now(),
 		trackerState:   m.trackerState,
-	}, nil
+	}
+	if m.handles == nil {
+		m.handles = make(map[*Handle]struct{})
+	}
+	m.handles[h] = struct{}{}
+	// 首次下发该种子的方向连接上限(磁力链在元数据到达前按下载上限处理)。
+	h.applyMaxConnsWithComplete(m.cfg, h.Complete())
+	return h, nil
+}
+
+// desiredMaxConns 返回某角色状态下应生效的每任务已连接 peer 数上限:
+// 下载未完成取下载上限,下载完成(做种/上传)取上传上限。
+func desiredMaxConns(cfg Config, complete bool) int {
+	if complete {
+		return cfg.effectiveUploadConns()
+	}
+	return cfg.effectiveDownloadConns()
+}
+
+func (cfg Config) effectiveDownloadConns() int {
+	if cfg.MaxDownloadConnsPerTorrent > 0 {
+		return cfg.MaxDownloadConnsPerTorrent
+	}
+	if cfg.MaxPeersPerTorrent > 0 {
+		return cfg.MaxPeersPerTorrent
+	}
+	return defaultMaxPeersPerTorrent
+}
+
+func (cfg Config) effectiveUploadConns() int {
+	if cfg.MaxUploadConnsPerTorrent > 0 {
+		return cfg.MaxUploadConnsPerTorrent
+	}
+	if cfg.MaxPeersPerTorrent > 0 {
+		return cfg.MaxPeersPerTorrent
+	}
+	return defaultMaxPeersPerTorrent
+}
+
+// applyMaxConns 读取当前 Manager 配置并按该种子是否已完成计算目标上限。
+func (h *Handle) applyMaxConns() {
+	if h == nil || h.m == nil || h.t == nil || h.closed.Load() {
+		return
+	}
+	complete := h.Complete()
+	h.m.mu.Lock()
+	cfg := h.m.cfg
+	h.m.mu.Unlock()
+	h.applyMaxConnsWithComplete(cfg, complete)
+}
+
+// applyMaxConnsForComplete 已知完成状态时按当前配置应用上限(Snapshot 用)。
+func (h *Handle) applyMaxConnsForComplete(complete bool) {
+	if h == nil || h.m == nil || h.t == nil || h.closed.Load() {
+		return
+	}
+	h.m.mu.Lock()
+	cfg := h.m.cfg
+	h.m.mu.Unlock()
+	h.applyMaxConnsWithComplete(cfg, complete)
+}
+
+// applyMaxConnsWith 用给定 cfg 应用连接上限。调用方若持有 m.mu,走这个
+// 入口避免重复加锁(m.mu 不可重入)。
+func (h *Handle) applyMaxConnsWith(cfg Config) {
+	if h == nil || h.t == nil || h.closed.Load() {
+		return
+	}
+	h.applyMaxConnsWithComplete(cfg, h.Complete())
+}
+
+// applyMaxConnsWithComplete 在目标上限与上次下发值不同时才调用上游
+// SetMaxEstablishedConns;后者会主动断开超出的最差连接并按新上限继续补连。
+func (h *Handle) applyMaxConnsWithComplete(cfg Config, complete bool) {
+	if h == nil || h.t == nil || h.closed.Load() {
+		return
+	}
+	want := desiredMaxConns(cfg, complete)
+	h.connsMu.Lock()
+	defer h.connsMu.Unlock()
+	if h.appliedMaxConns == want {
+		return
+	}
+	h.t.SetMaxEstablishedConns(want)
+	h.appliedMaxConns = want
 }
 
 // ---- Handle ----
@@ -1427,6 +1538,9 @@ func (h *Handle) Snapshot() Snapshot {
 	// 只有完整之后才谈得上做种;上游 Seeding() 表示「愿意上传」而非
 	// 「已完成并在做种」,下载过程中也恒为 true。
 	snap.Seeding = snap.Complete && h.t.Seeding()
+	// 下载完成后角色从「下载」切换为「上传/做种」,在这里顺带把连接数上限
+	// 切到上传上限(未完成时切回下载上限,开销仅一次整数比较)。
+	h.applyMaxConnsForComplete(snap.Complete)
 	snap.SpeedBPS = h.measureSpeed(snap.Downloaded)
 	return snap
 }

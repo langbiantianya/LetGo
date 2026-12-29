@@ -2275,6 +2275,62 @@ func (msgs Messages) SettingsBtPeersPlaceholder() string {
 	return Catalog.Format(msgs.locale, "settingsBtPeersPlaceholder", nil)
 }
 
+// SettingsLabelBtMaxDownloadConns says "每任务最大下载连接数"
+// in the language the app shows.
+func SettingsLabelBtMaxDownloadConns() string {
+	return In(i18n.Locale()).SettingsLabelBtMaxDownloadConns()
+}
+
+// SettingsLabelBtMaxDownloadConns says "每任务最大下载连接数"
+// in the language of msgs.
+func (msgs Messages) SettingsLabelBtMaxDownloadConns() string {
+	return Catalog.Format(msgs.locale, "settingsLabelBtMaxDownloadConns", nil)
+}
+
+// SettingsBtMaxDownloadConnsPlaceholder says "默认 50，范围 1–1000"
+// in the language the app shows.
+func SettingsBtMaxDownloadConnsPlaceholder() string {
+	return In(i18n.Locale()).SettingsBtMaxDownloadConnsPlaceholder()
+}
+
+// SettingsBtMaxDownloadConnsPlaceholder says "默认 50，范围 1–1000"
+// in the language of msgs.
+func (msgs Messages) SettingsBtMaxDownloadConnsPlaceholder() string {
+	return Catalog.Format(msgs.locale, "settingsBtMaxDownloadConnsPlaceholder", nil)
+}
+
+// SettingsLabelBtMaxUploadConns says "每任务最大上传连接数"
+// in the language the app shows.
+func SettingsLabelBtMaxUploadConns() string { return In(i18n.Locale()).SettingsLabelBtMaxUploadConns() }
+
+// SettingsLabelBtMaxUploadConns says "每任务最大上传连接数"
+// in the language of msgs.
+func (msgs Messages) SettingsLabelBtMaxUploadConns() string {
+	return Catalog.Format(msgs.locale, "settingsLabelBtMaxUploadConns", nil)
+}
+
+// SettingsBtMaxUploadConnsPlaceholder says "默认 50，范围 1–1000"
+// in the language the app shows.
+func SettingsBtMaxUploadConnsPlaceholder() string {
+	return In(i18n.Locale()).SettingsBtMaxUploadConnsPlaceholder()
+}
+
+// SettingsBtMaxUploadConnsPlaceholder says "默认 50，范围 1–1000"
+// in the language of msgs.
+func (msgs Messages) SettingsBtMaxUploadConnsPlaceholder() string {
+	return Catalog.Format(msgs.locale, "settingsBtMaxUploadConnsPlaceholder", nil)
+}
+
+// SettingsBtConnsPerfHint says "修改后即时生效：下载未完成时用下载上限，做种/上传时用上传上限。低性能设备建议 20–30 以降低 CPU/内存占用，高性能设备可调至 100–300。"
+// in the language the app shows.
+func SettingsBtConnsPerfHint() string { return In(i18n.Locale()).SettingsBtConnsPerfHint() }
+
+// SettingsBtConnsPerfHint says "修改后即时生效：下载未完成时用下载上限，做种/上传时用上传上限。低性能设备建议 20–30 以降低 CPU/内存占用，高性能设备可调至 100–300。"
+// in the language of msgs.
+func (msgs Messages) SettingsBtConnsPerfHint() string {
+	return Catalog.Format(msgs.locale, "settingsBtConnsPerfHint", nil)
+}
+
 // SettingsLabelBtMaxUnverified says "未校验数据上限 (MiB)"
 // in the language the app shows.
 func SettingsLabelBtMaxUnverified() string { return In(i18n.Locale()).SettingsLabelBtMaxUnverified() }

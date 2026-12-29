@@ -86,7 +86,7 @@ func TestSettingsRoundTrip(t *testing.T) {
 		TaskSort: store.SortNameAsc, ProxyMode: protocol.ProxyModeManual,
 		ProxyURL: "http://p", ProxyBypass: "b", ProxyAutoConfigURL: "u",
 		LimitEnabled: true, DownloadLimitKiB: 512, LightMode: true, MaxConcurrent: 3, MaxRetries: 6, StallTimeoutSec: 90,
-		AutoStart: true, StartMinimized: true, DesktopNotifications: true, ClipboardWatch: true, PostDownloadAction: "run_script", PostDownloadScript: "/tmp/hook.sh", LogLevel: "warn", Language: "en", BTPort: 6881, BTMaxPeers: 50,
+		AutoStart: true, StartMinimized: true, DesktopNotifications: true, ClipboardWatch: true, PostDownloadAction: "run_script", PostDownloadScript: "/tmp/hook.sh", LogLevel: "warn", Language: "en", BTPort: 6881, BTMaxPeers: 50, BTMaxDownloadConns: 64, BTMaxUploadConns: 120,
 		BTDownloadLimitKiB: 100, BTUploadLimitKiB: 50, BTDHT: true, BTPEX: true,
 		BTSeedRatio: 1.5, BTSeedTimeLimitMin: 90, BTMaxSeeding: 10, BTMaxConcurrent: 2,
 		BTTrackers:         "udp://tracker.example:1337",
@@ -117,7 +117,7 @@ func TestSettingsRoundTrip(t *testing.T) {
 	back := toStoreSettings(got)
 	if back.DefaultSaveDir != src.DefaultSaveDir || back.ProxyMode != src.ProxyMode ||
 		!back.LimitEnabled ||
-		back.TaskSort != src.TaskSort || back.BTMaxPeers != src.BTMaxPeers ||
+		back.TaskSort != src.TaskSort || back.BTMaxPeers != src.BTMaxPeers || back.BTMaxDownloadConns != src.BTMaxDownloadConns || back.BTMaxUploadConns != src.BTMaxUploadConns ||
 		back.BTTrackers != src.BTTrackers ||
 		back.BTMaxUnverifiedMiB != src.BTMaxUnverifiedMiB ||
 		back.BTMaxPeerReqKiB != src.BTMaxPeerReqKiB ||

@@ -1939,9 +1939,12 @@ type Settings struct {
 	BtLocalDiscovery bool   `protobuf:"varint,69,opt,name=bt_local_discovery,json=btLocalDiscovery,proto3" json:"bt_local_discovery,omitempty"`
 	BtUtp            bool   `protobuf:"varint,70,opt,name=bt_utp,json=btUtp,proto3" json:"bt_utp,omitempty"`
 	// 是否通过 UPnP/NAT-PMP 在网关上开放入站端口。
-	BtUpnp        bool `protobuf:"varint,71,opt,name=bt_upnp,json=btUpnp,proto3" json:"bt_upnp,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	BtUpnp bool `protobuf:"varint,71,opt,name=bt_upnp,json=btUpnp,proto3" json:"bt_upnp,omitempty"`
+	// BT 下载阶段与上传/做种阶段的每任务最大已连接 peer 数上限。
+	BtMaxDownloadConns int32 `protobuf:"varint,72,opt,name=bt_max_download_conns,json=btMaxDownloadConns,proto3" json:"bt_max_download_conns,omitempty"`
+	BtMaxUploadConns   int32 `protobuf:"varint,73,opt,name=bt_max_upload_conns,json=btMaxUploadConns,proto3" json:"bt_max_upload_conns,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *Settings) Reset() {
@@ -2469,6 +2472,20 @@ func (x *Settings) GetBtUpnp() bool {
 		return x.BtUpnp
 	}
 	return false
+}
+
+func (x *Settings) GetBtMaxDownloadConns() int32 {
+	if x != nil {
+		return x.BtMaxDownloadConns
+	}
+	return 0
+}
+
+func (x *Settings) GetBtMaxUploadConns() int32 {
+	if x != nil {
+		return x.BtMaxUploadConns
+	}
+	return 0
 }
 
 // RemoteBuiltinConfig 是唯一内置用户的配置快照。
@@ -3844,7 +3861,7 @@ const file_letgo_v1_letgo_proto_rawDesc = "" +
 	"\x11scheduled_stop_at\x18' \x01(\tR\x0fscheduledStopAt\x12\x14\n" +
 	"\x05group\x18( \x01(\tR\x05group\x12,\n" +
 	"\x12download_limit_kib\x18) \x01(\x05R\x10downloadLimitKib\x12(\n" +
-	"\x10upload_limit_kib\x18* \x01(\x05R\x0euploadLimitKib\"\xca\x16\n" +
+	"\x10upload_limit_kib\x18* \x01(\x05R\x0euploadLimitKib\"\xac\x17\n" +
 	"\bSettings\x12(\n" +
 	"\x10default_save_dir\x18\x01 \x01(\tR\x0edefaultSaveDir\x12'\n" +
 	"\x0fdefault_threads\x18\x02 \x01(\x05R\x0edefaultThreads\x12$\n" +
@@ -3929,7 +3946,9 @@ const file_letgo_v1_letgo_proto_rawDesc = "" +
 	"btIpv6Mode\x12,\n" +
 	"\x12bt_local_discovery\x18E \x01(\bR\x10btLocalDiscovery\x12\x15\n" +
 	"\x06bt_utp\x18F \x01(\bR\x05btUtp\x12\x17\n" +
-	"\abt_upnp\x18G \x01(\bR\x06btUpnp\"i\n" +
+	"\abt_upnp\x18G \x01(\bR\x06btUpnp\x121\n" +
+	"\x15bt_max_download_conns\x18H \x01(\x05R\x12btMaxDownloadConns\x12-\n" +
+	"\x13bt_max_upload_conns\x18I \x01(\x05R\x10btMaxUploadConns\"i\n" +
 	"\x13RemoteBuiltinConfig\x12\x1a\n" +
 	"\busername\x18\x01 \x01(\tR\busername\x12\x1a\n" +
 	"\bpassword\x18\x02 \x01(\tR\bpassword\x12\x1a\n" +

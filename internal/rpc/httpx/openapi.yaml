@@ -684,6 +684,8 @@ components:
         rpc_transport: { type: string }
         bt_port: { type: integer }
         bt_max_peers: { type: integer }
+        bt_max_download_conns: { type: integer }
+        bt_max_upload_conns: { type: integer }
         bt_download_limit_kib: { type: integer }
         bt_upload_limit_kib: { type: integer }
         bt_dht: { type: boolean }
