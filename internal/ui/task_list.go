@@ -128,8 +128,7 @@ func newTaskList(svc rpc.Client, filter *ui.Signal[string], groupFilter ...*ui.S
 func (tl *taskList) view() {
 	ui.Column().Style(s.Of(s.Gap(0), s.Grow(1), s.Width(s.Fill))).Children(func() {
 		// 表头：列顺序与任务行第一行保持一致（名称 / 优先级 / 大小 / 状态）。
-		header := ui.Row().Style(s.Of(s.Gap(8), s.Padding(s.Pad(8, 12)), s.Align(s.Center)))
-		applyGlassRadius(header, 0.25, false, 8)
+		header := ui.Row().Style(s.Of(s.Gap(8), s.Padding(s.Pad(12, 16)), s.Align(s.Center)))
 		header.Children(func() {
 			ui.Text(func() string { return tl.headerName.Get() }).
 				Style(s.Of(s.Grow(1), s.FontWeight(s.Bold))).
@@ -144,7 +143,7 @@ func (tl *taskList) view() {
 		ui.Divider()
 		// 取数失败：错误条 + 重试入口，避免把「连不上引擎」显示成「暂无任务」。
 		ui.Show(func() bool { return tl.showLoadError.Get() }, func() {
-			ui.Row().Style(s.Of(s.Gap(8), s.Padding(s.Pad(8, 12)), s.Align(s.Center))).Children(func() {
+			ui.Row().Style(s.Of(s.Gap(8), s.Padding(s.Pad(12, 16)), s.Align(s.Center))).Children(func() {
 				ui.Text(func() string { return tl.loadErrorText.Get() }).
 					Style(s.Of(s.Grow(1), s.TextColor(s.Palette.Danger), s.SingleLine(true)))
 				glassButton(locales.CommonRetry()).OnClick(func() { tl.retry() })

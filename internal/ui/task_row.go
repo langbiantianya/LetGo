@@ -349,8 +349,8 @@ func buildTaskRow(s *taskRowSignals) {
 		st.GroupHover(st.Opacity(1)),
 		st.GroupFocusWithin(st.Opacity(1)),
 	)
-	row := ui.Column().Style(st.Of(st.Gap(6), st.Padding(st.Pad(10, 12))))
-	applyGlassRadius(row, 0.45, false, 10)
+	row := ui.Column().Style(st.Of(st.Gap(8), st.Padding(st.Pad(14, 16)), st.Radius(12)))
+	glassWhenActive(row, st.Hover(st.Background(st.Palette.Text.Alpha(0.05))))
 	row.ContextMenu(func(m *ui.Menu) { s.buildContextMenu(m) }).
 		Group().
 		Children(func() {
