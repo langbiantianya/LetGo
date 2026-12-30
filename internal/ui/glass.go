@@ -273,10 +273,24 @@ func glassProgressBar[V ui.FloatValue](value V) ui.Element {
 // liquidGlassWindow 作为独立窗口的根包装：挂载当前窗口的主题并响应式读取
 // 当前是否为玻璃主题；玻璃主题下套一层玻璃面板，其它主题原样渲染 content。
 // 窗口底色沿用当前主题的 Background。
+func journalBackgroundBox(content func()) ui.Element {
+	box := ui.Box().Style(s.Of(s.Width(s.Fill), s.Height(s.Fill))).Draw(drawJournalBackground)
+	box.Children(func() {
+		ui.Effect(func() {
+			_ = themeStyleSignal.Get()
+			_ = themeSchemeSignal.Get()
+			_ = reduceAnimationsSignal.Get()
+			box.Repaint()
+		})
+		content()
+	})
+	return box
+}
+
 func liquidGlassWindow(content func()) {
 	windowThemeEffect()
 	ui.Show(glassActive, func() {
-		ui.Box().Style(s.Of(s.Width(s.Fill), s.Height(s.Fill))).Draw(drawJournalBackground).Children(func() {
+		journalBackgroundBox(func() {
 			ui.Column().Style(s.Of(s.Width(s.Fill), s.Height(s.Fill), s.Padding(12))).Children(func() {
 				ui.Column().
 					Style(s.Of(s.Width(s.Fill), s.Height(s.Fill),
@@ -286,6 +300,6 @@ func liquidGlassWindow(content func()) {
 			})
 		})
 	}, func() {
-		ui.Box().Style(s.Of(s.Width(s.Fill), s.Height(s.Fill))).Draw(drawJournalBackground).Children(content)
+		journalBackgroundBox(content)
 	})
 }

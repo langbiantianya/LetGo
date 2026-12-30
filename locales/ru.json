@@ -92,6 +92,8 @@
   "settingsThemeSystem": "Как в системе",
   "settingsLabelDayNight": "День / Ночь",
   "settingsDayNightDesc": "Переключение текущей темы: светлая, тёмная или как в системе",
+  "settingsLabelReduceAnimations": "Уменьшить эффекты анимации",
+  "settingsReduceAnimationsDesc": "При включении темы с анимированным фоном (например, «Блокнот») показывают статичный фон вместо метеорного дождя и цветов",
   "settingsThemeDay": "День",
   "settingsThemeNight": "Ночь",
   "settingsLabGlassMovedHint": "Стекло теперь отдельная тема в разделе «Оформление → Тема».",

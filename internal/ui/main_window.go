@@ -254,6 +254,12 @@ func (m *MainWindow) view() {
 	windowThemeEffect()
 	root := ui.Column().Style(s.Of(s.Width(s.Fill), s.Height(s.Fill))).Draw(drawJournalBackground)
 	root.Children(func() {
+		ui.Effect(func() {
+			_ = themeStyleSignal.Get()
+			_ = themeSchemeSignal.Get()
+			_ = reduceAnimationsSignal.Get()
+			root.Repaint()
+		})
 		ui.Show(func() bool { return m.settingsPage.Get() }, func() {
 			m.viewSettings()
 		}, func() {

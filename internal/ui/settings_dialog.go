@@ -991,8 +991,15 @@ func buildSettingsContent(svc rpc.Client, onChange func(), suppressPersist func(
 	}
 
 	// appearancePane 集中管理外观主题：主题样式（默认 / macOS Catalina /
-	// Windows 2000 / 玻璃）+ 独立的日夜模式按钮，后者切换所选主题的
-	// 日间/夜间两套外观；玻璃已是主题之一，不再作为独立开关。
+	// Windows 2000 / 玻璃 / GTK / KDE / 手账）+ 独立的日夜模式按钮，
+	// 后者切换所选主题的日间/夜间两套外观；玻璃已是主题之一，不再作为
+	// 独立开关。减弱动画效果只对带动态背景的主题（当前为手账）显示。
+	reduceAnimations := ui.NewSignal(GlobalSettings.ReduceAnimations)
+	watchChange(reduceAnimations, func(on bool) {
+		GlobalSettings.ReduceAnimations = on
+		syncReduceAnimations(on)
+		persist()
+	})
 	appearancePane := func() {
 		glassForm(func() {
 			ui.Field(locales.SettingsLabelTheme(), func() {
@@ -1004,6 +1011,15 @@ func buildSettingsContent(svc rpc.Client, onChange func(), suppressPersist func(
 				buildDayNightSwitch(persist)
 			}).Description(func() string {
 				return locales.SettingsDayNightDesc()
+			})
+			ui.Show(func() bool {
+				return api.ThemeHasDynamicBackground(api.Theme(themeStyleSignal.Get()))
+			}, func() {
+				ui.Field(locales.SettingsLabelReduceAnimations(), func() {
+					glassSwitch(reduceAnimations, "")
+				}).Description(func() string {
+					return locales.SettingsReduceAnimationsDesc()
+				})
 			})
 		})
 	}

@@ -21,8 +21,9 @@ import (
 // 系统外观在所选样式的日/夜两套之间自动选择。玻璃（Liquid Glass）是主题
 // 之一，不再是独立开关。
 var (
-	themeStyleSignal  = ui.NewSignal(string(api.ThemeDefault))
-	themeSchemeSignal = ui.NewSignal(string(api.ColorSchemeSystem))
+	themeStyleSignal       = ui.NewSignal(string(api.ThemeDefault))
+	themeSchemeSignal      = ui.NewSignal(string(api.ColorSchemeSystem))
+	reduceAnimationsSignal = ui.NewSignal(false)
 )
 
 // 每个主题样式 × 日夜两套的基础配色（尚未套用系统强调色等桌面偏好）。
@@ -493,6 +494,15 @@ func syncTheme(theme api.Theme, scheme api.ColorScheme) {
 	}
 	if appThemeSourceReady() {
 		setAppThemeSource(themeSourceFor(t, sc))
+	}
+	syncReduceAnimations(GlobalSettings.ReduceAnimations)
+}
+
+// syncReduceAnimations 把手账等动态背景主题的「减弱动画效果」设置同步到
+// 界面信号，供背景绘制与设置页响应式读取。
+func syncReduceAnimations(on bool) {
+	if reduceAnimationsSignal.Peek() != on {
+		reduceAnimationsSignal.Set(on)
 	}
 }
 

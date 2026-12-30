@@ -92,6 +92,8 @@
   "settingsThemeSystem": "システムに従う",
   "settingsLabelDayNight": "ライト / ダーク",
   "settingsDayNightDesc": "現在のテーマをライト・ダーク・システム連動から選択します",
+  "settingsLabelReduceAnimations": "アニメーション効果を弱める",
+  "settingsReduceAnimationsDesc": "有効にすると、動く背景のあるテーマ（手帳など）は流星群や花のアニメーションを止めて静止背景を表示します",
   "settingsThemeDay": "ライト",
   "settingsThemeNight": "ダーク",
   "settingsLabGlassMovedHint": "ガラス素材は独立したテーマとして「外観」タブのテーマ選択に統合されました。",

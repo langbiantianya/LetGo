@@ -4781,6 +4781,26 @@ func (msgs Messages) SettingsDayNightDesc() string {
 	return Catalog.Format(msgs.locale, "settingsDayNightDesc", nil)
 }
 
+// SettingsLabelReduceAnimations says "减弱动画效果"
+// in the language the app shows.
+func SettingsLabelReduceAnimations() string { return In(i18n.Locale()).SettingsLabelReduceAnimations() }
+
+// SettingsLabelReduceAnimations says "减弱动画效果"
+// in the language of msgs.
+func (msgs Messages) SettingsLabelReduceAnimations() string {
+	return Catalog.Format(msgs.locale, "settingsLabelReduceAnimations", nil)
+}
+
+// SettingsReduceAnimationsDesc says "开启后，带动态背景的主题（如手账）将显示静态背景；关闭时播放流星雨与花开花谢动画"
+// in the language the app shows.
+func SettingsReduceAnimationsDesc() string { return In(i18n.Locale()).SettingsReduceAnimationsDesc() }
+
+// SettingsReduceAnimationsDesc says "开启后，带动态背景的主题（如手账）将显示静态背景；关闭时播放流星雨与花开花谢动画"
+// in the language of msgs.
+func (msgs Messages) SettingsReduceAnimationsDesc() string {
+	return Catalog.Format(msgs.locale, "settingsReduceAnimationsDesc", nil)
+}
+
 // SettingsThemeDay says "日间"
 // in the language the app shows.
 func SettingsThemeDay() string { return In(i18n.Locale()).SettingsThemeDay() }

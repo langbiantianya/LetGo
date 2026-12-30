@@ -522,6 +522,7 @@ func buildFields() []fieldSpec {
 			func(s *store.Settings) string { return string(api.NormalizeColorScheme(s.ColorScheme)) },
 			func(s *store.Settings, v string) { s.ColorScheme = v },
 			api.ColorSchemeStrings()),
+		boolField("reduce_animations", catGeneral, "手账等动态背景主题下减弱动画，改用静态背景", func(s *store.Settings) *bool { return &s.ReduceAnimations }),
 		boolField("resume_on_startup", catGeneral, "启动时自动恢复上次未完成的下载", func(s *store.Settings) *bool { return &s.ResumeOnStartup }),
 		boolField("confirm_before_exit", catGeneral, "仍有活动任务时退出前弹确认", func(s *store.Settings) *bool { return &s.ConfirmBeforeExit }),
 		boolField("desktop_notifications", catGeneral, "任务完成/失败时发送系统桌面通知", func(s *store.Settings) *bool { return &s.DesktopNotifications }),

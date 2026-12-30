@@ -92,6 +92,8 @@
   "settingsThemeSystem": "跟随系统",
   "settingsLabelDayNight": "日夜模式",
   "settingsDayNightDesc": "切换当前主题的日间、夜间或跟随系统外观",
+  "settingsLabelReduceAnimations": "减弱动画效果",
+  "settingsReduceAnimationsDesc": "开启后，带动态背景的主题（如手账）将显示静态背景；关闭时播放流星雨与花开花谢动画",
   "settingsThemeDay": "日间",
   "settingsThemeNight": "夜间",
   "settingsLabGlassMovedHint": "玻璃材质已作为独立主题并入「外观」页签的主题选择。",

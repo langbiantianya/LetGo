@@ -109,16 +109,23 @@ func drawJournalBackground(p *ui.Painter, r ui.Rect) {
 		return
 	}
 	t := journalClockSeconds(p.Now())
-	animate := !p.ReduceMotion()
+	animate := !p.ReduceMotion() && !reduceAnimationsSignal.Peek()
 	if !animate {
 		t = journalStaticTime
 	}
 	drawJournalGrid(p, r)
 	drawJournalBinding(p, r)
-	drawJournalDoodles(p, r, t)
+	drawJournalDoodles(p, r, t, journalSkyIsNight())
 	if animate {
 		p.AnimationFrameRate(journalAnimationFPS)
 	}
+}
+
+// journalSkyIsNight 报告当前帧实际生效的是日间还是夜间外观：设置固定
+// 日/夜时由主题信号决定，跟随系统时由 mygo 选出的当前窗口主题决定。
+// 只能在绘制或响应式上下文中调用。
+func journalSkyIsNight() bool {
+	return ui.Current().Theme().Dark
 }
 
 func journalClockSeconds(now time.Time) float64 {
@@ -230,8 +237,9 @@ func drawJournalBinding(p *ui.Painter, r ui.Rect) {
 	drawJournalWobblyLine(p, true, r.X+24, r.Y, r.Y+r.H, 91, s.Palette.Accent.Alpha(0.2), 1.1)
 }
 
-func drawJournalDoodles(p *ui.Painter, r ui.Rect, t float64) {
+func drawJournalDoodles(p *ui.Painter, r ui.Rect, t float64, night bool) {
 	compact := r.W < 520 || r.H < 380
+	drawJournalCelestial(p, r, t, compact, night)
 	drawJournalMeteorShower(p, r, t, compact)
 
 	if !compact {
@@ -258,6 +266,113 @@ func drawJournalDoodles(p *ui.Painter, r ui.Rect, t float64) {
 	bob := float32(math.Sin(t*1.5+0.8)) * 2.0
 	heartRot := 8 + float32(math.Sin(t*1.1))*3.5
 	drawJournalHeart(p, heartX, heartY+bob, heartSize*beat, heartRot, s.Palette.Accent)
+}
+
+// journalCelestialMetrics 返回左上角太阳/月亮 doodle 的圆心与半径，紧凑
+// 窗口按比例缩小，避开装订孔与页边红线。
+func journalCelestialMetrics(r ui.Rect, compact bool) (cx, cy, radius float32) {
+	if compact {
+		return r.X + 48, r.Y + 42, 11.5
+	}
+	return r.X + 66, r.Y + 62, 17
+}
+
+// drawJournalCelestial 在页面左上角画一枚手绘太阳或月亮：日间显示旋转
+// 光芒的太阳，夜间显示轻轻摇晃、星星闪烁的月亮。
+func drawJournalCelestial(p *ui.Painter, r ui.Rect, t float64, compact, night bool) {
+	cx, cy, radius := journalCelestialMetrics(r, compact)
+	p.Clip(r, 0, func() {
+		if night {
+			drawJournalMoon(p, cx, cy, radius, t)
+		} else {
+			drawJournalSun(p, cx, cy, radius, t)
+		}
+	})
+}
+
+func drawJournalSun(p *ui.Painter, cx, cy, radius float32, t float64) {
+	if radius <= 0 {
+		return
+	}
+	ink := s.Palette.Warning
+	pulse := 1 + 0.045*float32(math.Sin(t*1.8))
+	centerY := cy + float32(math.Sin(t*0.9))*radius*0.07
+	p.Transform(ui.Rotation(float32(math.Mod(t*9, 360))).Around(cx, centerY), func() {
+		for i := 0; i < 12; i++ {
+			ang := float64(i) * 2 * math.Pi / 12
+			cosA, sinA := float32(math.Cos(ang)), float32(math.Sin(ang))
+			inner := radius * (1.36 + 0.05*float32(math.Sin(t*1.7+float64(i)*1.3)))
+			outer := radius * (1.72 + 0.13*float32(math.Sin(t*2.3+float64(i)*0.85))) * pulse
+			x0, y0 := cx+cosA*inner, centerY+sinA*inner
+			x1, y1 := cx+cosA*outer, centerY+sinA*outer
+			wob := float32(math.Sin(t*1.4+float64(i)*1.9)) * radius * 0.055
+			var ray ui.Path
+			ray.MoveTo(x0, y0).QuadTo((x0+x1)/2-sinA*wob, (y0+y1)/2+cosA*wob, x1, y1)
+			p.StrokePath(&ray, 1.35, ink.Alpha(0.5))
+		}
+	})
+	var disk ui.Path
+	journalEllipsePath(&disk, cx, centerY, radius*pulse, radius*pulse*0.97)
+	p.FillPath(&disk, ink.Alpha(0.15))
+	p.StrokePath(&disk, 1.55, ink.Alpha(0.6))
+	var outline ui.Path
+	journalEllipsePath(&outline, cx+0.5, centerY-0.4, radius*pulse*0.985, radius*pulse*0.955)
+	p.StrokePath(&outline, 0.95, ink.Alpha(0.3))
+	drawJournalSpiral(p, cx, centerY, radius*0.42,
+		float32(math.Mod(-t*14, 360)), s.Palette.Accent.Alpha(0.36))
+}
+
+func drawJournalMoon(p *ui.Painter, cx, cy, radius float32, t float64) {
+	if radius <= 0 {
+		return
+	}
+	ink := s.Palette.Warning
+	centerY := cy + float32(math.Sin(t*0.95+0.4))*radius*0.09
+	sway := float32(math.Sin(t*0.7+0.2)) * 9
+	p.Transform(ui.Rotation(sway).Around(cx, centerY), func() {
+		var halo ui.Path
+		halo.Circle(cx, centerY, radius*1.08)
+		halo.Dash(float32(math.Mod(t*4, 6.5)), 2.5, 4.0)
+		p.StrokePath(&halo, 1.0, ink.Alpha(0.22))
+		var crescent ui.Path
+		journalCrescentPath(&crescent, cx, centerY, radius)
+		p.FillPath(&crescent, ink.Alpha(0.15))
+		p.StrokePath(&crescent, 1.55, ink.Alpha(0.6))
+		var sketch ui.Path
+		journalCrescentPath(&sketch, cx+0.4, centerY-0.3, radius*0.985)
+		p.StrokePath(&sketch, 0.95, ink.Alpha(0.28))
+		for _, crater := range []struct{ x, y, r float32 }{
+			{-0.62, -0.2, 0.075},
+			{-0.55, 0.34, 0.055},
+		} {
+			var dot ui.Path
+			dot.Circle(cx+crater.x*radius, centerY+crater.y*radius, crater.r*radius)
+			p.StrokePath(&dot, 1.0, ink.Alpha(0.36))
+		}
+	})
+	for i, star := range []struct{ dx, dy, size, phase float64 }{
+		{0.95, -0.95, 3.4, 0.2},
+		{1.18, 0.12, 2.6, 1.6},
+		{0.62, -1.28, 2.0, 2.7},
+	} {
+		twinkle := 0.5 + 0.5*math.Sin(t*2.5+star.phase)
+		alpha := float32(0.22 + 0.55*twinkle)
+		x := cx + float32(star.dx)*radius
+		y := centerY + float32(star.dy)*radius + float32(math.Sin(t*1.2+star.phase))*1.5
+		size := float32(star.size) * (0.72 + 0.34*float32(twinkle))
+		rot := float32(math.Mod(t*26+float64(i)*110, 360))
+		drawJournalSparkle(p, x, y, size, rot, ink.Alpha(alpha), ink.Alpha(0.26*alpha+0.08))
+	}
+}
+
+func journalCrescentPath(path *ui.Path, cx, cy, radius float32) {
+	r := radius
+	path.MoveTo(cx+r*0.12, cy-r)
+	path.CubeTo(cx-r*0.48, cy-r, cx-r, cy-r*0.55, cx-r, cy)
+	path.CubeTo(cx-r, cy+r*0.55, cx-r*0.48, cy+r, cx+r*0.12, cy+r)
+	path.CubeTo(cx-r*0.32, cy+r*0.68, cx-r*0.44, cy+r*0.34, cx-r*0.44, cy)
+	path.CubeTo(cx-r*0.44, cy-r*0.34, cx-r*0.32, cy-r*0.68, cx+r*0.12, cy-r)
+	path.Close()
 }
 
 // drawJournalMeteorShower 画一场循环流星雨：每颗流星从右上划向左下，拖出

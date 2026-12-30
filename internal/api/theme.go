@@ -44,6 +44,13 @@ func ThemeStrings() []string {
 	return out
 }
 
+// ThemeHasDynamicBackground 报告该主题是否带有会持续播放的动态背景动画。
+// 目前只有手账主题的格子页涂鸦会循环播放；设置页据此决定是否显示
+// 「减弱动画效果」开关。
+func ThemeHasDynamicBackground(t Theme) bool {
+	return NormalizeTheme(string(t)) == ThemeJournal
+}
+
 // ColorScheme 是主题的日/夜模式：日间、夜间或跟随系统。
 type ColorScheme string
 

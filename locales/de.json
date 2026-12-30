@@ -92,6 +92,8 @@
   "settingsThemeSystem": "System folgen",
   "settingsLabelDayNight": "Hell / Dunkel",
   "settingsDayNightDesc": "Aktuelles Design zwischen Hell, Dunkel oder Systemdarstellung wechseln",
+  "settingsLabelReduceAnimations": "Animationseffekte reduzieren",
+  "settingsReduceAnimationsDesc": "Wenn aktiviert, zeigen Themes mit animiertem Hintergrund (z. B. Notizbuch) einen statischen Hintergrund statt Meteorschauer und blühender Blumen",
   "settingsThemeDay": "Hell",
   "settingsThemeNight": "Dunkel",
   "settingsLabGlassMovedHint": "Glas ist jetzt ein eigenständiges Design unter Darstellung → Design.",

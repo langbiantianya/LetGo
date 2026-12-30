@@ -217,6 +217,7 @@ func TestAllSettingsFieldsRoundTrip(t *testing.T) {
 		"light_mode":                   false,
 		"theme":                        "win2000",
 		"color_scheme":                 "dark",
+		"reduce_animations":            true,
 		"resume_on_startup":            false,
 		"confirm_before_exit":          false,
 		"desktop_notifications":        false,

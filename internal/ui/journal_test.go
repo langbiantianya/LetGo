@@ -16,6 +16,7 @@ import (
 	"github.com/egoist/mygo/ui"
 
 	"letgo/internal/api"
+	"letgo/internal/store"
 	"letgo/locales"
 )
 
@@ -294,10 +295,17 @@ func TestJournalBackgroundAnimates(t *testing.T) {
 	makeView := func() func() {
 		return func() {
 			windowThemeEffect()
-			ui.Box().
+			box := ui.Box().
 				Style(s.Of(s.Width(s.Fill), s.Height(s.Fill), s.Background(s.Palette.Background))).
-				Draw(drawJournalBackground).
-				Children(func() {})
+				Draw(drawJournalBackground)
+			box.Children(func() {
+				ui.Effect(func() {
+					_ = themeStyleSignal.Get()
+					_ = themeSchemeSignal.Get()
+					_ = reduceAnimationsSignal.Get()
+					box.Repaint()
+				})
+			})
 		}
 	}
 
@@ -317,6 +325,217 @@ func TestJournalBackgroundAnimates(t *testing.T) {
 	s2 := cloneRGBA(static.Image())
 	if n := countDifferentPixels(s1, s2); n != 0 {
 		t.Fatalf("reduce-motion journal background changed %d pixels; want a still frame", n)
+	}
+
+	// 设置里的「减弱动画效果」同样会让背景停在静态成帧，关掉后恢复动画。
+	syncReduceAnimations(true)
+	t.Cleanup(func() { syncReduceAnimations(false) })
+	frozen := ui.NewTester(makeView(), 420, 320)
+	frozen.Frame()
+	f1 := cloneRGBA(frozen.Image())
+	frozen.Advance(350 * time.Millisecond)
+	f2 := cloneRGBA(frozen.Image())
+	if n := countDifferentPixels(f1, f2); n != 0 {
+		t.Fatalf("journal reduce-animations setting changed %d pixels; want a still frame", n)
+	}
+	syncReduceAnimations(false)
+	frozen.Frame()
+	r1 := cloneRGBA(frozen.Image())
+	frozen.Advance(350 * time.Millisecond)
+	r2 := cloneRGBA(frozen.Image())
+	if n := countDifferentPixels(r1, r2); n < 200 {
+		t.Fatalf("turning reduce-animations off only changed %d pixels; animation should resume", n)
+	}
+}
+
+// TestJournalCelestialFollowsDayNight 锁定左上角涂鸦会随实际生效的日夜
+// 外观切换：固定日间为太阳、固定夜间为月亮，跟随系统时响应系统深浅色。
+func TestJournalCelestialFollowsDayNight(t *testing.T) {
+	themeTestReset(t)
+	renderNight := func(scheme api.ColorScheme, systemDark *bool) bool {
+		themeTestSetTheme(t, api.ThemeJournal, scheme)
+		var night bool
+		tt := ui.NewTester(func() {
+			windowThemeEffect()
+			box := ui.Box().Style(s.Of(s.Width(s.Fill), s.Height(s.Fill), s.Background(s.Palette.Background)))
+			box.Draw(func(p *ui.Painter, r ui.Rect) {
+				night = journalSkyIsNight()
+				drawJournalCelestial(p, r, journalStaticTime, false, night)
+			})
+		}, 240, 160)
+		if systemDark != nil {
+			tt.SetDark(*systemDark)
+		}
+		tt.Frame()
+		return night
+	}
+	if renderNight(api.ColorSchemeLight, nil) {
+		t.Fatal("light journal theme reported night; want sun")
+	}
+	if !renderNight(api.ColorSchemeDark, nil) {
+		t.Fatal("dark journal theme reported day; want moon")
+	}
+	lightSystem, darkSystem := false, true
+	if renderNight(api.ColorSchemeSystem, &lightSystem) {
+		t.Fatal("system light journal theme reported night; want sun")
+	}
+	if !renderNight(api.ColorSchemeSystem, &darkSystem) {
+		t.Fatal("system dark journal theme reported day; want moon")
+	}
+}
+
+// TestJournalSunAndMoonAnimate 锁定太阳和月亮涂鸦本身会随时间播放动画，
+// 而不是只随背景里的流星与花朵变化。
+func TestJournalSunAndMoonAnimate(t *testing.T) {
+	themeTestReset(t)
+	type drawFn func(*ui.Painter, float32, float32, float32, float64)
+	cases := []struct {
+		name   string
+		scheme api.ColorScheme
+		draw   drawFn
+		bg     [4]uint8
+	}{
+		{"sun", api.ColorSchemeLight, drawJournalSun, [4]uint8{0xf3, 0xea, 0xd7, 0xff}},
+		{"moon", api.ColorSchemeDark, drawJournalMoon, [4]uint8{0x1f, 0x1a, 0x15, 0xff}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			themeTestSetTheme(t, api.ThemeJournal, tc.scheme)
+			tt := ui.NewTester(func() {
+				windowThemeEffect()
+				ui.Box().
+					Style(s.Of(s.Width(s.Fill), s.Height(s.Fill), s.Background(s.Palette.Background))).
+					Draw(func(p *ui.Painter, r ui.Rect) {
+						tc.draw(p, r.W/2, r.H/2, 24, journalClockSeconds(p.Now()))
+						p.AnimationFrameRate(30)
+					})
+			}, 180, 140)
+			tt.Frame()
+			first := cloneRGBA(tt.Image())
+			if n := countPixelsNot(t, first, tc.bg); n < 150 {
+				t.Fatalf("%s doodle only drew %d pixels", tc.name, n)
+			}
+			tt.Advance(350 * time.Millisecond)
+			second := cloneRGBA(tt.Image())
+			if n := countDifferentPixels(first, second); n < 40 {
+				t.Fatalf("%s doodle animation changed only %d pixels over 350ms", tc.name, n)
+			}
+		})
+	}
+}
+
+// TestJournalReduceAnimationsOptionOnlyForDynamicTheme 锁定「外观 → 减弱动画
+// 效果」只在带动态背景的主题（手账）下出现，并可切换、持久化。
+func TestJournalReduceAnimationsOptionOnlyForDynamicTheme(t *testing.T) {
+	settingsTestLocale(t, "en")
+	themeTestReset(t)
+	themeTestSetTheme(t, api.ThemeDefault, api.ColorSchemeSystem)
+	svc := &recordingSvc{}
+
+	tt := ui.NewTester(func() { buildSettingsContent(svc, nil, nil, nil) }, 1000, 1400)
+	tt.Frame()
+	if err := tt.Click(locales.SettingsTabAppearance()); err != nil {
+		t.Fatalf("click appearance tab: %v", err)
+	}
+	tt.Frame()
+	if tt.HasText(locales.SettingsLabelReduceAnimations()) {
+		t.Fatal("default theme should not show the reduce-animations option")
+	}
+
+	// 切到手账主题后出现开关。
+	if err := tt.Click(locales.SettingsThemeDefault()); err != nil {
+		t.Fatalf("open theme select: %v", err)
+	}
+	if err := tt.Click(locales.SettingsThemeJournal()); err != nil {
+		t.Fatalf("choose journal theme: %v", err)
+	}
+	tt.Frame()
+	tt.Frame()
+	if !tt.HasText(locales.SettingsLabelReduceAnimations()) {
+		t.Fatalf("journal theme is missing %q", locales.SettingsLabelReduceAnimations())
+	}
+	if !tt.HasText(locales.SettingsReduceAnimationsDesc()) {
+		t.Fatalf("journal theme is missing description %q", locales.SettingsReduceAnimationsDesc())
+	}
+	info, ok := tt.AccessByRole(ui.RoleSwitch, locales.SettingsLabelReduceAnimations())
+	if !ok || info.Checked {
+		t.Fatalf("reduce-animations switch = %+v, ok=%v; want present and unchecked", info, ok)
+	}
+
+	beforeSave := svc.saved.Load()
+	if err := tt.Click(locales.SettingsLabelReduceAnimations()); err != nil {
+		t.Fatalf("click reduce-animations switch: %v", err)
+	}
+	tt.Frame()
+	tt.Frame()
+	if !GlobalSettings.ReduceAnimations {
+		t.Fatal("GlobalSettings.ReduceAnimations = false, want true")
+	}
+	if !reduceAnimationsSignal.Peek() {
+		t.Fatal("reduceAnimationsSignal should be true after enabling")
+	}
+	if got := svc.saved.Load(); got <= beforeSave {
+		t.Fatalf("SaveSettings calls = %d, want more than %d", got, beforeSave)
+	}
+	if info, ok := tt.AccessByRole(ui.RoleSwitch, locales.SettingsLabelReduceAnimations()); !ok || !info.Checked {
+		t.Fatalf("reduce-animations switch after click = %+v, ok=%v; want checked", info, ok)
+	}
+
+	// 切回其它主题后选项隐藏，但设置值保留；再切回手账仍为开启。
+	if err := tt.Click(locales.SettingsThemeJournal()); err != nil {
+		t.Fatalf("open theme select: %v", err)
+	}
+	if err := tt.Click(locales.SettingsThemeDefault()); err != nil {
+		t.Fatalf("choose default theme: %v", err)
+	}
+	tt.Frame()
+	tt.Frame()
+	if tt.HasText(locales.SettingsLabelReduceAnimations()) {
+		t.Fatal("default theme should hide the reduce-animations option again")
+	}
+	if !GlobalSettings.ReduceAnimations {
+		t.Fatal("hiding the option must not clear ReduceAnimations")
+	}
+	if err := tt.Click(locales.SettingsThemeDefault()); err != nil {
+		t.Fatalf("open theme select again: %v", err)
+	}
+	if err := tt.Click(locales.SettingsThemeJournal()); err != nil {
+		t.Fatalf("choose journal theme again: %v", err)
+	}
+	tt.Frame()
+	tt.Frame()
+	if info, ok := tt.AccessByRole(ui.RoleSwitch, locales.SettingsLabelReduceAnimations()); !ok || !info.Checked {
+		t.Fatalf("journal switch after switching back = %+v, ok=%v; want checked", info, ok)
+	}
+}
+
+// TestJournalReduceAnimationsPersistsAcrossTransports 验证该设置经存储、RPC
+// 往返后仍保留。
+func TestJournalReduceAnimationsPersistsAcrossTransports(t *testing.T) {
+	for _, tr := range testTransports {
+		t.Run(tr, func(t *testing.T) {
+			env := startUIE2E(t, tr, store.Settings{
+				DefaultSaveDir:   t.TempDir(),
+				Language:         "en",
+				Theme:            string(api.ThemeJournal),
+				ReduceAnimations: true,
+			})
+			if !env.client.Settings().ReduceAnimations {
+				t.Fatalf("%s 握手设置丢失 ReduceAnimations", tr)
+			}
+			if !reduceAnimationsSignal.Peek() {
+				t.Fatalf("%s syncTheme 未同步 reduceAnimationsSignal", tr)
+			}
+			snap := env.client.Settings()
+			snap.ReduceAnimations = false
+			if err := env.client.SaveSettings(snap); err != nil {
+				t.Fatalf("SaveSettings: %v", err)
+			}
+			got := env.client.Settings()
+			if got.ReduceAnimations {
+				t.Fatalf("%s SaveSettings 后 ReduceAnimations 仍为 true", tr)
+			}
+		})
 	}
 }
 
