@@ -117,7 +117,7 @@ const zh = {
       },
       {
         title: '外观主题与日夜模式',
-        desc: '内置默认、macOS Catalina、Windows 2000、玻璃（Liquid Glass）、GTK（Adwaita）、KDE（Breeze）与手账（Journal）七套主题；手账主题内置霞鹜漫黑手写字体与暖纸配色。日间 / 夜间 / 跟随系统三段切换，每套主题都有日夜两套配色，并跟随系统强调色。',
+        desc: '内置默认、macOS Catalina、Windows 2000、玻璃（Liquid Glass）、GTK（Adwaita）、KDE（Breeze）与手账（Journal）七套主题；手账主题内置霞鹜漫黑手写字体、暖纸格子页背景、手绘图标与略微歪斜的错落布局。日间 / 夜间 / 跟随系统三段切换，每套主题都有日夜两套配色，并跟随系统强调色。',
       },
     ],
   },
@@ -456,7 +456,7 @@ const en: Dict = {
       },
       {
         title: 'Themes and day/night mode',
-        desc: 'Seven built-in themes — Default, macOS Catalina, Windows 2000, Liquid Glass, GTK (Adwaita), KDE (Breeze) and Journal, a hand-drawn paper theme with the LXGW Marker Gothic font — with a three-way day / night / follow-system switch. Every theme has light and dark palettes and follows the system accent colour.',
+        desc: 'Seven built-in themes — Default, macOS Catalina, Windows 2000, Liquid Glass, GTK (Adwaita), KDE (Breeze) and Journal, a hand-drawn paper theme with the LXGW Marker Gothic font, grid-paper background, sketched icons and slightly tilted layouts — with a three-way day / night / follow-system switch. Every theme has light and dark palettes and follows the system accent colour.',
       },
     ],
   },

@@ -252,7 +252,8 @@ func (m *MainWindow) glassOn() bool {
 // 一排按钮,而且仍然可点——点了会真的去暂停全部任务。
 func (m *MainWindow) view() {
 	windowThemeEffect()
-	ui.Column().Style(s.Of(s.Width(s.Fill), s.Height(s.Fill))).Children(func() {
+	root := ui.Column().Style(s.Of(s.Width(s.Fill), s.Height(s.Fill))).Draw(drawJournalBackground)
+	root.Children(func() {
 		ui.Show(func() bool { return m.settingsPage.Get() }, func() {
 			m.viewSettings()
 		}, func() {
@@ -373,7 +374,7 @@ func (m *MainWindow) viewToolbar() {
 			q := m.bulkQuery()
 			go m.retryFailedTasksFor(q)
 		})
-		glassButton("").Label(locales.MainToolbarCleanup()).Tooltip(locales.MainToolbarCleanup()).
+		cleanup := glassButton("").Label(locales.MainToolbarCleanup()).Tooltip(locales.MainToolbarCleanup()).
 			Menu(func(menu *ui.Menu) {
 				menu.Item(locales.MainToolbarClearFailed()).OnClick(func() {
 					m.confirmClearStatus(api.FilterFailed,
@@ -385,10 +386,11 @@ func (m *MainWindow) viewToolbar() {
 				})
 			}).
 			Children(func() {
-				ui.Icon(iconTrash).Style(s.Width(16), s.Height(16))
+				ui.Icon(iconTrash.get).Style(s.Width(16), s.Height(16))
 			})
+		journalTiltByText(cleanup, "icon:"+locales.MainToolbarCleanup(), 2.4, 1.6)
 		ui.Spacer()
-		glassTextInput(m.searchDraft).
+		search := glassTextInput(m.searchDraft).
 			Placeholder(locales.MainToolbarSearchPlaceholder()).
 			OnChange(func() {
 				// OnChange 不带参数：草稿已经在 m.searchDraft 里了。
@@ -402,6 +404,7 @@ func (m *MainWindow) viewToolbar() {
 			}).
 			Style(s.Width(260)).
 			Ref(&m.searchInput)
+		journalTiltByText(search, "toolbar-search", 0.7, 1.4)
 		ui.Show(func() bool {
 			return m.taskList != nil && m.taskList.showSearchCount.Get()
 		}, func() {
@@ -413,13 +416,14 @@ func (m *MainWindow) viewToolbar() {
 				m.clearSearch()
 			})
 		})
-		glassSelect(m.sortLabelSig, func() []string {
+		sortSel := glassSelect(m.sortLabelSig, func() []string {
 			opts, _ := taskSortLabels()
 			return opts
 		}).
 			Label(locales.SettingsLabelSort()).
 			Tooltip(locales.SettingsLabelSort()).
 			Style(s.Width(sortSelectWidth()))
+		journalTiltByText(sortSel, "toolbar-sort", 0.9, 1.5)
 		iconButton(iconSettings, locales.MainToolbarSettings(), locales.MainToolbarSettings(), func() {
 			m.openSettings()
 		})
@@ -568,11 +572,12 @@ func (m *MainWindow) viewSidebar() {
 		m.taskList.groupFilter = m.groupFilter
 	}
 	sidebarItem := func(sel *ui.Signal[string], id, label string, count *ui.Signal[string]) {
-		glassSidebarItemSelected(sel, id, nil, label).Children(func() {
+		item := glassSidebarItemSelected(sel, id, nil, label).Children(func() {
 			ui.Show(func() bool { return count.Get() != "" }, func() {
 				glassBadge(func() string { return count.Get() })
 			})
 		})
+		journalTiltByText(item, "side:"+id, 1.8, 2.2)
 	}
 
 	sidebar := ui.Column()
@@ -636,12 +641,12 @@ func (m *MainWindow) viewSettings() {
 				}
 				return nil
 			}).Children(func() {
-				ui.Row().Style(s.Of(s.Gap(8), s.Align(s.Center))).Children(func() {
+				journalTiltByText(ui.Row().Style(s.Of(s.Gap(8), s.Align(s.Center))).Children(func() {
 					iconButton(iconBack, locales.SettingsHeaderBack(), locales.SettingsHeaderBack(), func() {
 						m.settingsPage.Set(false)
 					})
 					ui.Text(locales.SettingsHeaderTitle()).Style(s.FontWeight(s.Bold))
-				})
+				}), "settings-header", 0.8, 1.5)
 				ui.ScrollView().Style(s.Grow(1)).Children(func() {
 					ui.Column().Style(s.Width(s.Fill)).Children(func() {
 						ui.DynamicOn(m.settingsRevision.Get, func(rev uint64) {

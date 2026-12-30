@@ -106,6 +106,13 @@ func selectArrow() ui.Element {
 	el := ui.Box().Style(s.Width(10), s.Height(10), s.NoShrink(true), s.AlignSelf(s.Center))
 	el.Draw(func(p *ui.Painter, r ui.Rect) {
 		var path ui.Path
+		if journalThemeActivePeek() {
+			path.MoveTo(r.X+r.W*0.06, r.Y+r.H*0.28)
+			path.QuadTo(r.X+r.W*0.28, r.Y+r.H*0.52, r.X+r.W*0.52, r.Y+r.H*0.76)
+			path.QuadTo(r.X+r.W*0.72, r.Y+r.H*0.52, r.X+r.W*0.95, r.Y+r.H*0.26)
+			p.StrokePath(&path, 1.45, s.Palette.TextMuted)
+			return
+		}
 		path.MoveTo(r.X+r.W*0.1, r.Y+r.H*0.3).LineTo(r.X+r.W*0.5, r.Y+r.H*0.7).LineTo(r.X+r.W*0.9, r.Y+r.H*0.3)
 		p.StrokePath(&path, 1.5, s.Palette.TextMuted)
 	})
@@ -250,7 +257,7 @@ func glassProgressBar[V ui.FloatValue](value V) ui.Element {
 func liquidGlassWindow(content func()) {
 	windowThemeEffect()
 	ui.Show(glassActive, func() {
-		ui.Box().Style(s.Of(s.Width(s.Fill), s.Height(s.Fill))).Children(func() {
+		ui.Box().Style(s.Of(s.Width(s.Fill), s.Height(s.Fill))).Draw(drawJournalBackground).Children(func() {
 			ui.Column().Style(s.Of(s.Width(s.Fill), s.Height(s.Fill), s.Padding(12))).Children(func() {
 				ui.Column().
 					Style(s.Of(s.Width(s.Fill), s.Height(s.Fill),
@@ -259,5 +266,7 @@ func liquidGlassWindow(content func()) {
 					Children(content)
 			})
 		})
-	}, content)
+	}, func() {
+		ui.Box().Style(s.Of(s.Width(s.Fill), s.Height(s.Fill))).Draw(drawJournalBackground).Children(content)
+	})
 }

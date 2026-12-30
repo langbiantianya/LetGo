@@ -38,7 +38,7 @@ LetGo 本体采用 [Mozilla Public License 2.0](../LICENSE)（MPL 2.0）。本�
 | 组件 | 用途 | 开源协议 | 官网/仓库 |
 | --- | --- | --- | --- |
 | LXGW Marker Gothic · 霞鹜漫黑 | 「手账」主题内嵌手写字体（版权声明与协议全文见 [LXGWMarkerGothic-OFL.txt](../internal/ui/assets/fonts/LXGWMarkerGothic-OFL.txt)） | OFL-1.1 | https://github.com/lxgw/LxgwMarkerGothic |
-| Lucide Icons | 桌面端与远程 Web 界面图标（内嵌 SVG，取自 lucide-static v1.89.0） | ISC | https://github.com/lucide-icons/lucide |
+| Lucide Icons | 桌面端默认主题与远程 Web 界面图标（内嵌 SVG，取自 lucide-static v1.89.0；手账主题的手绘图标为项目原创） | ISC | https://github.com/lucide-icons/lucide |
 
 ## 许可说明
 
