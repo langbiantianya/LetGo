@@ -983,6 +983,8 @@ func buildSettingsContent(svc rpc.Client, onChange func(), suppressPersist func(
 								return
 							}
 							GlobalSettings = next
+							syncLiquidGlass(next.LiquidGlass)
+							syncThemeMode(string(next.ThemeMode))
 							if onChange != nil {
 								onChange()
 							}
@@ -991,6 +993,26 @@ func buildSettingsContent(svc rpc.Client, onChange func(), suppressPersist func(
 							}
 						})
 				})
+			})
+		})
+	}
+
+	// appearancePane 集中管理外观主题（默认日/夜、macOS 10.15 日/夜、Win2000）
+	// 与 Liquid Glass 材质开关；玻璃开关原在「实验室」，现与主题放在一起搭配。
+	appearancePane := func() {
+		glassForm(func() {
+			ui.Field(locales.SettingsLabelTheme(), func() {
+				buildThemeModeSelect(persist)
+			}).Description(func() string {
+				return locales.SettingsThemeDesc()
+			})
+			ui.Field(locales.SettingsLabelLiquidGlass(), func() {
+				glassSwitch(liquidGlass, "")
+			}).Description(func() string {
+				return locales.SettingsLiquidGlassDesc()
+			})
+			ui.Field(locales.SettingsThemePreview(), func() {
+				buildThemePreview()
 			})
 		})
 	}
@@ -1331,11 +1353,7 @@ func buildSettingsContent(svc rpc.Client, onChange func(), suppressPersist func(
 
 	labPane := func() {
 		glassForm(func() {
-			ui.Field(locales.SettingsLabelLiquidGlass(), func() {
-				glassSwitch(liquidGlass, "")
-			}).Description(func() string {
-				return locales.SettingsLiquidGlassDesc()
-			})
+			ui.Text(locales.SettingsLabGlassMovedHint()).Style(s.TextColor(s.Palette.TextMuted))
 		})
 	}
 
@@ -1498,6 +1516,7 @@ func buildSettingsContent(svc rpc.Client, onChange func(), suppressPersist func(
 	return ui.Column().Style(s.Gap(12)).Children(func() {
 		glassTabs(tab,
 			locales.SettingsTabGeneral(),
+			locales.SettingsTabAppearance(),
 			locales.SettingsTabDownload(),
 			locales.SettingsTabLimit(),
 			locales.SettingsTabNetwork(),
@@ -1507,7 +1526,7 @@ func buildSettingsContent(svc rpc.Client, onChange func(), suppressPersist func(
 			locales.SettingsTabAbout(),
 		)
 		ui.ScrollView().Style(s.Grow(1), s.MinHeight(360)).Children(func() {
-			ui.TabPanels(tab, generalPane, downloadPane, limitPane, networkPane, bittorrentPane,
+			ui.TabPanels(tab, generalPane, appearancePane, downloadPane, limitPane, networkPane, bittorrentPane,
 				remotePane, labPane, aboutPane)
 		})
 	})
@@ -1627,6 +1646,57 @@ func buildLanguageSelect(persist func()) ui.Element {
 		persist()
 	})
 	return glassSelect(lang, opts)
+}
+
+// buildThemeModeSelect 构造「设置 → 外观 → 主题」下拉框。与语言下拉框一致：
+// 先在本进程立即应用主题（信号 + mygo.Theme.SetSource），再经 persist 落盘。
+func buildThemeModeSelect(persist func()) ui.Element {
+	opts, labelToMode := themeModeOptions()
+	initial := api.NormalizeThemeMode(string(GlobalSettings.ThemeMode))
+	sig := ui.NewSignal(themeModeLabel(initial))
+	watchChange(sig, func(lbl string) {
+		mode, ok := labelToMode[lbl]
+		if !ok {
+			return
+		}
+		GlobalSettings.ThemeMode = mode
+		syncThemeMode(string(mode))
+		persist()
+	})
+	return glassSelect(sig, opts)
+}
+
+// buildThemePreview 渲染主题预览卡片（局部 Themed 作用域，不影响整窗主题）。
+func buildThemePreview() ui.Element {
+	return ui.Column().Style(s.Width(s.Fill)).Children(func() {
+		ui.DynamicOn(func() string { return themeModeSignal.Get() }, func(m string) {
+			themes := previewThemesForMode(api.ThemeMode(m))
+			ui.Row().Style(s.Gap(12), s.Width(s.Fill)).Children(func() {
+				for _, th := range themes {
+					themePreviewCard(th)
+				}
+			})
+		})
+	})
+}
+
+func themePreviewCard(th *ui.Theme) {
+	cardR := th.Radius
+	if cardR > 0 {
+		cardR = 8
+	}
+	ui.Themed(th).Style(
+		s.Grow(1), s.Padding(14), s.Gap(10),
+		s.Radius(cardR), s.BorderWidth(1), s.BorderColor(th.Border),
+		s.Overflow(s.Clip),
+	).Children(func() {
+		ui.Text(locales.SettingsThemePreviewSample()).
+			Style(s.FontWeight(s.Bold), s.TextColor(s.Palette.Text))
+		ui.Row().Style(s.Gap(8), s.Align(s.Center)).Children(func() {
+			ui.PrimaryButton(locales.CommonOk())
+			ui.Button(locales.CommonCancel())
+		})
+	})
 }
 
 // languageOrder 是语言下拉框的展示顺序。

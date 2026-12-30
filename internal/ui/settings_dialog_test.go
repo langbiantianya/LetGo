@@ -135,6 +135,7 @@ func TestBuildSettingsContent_CategorizedTabs(t *testing.T) {
 
 	for _, label := range []func() string{
 		locales.SettingsTabGeneral,
+		locales.SettingsTabAppearance,
 		locales.SettingsTabDownload,
 		locales.SettingsTabLimit,
 		locales.SettingsTabNetwork,

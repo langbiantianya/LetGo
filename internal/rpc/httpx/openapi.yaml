@@ -687,6 +687,8 @@ components:
         bt_max_download_conns: { type: integer }
         bt_max_upload_conns: { type: integer }
         liquid_glass: { type: boolean }
+        # mygo 原生 UI 主题模式（system / light / dark / macos-light / macos-dark / win2000）
+        theme_mode: { type: string }
         bt_download_limit_kib: { type: integer }
         bt_upload_limit_kib: { type: integer }
         bt_dht: { type: boolean }

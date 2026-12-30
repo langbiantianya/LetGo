@@ -16,22 +16,22 @@ import (
 	"letgo/locales"
 )
 
-func TestSettingsLabLiquidGlassToggle(t *testing.T) {
+func TestSettingsAppearanceLiquidGlassToggle(t *testing.T) {
 	settingsTestLocale(t, "en")
 	settingsTestSettings(t, api.Settings{DefaultSaveDir: "/tmp", LiquidGlass: false})
 	svc := &recordingSvc{}
 	tt := ui.NewTester(func() { buildSettingsContent(svc, nil, nil, nil) }, 1000, 1000)
 	tt.Frame()
-	if err := tt.Click(locales.SettingsTabLab()); err != nil {
-		t.Fatalf("click lab tab: %v", err)
+	if err := tt.Click(locales.SettingsTabAppearance()); err != nil {
+		t.Fatalf("click appearance tab: %v", err)
 	}
 	tt.Frame()
 
 	if !tt.HasExactText(locales.SettingsLabelLiquidGlass()) {
-		t.Fatalf("lab pane is missing %q; texts = %q", locales.SettingsLabelLiquidGlass(), tt.Texts())
+		t.Fatalf("appearance pane is missing %q; texts = %q", locales.SettingsLabelLiquidGlass(), tt.Texts())
 	}
 	if !tt.HasText(locales.SettingsLiquidGlassDesc()) {
-		t.Errorf("lab pane is missing description %q", locales.SettingsLiquidGlassDesc())
+		t.Errorf("appearance pane is missing description %q", locales.SettingsLiquidGlassDesc())
 	}
 	info, ok := tt.AccessByRole(ui.RoleSwitch, locales.SettingsLabelLiquidGlass())
 	if !ok || info.Checked {
@@ -96,8 +96,8 @@ func TestLiquidGlassSettingsToggleUpdatesLiveSignal(t *testing.T) {
 	tt.Frame()
 	m.settingsPage.Set(true)
 	tt.Frame()
-	if err := tt.Click(locales.SettingsTabLab()); err != nil {
-		t.Fatalf("click lab tab: %v", err)
+	if err := tt.Click(locales.SettingsTabAppearance()); err != nil {
+		t.Fatalf("click appearance tab: %v", err)
 	}
 	tt.Frame()
 	if err := tt.Click(locales.SettingsLabelLiquidGlass()); err != nil {

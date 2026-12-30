@@ -12,6 +12,8 @@ import (
 	"github.com/egoist/mygo/plugins/glass"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
+
+	"letgo/internal/api"
 )
 
 // glassOnSignal 是可响应式读取的玻璃开关；GlobalSettings.LiquidGlass 是
@@ -72,15 +74,28 @@ func glassPrimaryButton[V ui.StringValue](label V) ui.Element {
 	return ui.PrimaryButton(label).Style(s.Padding(s.Pad(8, 16)))
 }
 
+var win2000InputBG = s.Hex("#ffffff")
+
+// win2000InputSurface 让 Win2000 主题下的输入框/下拉框保持经典白底
+// （Surface 在该主题里是按钮面板的银灰色）；玻璃开启时交给透明样式。
+func win2000InputSurface(el ui.Element) ui.Element {
+	return el.Style(s.Dynamic(func() s.Attr {
+		if !glassActive() && api.NormalizeThemeMode(themeModeSignal.Get()) == api.ThemeModeWin2000 {
+			return s.Of(s.Background(win2000InputBG))
+		}
+		return s.Of()
+	}))
+}
+
 func glassTextInput(value *ui.Signal[string]) *ui.TextInputElement {
 	el := ui.TextInput(value)
-	el.Element = glassWhenActive(spaceInput(el.Element), glassInputAttrs()...)
+	el.Element = win2000InputSurface(glassWhenActive(spaceInput(el.Element), glassInputAttrs()...))
 	return el
 }
 
 func glassTextArea(value *ui.Signal[string]) *ui.TextAreaElement {
 	el := ui.TextArea(value)
-	el.Element = glassWhenActive(spaceInput(el.Element), glassInputAttrs()...)
+	el.Element = win2000InputSurface(glassWhenActive(spaceInput(el.Element), glassInputAttrs()...))
 	return el
 }
 
@@ -112,11 +127,11 @@ func selectArrow() ui.Element {
 
 func glassSelect[V ui.ListValue[string]](selected *ui.Signal[string], options V) ui.Element {
 	sel := ui.SelectBase(selected)
-	trigger := sel.Trigger.
+	trigger := win2000InputSurface(sel.Trigger).
 		Style(
 			s.Direction(s.Horizontal), s.Align(s.Center), s.Justify(s.SpaceBetween),
 			s.Gap(8), s.NoShrink(true), s.MinWidth(140),
-			s.Padding(s.Pad(8, 14)), s.Radius(6),
+			s.Padding(s.Pad(8, 14)), s.Radius(func() float32 { return themeControlRadius(6) }),
 			s.Background(s.Palette.Surface), s.BorderWidth(1), s.BorderColor(s.Palette.Border),
 			s.Hover(s.Background(s.Palette.SurfaceHover)),
 			s.Pressed(s.Background(s.Palette.SurfacePressed)),
@@ -134,7 +149,7 @@ func glassSelect[V ui.ListValue[string]](selected *ui.Signal[string], options V)
 	sel.Popup(func(panel ui.Element) {
 		panel.Style(
 			s.Direction(s.Vertical),
-			s.Padding(s.Pad(8)), s.Gap(4), s.Radius(12),
+			s.Padding(s.Pad(8)), s.Gap(4), s.Radius(func() float32 { return themeControlRadius(12) }),
 			s.Background(s.Palette.Surface), s.BorderWidth(1), s.BorderColor(s.Palette.Border),
 			s.Shadow(s.BoxShadow{Y: 8, Blur: 24, Color: s.RGBA(0, 0, 0, 0.22)}),
 			s.Overflow(s.Scroll), s.MaxHeight(320),
@@ -225,11 +240,11 @@ func glassCheckbox(checked *ui.Signal[bool], label string) ui.Element {
 }
 
 func glassDateInput(date *ui.Signal[time.Time]) ui.Element {
-	return glassWhenActive(spaceInput(ui.DateInput(date)), glassInputAttrs()...)
+	return win2000InputSurface(glassWhenActive(spaceInput(ui.DateInput(date)), glassInputAttrs()...))
 }
 
 func glassTimeInput(tm *ui.Signal[time.Time]) ui.Element {
-	return glassWhenActive(spaceInput(ui.TimeInput(tm)), glassInputAttrs()...)
+	return win2000InputSurface(glassWhenActive(spaceInput(ui.TimeInput(tm)), glassInputAttrs()...))
 }
 
 func glassBadge[V ui.StringValue](text V) ui.Element {
@@ -240,19 +255,20 @@ func glassProgressBar[V ui.FloatValue](value V) ui.Element {
 	return ui.ProgressBar(value)
 }
 
-// liquidGlassWindow 在开启 Liquid Glass 时给独立窗口套上玻璃面板；
-// 窗口底色沿用主题默认背景，关闭时原样渲染 content。
+// liquidGlassWindow 作为独立窗口的根包装：挂载当前窗口的主题并响应式读取
+// 玻璃开关；开启玻璃时套一层玻璃面板，关闭时原样渲染 content。
+// 窗口底色沿用当前主题的 Background。
 func liquidGlassWindow(content func()) {
-	if !glassActivePeek() {
-		content()
-		return
-	}
-	ui.Box().Style(s.Of(s.Width(s.Fill), s.Height(s.Fill))).Children(func() {
-		ui.Column().Style(s.Of(s.Width(s.Fill), s.Height(s.Fill), s.Padding(12))).Children(func() {
-			ui.Column().
-				Style(s.Of(s.Width(s.Fill), s.Height(s.Fill), s.Radius(16), s.Overflow(s.Clip))).
-				Material(glass.Glass{}).
-				Children(content)
+	windowThemeEffect()
+	ui.Show(glassActive, func() {
+		ui.Box().Style(s.Of(s.Width(s.Fill), s.Height(s.Fill))).Children(func() {
+			ui.Column().Style(s.Of(s.Width(s.Fill), s.Height(s.Fill), s.Padding(12))).Children(func() {
+				ui.Column().
+					Style(s.Of(s.Width(s.Fill), s.Height(s.Fill),
+						s.Radius(func() float32 { return themeControlRadius(16) }), s.Overflow(s.Clip))).
+					Material(glass.Glass{}).
+					Children(content)
+			})
 		})
-	})
+	}, content)
 }

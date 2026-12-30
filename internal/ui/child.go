@@ -73,6 +73,7 @@ func RunChild() int {
 	// 必须在构造主窗口之前把权威语言落一次，否则首帧会用默认语言渲染；
 	// 运行期的语言变更走 onLanguage 回调。
 	applyHandshakeLanguage(c)
+	applyStartupThemeSource(string(c.Settings().ThemeMode))
 
 	m := NewMainWindow(c)
 

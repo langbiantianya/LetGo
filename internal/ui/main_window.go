@@ -123,6 +123,7 @@ type MainWindow struct {
 func NewMainWindow(svc rpc.Client) *MainWindow {
 	GlobalSettings = svc.Settings()
 	syncLiquidGlass(GlobalSettings.LiquidGlass)
+	syncThemeMode(string(GlobalSettings.ThemeMode))
 	setGlobalSvc(svc)
 	m := &MainWindow{
 		svc:              svc,
@@ -258,6 +259,7 @@ func (m *MainWindow) glassOn() bool {
 // 「工具栏固定 + 下面换内容」之后,设置页上方还浮着新建/暂停/恢复/设置
 // 一排按钮,而且仍然可点——点了会真的去暂停全部任务。
 func (m *MainWindow) view() {
+	windowThemeEffect()
 	ui.Column().Style(s.Of(s.Width(s.Fill), s.Height(s.Fill))).Children(func() {
 		ui.Show(func() bool { return m.settingsPage.Get() }, func() {
 			m.viewSettings()
@@ -293,7 +295,8 @@ func (m *MainWindow) viewMainBody() {
 		ui.Row().Style(s.Of(s.Grow(1), s.Width(s.Fill), s.Gap(12))).Children(func() {
 			m.viewSidebar()
 			ui.Column().
-				Style(s.Of(s.Grow(1), s.Height(s.Fill), s.Padding(8), s.Radius(16), s.Overflow(s.Clip))).
+				Style(s.Of(s.Grow(1), s.Height(s.Fill), s.Padding(8),
+					s.Radius(func() float32 { return themeCardRadius(16) }), s.Overflow(s.Clip))).
 				Material(glass.Glass{}).
 				Children(func() {
 					m.taskList.view()
@@ -310,7 +313,7 @@ func (m *MainWindow) viewMainBody() {
 	if m.glassOn() {
 		ui.Row().
 			Style(s.Of(s.Width(s.Fill), s.Padding(s.Pad(8, 14)), s.Align(s.Center),
-				s.Radius(14), s.Overflow(s.Clip))).
+				s.Radius(func() float32 { return themeCardRadius(14) }), s.Overflow(s.Clip))).
 			Material(glass.Glass{}).
 			Children(func() { m.viewStatusBar() })
 	} else {
@@ -430,7 +433,7 @@ func (m *MainWindow) viewToolbar() {
 		})
 	}).Label(locales.MainWindowTitle()).Style(s.Width(s.Fill), s.Gap(8), s.Padding(s.Pad(8, 12)))
 	if m.glassOn() {
-		tb.Style(s.Of(s.Radius(14), s.Overflow(s.Clip))).Material(glass.Glass{})
+		tb.Style(s.Of(s.Radius(func() float32 { return themeCardRadius(14) }), s.Overflow(s.Clip))).Material(glass.Glass{})
 	}
 }
 
@@ -582,7 +585,8 @@ func (m *MainWindow) viewSidebar() {
 
 	sidebar := ui.Column()
 	if m.glassOn() {
-		sidebar.Style(s.Of(s.Width(220), s.Height(s.Fill), s.Radius(16), s.Overflow(s.Clip))).
+		sidebar.Style(s.Of(s.Width(220), s.Height(s.Fill),
+			s.Radius(func() float32 { return themeCardRadius(16) }), s.Overflow(s.Clip))).
 			Material(glass.Glass{})
 	} else {
 		sidebar.Style(s.Of(s.Width(200), s.Height(s.Fill), s.Background(s.Palette.Surface)))
@@ -628,7 +632,7 @@ func (m *MainWindow) viewSettings() {
 				s.Of(s.Width(s.Fill), s.Height(s.Fill), s.Gap(12), s.Padding(16)),
 				s.Dynamic(func() s.Attr {
 					if on() {
-						return s.Of(s.Radius(16), s.Overflow(s.Clip))
+						return s.Of(s.Radius(themeCardRadius(16)), s.Overflow(s.Clip))
 					}
 					return s.Of()
 				}),
@@ -659,6 +663,7 @@ func (m *MainWindow) viewSettings() {
 									m.liquidGlass.Set(GlobalSettings.LiquidGlass)
 								}
 								syncLiquidGlass(GlobalSettings.LiquidGlass)
+								syncThemeMode(string(GlobalSettings.ThemeMode))
 							}, func() bool {
 								return m.suppressPersist
 							}, m.applyLanguage)
@@ -766,6 +771,7 @@ func (m *MainWindow) applyLanguage() {
 func (m *MainWindow) resync() {
 	GlobalSettings = m.svc.Settings()
 	syncLiquidGlass(GlobalSettings.LiquidGlass)
+	syncThemeMode(string(GlobalSettings.ThemeMode))
 	if m.liquidGlass != nil {
 		m.liquidGlass.Set(GlobalSettings.LiquidGlass)
 	}
@@ -982,6 +988,7 @@ func (m *MainWindow) openSettings() {
 		} else {
 			GlobalSettings = s
 			syncLiquidGlass(s.LiquidGlass)
+			syncThemeMode(string(s.ThemeMode))
 			if m.liquidGlass != nil {
 				m.liquidGlass.Set(s.LiquidGlass)
 			}

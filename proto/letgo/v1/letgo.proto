@@ -397,8 +397,10 @@ message Settings {
   // BT 下载阶段与上传/做种阶段的每任务最大已连接 peer 数上限。
   int32 bt_max_download_conns = 72;
   int32 bt_max_upload_conns = 73;
-  // 实验性 Liquid Glass 界面材质开关（实验室标签页）。
+  // Liquid Glass 界面材质开关（外观标签页，与主题搭配使用）。
   bool liquid_glass = 74;
+  // mygo 原生 UI 主题：system / light / dark / macos-light / macos-dark / win2000。
+  string theme_mode = 75;
 }
 
 // RemoteBuiltinConfig 是唯一内置用户的配置快照。

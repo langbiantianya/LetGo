@@ -84,12 +84,14 @@ type Settings struct {
 	// DownloadLimitKiB 彼此独立，约束所有上行流量（BT 上传/做种）。
 	UploadLimitKiB int  `json:"upload_limit_kib"`
 	LightMode      bool `json:"light_mode"`
-	// LiquidGlass 控制 mygo 原生 UI 是否启用实验性的 Liquid Glass 玻璃效果。
-	LiquidGlass     bool `json:"liquid_glass"`
-	MaxConcurrent   int  `json:"max_concurrent"`
-	MaxRetries      int  `json:"max_retries"`
-	StallTimeoutSec int  `json:"stall_timeout_sec"`
-	AutoStart       bool `json:"auto_start"`
+	// LiquidGlass 控制 mygo 原生 UI 是否启用 Liquid Glass 玻璃效果（外观设置中配置）。
+	LiquidGlass bool `json:"liquid_glass"`
+	// ThemeMode 是 mygo 原生 UI 的主题模式（system/light/dark/macos-light/macos-dark/win2000）。
+	ThemeMode       ThemeMode `json:"theme_mode"`
+	MaxConcurrent   int       `json:"max_concurrent"`
+	MaxRetries      int       `json:"max_retries"`
+	StallTimeoutSec int       `json:"stall_timeout_sec"`
+	AutoStart       bool      `json:"auto_start"`
 	// StartMinimized 控制启动时是否只保留托盘与后台任务、不拉起主窗口。
 	StartMinimized bool `json:"start_minimized"`
 	// ResumeOnStartup 控制引擎启动时是否自动恢复上次未完成的下载。

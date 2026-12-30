@@ -4661,6 +4661,16 @@ func (msgs Messages) SettingsTabLab() string {
 	return Catalog.Format(msgs.locale, "settingsTabLab", nil)
 }
 
+// SettingsTabAppearance says "外观"
+// in the language the app shows.
+func SettingsTabAppearance() string { return In(i18n.Locale()).SettingsTabAppearance() }
+
+// SettingsTabAppearance says "外观"
+// in the language of msgs.
+func (msgs Messages) SettingsTabAppearance() string {
+	return Catalog.Format(msgs.locale, "settingsTabAppearance", nil)
+}
+
 // SettingsLabelLiquidGlass says "Liquid Glass"
 // in the language the app shows.
 func SettingsLabelLiquidGlass() string { return In(i18n.Locale()).SettingsLabelLiquidGlass() }
@@ -4671,14 +4681,124 @@ func (msgs Messages) SettingsLabelLiquidGlass() string {
 	return Catalog.Format(msgs.locale, "settingsLabelLiquidGlass", nil)
 }
 
-// SettingsLiquidGlassDesc says "为原生界面启用实验性的 Liquid Glass 玻璃材质，返回主界面后生效"
+// SettingsLiquidGlassDesc says "为当前主题叠加玻璃材质效果，立即生效"
 // in the language the app shows.
 func SettingsLiquidGlassDesc() string { return In(i18n.Locale()).SettingsLiquidGlassDesc() }
 
-// SettingsLiquidGlassDesc says "为原生界面启用实验性的 Liquid Glass 玻璃材质，返回主界面后生效"
+// SettingsLiquidGlassDesc says "为当前主题叠加玻璃材质效果，立即生效"
 // in the language of msgs.
 func (msgs Messages) SettingsLiquidGlassDesc() string {
 	return Catalog.Format(msgs.locale, "settingsLiquidGlassDesc", nil)
+}
+
+// SettingsLabelTheme says "主题"
+// in the language the app shows.
+func SettingsLabelTheme() string { return In(i18n.Locale()).SettingsLabelTheme() }
+
+// SettingsLabelTheme says "主题"
+// in the language of msgs.
+func (msgs Messages) SettingsLabelTheme() string {
+	return Catalog.Format(msgs.locale, "settingsLabelTheme", nil)
+}
+
+// SettingsThemeDesc says "选择界面外观主题，立即生效并保存"
+// in the language the app shows.
+func SettingsThemeDesc() string { return In(i18n.Locale()).SettingsThemeDesc() }
+
+// SettingsThemeDesc says "选择界面外观主题，立即生效并保存"
+// in the language of msgs.
+func (msgs Messages) SettingsThemeDesc() string {
+	return Catalog.Format(msgs.locale, "settingsThemeDesc", nil)
+}
+
+// SettingsThemeSystem says "跟随系统"
+// in the language the app shows.
+func SettingsThemeSystem() string { return In(i18n.Locale()).SettingsThemeSystem() }
+
+// SettingsThemeSystem says "跟随系统"
+// in the language of msgs.
+func (msgs Messages) SettingsThemeSystem() string {
+	return Catalog.Format(msgs.locale, "settingsThemeSystem", nil)
+}
+
+// SettingsThemeLight says "默认日间"
+// in the language the app shows.
+func SettingsThemeLight() string { return In(i18n.Locale()).SettingsThemeLight() }
+
+// SettingsThemeLight says "默认日间"
+// in the language of msgs.
+func (msgs Messages) SettingsThemeLight() string {
+	return Catalog.Format(msgs.locale, "settingsThemeLight", nil)
+}
+
+// SettingsThemeDark says "默认夜间"
+// in the language the app shows.
+func SettingsThemeDark() string { return In(i18n.Locale()).SettingsThemeDark() }
+
+// SettingsThemeDark says "默认夜间"
+// in the language of msgs.
+func (msgs Messages) SettingsThemeDark() string {
+	return Catalog.Format(msgs.locale, "settingsThemeDark", nil)
+}
+
+// SettingsThemeMacOSLight says "macOS 10.15 日间"
+// in the language the app shows.
+func SettingsThemeMacOSLight() string { return In(i18n.Locale()).SettingsThemeMacOSLight() }
+
+// SettingsThemeMacOSLight says "macOS 10.15 日间"
+// in the language of msgs.
+func (msgs Messages) SettingsThemeMacOSLight() string {
+	return Catalog.Format(msgs.locale, "settingsThemeMacOSLight", nil)
+}
+
+// SettingsThemeMacOSDark says "macOS 10.15 夜间"
+// in the language the app shows.
+func SettingsThemeMacOSDark() string { return In(i18n.Locale()).SettingsThemeMacOSDark() }
+
+// SettingsThemeMacOSDark says "macOS 10.15 夜间"
+// in the language of msgs.
+func (msgs Messages) SettingsThemeMacOSDark() string {
+	return Catalog.Format(msgs.locale, "settingsThemeMacOSDark", nil)
+}
+
+// SettingsThemeWin2000 says "Windows 2000"
+// in the language the app shows.
+func SettingsThemeWin2000() string { return In(i18n.Locale()).SettingsThemeWin2000() }
+
+// SettingsThemeWin2000 says "Windows 2000"
+// in the language of msgs.
+func (msgs Messages) SettingsThemeWin2000() string {
+	return Catalog.Format(msgs.locale, "settingsThemeWin2000", nil)
+}
+
+// SettingsThemePreview says "主题预览"
+// in the language the app shows.
+func SettingsThemePreview() string { return In(i18n.Locale()).SettingsThemePreview() }
+
+// SettingsThemePreview says "主题预览"
+// in the language of msgs.
+func (msgs Messages) SettingsThemePreview() string {
+	return Catalog.Format(msgs.locale, "settingsThemePreview", nil)
+}
+
+// SettingsThemePreviewSample says "示例文字 Aa"
+// in the language the app shows.
+func SettingsThemePreviewSample() string { return In(i18n.Locale()).SettingsThemePreviewSample() }
+
+// SettingsThemePreviewSample says "示例文字 Aa"
+// in the language of msgs.
+func (msgs Messages) SettingsThemePreviewSample() string {
+	return Catalog.Format(msgs.locale, "settingsThemePreviewSample", nil)
+}
+
+// SettingsLabGlassMovedHint says "Liquid Glass 玻璃材质已移至「外观」页签，可与日间/夜间等主题搭配使用。"
+// in the language the app shows.
+func SettingsLabGlassMovedHint() string { return In(i18n.Locale()).SettingsLabGlassMovedHint() }
+
+// SettingsLabGlassMovedHint says "Liquid Glass 玻璃材质已移至「外观」页签，可与日间/夜间等主题搭配使用。"
+// in the language of msgs.
+func (msgs Messages) SettingsLabGlassMovedHint() string {
+	return Catalog.Format(msgs.locale, "settingsLabGlassMovedHint", nil)
 }
 
 // SettingsTabAbout says "关于"

@@ -342,6 +342,7 @@ func contractSettings() api.Settings {
 		UploadLimitKiB:            512,
 		LightMode:                 true,
 		LiquidGlass:               true,
+		ThemeMode:                 api.ThemeModeMacOSDark,
 		MaxConcurrent:             5,
 		MaxRetries:                6,
 		StallTimeoutSec:           90,

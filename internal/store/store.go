@@ -502,6 +502,9 @@ CREATE INDEX IF NOT EXISTS idx_tasks_save_path    ON tasks(save_path ASC, id ASC
 	if err := s.addColumnIfMissing("settings", "liquid_glass", `INTEGER NOT NULL DEFAULT 0`); err != nil {
 		return err
 	}
+	if err := s.addColumnIfMissing("settings", "theme_mode", `TEXT NOT NULL DEFAULT 'system'`); err != nil {
+		return err
+	}
 	if err := s.addColumnIfMissing("settings", "max_concurrent", `INTEGER NOT NULL DEFAULT 0`); err != nil {
 		return err
 	}
@@ -1659,9 +1662,12 @@ type Settings struct {
 	// 仅保留托盘主进程；重新打开 UI 时再拉起子进程。
 	LightMode bool
 
-	// LiquidGlass 为 true 时，mygo 原生 UI 启用实验性的 Liquid Glass 玻璃
-	// 材质（设置 → 实验室）。默认关闭。
+	// LiquidGlass 为 true 时，mygo 原生 UI 启用 Liquid Glass 玻璃
+	// 材质（设置 → 外观）。默认关闭。
 	LiquidGlass bool
+	// ThemeMode 是 mygo 原生 UI 主题（system/light/dark/macos-light/macos-dark/win2000）。
+	// 空值按 system 处理，由 settings.Normalize 归一。
+	ThemeMode string
 
 	// MaxConcurrent 是同时运行的最大下载任务数。<=0 表示使用默认值
 	// (DefaultMaxConcurrent)。设置被改小不会自动暂停正在运行的下载,
@@ -2194,6 +2200,7 @@ func (s *Store) LoadSettingsEx() (Settings, bool, error) {
 		uploadLimit         int
 		lightMode           int
 		liquidGlass         int
+		themeMode           string
 		maxConc             int
 		maxRetries          int
 		stallTimeoutSec     int
@@ -2261,6 +2268,7 @@ func (s *Store) LoadSettingsEx() (Settings, bool, error) {
 		COALESCE(download_limit, 0), COALESCE(upload_limit, 0),
 		COALESCE(light_mode, 1),
 		COALESCE(liquid_glass, 0),
+		COALESCE(theme_mode, 'system'),
 		COALESCE(max_concurrent, 0),
 		COALESCE(max_retries, 0),
 		COALESCE(stall_timeout_sec, 0),
@@ -2322,7 +2330,7 @@ func (s *Store) LoadSettingsEx() (Settings, bool, error) {
 		FROM settings WHERE id=1`, DefaultRemoteHost, DefaultRemotePort),
 	).Scan(&saveDir, &threads, &minChunk, &ua, &cookies, &passive, &prealloc, &taskSort,
 		&proxyMode, &proxyURL, &proxyBypass, &proxyPACURL, &limitEnabled, &downloadLimit, &uploadLimit,
-		&lightMode, &liquidGlass, &maxConc, &maxRetries, &stallTimeoutSec, &autoStart, &startMinimized, &resumeOnStartup, &confirmBeforeExit, &desktopNotify, &clipboardWatch, &postDownloadAction, &postDownloadScript, &logLevel, &language, &rpcTransport,
+		&lightMode, &liquidGlass, &themeMode, &maxConc, &maxRetries, &stallTimeoutSec, &autoStart, &startMinimized, &resumeOnStartup, &confirmBeforeExit, &desktopNotify, &clipboardWatch, &postDownloadAction, &postDownloadScript, &logLevel, &language, &rpcTransport,
 		&btPort, &btMaxPeers, &btDlLimit, &btUlLimit, &btDHT, &btPEX, &btSeedRatio, &btSeedTimeLimit, &btMaxSeeding, &btMaxConcurrent, &btTrackers,
 		&btMaxUnverified, &btMaxPeerReq, &btPeersHigh,
 		&btMaxUploading, &btSeedRotateMin, &btSeedMinDwellMin,
@@ -2407,6 +2415,7 @@ func (s *Store) LoadSettingsEx() (Settings, bool, error) {
 		// 老数据库在迁移后会得到这个缺省，无需特别处理。
 		LightMode:   lightMode != 0,
 		LiquidGlass: liquidGlass != 0,
+		ThemeMode:   themeMode,
 		// max_concurrent 列缺省值为 0(<DefaultMaxConcurrent 视为未配置);
 		// 调用方 (settings.Load) 会套用首次运行默认值。
 		MaxConcurrent:   maxConc,
@@ -2490,7 +2499,7 @@ func (s *Store) SaveSettings(s2 Settings) error {
 	_, err := s.db.Exec(`INSERT INTO settings (id, default_save_dir, default_threads,
 		min_chunk_size, user_agent, cookies, ftp_passive, prealloc, task_sort,
 		proxy_mode, proxy_url, proxy_bypass, proxy_pac_url, limit_enabled, download_limit, upload_limit,
-		light_mode, liquid_glass, max_concurrent, max_retries, stall_timeout_sec, auto_start, start_minimized,
+		light_mode, liquid_glass, theme_mode, max_concurrent, max_retries, stall_timeout_sec, auto_start, start_minimized,
 		language, rpc_transport, bt_port, bt_max_peers, bt_download_limit, bt_upload_limit,
 		bt_dht, bt_pex, bt_seeding, bt_seed_ratio, bt_seed_time_limit_min, bt_max_seeding, bt_max_concurrent, bt_trackers,
 		bt_max_unverified_mib, bt_max_peer_req_kib, bt_peers_high_water,
@@ -2505,7 +2514,7 @@ func (s *Store) SaveSettings(s2 Settings) error {
 		bt_encryption, bt_http_tracker, bt_udp_tracker, bt_ipv6_mode, bt_local_discovery, bt_utp, bt_upnp,
 		bt_max_download_conns, bt_max_upload_conns,
 		initialized)
-	VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
+	VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
 	ON CONFLICT(id) DO UPDATE SET
 			default_save_dir=excluded.default_save_dir,
 			default_threads=excluded.default_threads,
@@ -2524,6 +2533,7 @@ func (s *Store) SaveSettings(s2 Settings) error {
 			upload_limit=excluded.upload_limit,
 			light_mode=excluded.light_mode,
 			liquid_glass=excluded.liquid_glass,
+			theme_mode=excluded.theme_mode,
 			max_concurrent=excluded.max_concurrent,
 			max_retries=excluded.max_retries,
 			stall_timeout_sec=excluded.stall_timeout_sec,
@@ -2591,6 +2601,7 @@ func (s *Store) SaveSettings(s2 Settings) error {
 		s2.ProxyAutoConfigURL, boolToInt(s2.LimitEnabled), s2.DownloadLimitKiB, s2.UploadLimitKiB,
 		boolToInt(s2.LightMode),
 		boolToInt(s2.LiquidGlass),
+		s2.ThemeMode,
 		s2.MaxConcurrent,
 		s2.MaxRetries,
 		s2.StallTimeoutSec,

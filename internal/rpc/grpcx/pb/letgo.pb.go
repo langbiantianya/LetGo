@@ -1943,8 +1943,10 @@ type Settings struct {
 	// BT 下载阶段与上传/做种阶段的每任务最大已连接 peer 数上限。
 	BtMaxDownloadConns int32 `protobuf:"varint,72,opt,name=bt_max_download_conns,json=btMaxDownloadConns,proto3" json:"bt_max_download_conns,omitempty"`
 	BtMaxUploadConns   int32 `protobuf:"varint,73,opt,name=bt_max_upload_conns,json=btMaxUploadConns,proto3" json:"bt_max_upload_conns,omitempty"`
-	// 实验性 Liquid Glass 界面材质开关（实验室标签页）。
-	LiquidGlass   bool `protobuf:"varint,74,opt,name=liquid_glass,json=liquidGlass,proto3" json:"liquid_glass,omitempty"`
+	// Liquid Glass 界面材质开关（外观标签页，与主题搭配使用）。
+	LiquidGlass bool `protobuf:"varint,74,opt,name=liquid_glass,json=liquidGlass,proto3" json:"liquid_glass,omitempty"`
+	// mygo 原生 UI 主题：system / light / dark / macos-light / macos-dark / win2000。
+	ThemeMode     string `protobuf:"bytes,75,opt,name=theme_mode,json=themeMode,proto3" json:"theme_mode,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2495,6 +2497,13 @@ func (x *Settings) GetLiquidGlass() bool {
 		return x.LiquidGlass
 	}
 	return false
+}
+
+func (x *Settings) GetThemeMode() string {
+	if x != nil {
+		return x.ThemeMode
+	}
+	return ""
 }
 
 // RemoteBuiltinConfig 是唯一内置用户的配置快照。
@@ -3870,7 +3879,7 @@ const file_letgo_v1_letgo_proto_rawDesc = "" +
 	"\x11scheduled_stop_at\x18' \x01(\tR\x0fscheduledStopAt\x12\x14\n" +
 	"\x05group\x18( \x01(\tR\x05group\x12,\n" +
 	"\x12download_limit_kib\x18) \x01(\x05R\x10downloadLimitKib\x12(\n" +
-	"\x10upload_limit_kib\x18* \x01(\x05R\x0euploadLimitKib\"\xcf\x17\n" +
+	"\x10upload_limit_kib\x18* \x01(\x05R\x0euploadLimitKib\"\xee\x17\n" +
 	"\bSettings\x12(\n" +
 	"\x10default_save_dir\x18\x01 \x01(\tR\x0edefaultSaveDir\x12'\n" +
 	"\x0fdefault_threads\x18\x02 \x01(\x05R\x0edefaultThreads\x12$\n" +
@@ -3958,7 +3967,9 @@ const file_letgo_v1_letgo_proto_rawDesc = "" +
 	"\abt_upnp\x18G \x01(\bR\x06btUpnp\x121\n" +
 	"\x15bt_max_download_conns\x18H \x01(\x05R\x12btMaxDownloadConns\x12-\n" +
 	"\x13bt_max_upload_conns\x18I \x01(\x05R\x10btMaxUploadConns\x12!\n" +
-	"\fliquid_glass\x18J \x01(\bR\vliquidGlass\"i\n" +
+	"\fliquid_glass\x18J \x01(\bR\vliquidGlass\x12\x1d\n" +
+	"\n" +
+	"theme_mode\x18K \x01(\tR\tthemeMode\"i\n" +
 	"\x13RemoteBuiltinConfig\x12\x1a\n" +
 	"\busername\x18\x01 \x01(\tR\busername\x12\x1a\n" +
 	"\bpassword\x18\x02 \x01(\tR\bpassword\x12\x1a\n" +
