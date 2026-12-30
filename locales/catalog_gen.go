@@ -4741,6 +4741,16 @@ func (msgs Messages) SettingsThemeKDE() string {
 	return Catalog.Format(msgs.locale, "settingsThemeKDE", nil)
 }
 
+// SettingsThemeJournal says "手账"
+// in the language the app shows.
+func SettingsThemeJournal() string { return In(i18n.Locale()).SettingsThemeJournal() }
+
+// SettingsThemeJournal says "手账"
+// in the language of msgs.
+func (msgs Messages) SettingsThemeJournal() string {
+	return Catalog.Format(msgs.locale, "settingsThemeJournal", nil)
+}
+
 // SettingsThemeSystem says "跟随系统"
 // in the language the app shows.
 func SettingsThemeSystem() string { return In(i18n.Locale()).SettingsThemeSystem() }
@@ -4919,6 +4929,76 @@ func SettingsAboutUpdatesLabel() string { return In(i18n.Locale()).SettingsAbout
 // in the language of msgs.
 func (msgs Messages) SettingsAboutUpdatesLabel() string {
 	return Catalog.Format(msgs.locale, "settingsAboutUpdatesLabel", nil)
+}
+
+// SettingsAboutDepsLabel says "开源依赖"
+// in the language the app shows.
+func SettingsAboutDepsLabel() string { return In(i18n.Locale()).SettingsAboutDepsLabel() }
+
+// SettingsAboutDepsLabel says "开源依赖"
+// in the language of msgs.
+func (msgs Messages) SettingsAboutDepsLabel() string {
+	return Catalog.Format(msgs.locale, "settingsAboutDepsLabel", nil)
+}
+
+// SettingsAboutDepsDesc says "点击地址可打开项目官网或代码仓库"
+// in the language the app shows.
+func SettingsAboutDepsDesc() string { return In(i18n.Locale()).SettingsAboutDepsDesc() }
+
+// SettingsAboutDepsDesc says "点击地址可打开项目官网或代码仓库"
+// in the language of msgs.
+func (msgs Messages) SettingsAboutDepsDesc() string {
+	return Catalog.Format(msgs.locale, "settingsAboutDepsDesc", nil)
+}
+
+// SettingsAboutDepsGoModLink says "查看 go.mod 完整模块清单（含间接依赖）"
+// in the language the app shows.
+func SettingsAboutDepsGoModLink() string { return In(i18n.Locale()).SettingsAboutDepsGoModLink() }
+
+// SettingsAboutDepsGoModLink says "查看 go.mod 完整模块清单（含间接依赖）"
+// in the language of msgs.
+func (msgs Messages) SettingsAboutDepsGoModLink() string {
+	return Catalog.Format(msgs.locale, "settingsAboutDepsGoModLink", nil)
+}
+
+// SettingsAboutDepsGroupUI says "界面与终端"
+// in the language the app shows.
+func SettingsAboutDepsGroupUI() string { return In(i18n.Locale()).SettingsAboutDepsGroupUI() }
+
+// SettingsAboutDepsGroupUI says "界面与终端"
+// in the language of msgs.
+func (msgs Messages) SettingsAboutDepsGroupUI() string {
+	return Catalog.Format(msgs.locale, "settingsAboutDepsGroupUI", nil)
+}
+
+// SettingsAboutDepsGroupNet says "下载与网络"
+// in the language the app shows.
+func SettingsAboutDepsGroupNet() string { return In(i18n.Locale()).SettingsAboutDepsGroupNet() }
+
+// SettingsAboutDepsGroupNet says "下载与网络"
+// in the language of msgs.
+func (msgs Messages) SettingsAboutDepsGroupNet() string {
+	return Catalog.Format(msgs.locale, "settingsAboutDepsGroupNet", nil)
+}
+
+// SettingsAboutDepsGroupCore says "存储与通信"
+// in the language the app shows.
+func SettingsAboutDepsGroupCore() string { return In(i18n.Locale()).SettingsAboutDepsGroupCore() }
+
+// SettingsAboutDepsGroupCore says "存储与通信"
+// in the language of msgs.
+func (msgs Messages) SettingsAboutDepsGroupCore() string {
+	return Catalog.Format(msgs.locale, "settingsAboutDepsGroupCore", nil)
+}
+
+// SettingsAboutDepsGroupAssets says "字体与图标"
+// in the language the app shows.
+func SettingsAboutDepsGroupAssets() string { return In(i18n.Locale()).SettingsAboutDepsGroupAssets() }
+
+// SettingsAboutDepsGroupAssets says "字体与图标"
+// in the language of msgs.
+func (msgs Messages) SettingsAboutDepsGroupAssets() string {
+	return Catalog.Format(msgs.locale, "settingsAboutDepsGroupAssets", nil)
 }
 
 // AddTaskAddOnly says "仅添加"

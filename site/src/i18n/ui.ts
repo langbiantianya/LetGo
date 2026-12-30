@@ -117,7 +117,7 @@ const zh = {
       },
       {
         title: '外观主题与日夜模式',
-        desc: '内置默认、macOS Catalina、Windows 2000、玻璃（Liquid Glass）、GTK（Adwaita）与 KDE（Breeze）六套主题；日间 / 夜间 / 跟随系统三段切换，每套主题都有日夜两套配色，并跟随系统强调色。',
+        desc: '内置默认、macOS Catalina、Windows 2000、玻璃（Liquid Glass）、GTK（Adwaita）、KDE（Breeze）与手账（Journal）七套主题；手账主题内置霞鹜漫黑手写字体与暖纸配色。日间 / 夜间 / 跟随系统三段切换，每套主题都有日夜两套配色，并跟随系统强调色。',
       },
     ],
   },
@@ -294,6 +294,7 @@ const zh = {
   footer: {
     tagline: '纯 Go 跨平台下载管理器',
     license: 'Mozilla Public License 2.0',
+    fontLicense: '字体许可（OFL 1.1）',
     source: '源码仓库',
     issues: '反馈问题',
     usage: '使用指南',
@@ -455,7 +456,7 @@ const en: Dict = {
       },
       {
         title: 'Themes and day/night mode',
-        desc: 'Six built-in themes — Default, macOS Catalina, Windows 2000, Liquid Glass, GTK (Adwaita) and KDE (Breeze) — with a three-way day / night / follow-system switch. Every theme has light and dark palettes and follows the system accent colour.',
+        desc: 'Seven built-in themes — Default, macOS Catalina, Windows 2000, Liquid Glass, GTK (Adwaita), KDE (Breeze) and Journal, a hand-drawn paper theme with the LXGW Marker Gothic font — with a three-way day / night / follow-system switch. Every theme has light and dark palettes and follows the system accent colour.',
       },
     ],
   },
@@ -632,6 +633,7 @@ const en: Dict = {
   footer: {
     tagline: 'A pure-Go cross-platform download manager',
     license: 'Mozilla Public License 2.0',
+    fontLicense: 'Font license (OFL 1.1)',
     source: 'Source repository',
     issues: 'Report an issue',
     usage: 'Usage guide',

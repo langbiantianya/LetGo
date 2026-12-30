@@ -209,7 +209,10 @@ const SettingsPage = (() => {
       }
       if (tab.id === 'limit') pane.appendChild(bandwidthScheduleBox());
       if (tab.id === 'download') pane.appendChild(adaptiveExtras());
-      if (tab.id === 'about') pane.appendChild(aboutBox());
+      if (tab.id === 'about') {
+        pane.appendChild(aboutBox());
+        pane.appendChild(aboutDepsBox());
+      }
       if (tab.id === 'remote') {
         pane.appendChild(remoteAccountBox());
         pane.appendChild(oauthBox());
@@ -754,6 +757,50 @@ const SettingsPage = (() => {
     return box;
   }
 
+  // ABOUT_DEPENDENCIES 是「关于」页的第三方依赖与内嵌资源清单，与桌面端
+  // internal/ui/about_deps.go 保持一致：分组、名称、地址与开源协议同步维护。
+  const ABOUT_DEPENDENCIES = [
+    {
+      groupKey: 'settingsAboutDepsGroupUI',
+      items: [
+        { name: 'MyGo', url: 'https://github.com/egoist/mygo', license: 'MIT' },
+        { name: 'Bubble Tea', url: 'https://github.com/charmbracelet/bubbletea', license: 'MIT' },
+        { name: 'Bubbles', url: 'https://github.com/charmbracelet/bubbles', license: 'MIT' },
+        { name: 'Lip Gloss', url: 'https://github.com/charmbracelet/lipgloss', license: 'MIT' },
+        { name: 'charmbracelet/x/ansi', url: 'https://github.com/charmbracelet/x/tree/main/ansi', license: 'MIT' },
+      ],
+    },
+    {
+      groupKey: 'settingsAboutDepsGroupNet',
+      items: [
+        { name: 'anacrolix/torrent', url: 'https://github.com/anacrolix/torrent', license: 'MPL-2.0' },
+        { name: 'jlaffaye/ftp', url: 'https://github.com/jlaffaye/ftp', license: 'ISC' },
+        { name: 'Goja', url: 'https://github.com/dop251/goja', license: 'MIT' },
+        { name: 'golang.org/x/crypto', url: 'https://cs.opensource.google/go/x/crypto', license: 'BSD-3-Clause' },
+        { name: 'golang.org/x/net', url: 'https://cs.opensource.google/go/x/net', license: 'BSD-3-Clause' },
+        { name: 'golang.org/x/sys', url: 'https://cs.opensource.google/go/x/sys', license: 'BSD-3-Clause' },
+        { name: 'golang.org/x/time', url: 'https://cs.opensource.google/go/x/time', license: 'BSD-3-Clause' },
+      ],
+    },
+    {
+      groupKey: 'settingsAboutDepsGroupCore',
+      items: [
+        { name: 'modernc.org/sqlite', url: 'https://gitlab.com/cznic/sqlite', license: 'BSD-3-Clause' },
+        { name: 'gRPC', url: 'https://github.com/grpc/grpc-go', license: 'Apache-2.0' },
+        { name: 'Protobuf', url: 'https://github.com/protocolbuffers/protobuf-go', license: 'BSD-3-Clause' },
+        { name: 'YAML v3', url: 'https://github.com/yaml/go-yaml', license: 'Apache-2.0 / MIT' },
+      ],
+    },
+    {
+      groupKey: 'settingsAboutDepsGroupAssets',
+      items: [
+        { name: 'LXGW Marker Gothic · 霞鹜漫黑', url: 'https://github.com/lxgw/LxgwMarkerGothic', license: 'OFL-1.1' },
+        { name: 'Lucide Icons', url: 'https://github.com/lucide-icons/lucide', license: 'ISC' },
+      ],
+    },
+  ];
+  const ABOUT_GOMOD_URL = 'https://github.com/langbiantianya/letgo/blob/master/go.mod';
+
   // aboutBox 是「关于」页：版本、提交、构建时间与最近日志。
   //
   // 与桌面端一致：版本信息与日志都来自运行中的程序本身，桌面端直接读
@@ -808,6 +855,44 @@ const SettingsPage = (() => {
         }),
       ]),
     ]));
+    return box;
+  }
+
+  // aboutDepsBox 是「关于」页的开源依赖清单：分组展示名称、开源协议与可
+  // 跳转的官网/代码仓库地址。
+  function aboutDepsBox() {
+    const box = UI.el('div', { class: 'group about-deps' }, [
+      UI.el('h4', { text: I18n.t('settingsAboutDepsLabel') }),
+      UI.el('div', { class: 'about-deps-desc', text: I18n.t('settingsAboutDepsDesc') }),
+      UI.el('a', {
+        class: 'about-deps-gomod',
+        href: ABOUT_GOMOD_URL,
+        target: '_blank',
+        rel: 'noopener noreferrer',
+        text: I18n.t('settingsAboutDepsGoModLink'),
+      }),
+    ]);
+    ABOUT_DEPENDENCIES.forEach((group) => {
+      const groupEl = UI.el('div', { class: 'about-deps-group' }, [
+        UI.el('div', { class: 'about-deps-group-title', text: I18n.t(group.groupKey) }),
+      ]);
+      group.items.forEach((dep) => {
+        groupEl.appendChild(UI.el('div', { class: 'about-dep' }, [
+          UI.el('div', { class: 'about-dep-head' }, [
+            UI.el('span', { class: 'about-dep-name', text: dep.name }),
+            UI.el('span', { class: 'about-dep-license', text: dep.license }),
+          ]),
+          UI.el('a', {
+            class: 'about-dep-url',
+            href: dep.url,
+            target: '_blank',
+            rel: 'noopener noreferrer',
+            text: dep.url,
+          }),
+        ]));
+      });
+      box.appendChild(groupEl);
+    });
     return box;
   }
 

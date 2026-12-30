@@ -339,6 +339,8 @@ open(dst, "wb").write(data)
 PY
 fi
 chmod 0644 "$ICNS_PATH" "$CONTENTS/Info.plist" "$CONTENTS/PkgInfo"
+install -m 0644 "$REPO_ROOT/internal/ui/assets/fonts/LXGWMarkerGothic-OFL.txt" \
+    "$RES_DIR/LXGWMarkerGothic-OFL.txt"
 
 # ---------------------------------------------------------------------------
 # 代码签名（在组装完所有资源与子进程二进制之后进行）

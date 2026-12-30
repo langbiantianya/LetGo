@@ -25,11 +25,13 @@ const (
 	ThemeGTK Theme = "gtk"
 	// ThemeKDE KDE（Breeze 风格）主题。
 	ThemeKDE Theme = "kde"
+	// ThemeJournal 手账（手绘纸质风格）主题。
+	ThemeJournal Theme = "journal"
 )
 
 // AllThemes 返回设置页与配置工具展示用的有序主题列表。
 func AllThemes() []Theme {
-	return []Theme{ThemeDefault, ThemeMacOS, ThemeWin2000, ThemeGlass, ThemeGTK, ThemeKDE}
+	return []Theme{ThemeDefault, ThemeMacOS, ThemeWin2000, ThemeGlass, ThemeGTK, ThemeKDE, ThemeJournal}
 }
 
 // ThemeStrings 返回全部合法主题的字符串形式，供 enumField 等使用。
@@ -94,6 +96,8 @@ func NormalizeTheme(v string) Theme {
 		return ThemeGTK
 	case ThemeKDE:
 		return ThemeKDE
+	case ThemeJournal:
+		return ThemeJournal
 	default:
 		return ThemeDefault
 	}

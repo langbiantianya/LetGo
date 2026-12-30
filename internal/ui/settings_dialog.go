@@ -1339,6 +1339,35 @@ func buildSettingsContent(svc rpc.Client, onChange func(), suppressPersist func(
 						Style(s.FontSize(11), s.TextColor(s.Palette.TextMuted))
 				})
 			})
+			ui.Field(locales.SettingsAboutDepsLabel(), func() {
+				ui.Column().Style(s.Gap(10)).Children(func() {
+					ui.Text(locales.SettingsAboutDepsDesc()).
+						Style(s.FontSize(11), s.TextColor(s.Palette.TextMuted))
+					ui.Link(locales.SettingsAboutDepsGoModLink(), "").
+						Style(s.FontSize(11)).
+						Tooltip(aboutGoModURL).
+						OnClick(func() { openAboutURL(aboutGoModURL) })
+					for _, group := range aboutDependencyGroups() {
+						ui.Column().Style(s.Gap(4)).Children(func() {
+							ui.Text(group.Label).
+								Style(s.FontSize(11), s.FontWeight(s.Bold), s.TextColor(s.Palette.TextMuted))
+							for _, dep := range group.Deps {
+								ui.Column().Style(s.Gap(1)).Children(func() {
+									ui.Row().Style(s.Gap(6), s.Align(s.Center)).Children(func() {
+										ui.Text(dep.Name).Style(s.FontWeight(s.Bold))
+										ui.Text(dep.License).
+											Style(s.FontSize(11), s.TextColor(s.Palette.TextMuted))
+									})
+									ui.Link(dep.URL, "").
+										Style(s.FontSize(11)).
+										Tooltip(dep.URL).
+										OnClick(func() { openAboutURL(dep.URL) })
+								})
+							}
+						})
+					}
+				})
+			})
 		})
 	}
 

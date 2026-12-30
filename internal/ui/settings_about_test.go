@@ -14,6 +14,7 @@ import (
 	"os"
 	"path/filepath"
 	"strconv"
+	"strings"
 	"testing"
 
 	"github.com/egoist/mygo/ui"
@@ -151,6 +152,117 @@ func aboutHasValue(tt *ui.Tester, want string) bool {
 		}
 	}
 	return false
+}
+
+// TestSettingsAboutDependencies 校验关于页列出全部依赖及可跳转地址。
+func TestSettingsAboutDependencies(t *testing.T) {
+	settingsTestLocale(t, "en")
+	settingsTestSettings(t, api.Settings{DefaultSaveDir: "/tmp"})
+
+	oldOpen := openAboutURL
+	var opened []string
+	openAboutURL = func(u string) { opened = append(opened, u) }
+	t.Cleanup(func() { openAboutURL = oldOpen })
+
+	svc := &recordingSvc{}
+	tt := ui.NewTester(func() { buildSettingsContent(svc, nil, nil, nil) }, 1100, 3600)
+	tt.Frame()
+	if err := tt.Click(locales.SettingsTabAbout()); err != nil {
+		t.Fatalf("click about tab: %v", err)
+	}
+	tt.Frame()
+
+	texts := tt.Texts()
+	for _, want := range []string{
+		locales.SettingsAboutDepsLabel(),
+		locales.SettingsAboutDepsDesc(),
+		locales.SettingsAboutDepsGoModLink(),
+		locales.SettingsAboutDepsGroupUI(),
+		locales.SettingsAboutDepsGroupNet(),
+		locales.SettingsAboutDepsGroupCore(),
+		locales.SettingsAboutDepsGroupAssets(),
+	} {
+		if !tt.HasText(want) {
+			t.Errorf("about dependencies section is missing %q", want)
+		}
+	}
+	for _, group := range aboutDependencyGroups() {
+		for _, dep := range group.Deps {
+			if !tt.HasText(dep.Name) {
+				t.Errorf("about dependencies missing name %q; texts = %q", dep.Name, texts)
+			}
+			if !tt.HasText(dep.URL) {
+				t.Errorf("about dependencies missing url %q", dep.URL)
+			}
+			if !tt.HasText(dep.License) {
+				t.Errorf("about dependencies missing license %q", dep.License)
+			}
+		}
+	}
+
+	target := aboutDependencyGroups()[0].Deps[0]
+	if err := tt.Click(target.URL); err != nil {
+		t.Fatalf("click dependency link %q: %v", target.URL, err)
+	}
+	if err := tt.Click(locales.SettingsAboutDepsGoModLink()); err != nil {
+		t.Fatalf("click go.mod link: %v", err)
+	}
+	if len(opened) != 2 || opened[0] != target.URL || opened[1] != aboutGoModURL {
+		t.Fatalf("opened URLs = %q, want [%q %q]", opened, target.URL, aboutGoModURL)
+	}
+}
+
+// TestAboutDependenciesCoverDirectRequires 防止新增直接依赖或内嵌资源时
+// 忘记同步关于页清单。
+func TestAboutDependenciesCoverDirectRequires(t *testing.T) {
+	settingsTestLocale(t, "en")
+	mod, err := os.ReadFile("../../go.mod")
+	if err != nil {
+		t.Fatalf("read go.mod: %v", err)
+	}
+	listed := map[string]bool{}
+	urls := map[string]bool{}
+	for _, group := range aboutDependencyGroups() {
+		if strings.TrimSpace(group.Label) == "" {
+			t.Error("dependency group has empty label")
+		}
+		for _, dep := range group.Deps {
+			if strings.TrimSpace(dep.Name) == "" || !strings.HasPrefix(dep.URL, "https://") {
+				t.Errorf("invalid dependency entry: %+v", dep)
+			}
+			if strings.TrimSpace(dep.License) == "" {
+				t.Errorf("dependency %q has empty license", dep.Name)
+			}
+			if urls[dep.URL] {
+				t.Errorf("duplicate dependency URL %q", dep.URL)
+			}
+			urls[dep.URL] = true
+			if dep.Module != "" {
+				listed[dep.Module] = true
+			}
+		}
+	}
+	inRequire := false
+	for _, line := range strings.Split(string(mod), "\n") {
+		trimmed := strings.TrimSpace(line)
+		switch {
+		case strings.HasPrefix(trimmed, "require ("):
+			inRequire = true
+		case inRequire && trimmed == ")":
+			inRequire = false
+		case inRequire && trimmed != "" && !strings.HasPrefix(trimmed, "//"):
+			if strings.Contains(trimmed, "// indirect") {
+				continue
+			}
+			fields := strings.Fields(trimmed)
+			if len(fields) == 0 {
+				continue
+			}
+			if !listed[fields[0]] {
+				t.Errorf("go.mod direct require %q is missing from about dependencies", fields[0])
+			}
+		}
+	}
 }
 
 func TestSettingsAboutWithoutLogDir(t *testing.T) {
