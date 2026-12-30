@@ -58,7 +58,7 @@ const zh = {
     kicker: 'Go 原生 · CGO_ENABLED=0',
     titleLead: '轻如空气的',
     titleEm: '跨平台下载管理器',
-    sub: '原生 mygo 界面、并发分片下载、BitTorrent、浏览器接力与自带远程 Web 管理。不依赖 Electron、不依赖 Qt——整个项目是纯 Go。',
+    sub: '原生 mygo 界面、并发分片下载、BitTorrent、浏览器接力与自带远程 Web 管理。',
     ctaDownload: '下载最新版',
     ctaDemo: '在线试用',
     ctaSource: '查看源码',
@@ -71,8 +71,7 @@ const zh = {
     metaArch: 'x86_64 · ARM64 · ARMv7 · LoongArch',
     shotMainAlt: 'LetGo 远程 Web 管理的任务列表界面（深色主题，演示数据）',
     shotSideAlt: 'LetGo 桌面端的任务详情窗口（Windows 实机截图）',
-    chipLabel: 'UI 进程内存',
-    chipNote: '同机 Edge 进程 101 MB',
+    shotTuiAlt: 'LetGo 终端界面（letgo tui）的任务列表截图',
   },
   metrics: {
     items: [
@@ -97,6 +96,14 @@ const zh = {
         desc: '磁力链接与种子下载、做种、DHT / PEX、分享率与做种时长上限、选择性下载与顺序下载（边下边播）、导出 .torrent。',
       },
       {
+        title: '浏览器接力与 letgo://',
+        desc: 'Chrome / Firefox 扩展经本地端口一键接管下载，letgo:// URL 协议支持冷启动与单实例转发；剪贴板监视自动弹出新建任务。',
+      },
+      {
+        title: '全平台安装包',
+        desc: 'Windows MSI/EXE、macOS DMG/ZIP/PKG、Linux Flatpak 与 x86_64 / aarch64 / armv7 / LoongArch 的 deb、rpm、Arch 包。',
+      },
+      {
         title: '远程 Web 管理',
         desc: '可选远程 HTTP 服务自带 Web 前端：手机或另一台电脑即可管理任务；支持 TLS 终止、内置用户 + OIDC OAuth 登录与登录限速。',
       },
@@ -105,12 +112,12 @@ const zh = {
         desc: 'UI 用 mygo 原生控件自绘，整个项目 CGO_ENABLED=0 纯 Go，无 Electron / Qt；托盘常驻内存比 Electron 类方案低一个数量级。',
       },
       {
-        title: '浏览器接力与 letgo://',
-        desc: 'Chrome / Firefox 扩展经本地端口一键接管下载，letgo:// URL 协议支持冷启动与单实例转发；剪贴板监视自动弹出新建任务。',
+        title: '内置终端界面（TUI）',
+        desc: '独立的 letgo tui 基于 Bubble Tea 提供全屏终端界面：任务列表、筛选排序、新建与编辑任务、设置页都能在终端完成，支持六种语言即时切换；SSH 或纯终端环境同样可用。',
       },
       {
-        title: '全平台安装包',
-        desc: 'Windows MSI/EXE、macOS DMG/ZIP/PKG、Linux Flatpak 与 x86_64 / aarch64 / armv7 / LoongArch 的 deb、rpm、Arch 包。',
+        title: '外观主题与日夜模式',
+        desc: '内置默认、macOS Catalina、Windows 2000、玻璃（Liquid Glass）、GTK（Adwaita）与 KDE（Breeze）六套主题；日间 / 夜间 / 跟随系统三段切换，每套主题都有日夜两套配色，并跟随系统强调色。',
       },
     ],
   },
@@ -227,26 +234,8 @@ const zh = {
     ],
     note: '远程 Web 截图为演示数据；Windows 实机截图拍摄于更名前的 lgdm 版本，界面与当前 LetGo 一致。',
   },
-  compare: {
-    index: '06',
-    eyebrow: '对比',
-    title: '和其他方案比',
-    sub: '同一件事的不同做法：自绘原生界面、按需进程，还是把浏览器内核一起打包。',
-    cols: ['能力', 'LetGo', 'Electron 类方案', '纯命令行方案'],
-    rows: [
-      ['界面', 'mygo 原生控件自绘', '内置 Chromium', '无界面，需另配 GUI'],
-      ['常驻内存', '托盘常驻，界面进程约 64 MB（实测）', '常见 100 MB 以上', '取决于所配 GUI'],
-      ['BitTorrent', '内置：磁力、种子、做种、DHT / PEX', '视具体实现', '多数内置'],
-      ['远程 Web 管理', '自带前端，含登录与限速', '多数需要第三方方案', '需自行搭建前端'],
-      ['浏览器接力', 'Chrome / Firefox 扩展', '部分支持', '依赖第三方扩展'],
-      ['终端界面', '内置 letgo tui', '通常没有', '命令行本身'],
-      ['安装包覆盖', 'Windows / macOS / Linux / 龙芯', '视具体实现', '需自行部署'],
-      ['许可证', 'MPL 2.0', '各不相同', '各不相同'],
-    ],
-    note: '对比为通用情况，具体取决于所选实现。',
-  },
   faq: {
-    index: '07',
+    index: '05',
     eyebrow: '常见问题',
     title: '你可能想知道的',
     items: [
@@ -285,7 +274,7 @@ const zh = {
     ],
   },
   latest: {
-    index: '08',
+    index: '06',
     eyebrow: '更新',
     title: '最近更新',
     sub: '共 {count} 个发布版本，全部可在 GitHub Releases 下载。',
@@ -407,7 +396,7 @@ const en: Dict = {
     kicker: 'Go native · CGO_ENABLED=0',
     titleLead: 'A featherweight',
     titleEm: 'cross-platform download manager',
-    sub: 'Native mygo UI, segmented parallel downloads, BitTorrent, browser handoff and a built-in remote web console. No Electron, no Qt — the whole project is pure Go.',
+    sub: 'Native mygo UI, segmented parallel downloads, BitTorrent, browser handoff and a built-in remote web console.',
     ctaDownload: 'Download latest',
     ctaDemo: 'Try it online',
     ctaSource: 'View source',
@@ -420,8 +409,7 @@ const en: Dict = {
     metaArch: 'x86_64 · ARM64 · ARMv7 · LoongArch',
     shotMainAlt: 'LetGo remote web console task list (dark theme, demo data)',
     shotSideAlt: 'LetGo desktop task details window (Windows screenshot)',
-    chipLabel: 'UI process memory',
-    chipNote: 'Edge on the same machine: 101 MB',
+    shotTuiAlt: 'LetGo terminal UI (letgo tui) task list screenshot',
   },
   metrics: {
     items: [
@@ -446,6 +434,14 @@ const en: Dict = {
         desc: 'Magnet links and torrent files, seeding, DHT / PEX, ratio and seeding-time limits, selective and sequential download (stream while downloading), .torrent export.',
       },
       {
+        title: 'Browser handoff and letgo://',
+        desc: 'Chrome and Firefox extensions hand downloads over through a local port; the letgo:// URL scheme supports cold start and single-instance forwarding; clipboard watching pops up the new-task dialog.',
+      },
+      {
+        title: 'Installers for every platform',
+        desc: 'Windows MSI/EXE, macOS DMG/ZIP/PKG, Linux Flatpak plus deb, rpm and Arch packages for x86_64 / aarch64 / armv7 / LoongArch.',
+      },
+      {
         title: 'Remote web console',
         desc: 'The optional remote HTTP service ships its own web frontend, so a phone or a second computer can manage tasks. TLS termination, built-in user plus OIDC OAuth login, and login rate limiting.',
       },
@@ -454,12 +450,12 @@ const en: Dict = {
         desc: 'The UI is drawn with native mygo controls and the whole project builds with CGO_ENABLED=0 — no Electron, no Qt. The resident tray uses an order of magnitude less memory than Electron-based tools.',
       },
       {
-        title: 'Browser handoff and letgo://',
-        desc: 'Chrome and Firefox extensions hand downloads over through a local port; the letgo:// URL scheme supports cold start and single-instance forwarding; clipboard watching pops up the new-task dialog.',
+        title: 'Built-in terminal UI (TUI)',
+        desc: 'A standalone letgo tui built on Bubble Tea brings the task list, filters and sorting, task creation and editing and the settings page to the terminal, with instant switching between six languages — handy over SSH or in any plain terminal.',
       },
       {
-        title: 'Installers for every platform',
-        desc: 'Windows MSI/EXE, macOS DMG/ZIP/PKG, Linux Flatpak plus deb, rpm and Arch packages for x86_64 / aarch64 / armv7 / LoongArch.',
+        title: 'Themes and day/night mode',
+        desc: 'Six built-in themes — Default, macOS Catalina, Windows 2000, Liquid Glass, GTK (Adwaita) and KDE (Breeze) — with a three-way day / night / follow-system switch. Every theme has light and dark palettes and follows the system accent colour.',
       },
     ],
   },
@@ -576,26 +572,8 @@ const en: Dict = {
     ],
     note: 'Remote web screenshots use demo data. The Windows screenshots were taken on a build from before the lgdm → LetGo rename; the interface is the same.',
   },
-  compare: {
-    index: '06',
-    eyebrow: 'Comparison',
-    title: 'How it compares',
-    sub: 'Different ways to do the same job: a self-drawn native UI with on-demand processes, or shipping a browser engine with it.',
-    cols: ['Capability', 'LetGo', 'Electron-based tools', 'Command-line tools'],
-    rows: [
-      ['Interface', 'Self-drawn with native mygo controls', 'Bundled Chromium', 'No UI, needs a separate GUI'],
-      ['Resident memory', 'Tray resident, UI process about 64 MB (measured)', 'Often 100 MB or more', 'Depends on the GUI you add'],
-      ['BitTorrent', 'Built in: magnets, torrents, seeding, DHT / PEX', 'Depends on the tool', 'Most have it'],
-      ['Remote web console', 'Bundled frontend with login and rate limiting', 'Usually needs a third-party add-on', 'You have to set up a frontend'],
-      ['Browser handoff', 'Chrome and Firefox extensions', 'Partially supported', 'Third-party extensions'],
-      ['Terminal UI', 'Built-in letgo tui', 'Usually none', 'The command line itself'],
-      ['Installer coverage', 'Windows / macOS / Linux / LoongArch', 'Depends on the tool', 'Self-hosted'],
-      ['License', 'MPL 2.0', 'Varies', 'Varies'],
-    ],
-    note: 'This is a general picture; details depend on the specific tool.',
-  },
   faq: {
-    index: '07',
+    index: '05',
     eyebrow: 'FAQ',
     title: 'Things you might wonder',
     items: [
@@ -634,7 +612,7 @@ const en: Dict = {
     ],
   },
   latest: {
-    index: '08',
+    index: '06',
     eyebrow: 'Releases',
     title: 'Recent releases',
     sub: '{count} releases in total, all downloadable from GitHub Releases.',

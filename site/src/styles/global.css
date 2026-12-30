@@ -383,6 +383,25 @@ img {
   height: auto;
 }
 
+.stage-tui {
+  position: absolute;
+  right: -14px;
+  bottom: 6px;
+  width: 54%;
+  margin: 0;
+  border: 1px solid var(--line-2);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--surface);
+  box-shadow: 0 26px 60px rgb(0 0 0 / 0.6);
+  transform: rotate(1deg);
+}
+.stage-tui img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
 .stage-chip {
   position: absolute;
   top: 18px;
@@ -512,7 +531,7 @@ section.block {
   display: grid;
   gap: 18px;
 }
-.grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid.cols-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
 .card {
@@ -622,22 +641,18 @@ section.block {
   overflow-x: auto;
 }
 
-table.procs,
-table.compare {
+table.procs {
   width: 100%;
   border-collapse: collapse;
   font-size: 14.5px;
 }
 table.procs th,
-table.procs td,
-table.compare th,
-table.compare td {
+table.procs td {
   padding: 13px 18px;
   text-align: left;
   vertical-align: top;
 }
-table.procs th,
-table.compare th {
+table.procs th {
   background: rgb(244 236 216 / 0.03);
   border-bottom: 1px solid var(--line);
   color: var(--faint);
@@ -648,13 +663,11 @@ table.compare th {
   text-transform: uppercase;
   white-space: nowrap;
 }
-table.procs td,
-table.compare td {
+table.procs td {
   border-bottom: 1px solid var(--line);
   color: var(--ink-2);
 }
-table.procs tr:last-child td,
-table.compare tr:last-child td { border-bottom: none; }
+table.procs tr:last-child td { border-bottom: none; }
 table.procs td:first-child {
   font-family: var(--mono);
   font-size: 13.5px;
@@ -662,26 +675,6 @@ table.procs td:first-child {
   white-space: nowrap;
 }
 table.procs td:last-child { color: var(--muted); }
-
-table.compare { min-width: 720px; }
-table.compare td.is-feature {
-  color: var(--muted);
-  font-weight: 600;
-  white-space: nowrap;
-}
-table.compare .is-letgo {
-  background: rgb(127 209 199 / 0.07);
-  color: var(--ink);
-}
-table.compare th.is-letgo {
-  background: rgb(127 209 199 / 0.1);
-  color: var(--accent);
-}
-table.compare td.is-letgo,
-table.compare th.is-letgo {
-  border-left: 1px solid rgb(127 209 199 / 0.18);
-  border-right: 1px solid rgb(127 209 199 / 0.18);
-}
 
 /* ---------- 平台标签 ---------- */
 
@@ -733,6 +726,13 @@ a.chip:hover {
 .demo-card .preview img {
   width: 100%;
   height: auto;
+}
+.demo-card .preview iframe {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border: 0;
+  background: #0e1417;
 }
 .demo-body { flex: 1; }
 .demo-body .tag {
@@ -1262,6 +1262,7 @@ table.history td.cell-plain {
   .github-btn { padding: 7px 10px; }
   .hero-stage { padding: 0 0 48px 28px; }
   .stage-side { width: 34%; }
+  .stage-tui { width: 56%; right: 0; }
   .stage-chip { top: 10px; right: 0; padding: 8px 11px; }
   .stage-chip strong { font-size: 15px; }
   .gallery-panel { padding: 12px; }
