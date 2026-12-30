@@ -21,7 +21,7 @@ import (
 func TestGlassThemeAppearanceHasNoGlassSwitch(t *testing.T) {
 	settingsTestLocale(t, "en")
 	themeTestReset(t)
-	themeTestSetTheme(t, api.ThemeDefault, false)
+	themeTestSetTheme(t, api.ThemeDefault, api.ColorSchemeSystem)
 	svc := &recordingSvc{}
 	tt := ui.NewTester(func() { buildSettingsContent(svc, nil, nil, nil) }, 1000, 1400)
 	tt.Frame()
@@ -61,9 +61,9 @@ func TestGlassThemeAppearanceHasNoGlassSwitch(t *testing.T) {
 func TestGlassThemeMainViewRenders(t *testing.T) {
 	settingsTestLocale(t, "en")
 	themeTestReset(t)
-	for _, night := range []bool{false, true} {
-		t.Run(map[bool]string{false: "day", true: "night"}[night], func(t *testing.T) {
-			themeTestSetTheme(t, api.ThemeGlass, night)
+	for _, scheme := range []api.ColorScheme{api.ColorSchemeLight, api.ColorSchemeDark, api.ColorSchemeSystem} {
+		t.Run(string(scheme), func(t *testing.T) {
+			themeTestSetTheme(t, api.ThemeGlass, scheme)
 			m := newShellOnlyMainWindow(t)
 			tt := ui.NewTester(func() { m.view() }, 1000, 640)
 			tt.Frame()
@@ -85,8 +85,8 @@ func TestGlassThemeMainViewRenders(t *testing.T) {
 
 func TestGlassThemeWindowRenders(t *testing.T) {
 	themeTestReset(t)
-	for _, night := range []bool{false, true} {
-		themeTestSetTheme(t, api.ThemeGlass, night)
+	for _, scheme := range []api.ColorScheme{api.ColorSchemeLight, api.ColorSchemeDark} {
+		themeTestSetTheme(t, api.ThemeGlass, scheme)
 		tt := ui.NewTester(func() {
 			liquidGlassWindow(func() {
 				ui.Text("Inside glass")
@@ -94,10 +94,10 @@ func TestGlassThemeWindowRenders(t *testing.T) {
 		}, 400, 300)
 		tt.Frame()
 		if !tt.HasText("Inside glass") {
-			t.Fatalf("glass window content missing (night=%v); texts = %q", night, tt.Texts())
+			t.Fatalf("glass window content missing (scheme=%s); texts = %q", scheme, tt.Texts())
 		}
 		if len(tt.Image().Pix) == 0 {
-			t.Fatalf("glass window rendered an empty image (night=%v)", night)
+			t.Fatalf("glass window rendered an empty image (scheme=%s)", scheme)
 		}
 	}
 }
@@ -109,13 +109,13 @@ func TestGlassThemeSettingPersistsAcrossTransports(t *testing.T) {
 				DefaultSaveDir: t.TempDir(),
 				Language:       "en",
 				Theme:          string(api.ThemeGlass),
-				NightMode:      true,
+				ColorScheme:    string(api.ColorSchemeDark),
 			})
 			if got := env.client.Settings().Theme; got != api.ThemeGlass {
 				t.Fatalf("%s 握手设置丢失 Theme=glass，got %q", tr, got)
 			}
-			if !env.client.Settings().NightMode {
-				t.Fatalf("%s 握手设置丢失 NightMode=true", tr)
+			if got := env.client.Settings().ColorScheme; got != api.ColorSchemeDark {
+				t.Fatalf("%s 握手设置 ColorScheme = %q, want dark", tr, got)
 			}
 			snap := env.client.Settings()
 			snap.Theme = api.ThemeDefault

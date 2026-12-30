@@ -149,10 +149,10 @@ func startUIE2E(t *testing.T, transport string, cfg store.Settings) *testService
 	env := startTestService(t, st, transport)
 	old := GlobalSettings
 	GlobalSettings = env.client.Settings()
-	syncTheme(GlobalSettings.Theme, GlobalSettings.NightMode)
+	syncTheme(GlobalSettings.Theme, GlobalSettings.ColorScheme)
 	t.Cleanup(func() {
 		GlobalSettings = old
-		syncTheme(old.Theme, old.NightMode)
+		syncTheme(old.Theme, old.ColorScheme)
 	})
 	return env
 }

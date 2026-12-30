@@ -502,7 +502,7 @@ CREATE INDEX IF NOT EXISTS idx_tasks_save_path    ON tasks(save_path ASC, id ASC
 	if err := s.addColumnIfMissing("settings", "theme", `TEXT NOT NULL DEFAULT 'default'`); err != nil {
 		return err
 	}
-	if err := s.addColumnIfMissing("settings", "night_mode", `INTEGER NOT NULL DEFAULT 0`); err != nil {
+	if err := s.addColumnIfMissing("settings", "color_scheme", `TEXT NOT NULL DEFAULT 'system'`); err != nil {
 		return err
 	}
 	if err := s.addColumnIfMissing("settings", "max_concurrent", `INTEGER NOT NULL DEFAULT 0`); err != nil {
@@ -1665,8 +1665,8 @@ type Settings struct {
 	// Theme 是 mygo 原生 UI 主题样式（default/macos/win2000/glass）。
 	// 空值按 default 处理，由 settings.Normalize 归一。
 	Theme string
-	// NightMode 为 true 时使用所选主题的夜间配色，false 为日间。
-	NightMode bool
+	// ColorScheme 是日夜模式（system/light/dark），空值按 system 处理。
+	ColorScheme string
 
 	// MaxConcurrent 是同时运行的最大下载任务数。<=0 表示使用默认值
 	// (DefaultMaxConcurrent)。设置被改小不会自动暂停正在运行的下载,
@@ -2199,7 +2199,7 @@ func (s *Store) LoadSettingsEx() (Settings, bool, error) {
 		uploadLimit         int
 		lightMode           int
 		theme               string
-		nightMode           int
+		colorScheme         string
 		maxConc             int
 		maxRetries          int
 		stallTimeoutSec     int
@@ -2267,7 +2267,7 @@ func (s *Store) LoadSettingsEx() (Settings, bool, error) {
 		COALESCE(download_limit, 0), COALESCE(upload_limit, 0),
 		COALESCE(light_mode, 1),
 		COALESCE(theme, 'default'),
-		COALESCE(night_mode, 0),
+		COALESCE(color_scheme, 'system'),
 		COALESCE(max_concurrent, 0),
 		COALESCE(max_retries, 0),
 		COALESCE(stall_timeout_sec, 0),
@@ -2329,7 +2329,7 @@ func (s *Store) LoadSettingsEx() (Settings, bool, error) {
 		FROM settings WHERE id=1`, DefaultRemoteHost, DefaultRemotePort),
 	).Scan(&saveDir, &threads, &minChunk, &ua, &cookies, &passive, &prealloc, &taskSort,
 		&proxyMode, &proxyURL, &proxyBypass, &proxyPACURL, &limitEnabled, &downloadLimit, &uploadLimit,
-		&lightMode, &theme, &nightMode, &maxConc, &maxRetries, &stallTimeoutSec, &autoStart, &startMinimized, &resumeOnStartup, &confirmBeforeExit, &desktopNotify, &clipboardWatch, &postDownloadAction, &postDownloadScript, &logLevel, &language, &rpcTransport,
+		&lightMode, &theme, &colorScheme, &maxConc, &maxRetries, &stallTimeoutSec, &autoStart, &startMinimized, &resumeOnStartup, &confirmBeforeExit, &desktopNotify, &clipboardWatch, &postDownloadAction, &postDownloadScript, &logLevel, &language, &rpcTransport,
 		&btPort, &btMaxPeers, &btDlLimit, &btUlLimit, &btDHT, &btPEX, &btSeedRatio, &btSeedTimeLimit, &btMaxSeeding, &btMaxConcurrent, &btTrackers,
 		&btMaxUnverified, &btMaxPeerReq, &btPeersHigh,
 		&btMaxUploading, &btSeedRotateMin, &btSeedMinDwellMin,
@@ -2412,9 +2412,9 @@ func (s *Store) LoadSettingsEx() (Settings, bool, error) {
 		UploadLimitKiB:     uploadLimit,
 		// light_mode 列缺省值为 1（轻量模式为新用户的默认）；
 		// 老数据库在迁移后会得到这个缺省，无需特别处理。
-		LightMode: lightMode != 0,
-		Theme:     theme,
-		NightMode: nightMode != 0,
+		LightMode:   lightMode != 0,
+		Theme:       theme,
+		ColorScheme: colorScheme,
 		// max_concurrent 列缺省值为 0(<DefaultMaxConcurrent 视为未配置);
 		// 调用方 (settings.Load) 会套用首次运行默认值。
 		MaxConcurrent:   maxConc,
@@ -2498,7 +2498,7 @@ func (s *Store) SaveSettings(s2 Settings) error {
 	_, err := s.db.Exec(`INSERT INTO settings (id, default_save_dir, default_threads,
 		min_chunk_size, user_agent, cookies, ftp_passive, prealloc, task_sort,
 		proxy_mode, proxy_url, proxy_bypass, proxy_pac_url, limit_enabled, download_limit, upload_limit,
-		light_mode, theme, night_mode, max_concurrent, max_retries, stall_timeout_sec, auto_start, start_minimized,
+		light_mode, theme, color_scheme, max_concurrent, max_retries, stall_timeout_sec, auto_start, start_minimized,
 		language, rpc_transport, bt_port, bt_max_peers, bt_download_limit, bt_upload_limit,
 		bt_dht, bt_pex, bt_seeding, bt_seed_ratio, bt_seed_time_limit_min, bt_max_seeding, bt_max_concurrent, bt_trackers,
 		bt_max_unverified_mib, bt_max_peer_req_kib, bt_peers_high_water,
@@ -2532,7 +2532,7 @@ func (s *Store) SaveSettings(s2 Settings) error {
 			upload_limit=excluded.upload_limit,
 			light_mode=excluded.light_mode,
 			theme=excluded.theme,
-			night_mode=excluded.night_mode,
+			color_scheme=excluded.color_scheme,
 			max_concurrent=excluded.max_concurrent,
 			max_retries=excluded.max_retries,
 			stall_timeout_sec=excluded.stall_timeout_sec,
@@ -2600,7 +2600,7 @@ func (s *Store) SaveSettings(s2 Settings) error {
 		s2.ProxyAutoConfigURL, boolToInt(s2.LimitEnabled), s2.DownloadLimitKiB, s2.UploadLimitKiB,
 		boolToInt(s2.LightMode),
 		s2.Theme,
-		boolToInt(s2.NightMode),
+		s2.ColorScheme,
 		s2.MaxConcurrent,
 		s2.MaxRetries,
 		s2.StallTimeoutSec,

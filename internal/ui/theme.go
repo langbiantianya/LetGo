@@ -15,13 +15,14 @@ import (
 	"letgo/locales"
 )
 
-// 主题样式（默认 / macOS 10.15 / Windows 2000 / 玻璃）与日夜模式（日间 / 夜间）
-// 各自有独立信号，共同决定当前应用的主题：每个样式都有日、夜两套配色，
-// 由设置页独立的日夜模式按钮切换。玻璃（Liquid Glass）是主题之一，不再是
-// 独立开关。
+// 主题样式（默认 / macOS Catalina / Windows 2000 / 玻璃 / GTK / KDE）与日夜模式
+// （日间 / 夜间 / 跟随系统）各自有独立信号，共同决定当前应用的主题：每个
+// 样式都有日、夜两套配色，由设置页独立的三段滑块切换，选「跟随系统」时由
+// 系统外观在所选样式的日/夜两套之间自动选择。玻璃（Liquid Glass）是主题
+// 之一，不再是独立开关。
 var (
-	themeStyleSignal = ui.NewSignal(string(api.ThemeDefault))
-	themeNightSignal = ui.NewSignal(false)
+	themeStyleSignal  = ui.NewSignal(string(api.ThemeDefault))
+	themeSchemeSignal = ui.NewSignal(string(api.ColorSchemeSystem))
 )
 
 // 每个主题样式 × 日夜两套的基础配色（尚未套用系统强调色等桌面偏好）。
@@ -378,24 +379,17 @@ func baseThemeFor(theme api.Theme, night bool) *ui.Theme {
 	}
 }
 
-// themeAppearance 把主题样式与日夜模式解析为窗口最终使用的 ui.Theme，并套用
-// 桌面偏好（系统强调色、高对比、文字缩放）——与 mygo「跟随系统」默认主题
-// 获取系统强调色的方式一致。在响应式作用域里调用会订阅桌面偏好变化。
-func themeAppearance(ctx *ui.Context, theme api.Theme, night bool) *ui.Theme {
-	base := baseThemeFor(theme, night)
-	if ctx == nil {
-		return base
-	}
-	return base.WithPreferences(ctx.Preferences())
-}
-
 // themeSourceFor 映射到 mygo 进程级外观源（标题栏按钮、原生菜单与对话框
-// 的深浅色），跟随当前日/夜模式。
-func themeSourceFor(theme api.Theme, night bool) mygo.ThemeSource {
-	if night {
+// 的深浅色），跟随当前日夜模式；跟随系统时交给 mygo 自己跟随系统。
+func themeSourceFor(theme api.Theme, scheme api.ColorScheme) mygo.ThemeSource {
+	switch api.NormalizeColorScheme(string(scheme)) {
+	case api.ColorSchemeLight:
+		return mygo.ThemeLight
+	case api.ColorSchemeDark:
 		return mygo.ThemeDark
+	default:
+		return mygo.ThemeSystem
 	}
-	return mygo.ThemeLight
 }
 
 // setAppThemeSource 是 mygo.Theme.SetSource 的间接层。mygo 的 SetSource 经
@@ -408,32 +402,46 @@ var appThemeSourceReady = mygo.App.IsReady
 
 // applyStartupThemeSource 在 App.Run() 之前（真实进程主线程上）把已保存的
 // 主题外观源交给 mygo，让首帧窗口外观与主题一致。
-func applyStartupThemeSource(theme api.Theme, night bool) {
-	setAppThemeSource(themeSourceFor(api.NormalizeTheme(string(theme)), night))
+func applyStartupThemeSource(theme api.Theme, scheme api.ColorScheme) {
+	setAppThemeSource(themeSourceFor(api.NormalizeTheme(string(theme)), scheme))
 }
 
 // syncTheme 同步主题样式/日夜信号与进程级外观源，供设置修改、握手与重连调用。
-func syncTheme(theme api.Theme, night bool) {
+func syncTheme(theme api.Theme, scheme api.ColorScheme) {
 	t := api.NormalizeTheme(string(theme))
+	sc := api.NormalizeColorScheme(string(scheme))
 	if themeStyleSignal.Peek() != string(t) {
 		themeStyleSignal.Set(string(t))
 	}
-	if themeNightSignal.Peek() != night {
-		themeNightSignal.Set(night)
+	if themeSchemeSignal.Peek() != string(sc) {
+		themeSchemeSignal.Set(string(sc))
 	}
 	if appThemeSourceReady() {
-		setAppThemeSource(themeSourceFor(t, night))
+		setAppThemeSource(themeSourceFor(t, sc))
 	}
 }
 
 // windowThemeEffect 在当前窗口根视图挂载响应式主题：主题样式、日夜模式或
 // 系统强调色等桌面偏好变化时，所有已打开窗口（含新建任务、详情子窗口）立即换肤。
+//
+// 日间/夜间固定使用对应一套配色；跟随系统时用 SetThemes 把所选样式的
+// 日/夜两套交给 mygo，由系统外观决定并响应系统切换。
 func windowThemeEffect() {
 	ctx := ui.Current()
 	ui.Effect(func() {
 		style := api.NormalizeTheme(themeStyleSignal.Get())
-		night := themeNightSignal.Get()
-		ctx.SetTheme(themeAppearance(ctx, style, night))
+		scheme := api.NormalizeColorScheme(themeSchemeSignal.Get())
+		prefs := ctx.Preferences()
+		light := baseThemeFor(style, false).WithPreferences(prefs)
+		dark := baseThemeFor(style, true).WithPreferences(prefs)
+		switch scheme {
+		case api.ColorSchemeLight:
+			ctx.SetTheme(light)
+		case api.ColorSchemeDark:
+			ctx.SetTheme(dark)
+		default:
+			ctx.SetThemes(light, dark)
+		}
 	})
 }
 
@@ -445,9 +453,7 @@ func currentThemeStyle() api.Theme {
 // glassThemeActive 报告当前是否处于玻璃主题（玻璃已是独立主题，不再是开关）。
 // 在响应式上下文中调用会订阅主题样式与日夜模式信号。
 func glassThemeActive() bool {
-	style := api.NormalizeTheme(themeStyleSignal.Get())
-	_ = themeNightSignal.Get()
-	return style == api.ThemeGlass
+	return api.NormalizeTheme(themeStyleSignal.Get()) == api.ThemeGlass
 }
 
 func glassThemeActivePeek() bool {
@@ -463,7 +469,7 @@ func themeControlRadius(base float32) float32 {
 	return base
 }
 
-// themeCardRadius 调整自建卡片/行的圆角：Win2000 为直角，macOS 10.15 稍收敛。
+// themeCardRadius 调整自建卡片/行的圆角：Win2000 为直角，macOS Catalina 稍收敛。
 func themeCardRadius(base float32) float32 {
 	m := api.NormalizeTheme(themeStyleSignal.Get())
 	if m == api.ThemeWin2000 {

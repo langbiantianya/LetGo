@@ -4681,11 +4681,11 @@ func (msgs Messages) SettingsLabelTheme() string {
 	return Catalog.Format(msgs.locale, "settingsLabelTheme", nil)
 }
 
-// SettingsThemeDesc says "选择界面主题样式，用「日夜模式」切换所选主题的日间/夜间外观"
+// SettingsThemeDesc says "选择界面主题样式，用「日夜模式」切换所选主题的日间、夜间或跟随系统外观"
 // in the language the app shows.
 func SettingsThemeDesc() string { return In(i18n.Locale()).SettingsThemeDesc() }
 
-// SettingsThemeDesc says "选择界面主题样式，用「日夜模式」切换所选主题的日间/夜间外观"
+// SettingsThemeDesc says "选择界面主题样式，用「日夜模式」切换所选主题的日间、夜间或跟随系统外观"
 // in the language of msgs.
 func (msgs Messages) SettingsThemeDesc() string {
 	return Catalog.Format(msgs.locale, "settingsThemeDesc", nil)
@@ -4701,11 +4701,11 @@ func (msgs Messages) SettingsThemeDefault() string {
 	return Catalog.Format(msgs.locale, "settingsThemeDefault", nil)
 }
 
-// SettingsThemeMacOS says "macOS 10.15"
+// SettingsThemeMacOS says "macOS Catalina"
 // in the language the app shows.
 func SettingsThemeMacOS() string { return In(i18n.Locale()).SettingsThemeMacOS() }
 
-// SettingsThemeMacOS says "macOS 10.15"
+// SettingsThemeMacOS says "macOS Catalina"
 // in the language of msgs.
 func (msgs Messages) SettingsThemeMacOS() string {
 	return Catalog.Format(msgs.locale, "settingsThemeMacOS", nil)
@@ -4741,6 +4741,16 @@ func (msgs Messages) SettingsThemeKDE() string {
 	return Catalog.Format(msgs.locale, "settingsThemeKDE", nil)
 }
 
+// SettingsThemeSystem says "跟随系统"
+// in the language the app shows.
+func SettingsThemeSystem() string { return In(i18n.Locale()).SettingsThemeSystem() }
+
+// SettingsThemeSystem says "跟随系统"
+// in the language of msgs.
+func (msgs Messages) SettingsThemeSystem() string {
+	return Catalog.Format(msgs.locale, "settingsThemeSystem", nil)
+}
+
 // SettingsLabelDayNight says "日夜模式"
 // in the language the app shows.
 func SettingsLabelDayNight() string { return In(i18n.Locale()).SettingsLabelDayNight() }
@@ -4751,11 +4761,11 @@ func (msgs Messages) SettingsLabelDayNight() string {
 	return Catalog.Format(msgs.locale, "settingsLabelDayNight", nil)
 }
 
-// SettingsDayNightDesc says "切换当前主题的日间与夜间两套外观"
+// SettingsDayNightDesc says "切换当前主题的日间、夜间或跟随系统外观"
 // in the language the app shows.
 func SettingsDayNightDesc() string { return In(i18n.Locale()).SettingsDayNightDesc() }
 
-// SettingsDayNightDesc says "切换当前主题的日间与夜间两套外观"
+// SettingsDayNightDesc says "切换当前主题的日间、夜间或跟随系统外观"
 // in the language of msgs.
 func (msgs Messages) SettingsDayNightDesc() string {
 	return Catalog.Format(msgs.locale, "settingsDayNightDesc", nil)

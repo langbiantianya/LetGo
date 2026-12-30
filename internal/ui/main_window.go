@@ -119,7 +119,7 @@ type MainWindow struct {
 // child.go 创建，再交给 attach()。
 func NewMainWindow(svc rpc.Client) *MainWindow {
 	GlobalSettings = svc.Settings()
-	syncTheme(GlobalSettings.Theme, GlobalSettings.NightMode)
+	syncTheme(GlobalSettings.Theme, GlobalSettings.ColorScheme)
 	setGlobalSvc(svc)
 	m := &MainWindow{
 		svc:              svc,
@@ -240,9 +240,7 @@ func (m *MainWindow) attach(win *mygo.Window) {
 
 // glassOn 返回当前是否处于玻璃主题（玻璃已并入主题选择），读取主题信号以便驱动重绘。
 func (m *MainWindow) glassOn() bool {
-	style := api.NormalizeTheme(themeStyleSignal.Get())
-	_ = themeNightSignal.Get()
-	return style == api.ThemeGlass
+	return api.NormalizeTheme(themeStyleSignal.Get()) == api.ThemeGlass
 }
 
 // view 是主窗口的根视图：工具栏 + 侧边栏/列表 + 状态栏。
@@ -583,7 +581,9 @@ func (m *MainWindow) viewSidebar() {
 			s.Radius(func() float32 { return themeCardRadius(16) }), s.Overflow(s.Clip))).
 			Material(glass.Glass{})
 	} else {
-		sidebar.Style(s.Of(s.Width(200), s.Height(s.Fill), s.Background(s.Palette.Surface)))
+		// 非玻璃主题：侧栏不铺整块背景，直接融入窗口背景；选中行高亮仍由
+		// 原生 SidebarItem 样式保留。
+		sidebar.Style(s.Of(s.Width(200), s.Height(s.Fill), s.Background(s.Transparent)))
 	}
 	sidebar.Children(func() {
 		glassSidebar(m.filter, func() {
@@ -653,7 +653,7 @@ func (m *MainWindow) viewSettings() {
 								m.taskList.refresh()
 								m.refreshStatsLabels()
 								m.syncClipboardWatch()
-								syncTheme(GlobalSettings.Theme, GlobalSettings.NightMode)
+								syncTheme(GlobalSettings.Theme, GlobalSettings.ColorScheme)
 							}, func() bool {
 								return m.suppressPersist
 							}, m.applyLanguage)
@@ -760,7 +760,7 @@ func (m *MainWindow) applyLanguage() {
 // 缓存里的任务快照与设置镜像都可能已经过期。
 func (m *MainWindow) resync() {
 	GlobalSettings = m.svc.Settings()
-	syncTheme(GlobalSettings.Theme, GlobalSettings.NightMode)
+	syncTheme(GlobalSettings.Theme, GlobalSettings.ColorScheme)
 	applyConfiguredLanguage(GlobalSettings.Language)
 	// 断线期间速度读数已经过期，等下一次 speed 事件再刷新。
 	m.setTrafficSpeed(0, 0)
@@ -973,7 +973,7 @@ func (m *MainWindow) openSettings() {
 			logging.Printf("ui: refresh settings: %v", err)
 		} else {
 			GlobalSettings = s
-			syncTheme(s.Theme, s.NightMode)
+			syncTheme(s.Theme, s.ColorScheme)
 		}
 	}
 	if m.settingsPage == nil {

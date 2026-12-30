@@ -162,9 +162,9 @@ func applyDefaults(s *store.Settings) {
 	// 行为符合大多数用户对窗口关闭按钮的直觉。需要「关闭即隐藏、
 	// 托盘随时恢复」的用户可以在「设置」里手动取消。
 	s.LightMode = true
-	// 默认主题：默认样式 + 日间模式。
+	// 默认主题：默认样式 + 跟随系统日夜模式。
 	s.Theme = string(api.ThemeDefault)
-	s.NightMode = false
+	s.ColorScheme = string(api.ColorSchemeSystem)
 	// 启动时自动恢复上次未完成的下载，并在仍有活动任务时退出前确认。
 	s.ResumeOnStartup = true
 	s.ConfirmBeforeExit = true
@@ -276,6 +276,7 @@ func pickAvailableBTPort() int {
 func Normalize(s store.Settings) store.Settings {
 	s.RpcTransport = NormalizeRPCTransport(s.RpcTransport)
 	s.Theme = string(api.NormalizeTheme(s.Theme))
+	s.ColorScheme = string(api.NormalizeColorScheme(s.ColorScheme))
 	s.PostDownloadAction = normalizePostDownloadAction(s.PostDownloadAction)
 	s.PostDownloadScript = strings.TrimSpace(s.PostDownloadScript)
 	s.LogLevel = logging.NormalizeLevel(s.LogLevel)

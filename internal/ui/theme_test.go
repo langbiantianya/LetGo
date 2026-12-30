@@ -24,14 +24,14 @@ import (
 func themeTestReset(t *testing.T) {
 	t.Helper()
 	prevStyle := themeStyleSignal.Peek()
-	prevNight := themeNightSignal.Peek()
+	prevScheme := themeSchemeSignal.Peek()
 	prevReady, prevSet := appThemeSourceReady, setAppThemeSource
 	t.Cleanup(func() {
 		if themeStyleSignal.Peek() != prevStyle {
 			themeStyleSignal.Set(prevStyle)
 		}
-		if themeNightSignal.Peek() != prevNight {
-			themeNightSignal.Set(prevNight)
+		if themeSchemeSignal.Peek() != prevScheme {
+			themeSchemeSignal.Set(prevScheme)
 		}
 		appThemeSourceReady, setAppThemeSource = prevReady, prevSet
 	})
@@ -39,10 +39,10 @@ func themeTestReset(t *testing.T) {
 
 // themeTestSetTheme 把测试进程的主题信号与 GlobalSettings 对齐到指定样式与
 // 日夜模式，不触发跨线程的 mygo.Theme.SetSource。
-func themeTestSetTheme(t *testing.T, theme api.Theme, night bool) {
+func themeTestSetTheme(t *testing.T, theme api.Theme, scheme api.ColorScheme) {
 	t.Helper()
-	settingsTestSettings(t, api.Settings{DefaultSaveDir: "/tmp", Theme: theme, NightMode: night})
-	syncTheme(theme, night)
+	settingsTestSettings(t, api.Settings{DefaultSaveDir: "/tmp", Theme: theme, ColorScheme: scheme})
+	syncTheme(theme, scheme)
 }
 
 func TestNormalizeTheme(t *testing.T) {
@@ -68,7 +68,28 @@ func TestNormalizeTheme(t *testing.T) {
 	}
 }
 
-// TestThemeBasePalettes 锁定四个主题样式各自的日/夜两套基础配色。
+func TestNormalizeColorScheme(t *testing.T) {
+	cases := map[string]api.ColorScheme{
+		"":        api.ColorSchemeSystem,
+		"system":  api.ColorSchemeSystem,
+		"light":   api.ColorSchemeLight,
+		"dark":    api.ColorSchemeDark,
+		" Dark ":  api.ColorSchemeDark,
+		"unknown": api.ColorSchemeSystem,
+		"SYSTEM":  api.ColorSchemeSystem,
+	}
+	for in, want := range cases {
+		if got := api.NormalizeColorScheme(in); got != want {
+			t.Errorf("NormalizeColorScheme(%q) = %q, want %q", in, got, want)
+		}
+	}
+	wantOrder := []api.ColorScheme{api.ColorSchemeLight, api.ColorSchemeDark, api.ColorSchemeSystem}
+	if got := api.AllColorSchemes(); !slices.Equal(got, wantOrder) {
+		t.Errorf("AllColorSchemes() = %v, want %v", got, wantOrder)
+	}
+}
+
+// TestThemeBasePalettes 锁定六个主题样式各自的日/夜两套基础配色。
 func TestThemeBasePalettes(t *testing.T) {
 	cases := []struct {
 		theme    api.Theme
@@ -125,7 +146,7 @@ func TestThemeBasePalettes(t *testing.T) {
 	}
 	macDay := baseThemeFor(api.ThemeMacOS, false)
 	if macDay.FontSize != 13 || macDay.FocusRingWidth != 3 {
-		t.Errorf("macOS 10.15 details = %+v", macDay)
+		t.Errorf("macOS Catalina details = %+v", macDay)
 	}
 }
 
@@ -151,11 +172,11 @@ func TestThemeOptions(t *testing.T) {
 	}
 }
 
-func TestWindowThemeEffectAppliesThemeAndDayNight(t *testing.T) {
+func TestWindowThemeEffectAppliesThemeAndScheme(t *testing.T) {
 	themeTestReset(t)
 
-	render := func(theme api.Theme, night bool) []string {
-		themeTestSetTheme(t, theme, night)
+	render := func(theme api.Theme, scheme api.ColorScheme) []string {
+		themeTestSetTheme(t, theme, scheme)
 		tt := ui.NewTester(func() {
 			windowThemeEffect()
 			ui.Text(func() string {
@@ -167,43 +188,69 @@ func TestWindowThemeEffectAppliesThemeAndDayNight(t *testing.T) {
 		return tt.Texts()
 	}
 
-	// 同一主题在日/夜间按钮切换时切换到对应的日夜配色。
-	texts := render(api.ThemeWin2000, false)
+	// 日间/夜间模式切换到对应主题的日夜配色。
+	texts := render(api.ThemeWin2000, api.ColorSchemeLight)
 	if !slices.Contains(texts, "dark=false radius=0 font=Tahoma bg="+fmt.Sprint(s.Hex("#d4d0c8"))) {
 		t.Errorf("win2000 day window theme not applied; texts = %q", texts)
 	}
-	texts = render(api.ThemeWin2000, true)
+	texts = render(api.ThemeWin2000, api.ColorSchemeDark)
 	if !slices.Contains(texts, "dark=true radius=0 font=Tahoma bg="+fmt.Sprint(s.Hex("#252525"))) {
 		t.Errorf("win2000 night window theme not applied; texts = %q", texts)
 	}
-	texts = render(api.ThemeMacOS, true)
+	texts = render(api.ThemeMacOS, api.ColorSchemeDark)
 	if !slices.Contains(texts, "dark=true radius=6 font= bg="+fmt.Sprint(s.Hex("#1e1e1e"))) {
 		t.Errorf("macOS night window theme not applied; texts = %q", texts)
 	}
-	texts = render(api.ThemeMacOS, false)
+	texts = render(api.ThemeMacOS, api.ColorSchemeLight)
 	if !slices.Contains(texts, "dark=false radius=6 font= bg="+fmt.Sprint(s.Hex("#ececec"))) {
 		t.Errorf("macOS day window theme not applied; texts = %q", texts)
 	}
-	texts = render(api.ThemeGlass, true)
+	texts = render(api.ThemeGlass, api.ColorSchemeDark)
 	if !slices.Contains(texts, "dark=true radius=10 font= bg="+fmt.Sprint(s.Hex("#12151c"))) {
 		t.Errorf("glass night window theme not applied; texts = %q", texts)
 	}
-	texts = render(api.ThemeGTK, true)
+	texts = render(api.ThemeGTK, api.ColorSchemeDark)
 	if !slices.Contains(texts, "dark=true radius=6 font= bg="+fmt.Sprint(s.Hex("#242424"))) {
 		t.Errorf("GTK night window theme not applied; texts = %q", texts)
 	}
-	texts = render(api.ThemeKDE, false)
+	texts = render(api.ThemeKDE, api.ColorSchemeLight)
 	if !slices.Contains(texts, "dark=false radius=4 font= bg="+fmt.Sprint(s.Hex("#eff0f1"))) {
 		t.Errorf("KDE day window theme not applied; texts = %q", texts)
 	}
-	texts = render(api.ThemeDefault, true)
+	texts = render(api.ThemeDefault, api.ColorSchemeDark)
 	if !slices.Contains(texts, "dark=true radius=6 font= bg="+fmt.Sprint(s.Hex("#18181b"))) {
 		t.Errorf("default night window theme not applied; texts = %q", texts)
 	}
 }
 
-// TestAllThemesFollowSystemAccent 锁定所有主题（含各主题的日/夜两套）都像
-// 「跟随系统」默认主题一样获取桌面强调色，并在系统强调色变化时即时跟随。
+// TestFollowSystemSchemeUsesSelectedThemePair 锁定「跟随系统」：把所选主题的
+// 日/夜两套交给 mygo，系统浅色时用日间套、系统深色时用夜间套，并随系统切换。
+func TestFollowSystemSchemeUsesSelectedThemePair(t *testing.T) {
+	themeTestReset(t)
+	themeTestSetTheme(t, api.ThemeMacOS, api.ColorSchemeSystem)
+
+	tt := ui.NewTester(func() {
+		windowThemeEffect()
+		ui.Text(func() string {
+			th := ui.Current().Theme()
+			return fmt.Sprintf("dark=%v bg=%v radius=%g", th.Dark, th.Background, th.Radius)
+		})
+	}, 420, 220)
+	tt.Frame()
+	tt.SetDark(false)
+	tt.Frame()
+	if !tt.HasText("dark=false bg=" + fmt.Sprint(s.Hex("#ececec")) + " radius=6") {
+		t.Fatalf("system light should use macOS day theme; texts = %q", tt.Texts())
+	}
+	tt.SetDark(true)
+	tt.Frame()
+	if !tt.HasText("dark=true bg=" + fmt.Sprint(s.Hex("#1e1e1e")) + " radius=6") {
+		t.Fatalf("system dark should use macOS night theme; texts = %q", tt.Texts())
+	}
+}
+
+// TestAllThemesFollowSystemAccent 锁定所有主题（含各主题的日/夜与跟随系统）
+// 都像「跟随系统」默认主题一样获取桌面强调色，并在系统强调色变化时即时跟随。
 func TestAllThemesFollowSystemAccent(t *testing.T) {
 	settingsTestLocale(t, "en")
 	themeTestReset(t)
@@ -211,9 +258,9 @@ func TestAllThemesFollowSystemAccent(t *testing.T) {
 	accentB := s.Hex("#00c389")
 
 	for _, theme := range api.AllThemes() {
-		for _, night := range []bool{false, true} {
-			t.Run(fmt.Sprintf("%s-night=%v", theme, night), func(t *testing.T) {
-				themeTestSetTheme(t, theme, night)
+		for _, scheme := range api.AllColorSchemes() {
+			t.Run(fmt.Sprintf("%s-%s", theme, scheme), func(t *testing.T) {
+				themeTestSetTheme(t, theme, scheme)
 				tt := ui.NewTesterWith(func() {
 					windowThemeEffect()
 					ui.Text(func() string {
@@ -223,12 +270,12 @@ func TestAllThemesFollowSystemAccent(t *testing.T) {
 				}, 360, 200, ui.TesterOptions{Preferences: ui.Preferences{Accent: accentA}})
 				tt.Frame()
 				if !tt.HasText("accent=true/false") {
-					t.Fatalf("theme %s night=%v did not take system accent A; texts = %q", theme, night, tt.Texts())
+					t.Fatalf("theme %s scheme=%s did not take system accent A; texts = %q", theme, scheme, tt.Texts())
 				}
 				tt.SetPreferences(ui.Preferences{Accent: accentB})
 				tt.Frame()
 				if !tt.HasText("accent=false/true") {
-					t.Fatalf("theme %s night=%v did not follow accent change to B; texts = %q", theme, night, tt.Texts())
+					t.Fatalf("theme %s scheme=%s did not follow accent change to B; texts = %q", theme, scheme, tt.Texts())
 				}
 			})
 		}
@@ -238,7 +285,7 @@ func TestAllThemesFollowSystemAccent(t *testing.T) {
 func TestSettingsAppearanceThemeAndDayNightControls(t *testing.T) {
 	settingsTestLocale(t, "en")
 	themeTestReset(t)
-	themeTestSetTheme(t, api.ThemeDefault, false)
+	themeTestSetTheme(t, api.ThemeDefault, api.ColorSchemeSystem)
 
 	var sources []mygo.ThemeSource
 	appThemeSourceReady = func() bool { return true }
@@ -260,8 +307,21 @@ func TestSettingsAppearanceThemeAndDayNightControls(t *testing.T) {
 			t.Errorf("appearance pane is missing %q", lbl)
 		}
 	}
+	// 三段滑块：日间 / 夜间 / 跟随系统，默认选中跟随系统。
+	for _, lbl := range []string{
+		locales.SettingsThemeDay(),
+		locales.SettingsThemeNight(),
+		locales.SettingsThemeSystem(),
+	} {
+		if !tt.HasExactText(lbl) {
+			t.Errorf("day/night slider is missing segment %q", lbl)
+		}
+	}
+	if info, ok := tt.AccessByRole(ui.RoleRadio, locales.SettingsThemeSystem()); !ok || !info.Checked {
+		t.Fatalf("Follow System segment = %+v, ok=%v; want checked by default", info, ok)
+	}
 
-	// 1) 主题下拉框选择 macOS 10.15：保留当前日间模式，同时把进程外观源设为浅色。
+	// 1) 主题下拉框选择 macOS Catalina：保留当前跟随系统模式。
 	if err := tt.Click(locales.SettingsThemeDefault()); err != nil {
 		t.Fatalf("open theme select: %v", err)
 	}
@@ -276,27 +336,24 @@ func TestSettingsAppearanceThemeAndDayNightControls(t *testing.T) {
 	if got := currentThemeStyle(); got != api.ThemeMacOS {
 		t.Fatalf("currentThemeStyle() = %q, want macos", got)
 	}
-	if len(sources) == 0 || sources[len(sources)-1] != mygo.ThemeLight {
-		t.Fatalf("mygo theme source = %v, want ThemeLight for day mode", sources)
+	if len(sources) == 0 || sources[len(sources)-1] != mygo.ThemeSystem {
+		t.Fatalf("mygo theme source = %v, want ThemeSystem while following system", sources)
 	}
 	if got := svc.saved.Load(); got != 1 {
 		t.Fatalf("SaveSettings calls = %d, want 1", got)
 	}
 
-	// 2) 独立的日夜模式按钮切到夜间：主题样式不变，切到该主题的夜间配色。
+	// 2) 滑块切到夜间：主题样式不变，切到该主题的夜间配色。
 	if err := tt.Click(locales.SettingsThemeNight()); err != nil {
-		t.Fatalf("click night button: %v", err)
+		t.Fatalf("click night segment: %v", err)
 	}
 	tt.Frame()
 	tt.Frame()
-	if !GlobalSettings.NightMode {
-		t.Fatal("clicking Night did not set GlobalSettings.NightMode")
+	if got := GlobalSettings.ColorScheme; got != api.ColorSchemeDark {
+		t.Fatalf("GlobalSettings.ColorScheme = %q, want dark", got)
 	}
 	if got := GlobalSettings.Theme; got != api.ThemeMacOS {
-		t.Fatalf("day/night button changed theme = %q, want macos kept", got)
-	}
-	if !themeNightSignal.Peek() {
-		t.Fatal("themeNightSignal not updated after clicking Night")
+		t.Fatalf("day/night slider changed theme = %q, want macos kept", got)
 	}
 	if len(sources) == 0 || sources[len(sources)-1] != mygo.ThemeDark {
 		t.Fatalf("mygo theme source = %v, want ThemeDark for night mode", sources)
@@ -305,17 +362,36 @@ func TestSettingsAppearanceThemeAndDayNightControls(t *testing.T) {
 		t.Fatalf("SaveSettings calls = %d, want 2", got)
 	}
 
-	// 3) 再切回日间。
-	if err := tt.Click(locales.SettingsThemeDay()); err != nil {
-		t.Fatalf("click day button: %v", err)
+	// 3) 再切到跟随系统。
+	if err := tt.Click(locales.SettingsThemeSystem()); err != nil {
+		t.Fatalf("click follow-system segment: %v", err)
 	}
 	tt.Frame()
 	tt.Frame()
-	if GlobalSettings.NightMode {
-		t.Fatal("clicking Day did not clear GlobalSettings.NightMode")
+	if got := GlobalSettings.ColorScheme; got != api.ColorSchemeSystem {
+		t.Fatalf("GlobalSettings.ColorScheme = %q, want system", got)
+	}
+	if len(sources) == 0 || sources[len(sources)-1] != mygo.ThemeSystem {
+		t.Fatalf("mygo theme source = %v, want ThemeSystem", sources)
 	}
 	if got := svc.saved.Load(); got != 3 {
 		t.Fatalf("SaveSettings calls = %d, want 3", got)
+	}
+
+	// 4) 切到日间。
+	if err := tt.Click(locales.SettingsThemeDay()); err != nil {
+		t.Fatalf("click day segment: %v", err)
+	}
+	tt.Frame()
+	tt.Frame()
+	if got := GlobalSettings.ColorScheme; got != api.ColorSchemeLight {
+		t.Fatalf("GlobalSettings.ColorScheme = %q, want light", got)
+	}
+	if len(sources) == 0 || sources[len(sources)-1] != mygo.ThemeLight {
+		t.Fatalf("mygo theme source = %v, want ThemeLight", sources)
+	}
+	if got := svc.saved.Load(); got != 4 {
+		t.Fatalf("SaveSettings calls = %d, want 4", got)
 	}
 }
 
@@ -338,7 +414,7 @@ func TestSettingsLabNoLongerShowsLiquidGlass(t *testing.T) {
 
 func TestWin2000ThemeUsesSquareCustomRadii(t *testing.T) {
 	themeTestReset(t)
-	themeTestSetTheme(t, api.ThemeWin2000, false)
+	themeTestSetTheme(t, api.ThemeWin2000, api.ColorSchemeLight)
 	tt := ui.NewTester(func() {
 		windowThemeEffect()
 		ui.Text(func() string {
@@ -350,7 +426,7 @@ func TestWin2000ThemeUsesSquareCustomRadii(t *testing.T) {
 		t.Fatalf("win2000 custom radii not square; texts = %q", tt.Texts())
 	}
 
-	syncTheme(api.ThemeMacOS, false)
+	syncTheme(api.ThemeMacOS, api.ColorSchemeLight)
 	tt.Frame()
 	if !tt.HasText("control=6 card=10.4") {
 		t.Fatalf("macOS custom radii = %q, want control=6 card=10.4", tt.Texts())
@@ -364,32 +440,32 @@ func TestThemeSettingPersistsAcrossTransports(t *testing.T) {
 				DefaultSaveDir: t.TempDir(),
 				Language:       "en",
 				Theme:          string(api.ThemeMacOS),
-				NightMode:      true,
+				ColorScheme:    string(api.ColorSchemeDark),
 			})
 			if got := env.client.Settings().Theme; got != api.ThemeMacOS {
 				t.Fatalf("%s 握手设置 Theme = %q, want macos", tr, got)
 			}
-			if !env.client.Settings().NightMode {
-				t.Fatalf("%s 握手设置 NightMode = false, want true", tr)
+			if got := env.client.Settings().ColorScheme; got != api.ColorSchemeDark {
+				t.Fatalf("%s 握手设置 ColorScheme = %q, want dark", tr, got)
 			}
 			snap := env.client.Settings()
 			snap.Theme = api.ThemeWin2000
-			snap.NightMode = false
+			snap.ColorScheme = api.ColorSchemeSystem
 			if err := env.client.SaveSettings(snap); err != nil {
-				t.Fatalf("SaveSettings(win2000 day): %v", err)
+				t.Fatalf("SaveSettings(win2000 system): %v", err)
 			}
 			got := env.client.Settings()
-			if got.Theme != api.ThemeWin2000 || got.NightMode {
-				t.Fatalf("%s SaveSettings 后快照 = %+v, want win2000/day", tr, got)
+			if got.Theme != api.ThemeWin2000 || got.ColorScheme != api.ColorSchemeSystem {
+				t.Fatalf("%s SaveSettings 后快照 = %+v, want win2000/system", tr, got)
 			}
 			snap.Theme = api.ThemeGlass
-			snap.NightMode = true
+			snap.ColorScheme = api.ColorSchemeLight
 			if err := env.client.SaveSettings(snap); err != nil {
-				t.Fatalf("SaveSettings(glass night): %v", err)
+				t.Fatalf("SaveSettings(glass light): %v", err)
 			}
 			got = env.client.Settings()
-			if got.Theme != api.ThemeGlass || !got.NightMode {
-				t.Fatalf("%s SaveSettings 后快照 = %+v, want glass/night", tr, got)
+			if got.Theme != api.ThemeGlass || got.ColorScheme != api.ColorSchemeLight {
+				t.Fatalf("%s SaveSettings 后快照 = %+v, want glass/light", tr, got)
 			}
 		})
 	}

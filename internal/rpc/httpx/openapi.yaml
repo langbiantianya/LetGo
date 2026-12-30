@@ -688,8 +688,8 @@ components:
         bt_max_upload_conns: { type: integer }
         # mygo 原生 UI 主题样式（default / macos / win2000 / glass）
         theme: { type: string }
-        # 是否使用所选主题的夜间配色（false 为日间）
-        night_mode: { type: boolean }
+        # 日夜模式：system（跟随系统）/ light（日间）/ dark（夜间）
+        color_scheme: { type: string }
         bt_download_limit_kib: { type: integer }
         bt_upload_limit_kib: { type: integer }
         bt_dht: { type: boolean }

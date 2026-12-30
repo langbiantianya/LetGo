@@ -8,14 +8,14 @@ package api
 
 import "strings"
 
-// Theme 标识 mygo 原生界面的主题样式；每个主题配合 Settings.NightMode
-// 拥有日间与夜间两套配色，由独立的日夜模式按钮切换。
+// Theme 标识 mygo 原生界面的主题样式；每个主题配合 Settings.ColorScheme
+// 拥有日间与夜间两套配色，由独立的日夜模式滑块切换（也可跟随系统）。
 type Theme string
 
 const (
 	// ThemeDefault 默认主题（沿用 mygo 原生日/夜配色）。
 	ThemeDefault Theme = "default"
-	// ThemeMacOS macOS 10.15（Catalina）风格主题。
+	// ThemeMacOS macOS Catalina 风格主题。
 	ThemeMacOS Theme = "macos"
 	// ThemeWin2000 Windows 2000 经典样式主题。
 	ThemeWin2000 Theme = "win2000"
@@ -40,6 +40,45 @@ func ThemeStrings() []string {
 		out = append(out, string(t))
 	}
 	return out
+}
+
+// ColorScheme 是主题的日/夜模式：日间、夜间或跟随系统。
+type ColorScheme string
+
+const (
+	// ColorSchemeSystem 跟随系统浅/深色外观。
+	ColorSchemeSystem ColorScheme = "system"
+	// ColorSchemeLight 固定日间外观。
+	ColorSchemeLight ColorScheme = "light"
+	// ColorSchemeDark 固定夜间外观。
+	ColorSchemeDark ColorScheme = "dark"
+)
+
+// AllColorSchemes 返回日夜模式滑块（日间 / 夜间 / 跟随系统）的顺序。
+func AllColorSchemes() []ColorScheme {
+	return []ColorScheme{ColorSchemeLight, ColorSchemeDark, ColorSchemeSystem}
+}
+
+// ColorSchemeStrings 返回全部合法日夜模式的字符串形式，供 enumField 等使用。
+func ColorSchemeStrings() []string {
+	schemes := AllColorSchemes()
+	out := make([]string, 0, len(schemes))
+	for _, sc := range schemes {
+		out = append(out, string(sc))
+	}
+	return out
+}
+
+// NormalizeColorScheme 把设置值归一到受支持的日夜模式；空值或未知值回落到跟随系统。
+func NormalizeColorScheme(v string) ColorScheme {
+	switch ColorScheme(strings.ToLower(strings.TrimSpace(v))) {
+	case ColorSchemeLight:
+		return ColorSchemeLight
+	case ColorSchemeDark:
+		return ColorSchemeDark
+	default:
+		return ColorSchemeSystem
+	}
 }
 
 // NormalizeTheme 把设置值归一到受支持的主题；空值或未知值回落到默认主题。

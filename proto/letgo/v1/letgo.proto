@@ -399,8 +399,8 @@ message Settings {
   int32 bt_max_upload_conns = 73;
   // mygo 原生 UI 主题样式：default / macos / win2000 / glass。
   string theme = 75;
-  // 是否使用所选主题的夜间配色（false 为日间）。
-  bool night_mode = 76;
+  // 日夜模式：system（跟随系统）/ light（日间）/ dark（夜间）。
+  string color_scheme = 76;
 }
 
 // RemoteBuiltinConfig 是唯一内置用户的配置快照。

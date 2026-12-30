@@ -59,20 +59,16 @@ func glassPrimaryButton[V ui.StringValue](label V) ui.Element {
 	return ui.PrimaryButton(label).Style(s.Padding(s.Pad(8, 16)))
 }
 
-var (
-	win2000InputBgDay   = s.Hex("#ffffff")
-	win2000InputBgNight = s.Hex("#1f1f1f")
-)
+// win2000InputSurfaceBG 是 Win2000 主题输入框的经典白底（夜间为深底），
+// 用 LightDark 让跟随系统时也能随生效的深浅自动取色。
+var win2000InputSurfaceBG = s.LightDark(s.Hex("#ffffff"), s.Hex("#1f1f1f"))
 
 // win2000InputSurface 让 Win2000 主题下的输入框/下拉框保持经典的白底
 // （夜间为深底）；Surface 在该主题里是按钮面板的面板色。
 func win2000InputSurface(el ui.Element) ui.Element {
 	return el.Style(s.Dynamic(func() s.Attr {
 		if api.NormalizeTheme(themeStyleSignal.Get()) == api.ThemeWin2000 {
-			if themeNightSignal.Get() {
-				return s.Of(s.Background(win2000InputBgNight))
-			}
-			return s.Of(s.Background(win2000InputBgDay))
+			return s.Of(s.Background(win2000InputSurfaceBG))
 		}
 		return s.Of()
 	}))
@@ -191,7 +187,9 @@ func glassTabs(selected *ui.Signal[int], labels ...string) *ui.ChoiceElement {
 }
 
 func glassSidebar(selected *ui.Signal[string], fn func()) ui.Element {
-	return glassWhenActive(ui.Sidebar(selected, fn).Style(s.Gap(5)), s.Background(s.Transparent))
+	// 侧栏列表本身始终透明：玻璃主题由外层玻璃面板承托，非玻璃主题直接
+	// 露出窗口背景，不再给侧栏整块铺一层 Surface 底色。
+	return ui.Sidebar(selected, fn).Style(s.Gap(5), s.Background(s.Transparent))
 }
 
 func glassSidebarItemSelected[V ui.StringValue](selected *ui.Signal[string], id string, icon *ui.SVG, label V) ui.Element {

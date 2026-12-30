@@ -54,10 +54,10 @@ func settingsTestSettings(t *testing.T, s api.Settings) {
 	t.Helper()
 	prev := GlobalSettings
 	GlobalSettings = s
-	syncTheme(s.Theme, s.NightMode)
+	syncTheme(s.Theme, s.ColorScheme)
 	t.Cleanup(func() {
 		GlobalSettings = prev
-		syncTheme(prev.Theme, prev.NightMode)
+		syncTheme(prev.Theme, prev.ColorScheme)
 	})
 }
 

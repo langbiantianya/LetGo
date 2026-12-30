@@ -977,7 +977,7 @@ func buildSettingsContent(svc rpc.Client, onChange func(), suppressPersist func(
 								return
 							}
 							GlobalSettings = next
-							syncTheme(next.Theme, next.NightMode)
+							syncTheme(next.Theme, next.ColorScheme)
 							if onChange != nil {
 								onChange()
 							}
@@ -990,7 +990,7 @@ func buildSettingsContent(svc rpc.Client, onChange func(), suppressPersist func(
 		})
 	}
 
-	// appearancePane 集中管理外观主题：主题样式（默认 / macOS 10.15 /
+	// appearancePane 集中管理外观主题：主题样式（默认 / macOS Catalina /
 	// Windows 2000 / 玻璃）+ 独立的日夜模式按钮，后者切换所选主题的
 	// 日间/夜间两套外观；玻璃已是主题之一，不再作为独立开关。
 	appearancePane := func() {
@@ -1640,7 +1640,7 @@ func buildLanguageSelect(persist func()) ui.Element {
 }
 
 // buildThemeSelect 构造「设置 → 外观 → 主题」下拉框（样式选择：默认 /
-// macOS 10.15 / Windows 2000 / 玻璃）。与语言下拉框一致：先在本进程立即
+// macOS Catalina / Windows 2000 / 玻璃）。与语言下拉框一致：先在本进程立即
 // 应用主题（信号 + mygo.Theme.SetSource），再经 persist 落盘。切换样式
 // 保留当前日夜模式。
 func buildThemeSelect(persist func()) ui.Element {
@@ -1653,28 +1653,72 @@ func buildThemeSelect(persist func()) ui.Element {
 			return
 		}
 		GlobalSettings.Theme = theme
-		syncTheme(theme, GlobalSettings.NightMode)
+		syncTheme(theme, GlobalSettings.ColorScheme)
 		persist()
 	})
 	return glassSelect(sig, opts)
 }
 
-// buildDayNightSwitch 构造独立的日间/夜间按钮（分段按钮）。它只切换当前
-// 所选主题的日间/夜间两套外观，不改变主题样式。
+// buildDayNightSwitch 构造紧凑的三段滑块（日间 / 夜间 / 跟随系统），
+// 不套外层大边框容器：每段是独立小胶囊，选中段以强调色高亮。它只切换
+// 当前主题的日夜模式，不改变主题样式。
 func buildDayNightSwitch(persist func()) ui.Element {
+	schemes := api.AllColorSchemes()
+	current := api.NormalizeColorScheme(string(GlobalSettings.ColorScheme))
 	initial := 0
-	if GlobalSettings.NightMode {
-		initial = 1
+	for i, sc := range schemes {
+		if sc == current {
+			initial = i
+			break
+		}
 	}
 	selected := ui.NewSignal(initial)
 	watchChange(selected, func(idx int) {
-		night := idx == 1
-		GlobalSettings.NightMode = night
-		syncTheme(GlobalSettings.Theme, night)
+		if idx < 0 || idx >= len(schemes) {
+			return
+		}
+		scheme := schemes[idx]
+		GlobalSettings.ColorScheme = scheme
+		syncTheme(GlobalSettings.Theme, scheme)
 		persist()
 	})
-	return ui.Segmented(selected, locales.SettingsThemeDay(), locales.SettingsThemeNight()).
-		Label(locales.SettingsLabelDayNight())
+	parts := ui.SegmentedBase(selected)
+	group := parts.Group.Style(s.Gap(4), s.Align(s.Center))
+	group.Label(locales.SettingsLabelDayNight())
+	segStyle := []s.Attr{
+		s.Direction(s.Horizontal), s.Align(s.Center), s.Justify(s.Center),
+		s.Padding(s.Pad(4, 12)), s.NoShrink(true),
+		s.Radius(func() float32 { return themeControlRadius(6) }),
+		s.Background(s.Transparent),
+		s.TextColor(s.Palette.TextMuted),
+		s.Hover(s.Background(s.Palette.SurfaceHover), s.TextColor(s.Palette.Text)),
+		s.Pressed(s.Background(s.Palette.SurfacePressed)),
+		s.Checked(
+			s.Background(s.Palette.Accent),
+			s.TextColor(s.Palette.AccentText),
+		),
+	}
+	parts.Group.Children(func() {
+		for _, sc := range schemes {
+			lbl := colorSchemeLabel(sc)
+			parts.Segment().Style(segStyle...).Label(lbl).Children(func() {
+				ui.Text(lbl).Style(s.SingleLine(true))
+			})
+		}
+	})
+	return group
+}
+
+// colorSchemeLabel 返回日夜模式滑块在当前界面语言下的标签。
+func colorSchemeLabel(scheme api.ColorScheme) string {
+	switch api.NormalizeColorScheme(string(scheme)) {
+	case api.ColorSchemeLight:
+		return locales.SettingsThemeDay()
+	case api.ColorSchemeDark:
+		return locales.SettingsThemeNight()
+	default:
+		return locales.SettingsThemeSystem()
+	}
 }
 
 // languageOrder 是语言下拉框的展示顺序。

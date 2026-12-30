@@ -1945,8 +1945,8 @@ type Settings struct {
 	BtMaxUploadConns   int32 `protobuf:"varint,73,opt,name=bt_max_upload_conns,json=btMaxUploadConns,proto3" json:"bt_max_upload_conns,omitempty"`
 	// mygo 原生 UI 主题样式：default / macos / win2000 / glass。
 	Theme string `protobuf:"bytes,75,opt,name=theme,proto3" json:"theme,omitempty"`
-	// 是否使用所选主题的夜间配色（false 为日间）。
-	NightMode     bool `protobuf:"varint,76,opt,name=night_mode,json=nightMode,proto3" json:"night_mode,omitempty"`
+	// 日夜模式：system（跟随系统）/ light（日间）/ dark（夜间）。
+	ColorScheme   string `protobuf:"bytes,76,opt,name=color_scheme,json=colorScheme,proto3" json:"color_scheme,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2499,11 +2499,11 @@ func (x *Settings) GetTheme() string {
 	return ""
 }
 
-func (x *Settings) GetNightMode() bool {
+func (x *Settings) GetColorScheme() string {
 	if x != nil {
-		return x.NightMode
+		return x.ColorScheme
 	}
-	return false
+	return ""
 }
 
 // RemoteBuiltinConfig 是唯一内置用户的配置快照。
@@ -3879,7 +3879,7 @@ const file_letgo_v1_letgo_proto_rawDesc = "" +
 	"\x11scheduled_stop_at\x18' \x01(\tR\x0fscheduledStopAt\x12\x14\n" +
 	"\x05group\x18( \x01(\tR\x05group\x12,\n" +
 	"\x12download_limit_kib\x18) \x01(\x05R\x10downloadLimitKib\x12(\n" +
-	"\x10upload_limit_kib\x18* \x01(\x05R\x0euploadLimitKib\"\xe1\x17\n" +
+	"\x10upload_limit_kib\x18* \x01(\x05R\x0euploadLimitKib\"\xe5\x17\n" +
 	"\bSettings\x12(\n" +
 	"\x10default_save_dir\x18\x01 \x01(\tR\x0edefaultSaveDir\x12'\n" +
 	"\x0fdefault_threads\x18\x02 \x01(\x05R\x0edefaultThreads\x12$\n" +
@@ -3967,9 +3967,8 @@ const file_letgo_v1_letgo_proto_rawDesc = "" +
 	"\abt_upnp\x18G \x01(\bR\x06btUpnp\x121\n" +
 	"\x15bt_max_download_conns\x18H \x01(\x05R\x12btMaxDownloadConns\x12-\n" +
 	"\x13bt_max_upload_conns\x18I \x01(\x05R\x10btMaxUploadConns\x12\x14\n" +
-	"\x05theme\x18K \x01(\tR\x05theme\x12\x1d\n" +
-	"\n" +
-	"night_mode\x18L \x01(\bR\tnightMode\"i\n" +
+	"\x05theme\x18K \x01(\tR\x05theme\x12!\n" +
+	"\fcolor_scheme\x18L \x01(\tR\vcolorScheme\"i\n" +
 	"\x13RemoteBuiltinConfig\x12\x1a\n" +
 	"\busername\x18\x01 \x01(\tR\busername\x12\x1a\n" +
 	"\bpassword\x18\x02 \x01(\tR\bpassword\x12\x1a\n" +
