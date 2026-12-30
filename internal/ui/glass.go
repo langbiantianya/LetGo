@@ -16,29 +16,14 @@ import (
 	"letgo/internal/api"
 )
 
-// glassOnSignal 是可响应式读取的玻璃开关；GlobalSettings.LiquidGlass 是
-// 权威值，这里只让已经建好的元素在设置页切换开关时即时更新样式。
-var glassOnSignal = ui.NewSignal(false)
+// glassActive 报告当前是否使用玻璃主题（Liquid Glass 已并入主题选择，
+// 不再是独立开关）；在响应式上下文中读取会订阅主题/日夜信号。
+func glassActive() bool { return glassThemeActive() }
 
-func syncLiquidGlass(on bool) {
-	if glassOnSignal.Peek() != on {
-		glassOnSignal.Set(on)
-	}
-}
+// glassActivePeek 是非响应式快照。
+func glassActivePeek() bool { return glassThemeActivePeek() }
 
-func glassActive() bool {
-	_ = glassOnSignal.Get()
-	return GlobalSettings.LiquidGlass
-}
-
-func glassActivePeek() bool {
-	return GlobalSettings.LiquidGlass
-}
-
-// liquidGlassEnabled 报告是否开启了实验性的 Liquid Glass 效果。
-func liquidGlassEnabled() bool { return glassActivePeek() }
-
-// glassWhenActive 只在玻璃开启时附加样式，关闭时保持原生主题外观不变。
+// glassWhenActive 只在玻璃主题下附加样式，其它主题保持原生外观不变。
 func glassWhenActive(el ui.Element, attrs ...s.Attr) ui.Element {
 	return el.Style(s.Dynamic(func() s.Attr {
 		if !glassActive() {
@@ -74,14 +59,20 @@ func glassPrimaryButton[V ui.StringValue](label V) ui.Element {
 	return ui.PrimaryButton(label).Style(s.Padding(s.Pad(8, 16)))
 }
 
-var win2000InputBG = s.Hex("#ffffff")
+var (
+	win2000InputBgDay   = s.Hex("#ffffff")
+	win2000InputBgNight = s.Hex("#1f1f1f")
+)
 
-// win2000InputSurface 让 Win2000 主题下的输入框/下拉框保持经典白底
-// （Surface 在该主题里是按钮面板的银灰色）；玻璃开启时交给透明样式。
+// win2000InputSurface 让 Win2000 主题下的输入框/下拉框保持经典的白底
+// （夜间为深底）；Surface 在该主题里是按钮面板的面板色。
 func win2000InputSurface(el ui.Element) ui.Element {
 	return el.Style(s.Dynamic(func() s.Attr {
-		if !glassActive() && api.NormalizeThemeMode(themeModeSignal.Get()) == api.ThemeModeWin2000 {
-			return s.Of(s.Background(win2000InputBG))
+		if api.NormalizeTheme(themeStyleSignal.Get()) == api.ThemeWin2000 {
+			if themeNightSignal.Get() {
+				return s.Of(s.Background(win2000InputBgNight))
+			}
+			return s.Of(s.Background(win2000InputBgDay))
 		}
 		return s.Of()
 	}))
@@ -256,7 +247,7 @@ func glassProgressBar[V ui.FloatValue](value V) ui.Element {
 }
 
 // liquidGlassWindow 作为独立窗口的根包装：挂载当前窗口的主题并响应式读取
-// 玻璃开关；开启玻璃时套一层玻璃面板，关闭时原样渲染 content。
+// 当前是否为玻璃主题；玻璃主题下套一层玻璃面板，其它主题原样渲染 content。
 // 窗口底色沿用当前主题的 Background。
 func liquidGlassWindow(content func()) {
 	windowThemeEffect()

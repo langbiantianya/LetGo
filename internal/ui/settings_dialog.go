@@ -567,12 +567,6 @@ func buildSettingsContent(svc rpc.Client, onChange func(), suppressPersist func(
 		GlobalSettings.LightMode = on
 		persist()
 	})
-	liquidGlass := ui.NewSignal(GlobalSettings.LiquidGlass)
-	watchChange(liquidGlass, func(on bool) {
-		GlobalSettings.LiquidGlass = on
-		syncLiquidGlass(on)
-		persist()
-	})
 	resumeOnStartup := ui.NewSignal(GlobalSettings.ResumeOnStartup)
 	watchChange(resumeOnStartup, func(on bool) {
 		GlobalSettings.ResumeOnStartup = on
@@ -983,8 +977,7 @@ func buildSettingsContent(svc rpc.Client, onChange func(), suppressPersist func(
 								return
 							}
 							GlobalSettings = next
-							syncLiquidGlass(next.LiquidGlass)
-							syncThemeMode(string(next.ThemeMode))
+							syncTheme(next.Theme, next.NightMode)
 							if onChange != nil {
 								onChange()
 							}
@@ -997,22 +990,20 @@ func buildSettingsContent(svc rpc.Client, onChange func(), suppressPersist func(
 		})
 	}
 
-	// appearancePane 集中管理外观主题（默认日/夜、macOS 10.15 日/夜、Win2000）
-	// 与 Liquid Glass 材质开关；玻璃开关原在「实验室」，现与主题放在一起搭配。
+	// appearancePane 集中管理外观主题：主题样式（默认 / macOS 10.15 /
+	// Windows 2000 / 玻璃）+ 独立的日夜模式按钮，后者切换所选主题的
+	// 日间/夜间两套外观；玻璃已是主题之一，不再作为独立开关。
 	appearancePane := func() {
 		glassForm(func() {
 			ui.Field(locales.SettingsLabelTheme(), func() {
-				buildThemeModeSelect(persist)
+				buildThemeSelect(persist)
 			}).Description(func() string {
 				return locales.SettingsThemeDesc()
 			})
-			ui.Field(locales.SettingsLabelLiquidGlass(), func() {
-				glassSwitch(liquidGlass, "")
+			ui.Field(locales.SettingsLabelDayNight(), func() {
+				buildDayNightSwitch(persist)
 			}).Description(func() string {
-				return locales.SettingsLiquidGlassDesc()
-			})
-			ui.Field(locales.SettingsThemePreview(), func() {
-				buildThemePreview()
+				return locales.SettingsDayNightDesc()
 			})
 		})
 	}
@@ -1648,55 +1639,42 @@ func buildLanguageSelect(persist func()) ui.Element {
 	return glassSelect(lang, opts)
 }
 
-// buildThemeModeSelect 构造「设置 → 外观 → 主题」下拉框。与语言下拉框一致：
-// 先在本进程立即应用主题（信号 + mygo.Theme.SetSource），再经 persist 落盘。
-func buildThemeModeSelect(persist func()) ui.Element {
-	opts, labelToMode := themeModeOptions()
-	initial := api.NormalizeThemeMode(string(GlobalSettings.ThemeMode))
-	sig := ui.NewSignal(themeModeLabel(initial))
+// buildThemeSelect 构造「设置 → 外观 → 主题」下拉框（样式选择：默认 /
+// macOS 10.15 / Windows 2000 / 玻璃）。与语言下拉框一致：先在本进程立即
+// 应用主题（信号 + mygo.Theme.SetSource），再经 persist 落盘。切换样式
+// 保留当前日夜模式。
+func buildThemeSelect(persist func()) ui.Element {
+	opts, labelToTheme := themeOptions()
+	initial := api.NormalizeTheme(string(GlobalSettings.Theme))
+	sig := ui.NewSignal(themeLabel(initial))
 	watchChange(sig, func(lbl string) {
-		mode, ok := labelToMode[lbl]
+		theme, ok := labelToTheme[lbl]
 		if !ok {
 			return
 		}
-		GlobalSettings.ThemeMode = mode
-		syncThemeMode(string(mode))
+		GlobalSettings.Theme = theme
+		syncTheme(theme, GlobalSettings.NightMode)
 		persist()
 	})
 	return glassSelect(sig, opts)
 }
 
-// buildThemePreview 渲染主题预览卡片（局部 Themed 作用域，不影响整窗主题）。
-func buildThemePreview() ui.Element {
-	return ui.Column().Style(s.Width(s.Fill)).Children(func() {
-		ui.DynamicOn(func() string { return themeModeSignal.Get() }, func(m string) {
-			themes := previewThemesForMode(api.ThemeMode(m))
-			ui.Row().Style(s.Gap(12), s.Width(s.Fill)).Children(func() {
-				for _, th := range themes {
-					themePreviewCard(th)
-				}
-			})
-		})
-	})
-}
-
-func themePreviewCard(th *ui.Theme) {
-	cardR := th.Radius
-	if cardR > 0 {
-		cardR = 8
+// buildDayNightSwitch 构造独立的日间/夜间按钮（分段按钮）。它只切换当前
+// 所选主题的日间/夜间两套外观，不改变主题样式。
+func buildDayNightSwitch(persist func()) ui.Element {
+	initial := 0
+	if GlobalSettings.NightMode {
+		initial = 1
 	}
-	ui.Themed(th).Style(
-		s.Grow(1), s.Padding(14), s.Gap(10),
-		s.Radius(cardR), s.BorderWidth(1), s.BorderColor(th.Border),
-		s.Overflow(s.Clip),
-	).Children(func() {
-		ui.Text(locales.SettingsThemePreviewSample()).
-			Style(s.FontWeight(s.Bold), s.TextColor(s.Palette.Text))
-		ui.Row().Style(s.Gap(8), s.Align(s.Center)).Children(func() {
-			ui.PrimaryButton(locales.CommonOk())
-			ui.Button(locales.CommonCancel())
-		})
+	selected := ui.NewSignal(initial)
+	watchChange(selected, func(idx int) {
+		night := idx == 1
+		GlobalSettings.NightMode = night
+		syncTheme(GlobalSettings.Theme, night)
+		persist()
 	})
+	return ui.Segmented(selected, locales.SettingsThemeDay(), locales.SettingsThemeNight()).
+		Label(locales.SettingsLabelDayNight())
 }
 
 // languageOrder 是语言下拉框的展示顺序。

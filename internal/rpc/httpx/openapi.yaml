@@ -686,9 +686,10 @@ components:
         bt_max_peers: { type: integer }
         bt_max_download_conns: { type: integer }
         bt_max_upload_conns: { type: integer }
-        liquid_glass: { type: boolean }
-        # mygo 原生 UI 主题模式（system / light / dark / macos-light / macos-dark / win2000）
-        theme_mode: { type: string }
+        # mygo 原生 UI 主题样式（default / macos / win2000 / glass）
+        theme: { type: string }
+        # 是否使用所选主题的夜间配色（false 为日间）
+        night_mode: { type: boolean }
         bt_download_limit_kib: { type: integer }
         bt_upload_limit_kib: { type: integer }
         bt_dht: { type: boolean }

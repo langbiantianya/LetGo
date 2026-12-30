@@ -19,7 +19,7 @@ import (
 // 流程，但客户端由调用方注入（演示用内存 mock），不读环境变量、不拨号。
 func RunDemo(c rpc.Client) int {
 	applyHandshakeLanguage(c)
-	applyStartupThemeSource(string(c.Settings().ThemeMode))
+	applyStartupThemeSource(c.Settings().Theme, c.Settings().NightMode)
 
 	m := NewMainWindow(c)
 

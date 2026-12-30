@@ -162,10 +162,9 @@ func applyDefaults(s *store.Settings) {
 	// 行为符合大多数用户对窗口关闭按钮的直觉。需要「关闭即隐藏、
 	// 托盘随时恢复」的用户可以在「设置」里手动取消。
 	s.LightMode = true
-	// Liquid Glass 默认关闭，由设置 → 外观开启，可与日间/夜间主题搭配。
-	s.LiquidGlass = false
-	// 默认主题跟随系统浅/深色。
-	s.ThemeMode = string(api.ThemeModeSystem)
+	// 默认主题：默认样式 + 日间模式。
+	s.Theme = string(api.ThemeDefault)
+	s.NightMode = false
 	// 启动时自动恢复上次未完成的下载，并在仍有活动任务时退出前确认。
 	s.ResumeOnStartup = true
 	s.ConfirmBeforeExit = true
@@ -276,7 +275,7 @@ func pickAvailableBTPort() int {
 // Save 与调用方（appservice 的权威快照）共用同一份结果。
 func Normalize(s store.Settings) store.Settings {
 	s.RpcTransport = NormalizeRPCTransport(s.RpcTransport)
-	s.ThemeMode = string(api.NormalizeThemeMode(s.ThemeMode))
+	s.Theme = string(api.NormalizeTheme(s.Theme))
 	s.PostDownloadAction = normalizePostDownloadAction(s.PostDownloadAction)
 	s.PostDownloadScript = strings.TrimSpace(s.PostDownloadScript)
 	s.LogLevel = logging.NormalizeLevel(s.LogLevel)

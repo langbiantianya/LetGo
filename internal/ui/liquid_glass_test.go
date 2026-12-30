@@ -16,138 +16,114 @@ import (
 	"letgo/locales"
 )
 
-func TestSettingsAppearanceLiquidGlassToggle(t *testing.T) {
+// TestGlassThemeAppearanceHasNoGlassSwitch 校验玻璃已作为独立主题并入
+// 「外观 → 主题」选择，设置页不再有单独的 Liquid Glass 开关。
+func TestGlassThemeAppearanceHasNoGlassSwitch(t *testing.T) {
 	settingsTestLocale(t, "en")
-	settingsTestSettings(t, api.Settings{DefaultSaveDir: "/tmp", LiquidGlass: false})
+	themeTestReset(t)
+	themeTestSetTheme(t, api.ThemeDefault, false)
 	svc := &recordingSvc{}
-	tt := ui.NewTester(func() { buildSettingsContent(svc, nil, nil, nil) }, 1000, 1000)
+	tt := ui.NewTester(func() { buildSettingsContent(svc, nil, nil, nil) }, 1000, 1400)
 	tt.Frame()
 	if err := tt.Click(locales.SettingsTabAppearance()); err != nil {
 		t.Fatalf("click appearance tab: %v", err)
 	}
 	tt.Frame()
 
-	if !tt.HasExactText(locales.SettingsLabelLiquidGlass()) {
-		t.Fatalf("appearance pane is missing %q; texts = %q", locales.SettingsLabelLiquidGlass(), tt.Texts())
+	if tt.HasExactText("Liquid Glass") {
+		t.Fatalf("appearance pane still has the old Liquid Glass switch label; texts = %q", tt.Texts())
 	}
-	if !tt.HasText(locales.SettingsLiquidGlassDesc()) {
-		t.Errorf("appearance pane is missing description %q", locales.SettingsLiquidGlassDesc())
-	}
-	info, ok := tt.AccessByRole(ui.RoleSwitch, locales.SettingsLabelLiquidGlass())
-	if !ok || info.Checked {
-		t.Fatalf("liquid glass switch = %+v, ok=%v; want unchecked", info, ok)
+	if _, ok := tt.AccessByRole(ui.RoleSwitch, "Liquid Glass"); ok {
+		t.Fatal("Liquid Glass must be a theme, not a toggle switch")
 	}
 
-	if err := tt.Click(locales.SettingsLabelLiquidGlass()); err != nil {
-		t.Fatalf("click liquid glass switch on: %v", err)
+	// 主题下拉框里能选择玻璃。
+	if err := tt.Click(locales.SettingsThemeDefault()); err != nil {
+		t.Fatalf("open theme select: %v", err)
+	}
+	if err := tt.Click(locales.SettingsThemeGlass()); err != nil {
+		t.Fatalf("choose Glass theme: %v", err)
 	}
 	tt.Frame()
 	tt.Frame()
-	if !GlobalSettings.LiquidGlass {
-		t.Fatal("enabling liquid glass did not persist to GlobalSettings")
+
+	if GlobalSettings.Theme != api.ThemeGlass {
+		t.Fatalf("GlobalSettings.Theme = %q, want glass", GlobalSettings.Theme)
+	}
+	if currentThemeStyle() != api.ThemeGlass {
+		t.Fatalf("currentThemeStyle() = %q, want glass", currentThemeStyle())
 	}
 	if got := svc.saved.Load(); got != 1 {
 		t.Fatalf("SaveSettings calls = %d, want 1", got)
 	}
-	if info, ok := tt.AccessByRole(ui.RoleSwitch, locales.SettingsLabelLiquidGlass()); !ok || !info.Checked {
-		t.Fatalf("liquid glass switch = %+v, ok=%v; want checked", info, ok)
-	}
+}
 
-	if err := tt.Click(locales.SettingsLabelLiquidGlass()); err != nil {
-		t.Fatalf("click liquid glass switch off: %v", err)
-	}
-	tt.Frame()
-	tt.Frame()
-	if GlobalSettings.LiquidGlass {
-		t.Fatal("disabling liquid glass did not persist to GlobalSettings")
-	}
-	if got := svc.saved.Load(); got != 2 {
-		t.Fatalf("SaveSettings calls = %d, want 2", got)
+func TestGlassThemeMainViewRenders(t *testing.T) {
+	settingsTestLocale(t, "en")
+	themeTestReset(t)
+	for _, night := range []bool{false, true} {
+		t.Run(map[bool]string{false: "day", true: "night"}[night], func(t *testing.T) {
+			themeTestSetTheme(t, api.ThemeGlass, night)
+			m := newShellOnlyMainWindow(t)
+			tt := ui.NewTester(func() { m.view() }, 1000, 640)
+			tt.Frame()
+			for _, label := range []string{
+				locales.MainToolbarNew(),
+				locales.MainToolbarSettings(),
+				locales.MainFilterAll(),
+			} {
+				if _, ok := tt.Find(label); !ok {
+					t.Errorf("glass theme main view is missing %q", label)
+				}
+			}
+			if len(tt.Image().Pix) == 0 {
+				t.Fatal("glass theme main view rendered an empty image")
+			}
+		})
 	}
 }
 
-func TestLiquidGlassMainViewRenders(t *testing.T) {
-	settingsTestLocale(t, "en")
-	settingsTestSettings(t, api.Settings{DefaultSaveDir: "/tmp", LiquidGlass: true})
-	m := newShellOnlyMainWindow(t)
-	tt := ui.NewTester(func() { m.view() }, 1000, 640)
-	tt.Frame()
-	for _, label := range []string{
-		locales.MainToolbarNew(),
-		locales.MainToolbarSettings(),
-		locales.MainFilterAll(),
-	} {
-		if _, ok := tt.Find(label); !ok {
-			t.Errorf("liquid glass main view is missing %q", label)
+func TestGlassThemeWindowRenders(t *testing.T) {
+	themeTestReset(t)
+	for _, night := range []bool{false, true} {
+		themeTestSetTheme(t, api.ThemeGlass, night)
+		tt := ui.NewTester(func() {
+			liquidGlassWindow(func() {
+				ui.Text("Inside glass")
+			})
+		}, 400, 300)
+		tt.Frame()
+		if !tt.HasText("Inside glass") {
+			t.Fatalf("glass window content missing (night=%v); texts = %q", night, tt.Texts())
+		}
+		if len(tt.Image().Pix) == 0 {
+			t.Fatalf("glass window rendered an empty image (night=%v)", night)
 		}
 	}
-	if len(tt.Image().Pix) == 0 {
-		t.Fatal("liquid glass main view rendered an empty image")
-	}
 }
 
-func TestLiquidGlassSettingsToggleUpdatesLiveSignal(t *testing.T) {
-	settingsTestLocale(t, "en")
-	settingsTestSettings(t, api.Settings{DefaultSaveDir: "/tmp", LiquidGlass: false})
-	m := newShellOnlyMainWindow(t)
-	m.liquidGlass = ui.NewSignal(false)
-	m.svc = &recordingSvc{}
-	tt := ui.NewTester(func() { m.view() }, 1000, 900)
-	tt.Frame()
-	m.settingsPage.Set(true)
-	tt.Frame()
-	if err := tt.Click(locales.SettingsTabAppearance()); err != nil {
-		t.Fatalf("click appearance tab: %v", err)
-	}
-	tt.Frame()
-	if err := tt.Click(locales.SettingsLabelLiquidGlass()); err != nil {
-		t.Fatalf("click liquid glass switch: %v", err)
-	}
-	tt.Frame()
-	tt.Frame()
-	if !m.liquidGlass.Peek() {
-		t.Fatal("liquid glass signal did not update after toggling in settings")
-	}
-}
-
-func TestLiquidGlassWindowRenders(t *testing.T) {
-	settingsTestSettings(t, api.Settings{LiquidGlass: true})
-	tt := ui.NewTester(func() {
-		liquidGlassWindow(func() {
-			ui.Text("Inside glass")
-		})
-	}, 400, 300)
-	tt.Frame()
-	if !tt.HasText("Inside glass") {
-		t.Fatalf("glass window content missing; texts = %q", tt.Texts())
-	}
-}
-
-func TestLiquidGlassSettingPersistsAcrossTransports(t *testing.T) {
+func TestGlassThemeSettingPersistsAcrossTransports(t *testing.T) {
 	for _, tr := range testTransports {
 		t.Run(tr, func(t *testing.T) {
 			env := startUIE2E(t, tr, store.Settings{
 				DefaultSaveDir: t.TempDir(),
 				Language:       "en",
-				LiquidGlass:    true,
+				Theme:          string(api.ThemeGlass),
+				NightMode:      true,
 			})
-			if !env.client.Settings().LiquidGlass {
-				t.Fatalf("%s 握手设置丢失 LiquidGlass=true", tr)
+			if got := env.client.Settings().Theme; got != api.ThemeGlass {
+				t.Fatalf("%s 握手设置丢失 Theme=glass，got %q", tr, got)
+			}
+			if !env.client.Settings().NightMode {
+				t.Fatalf("%s 握手设置丢失 NightMode=true", tr)
 			}
 			snap := env.client.Settings()
-			snap.LiquidGlass = false
+			snap.Theme = api.ThemeDefault
 			if err := env.client.SaveSettings(snap); err != nil {
-				t.Fatalf("SaveSettings(false): %v", err)
+				t.Fatalf("SaveSettings(default): %v", err)
 			}
-			if env.client.Settings().LiquidGlass {
-				t.Fatalf("%s SaveSettings(false) 后快照仍为 true", tr)
-			}
-			snap.LiquidGlass = true
-			if err := env.client.SaveSettings(snap); err != nil {
-				t.Fatalf("SaveSettings(true): %v", err)
-			}
-			if !env.client.Settings().LiquidGlass {
-				t.Fatalf("%s SaveSettings(true) 后快照仍为 false", tr)
+			if got := env.client.Settings().Theme; got != api.ThemeDefault {
+				t.Fatalf("%s SaveSettings(default) 后快照 Theme = %q", tr, got)
 			}
 		})
 	}

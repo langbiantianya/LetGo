@@ -15,19 +15,36 @@ import (
 	"letgo/locales"
 )
 
-// themeModeSignal 镜像当前主题模式，驱动各窗口 SetTheme / SetThemes 与
-// 控件局部样式（如 Win2000 方角、白色输入框）即时重绘。
-var themeModeSignal = ui.NewSignal(string(api.ThemeModeSystem))
+// 主题样式（默认 / macOS 10.15 / Windows 2000 / 玻璃）与日夜模式（日间 / 夜间）
+// 各自有独立信号，共同决定当前应用的主题：每个样式都有日、夜两套配色，
+// 由设置页独立的日夜模式按钮切换。玻璃（Liquid Glass）是主题之一，不再是
+// 独立开关。
+var (
+	themeStyleSignal = ui.NewSignal(string(api.ThemeDefault))
+	themeNightSignal = ui.NewSignal(false)
+)
 
-// 各主题实例缓存为包级指针：mygo 的 SetTheme 以指针相等判断主题是否变化，
-// 固定指针可以避免无关的信号重算触发整窗重排。
+// 每个主题样式 × 日夜两套的基础配色（尚未套用系统强调色等桌面偏好）。
+// 以包级指针缓存，避免无谓重建；最终展示的 *ui.Theme 会经 WithPreferences
+// 派生，取得与 mygo「跟随系统」默认主题一致的桌面强调色。
 var (
 	defaultLightTheme = ui.LightTheme()
 	defaultDarkTheme  = ui.DarkTheme()
 
 	macOSLightTheme = buildMacOSLightTheme()
 	macOSDarkTheme  = buildMacOSDarkTheme()
-	win2000Theme    = buildWin2000Theme()
+
+	win2000DayTheme   = buildWin2000DayTheme()
+	win2000NightTheme = buildWin2000NightTheme()
+
+	glassDayTheme   = buildGlassDayTheme()
+	glassNightTheme = buildGlassNightTheme()
+
+	gtkDayTheme   = buildGTKDayTheme()
+	gtkNightTheme = buildGTKNightTheme()
+
+	kdeDayTheme   = buildKDEDayTheme()
+	kdeNightTheme = buildKDENightTheme()
 )
 
 func buildMacOSLightTheme() *ui.Theme {
@@ -90,10 +107,11 @@ func buildMacOSDarkTheme() *ui.Theme {
 	return &t
 }
 
-func buildWin2000Theme() *ui.Theme {
+// buildWin2000DayTheme 是 Windows 2000 经典日间外观：3D 面板银灰底、
+// 深海军蓝高亮、Tahoma 12pt、全直角、方形经典滚动条与淡黄提示气泡。
+func buildWin2000DayTheme() *ui.Theme {
 	t := *ui.LightTheme()
 	t.Dark = false
-	// 经典 3D 面板色（ButtonFace）与深蓝高亮色（Hilight）。
 	t.Background = s.Hex("#d4d0c8")
 	t.Surface = s.Hex("#d4d0c8")
 	t.SurfaceHover = s.Hex("#dedbd4")
@@ -118,7 +136,6 @@ func buildWin2000Theme() *ui.Theme {
 	t.ScrollbarStyle = ui.ScrollbarStyle{
 		TrackWidth: 16, ThumbWidth: 14, Square: true, Flush: true,
 	}
-	// Win2000 标志性的淡黄色提示气泡。
 	t.Inverse = s.Hex("#ffffe1")
 	t.InverseText = s.Hex("#000000")
 	t.Radius = 0
@@ -128,35 +145,257 @@ func buildWin2000Theme() *ui.Theme {
 	return &t
 }
 
-// themeForMode 返回固定主题模式对应的 ui.Theme；ThemeModeSystem 返回 nil。
-func themeForMode(mode api.ThemeMode) *ui.Theme {
-	switch api.NormalizeThemeMode(string(mode)) {
-	case api.ThemeModeLight:
-		return defaultLightTheme
-	case api.ThemeModeDark:
-		return defaultDarkTheme
-	case api.ThemeModeMacOSLight:
+// buildWin2000NightTheme 是 Windows 2000 主题的夜间外观：保留直角、Tahoma
+// 12pt、方形滚动条与淡黄提示气泡等经典特征，面板与文字转为深色。
+func buildWin2000NightTheme() *ui.Theme {
+	t := *buildWin2000DayTheme()
+	t.Dark = true
+	t.Background = s.Hex("#252525")
+	t.Surface = s.Hex("#3c3c3c")
+	t.SurfaceHover = s.Hex("#484848")
+	t.SurfacePressed = s.Hex("#2f2f2f")
+	t.Border = s.Hex("#7a7a7a")
+	t.BorderStrong = s.Hex("#b0b0b0")
+	t.Text = s.Hex("#f0f0f0")
+	t.TextMuted = s.Hex("#b8b8b8")
+	t.Accent = s.Hex("#0a246a")
+	t.AccentHover = s.Hex("#1e46a8")
+	t.AccentPressed = s.Hex("#061742")
+	t.AccentText = s.Hex("#ffffff")
+	t.InactiveAccent = s.Hex("#8a8a8a")
+	t.Danger = s.Hex("#e05252")
+	t.Warning = s.Hex("#d9a441")
+	t.Success = s.Hex("#4ea72e")
+	t.Selection = s.RGBA(90, 130, 215, 0.45)
+	t.Focus = s.RGBA(170, 195, 255, 0.7)
+	t.Scrollbar = s.RGBA(150, 150, 150, 1)
+	return &t
+}
+
+func buildGlassDayTheme() *ui.Theme {
+	t := *ui.LightTheme()
+	t.Dark = false
+	t.Background = s.Hex("#e9eef7")
+	t.Surface = s.Hex("#f7f9fc")
+	t.SurfaceHover = s.Hex("#eef2f9")
+	t.SurfacePressed = s.Hex("#e0e7f2")
+	t.Border = s.Hex("#cfd7e3")
+	t.BorderStrong = s.Hex("#aab6c8")
+	t.Text = s.Hex("#161b24")
+	t.TextMuted = s.Hex("#5b6678")
+	t.Accent = s.Hex("#2563eb")
+	t.AccentHover = s.Hex("#1d4ed8")
+	t.AccentPressed = s.Hex("#1e40af")
+	t.AccentText = s.Hex("#ffffff")
+	t.InactiveAccent = s.Hex("#7c8799")
+	t.Danger = s.Hex("#dc2626")
+	t.Warning = s.Hex("#d97706")
+	t.Success = s.Hex("#16a34a")
+	t.Selection = s.RGBA(37, 99, 235, 0.22)
+	t.Focus = s.RGBA(37, 99, 235, 0.55)
+	t.Scrollbar = s.RGBA(0, 0, 0, 0.26)
+	t.Radius = 10
+	t.Spacing = 4
+	return &t
+}
+
+func buildGlassNightTheme() *ui.Theme {
+	t := *ui.DarkTheme()
+	t.Dark = true
+	t.Background = s.Hex("#12151c")
+	t.Surface = s.Hex("#1d222c")
+	t.SurfaceHover = s.Hex("#272e3a")
+	t.SurfacePressed = s.Hex("#323b4a")
+	t.Border = s.Hex("#394353")
+	t.BorderStrong = s.Hex("#556175")
+	t.Text = s.Hex("#f3f5f9")
+	t.TextMuted = s.Hex("#9aa6b8")
+	t.Accent = s.Hex("#3b82f6")
+	t.AccentHover = s.Hex("#60a5fa")
+	t.AccentPressed = s.Hex("#2563eb")
+	t.AccentText = s.Hex("#ffffff")
+	t.InactiveAccent = s.Hex("#6c7788")
+	t.Danger = s.Hex("#ef4444")
+	t.Warning = s.Hex("#f59e0b")
+	t.Success = s.Hex("#22c55e")
+	t.Selection = s.RGBA(59, 130, 246, 0.36)
+	t.Focus = s.RGBA(96, 165, 250, 0.6)
+	t.Scrollbar = s.RGBA(255, 255, 255, 0.3)
+	t.Radius = 10
+	t.Spacing = 4
+	return &t
+}
+
+// buildGTKDayTheme 是 GTK（Adwaita 亮色）风格主题：浅灰窗口底、近白控件面、
+// 柔和圆角与 GNOME 蓝作为系统未提供强调色时的兜底。
+func buildGTKDayTheme() *ui.Theme {
+	t := *ui.LightTheme()
+	t.Dark = false
+	t.Background = s.Hex("#fafafa")
+	t.Surface = s.Hex("#ffffff")
+	t.SurfaceHover = s.Hex("#f0f0f0")
+	t.SurfacePressed = s.Hex("#e2e2e2")
+	t.Border = s.Hex("#cdc7c2")
+	t.BorderStrong = s.Hex("#a8a29e")
+	t.Text = s.Hex("#241f31")
+	t.TextMuted = s.Hex("#5e5c64")
+	t.Accent = s.Hex("#3584e4")
+	t.AccentHover = s.Hex("#4a90e8")
+	t.AccentPressed = s.Hex("#1c71d8")
+	t.AccentText = s.Hex("#ffffff")
+	t.InactiveAccent = s.Hex("#9a9996")
+	t.Danger = s.Hex("#c01c28")
+	t.Warning = s.Hex("#9c6e03")
+	t.Success = s.Hex("#1b855e")
+	t.Selection = s.RGBA(53, 132, 228, 0.25)
+	t.Focus = s.RGBA(53, 132, 228, 0.55)
+	t.Scrollbar = s.RGBA(0, 0, 0, 0.28)
+	t.Radius = 6
+	t.FontSize = 13
+	t.Spacing = 4
+	return &t
+}
+
+func buildGTKNightTheme() *ui.Theme {
+	t := *ui.DarkTheme()
+	t.Dark = true
+	t.Background = s.Hex("#242424")
+	t.Surface = s.Hex("#303030")
+	t.SurfaceHover = s.Hex("#3a3a3a")
+	t.SurfacePressed = s.Hex("#454545")
+	t.Border = s.Hex("#4a4a4a")
+	t.BorderStrong = s.Hex("#6a6a6a")
+	t.Text = s.Hex("#ffffff")
+	t.TextMuted = s.Hex("#a8a8a8")
+	t.Accent = s.Hex("#3584e4")
+	t.AccentHover = s.Hex("#62a0ea")
+	t.AccentPressed = s.Hex("#1c71d8")
+	t.AccentText = s.Hex("#ffffff")
+	t.InactiveAccent = s.Hex("#77767b")
+	t.Danger = s.Hex("#ff7b63")
+	t.Warning = s.Hex("#f8e45c")
+	t.Success = s.Hex("#8ff0a4")
+	t.Selection = s.RGBA(53, 132, 228, 0.35)
+	t.Focus = s.RGBA(98, 160, 234, 0.6)
+	t.Scrollbar = s.RGBA(255, 255, 255, 0.25)
+	t.Radius = 6
+	t.FontSize = 13
+	t.Spacing = 4
+	return &t
+}
+
+// buildKDEDayTheme 是 KDE（Breeze 亮色）风格主题：轻灰窗口底、更克制的
+// 4px 圆角与 Breeze 蓝作为系统未提供强调色时的兜底。
+func buildKDEDayTheme() *ui.Theme {
+	t := *ui.LightTheme()
+	t.Dark = false
+	t.Background = s.Hex("#eff0f1")
+	t.Surface = s.Hex("#fcfcfc")
+	t.SurfaceHover = s.Hex("#e7e8e9")
+	t.SurfacePressed = s.Hex("#d8dadb")
+	t.Border = s.Hex("#bdc3c7")
+	t.BorderStrong = s.Hex("#95a2a8")
+	t.Text = s.Hex("#232627")
+	t.TextMuted = s.Hex("#6c7378")
+	t.Accent = s.Hex("#3daee9")
+	t.AccentHover = s.Hex("#2b9cd8")
+	t.AccentPressed = s.Hex("#1e86bf")
+	t.AccentText = s.Hex("#ffffff")
+	t.InactiveAccent = s.Hex("#7f8c8d")
+	t.Danger = s.Hex("#da4453")
+	t.Warning = s.Hex("#c97a00")
+	t.Success = s.Hex("#27ae60")
+	t.Selection = s.RGBA(61, 174, 233, 0.25)
+	t.Focus = s.RGBA(61, 174, 233, 0.55)
+	t.Scrollbar = s.RGBA(0, 0, 0, 0.3)
+	t.Radius = 4
+	t.FontSize = 13
+	t.Spacing = 4
+	return &t
+}
+
+func buildKDENightTheme() *ui.Theme {
+	t := *ui.DarkTheme()
+	t.Dark = true
+	t.Background = s.Hex("#232629")
+	t.Surface = s.Hex("#31363b")
+	t.SurfaceHover = s.Hex("#3b4045")
+	t.SurfacePressed = s.Hex("#4d5156")
+	t.Border = s.Hex("#4d5156")
+	t.BorderStrong = s.Hex("#7a8287")
+	t.Text = s.Hex("#eff0f1")
+	t.TextMuted = s.Hex("#a1a5a8")
+	t.Accent = s.Hex("#3daee9")
+	t.AccentHover = s.Hex("#62c0ef")
+	t.AccentPressed = s.Hex("#2b9cd8")
+	t.AccentText = s.Hex("#ffffff")
+	t.InactiveAccent = s.Hex("#7f8c8d")
+	t.Danger = s.Hex("#da4453")
+	t.Warning = s.Hex("#f67400")
+	t.Success = s.Hex("#27ae60")
+	t.Selection = s.RGBA(61, 174, 233, 0.35)
+	t.Focus = s.RGBA(61, 174, 233, 0.6)
+	t.Scrollbar = s.RGBA(255, 255, 255, 0.3)
+	t.Radius = 4
+	t.FontSize = 13
+	t.Spacing = 4
+	return &t
+}
+
+// baseThemeFor 返回主题样式在日/夜模式下的基础配色（尚未套桌面偏好）。
+func baseThemeFor(theme api.Theme, night bool) *ui.Theme {
+	switch api.NormalizeTheme(string(theme)) {
+	case api.ThemeMacOS:
+		if night {
+			return macOSDarkTheme
+		}
 		return macOSLightTheme
-	case api.ThemeModeMacOSDark:
-		return macOSDarkTheme
-	case api.ThemeModeWin2000:
-		return win2000Theme
+	case api.ThemeWin2000:
+		if night {
+			return win2000NightTheme
+		}
+		return win2000DayTheme
+	case api.ThemeGlass:
+		if night {
+			return glassNightTheme
+		}
+		return glassDayTheme
+	case api.ThemeGTK:
+		if night {
+			return gtkNightTheme
+		}
+		return gtkDayTheme
+	case api.ThemeKDE:
+		if night {
+			return kdeNightTheme
+		}
+		return kdeDayTheme
 	default:
-		return nil
+		if night {
+			return defaultDarkTheme
+		}
+		return defaultLightTheme
 	}
 }
 
-// themeSourceForMode 映射到 mygo 进程级外观源，让标题栏按钮、系统菜单和
-// 原生对话框与所选主题的深浅色保持一致。
-func themeSourceForMode(mode api.ThemeMode) mygo.ThemeSource {
-	switch api.NormalizeThemeMode(string(mode)) {
-	case api.ThemeModeDark, api.ThemeModeMacOSDark:
-		return mygo.ThemeDark
-	case api.ThemeModeSystem:
-		return mygo.ThemeSystem
-	default:
-		return mygo.ThemeLight
+// themeAppearance 把主题样式与日夜模式解析为窗口最终使用的 ui.Theme，并套用
+// 桌面偏好（系统强调色、高对比、文字缩放）——与 mygo「跟随系统」默认主题
+// 获取系统强调色的方式一致。在响应式作用域里调用会订阅桌面偏好变化。
+func themeAppearance(ctx *ui.Context, theme api.Theme, night bool) *ui.Theme {
+	base := baseThemeFor(theme, night)
+	if ctx == nil {
+		return base
 	}
+	return base.WithPreferences(ctx.Preferences())
+}
+
+// themeSourceFor 映射到 mygo 进程级外观源（标题栏按钮、原生菜单与对话框
+// 的深浅色），跟随当前日/夜模式。
+func themeSourceFor(theme api.Theme, night bool) mygo.ThemeSource {
+	if night {
+		return mygo.ThemeDark
+	}
+	return mygo.ThemeLight
 }
 
 // setAppThemeSource 是 mygo.Theme.SetSource 的间接层。mygo 的 SetSource 经
@@ -169,43 +408,56 @@ var appThemeSourceReady = mygo.App.IsReady
 
 // applyStartupThemeSource 在 App.Run() 之前（真实进程主线程上）把已保存的
 // 主题外观源交给 mygo，让首帧窗口外观与主题一致。
-func applyStartupThemeSource(mode string) {
-	setAppThemeSource(themeSourceForMode(api.NormalizeThemeMode(mode)))
+func applyStartupThemeSource(theme api.Theme, night bool) {
+	setAppThemeSource(themeSourceFor(api.NormalizeTheme(string(theme)), night))
 }
 
-// syncThemeMode 同步主题信号与进程级外观源（标题栏 / 原生菜单 / 材质底色）。
-func syncThemeMode(mode string) {
-	m := api.NormalizeThemeMode(mode)
-	if themeModeSignal.Peek() != string(m) {
-		themeModeSignal.Set(string(m))
+// syncTheme 同步主题样式/日夜信号与进程级外观源，供设置修改、握手与重连调用。
+func syncTheme(theme api.Theme, night bool) {
+	t := api.NormalizeTheme(string(theme))
+	if themeStyleSignal.Peek() != string(t) {
+		themeStyleSignal.Set(string(t))
+	}
+	if themeNightSignal.Peek() != night {
+		themeNightSignal.Set(night)
 	}
 	if appThemeSourceReady() {
-		setAppThemeSource(themeSourceForMode(m))
+		setAppThemeSource(themeSourceFor(t, night))
 	}
 }
 
-// applyThemeToContext 把主题应用到某个窗口的 ui.Context（窗口级，互不影响其它窗口）。
-func applyThemeToContext(ctx *ui.Context, mode api.ThemeMode) {
-	if mode == api.ThemeModeSystem {
-		ctx.SetThemes(nil, nil)
-		return
-	}
-	ctx.SetTheme(themeForMode(mode))
-}
-
-// windowThemeEffect 在当前窗口根视图挂载响应式主题。切换设置中的主题时
-// 所有已打开窗口（含新建任务、详情子窗口）都会立即换肤。
+// windowThemeEffect 在当前窗口根视图挂载响应式主题：主题样式、日夜模式或
+// 系统强调色等桌面偏好变化时，所有已打开窗口（含新建任务、详情子窗口）立即换肤。
 func windowThemeEffect() {
 	ctx := ui.Current()
 	ui.Effect(func() {
-		applyThemeToContext(ctx, api.NormalizeThemeMode(themeModeSignal.Get()))
+		style := api.NormalizeTheme(themeStyleSignal.Get())
+		night := themeNightSignal.Get()
+		ctx.SetTheme(themeAppearance(ctx, style, night))
 	})
+}
+
+// currentThemeStyle 返回当前主题样式（非响应式快照）。
+func currentThemeStyle() api.Theme {
+	return api.NormalizeTheme(themeStyleSignal.Peek())
+}
+
+// glassThemeActive 报告当前是否处于玻璃主题（玻璃已是独立主题，不再是开关）。
+// 在响应式上下文中调用会订阅主题样式与日夜模式信号。
+func glassThemeActive() bool {
+	style := api.NormalizeTheme(themeStyleSignal.Get())
+	_ = themeNightSignal.Get()
+	return style == api.ThemeGlass
+}
+
+func glassThemeActivePeek() bool {
+	return currentThemeStyle() == api.ThemeGlass
 }
 
 // themeControlRadius 为显式设置了 s.Radius 的自定义控件提供主题圆角
 // （Win2000 一律为 0），必须在响应式上下文中调用。
 func themeControlRadius(base float32) float32 {
-	if api.NormalizeThemeMode(themeModeSignal.Get()) == api.ThemeModeWin2000 {
+	if api.NormalizeTheme(themeStyleSignal.Get()) == api.ThemeWin2000 {
 		return 0
 	}
 	return base
@@ -213,55 +465,43 @@ func themeControlRadius(base float32) float32 {
 
 // themeCardRadius 调整自建卡片/行的圆角：Win2000 为直角，macOS 10.15 稍收敛。
 func themeCardRadius(base float32) float32 {
-	m := api.NormalizeThemeMode(themeModeSignal.Get())
-	if m == api.ThemeModeWin2000 {
+	m := api.NormalizeTheme(themeStyleSignal.Get())
+	if m == api.ThemeWin2000 {
 		return 0
 	}
-	if (m == api.ThemeModeMacOSLight || m == api.ThemeModeMacOSDark) && base > 8 {
+	if m == api.ThemeMacOS && base > 8 {
 		return base * 0.65
 	}
 	return base
 }
 
-// themeModeLabel 返回主题模式在当前界面语言下的下拉框显示标签。
-func themeModeLabel(mode api.ThemeMode) string {
-	switch api.NormalizeThemeMode(string(mode)) {
-	case api.ThemeModeLight:
-		return locales.SettingsThemeLight()
-	case api.ThemeModeDark:
-		return locales.SettingsThemeDark()
-	case api.ThemeModeMacOSLight:
-		return locales.SettingsThemeMacOSLight()
-	case api.ThemeModeMacOSDark:
-		return locales.SettingsThemeMacOSDark()
-	case api.ThemeModeWin2000:
+// themeLabel 返回主题样式在当前界面语言下的显示标签。
+func themeLabel(theme api.Theme) string {
+	switch api.NormalizeTheme(string(theme)) {
+	case api.ThemeMacOS:
+		return locales.SettingsThemeMacOS()
+	case api.ThemeWin2000:
 		return locales.SettingsThemeWin2000()
+	case api.ThemeGlass:
+		return locales.SettingsThemeGlass()
+	case api.ThemeGTK:
+		return locales.SettingsThemeGTK()
+	case api.ThemeKDE:
+		return locales.SettingsThemeKDE()
 	default:
-		return locales.SettingsThemeSystem()
+		return locales.SettingsThemeDefault()
 	}
 }
 
-// themeModeOptions 生成下拉框选项列表与「标签 → 主题模式」映射。
-func themeModeOptions() ([]string, map[string]api.ThemeMode) {
-	modes := api.AllThemeModes()
-	opts := make([]string, 0, len(modes))
-	labelToMode := make(map[string]api.ThemeMode, len(modes))
-	for _, m := range modes {
-		lbl := themeModeLabel(m)
+// themeOptions 生成主题下拉框选项列表与「标签 → 主题」映射。
+func themeOptions() ([]string, map[string]api.Theme) {
+	themes := api.AllThemes()
+	opts := make([]string, 0, len(themes))
+	labelToTheme := make(map[string]api.Theme, len(themes))
+	for _, t := range themes {
+		lbl := themeLabel(t)
 		opts = append(opts, lbl)
-		labelToMode[lbl] = m
+		labelToTheme[lbl] = t
 	}
-	return opts, labelToMode
-}
-
-// previewThemesForMode 返回设置页主题预览卡片应展示的 ui.Theme 列表。
-// 「跟随系统」并排展示日间与夜间两张预览，其余模式展示当前所选主题。
-func previewThemesForMode(mode api.ThemeMode) []*ui.Theme {
-	if api.NormalizeThemeMode(string(mode)) == api.ThemeModeSystem {
-		return []*ui.Theme{defaultLightTheme, defaultDarkTheme}
-	}
-	if t := themeForMode(mode); t != nil {
-		return []*ui.Theme{t}
-	}
-	return []*ui.Theme{defaultLightTheme}
+	return opts, labelToTheme
 }

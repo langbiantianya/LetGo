@@ -62,9 +62,6 @@ type MainWindow struct {
 	settingsPage *ui.Signal[bool]
 	// settingsRevision 递增时重建设置页表单，刷新未绑定的控件初值与文案。
 	settingsRevision *ui.Signal[uint64]
-	// liquidGlass 镜像 GlobalSettings.LiquidGlass，让设置页里切换开关时
-	// 当前窗口的玻璃材质立即重绘；为 nil 时回退读 GlobalSettings。
-	liquidGlass *ui.Signal[bool]
 
 	taskList *taskList
 
@@ -122,8 +119,7 @@ type MainWindow struct {
 // child.go 创建，再交给 attach()。
 func NewMainWindow(svc rpc.Client) *MainWindow {
 	GlobalSettings = svc.Settings()
-	syncLiquidGlass(GlobalSettings.LiquidGlass)
-	syncThemeMode(string(GlobalSettings.ThemeMode))
+	syncTheme(GlobalSettings.Theme, GlobalSettings.NightMode)
 	setGlobalSvc(svc)
 	m := &MainWindow{
 		svc:              svc,
@@ -133,7 +129,6 @@ func NewMainWindow(svc rpc.Client) *MainWindow {
 		searchApplied:    ui.NewSignal(""),
 		settingsPage:     ui.NewSignal(false),
 		settingsRevision: ui.NewSignal(uint64(0)),
-		liquidGlass:      ui.NewSignal(GlobalSettings.LiquidGlass),
 		speedDown:        ui.NewSignal(""),
 		speedUp:          ui.NewSignal(""),
 		totalDown:        ui.NewSignal(locales.MainStatusTotalDownFormat(formatBytes(0))),
@@ -243,12 +238,11 @@ func (m *MainWindow) attach(win *mygo.Window) {
 	})
 }
 
-// glassOn 返回当前是否启用 Liquid Glass，在可用的信号上读取以便驱动重绘。
+// glassOn 返回当前是否处于玻璃主题（玻璃已并入主题选择），读取主题信号以便驱动重绘。
 func (m *MainWindow) glassOn() bool {
-	if m != nil && m.liquidGlass != nil {
-		return m.liquidGlass.Get()
-	}
-	return GlobalSettings.LiquidGlass
+	style := api.NormalizeTheme(themeStyleSignal.Get())
+	_ = themeNightSignal.Get()
+	return style == api.ThemeGlass
 }
 
 // view 是主窗口的根视图：工具栏 + 侧边栏/列表 + 状态栏。
@@ -659,11 +653,7 @@ func (m *MainWindow) viewSettings() {
 								m.taskList.refresh()
 								m.refreshStatsLabels()
 								m.syncClipboardWatch()
-								if m.liquidGlass != nil {
-									m.liquidGlass.Set(GlobalSettings.LiquidGlass)
-								}
-								syncLiquidGlass(GlobalSettings.LiquidGlass)
-								syncThemeMode(string(GlobalSettings.ThemeMode))
+								syncTheme(GlobalSettings.Theme, GlobalSettings.NightMode)
 							}, func() bool {
 								return m.suppressPersist
 							}, m.applyLanguage)
@@ -770,11 +760,7 @@ func (m *MainWindow) applyLanguage() {
 // 缓存里的任务快照与设置镜像都可能已经过期。
 func (m *MainWindow) resync() {
 	GlobalSettings = m.svc.Settings()
-	syncLiquidGlass(GlobalSettings.LiquidGlass)
-	syncThemeMode(string(GlobalSettings.ThemeMode))
-	if m.liquidGlass != nil {
-		m.liquidGlass.Set(GlobalSettings.LiquidGlass)
-	}
+	syncTheme(GlobalSettings.Theme, GlobalSettings.NightMode)
 	applyConfiguredLanguage(GlobalSettings.Language)
 	// 断线期间速度读数已经过期，等下一次 speed 事件再刷新。
 	m.setTrafficSpeed(0, 0)
@@ -987,11 +973,7 @@ func (m *MainWindow) openSettings() {
 			logging.Printf("ui: refresh settings: %v", err)
 		} else {
 			GlobalSettings = s
-			syncLiquidGlass(s.LiquidGlass)
-			syncThemeMode(string(s.ThemeMode))
-			if m.liquidGlass != nil {
-				m.liquidGlass.Set(s.LiquidGlass)
-			}
+			syncTheme(s.Theme, s.NightMode)
 		}
 	}
 	if m.settingsPage == nil {
