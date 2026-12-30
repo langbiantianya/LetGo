@@ -48,11 +48,13 @@ func spaceInput(el ui.Element) ui.Element {
 }
 
 func glassButton[V ui.StringValue](label V) ui.Element {
-	return glassWhenActive(ui.Button(label).Style(s.Padding(s.Pad(8, 16))),
+	el := ui.Button(label).Style(s.Padding(s.Pad(8, 16)))
+	glassWhenActive(el,
 		s.Background(s.Transparent),
 		s.Hover(s.Background(s.Palette.Text.Alpha(0.08))),
 		s.Pressed(s.Background(s.Palette.Text.Alpha(0.14))),
 	)
+	return journalSoftHover(el)
 }
 
 func glassPrimaryButton[V ui.StringValue](label V) ui.Element {
@@ -136,6 +138,7 @@ func glassSelect[V ui.ListValue[string]](selected *ui.Signal[string], options V)
 		s.Hover(s.Background(s.Palette.Text.Alpha(0.08)), s.BorderColor(s.Palette.Text.Alpha(0.38))),
 		s.Pressed(s.Background(s.Palette.Text.Alpha(0.14))),
 	)
+	journalSoftHover(trigger)
 	trigger.Children(func() {
 		ui.Text(selected).Style(s.SingleLine(true))
 		selectArrow()
@@ -166,6 +169,12 @@ func glassSelect[V ui.ListValue[string]](selected *ui.Signal[string], options V)
 					s.TextColor(s.Palette.AccentText),
 				),
 			)
+			journalWhenActive(item,
+				s.Focused(
+					s.Background(s.Palette.Accent.Alpha(0.16)),
+					s.TextColor(s.Palette.Text),
+				),
+			)
 			item.Children(func() {
 				ui.Text(func() string {
 					if selected.Get() == o {
@@ -189,6 +198,7 @@ func glassTabs(selected *ui.Signal[int], labels ...string) *ui.ChoiceElement {
 			s.Background(s.Transparent),
 			s.Hover(s.Background(s.Palette.Text.Alpha(0.06))),
 		)
+		journalSoftHover(item)
 	}
 	return ch
 }
@@ -202,6 +212,15 @@ func glassSidebar(selected *ui.Signal[string], fn func()) ui.Element {
 func glassSidebarItemSelected[V ui.StringValue](selected *ui.Signal[string], id string, icon *ui.SVG, label V) ui.Element {
 	el := ui.SidebarItem(id, icon, label).Style(s.Padding(s.Pad(8, 10)))
 	return el.Style(s.Dynamic(func() s.Attr {
+		if journalThemeActive() {
+			if selected.Get() == id {
+				return s.Of(s.Hover(s.Background(s.Palette.Selection)))
+			}
+			return s.Of(
+				s.Background(s.Transparent),
+				s.Hover(s.Background(s.Palette.Accent.Alpha(0.13))),
+			)
+		}
 		if !glassActive() {
 			return s.Of()
 		}

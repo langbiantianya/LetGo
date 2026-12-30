@@ -10,6 +10,7 @@ import (
 	"image"
 	"math"
 	"testing"
+	"time"
 
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
@@ -234,4 +235,142 @@ func TestJournalTiltOnlyInJournalTheme(t *testing.T) {
 	if journalH <= plainH+3 {
 		t.Fatalf("journal theme box height = %d, want visibly rotated (> %d)", journalH, plainH+3)
 	}
+}
+
+// TestJournalFlowerStateCycle 锁定小花阶段：抽茎 → 绽放 → 凋谢淡出 → 休息，
+// 四个阶段按周期循环。
+func TestJournalFlowerStateCycle(t *testing.T) {
+	stem, bloom, wither, alpha := journalFlowerState(0.02)
+	if stem <= 0 || bloom != 0 || wither != 0 || alpha != 1 {
+		t.Fatalf("sprouting state = (%v,%v,%v,%v), want stem>0 bloom=0 alpha=1", stem, bloom, wither, alpha)
+	}
+	stem, bloom, wither, alpha = journalFlowerState(0.20)
+	if stem <= 0.5 || bloom <= 0 || bloom >= 1 || wither != 0 || alpha != 1 {
+		t.Fatalf("growing state = (%v,%v,%v,%v), want partial stem and bloom", stem, bloom, wither, alpha)
+	}
+	stem, bloom, wither, alpha = journalFlowerState(0.50)
+	if stem != 1 || bloom != 1 || wither != 0 || alpha != 1 {
+		t.Fatalf("bloom state = (%v,%v,%v,%v), want full bloom", stem, bloom, wither, alpha)
+	}
+	stem, bloom, wither, alpha = journalFlowerState(0.85)
+	if stem != 1 || bloom != 1 || wither <= 0 || wither >= 1 || alpha <= 0 || alpha >= 1 {
+		t.Fatalf("withering state = (%v,%v,%v,%v), want fading with wither in (0,1)", stem, bloom, wither, alpha)
+	}
+	stem, bloom, wither, alpha = journalFlowerState(0.97)
+	if stem != 0 || bloom != 0 || wither != 0 || alpha != 0 {
+		t.Fatalf("rest state = (%v,%v,%v,%v), want hidden", stem, bloom, wither, alpha)
+	}
+	s1, b1, w1, a1 := journalFlowerState(0.50)
+	s2, b2, w2, a2 := journalFlowerState(1.50)
+	if s1 != s2 || b1 != b2 || w1 != w2 || a1 != a2 {
+		t.Fatalf("flower state is not periodic: (%v,%v,%v,%v) vs (%v,%v,%v,%v)", s1, b1, w1, a1, s2, b2, w2, a2)
+	}
+}
+
+func cloneRGBA(img *image.RGBA) *image.RGBA {
+	out := image.NewRGBA(img.Bounds())
+	copy(out.Pix, img.Pix)
+	return out
+}
+
+func countDifferentPixels(a, b *image.RGBA) int {
+	if a.Bounds() != b.Bounds() {
+		return a.Bounds().Dx()*a.Bounds().Dy() + b.Bounds().Dx()*b.Bounds().Dy()
+	}
+	n := 0
+	for i := 0; i < len(a.Pix) && i < len(b.Pix); i += 4 {
+		if a.Pix[i] != b.Pix[i] || a.Pix[i+1] != b.Pix[i+1] || a.Pix[i+2] != b.Pix[i+2] || a.Pix[i+3] != b.Pix[i+3] {
+			n++
+		}
+	}
+	return n
+}
+
+// TestJournalBackgroundAnimates 锁定背景涂鸦会随时间连续变化（流星移动、
+// 花开花谢），而系统要求减少动态效果时停在静态成帧。
+func TestJournalBackgroundAnimates(t *testing.T) {
+	themeTestReset(t)
+	themeTestSetTheme(t, api.ThemeJournal, api.ColorSchemeLight)
+	makeView := func() func() {
+		return func() {
+			windowThemeEffect()
+			ui.Box().
+				Style(s.Of(s.Width(s.Fill), s.Height(s.Fill), s.Background(s.Palette.Background))).
+				Draw(drawJournalBackground).
+				Children(func() {})
+		}
+	}
+
+	tt := ui.NewTester(makeView(), 420, 320)
+	tt.Frame()
+	first := cloneRGBA(tt.Image())
+	tt.Advance(350 * time.Millisecond)
+	second := cloneRGBA(tt.Image())
+	if n := countDifferentPixels(first, second); n < 200 {
+		t.Fatalf("journal background animation changed only %d pixels over 350ms", n)
+	}
+
+	static := ui.NewTesterWith(makeView(), 420, 320, ui.TesterOptions{ReduceMotion: true})
+	static.Frame()
+	s1 := cloneRGBA(static.Image())
+	static.Advance(350 * time.Millisecond)
+	s2 := cloneRGBA(static.Image())
+	if n := countDifferentPixels(s1, s2); n != 0 {
+		t.Fatalf("reduce-motion journal background changed %d pixels; want a still frame", n)
+	}
+}
+
+// TestJournalButtonHoverIsSoft 锁定手账主题按钮悬停不再铺不透明的纯色
+// SurfaceHover 色块，而是叠在半透明强调色晕染上、仍透出页面底色。
+func TestJournalButtonHoverIsSoft(t *testing.T) {
+	settingsTestLocale(t, "en")
+	themeTestReset(t)
+	themeTestSetTheme(t, api.ThemeJournal, api.ColorSchemeLight)
+
+	tt := ui.NewTester(func() {
+		windowThemeEffect()
+		ui.Column().
+			Style(s.Of(s.Width(s.Fill), s.Height(s.Fill), s.Padding(20), s.Background(s.Palette.Background))).
+			Children(func() {
+				ui.Toolbar(func() {
+					glassButton("HoverMe")
+				})
+			})
+	}, 400, 120)
+	tt.Frame()
+
+	info, ok := tt.AccessByRole(ui.RoleButton, "HoverMe")
+	if !ok {
+		t.Fatalf("hover test button not found in accessibility tree; texts = %q", tt.Texts())
+	}
+	sample := func() (uint8, uint8, uint8) {
+		img := tt.Image()
+		x := int(info.Bounds.X + 5)
+		y := int(info.Bounds.Y + info.Bounds.H/2)
+		c := img.RGBAAt(x, y)
+		return c.R, c.G, c.B
+	}
+	r0, g0, b0 := sample()
+	if r0 != 0xf3 || g0 != 0xea || b0 != 0xd7 {
+		t.Fatalf("journal toolbar button should be transparent before hover, got (%d,%d,%d)", r0, g0, b0)
+	}
+
+	tt.MoveTo(info.Bounds.Center())
+	tt.Frame()
+	r, g, b := sample()
+	// 强调色 #c96545 以 14% 叠在纸色 #f3ead7 上。
+	wantR, wantG, wantB := float32(0xf3)*0.86+float32(0xc9)*0.14, float32(0xea)*0.86+float32(0x65)*0.14, float32(0xd7)*0.86+float32(0x45)*0.14
+	if absDiff(int(r), int(wantR+0.5)) > 5 || absDiff(int(g), int(wantG+0.5)) > 5 || absDiff(int(b), int(wantB+0.5)) > 5 {
+		t.Fatalf("journal hover = (%d,%d,%d), want translucent accent wash (~%d,%d,%d)", r, g, b, int(wantR+0.5), int(wantG+0.5), int(wantB+0.5))
+	}
+	if r == 0xf2 && g == 0xe8 && b == 0xd4 {
+		t.Fatal("journal hover still shows the opaque SurfaceHover block")
+	}
+}
+
+func absDiff(a, b int) int {
+	if a < b {
+		return b - a
+	}
+	return a - b
 }

@@ -1730,7 +1730,16 @@ func buildDayNightSwitch(persist func()) ui.Element {
 	parts.Group.Children(func() {
 		for _, sc := range schemes {
 			lbl := colorSchemeLabel(sc)
-			parts.Segment().Style(segStyle...).Label(lbl).Children(func() {
+			seg := parts.Segment().Style(segStyle...).Label(lbl)
+			journalWhenActive(seg,
+				s.Hover(s.Background(s.Palette.Accent.Alpha(0.14)), s.TextColor(s.Palette.Text)),
+				s.Pressed(s.Background(s.Palette.Accent.Alpha(0.22))),
+				s.Checked(
+					s.Background(s.Palette.Accent),
+					s.TextColor(s.Palette.AccentText),
+				),
+			)
+			seg.Children(func() {
 				ui.Text(lbl).Style(s.SingleLine(true))
 			})
 		}
