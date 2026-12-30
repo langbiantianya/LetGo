@@ -1,0 +1,12 @@
+---
+import Base from '../../../layouts/Base.astro';
+import DemoView from '../../../components/DemoView.astro';
+import { dict } from '../../../i18n/ui';
+
+const lang = 'en' as const;
+const t = dict[lang];
+---
+
+<Base lang={lang} path="/demo/remote/" title={t.meta.demoRemoteTitle} desc={t.meta.demoRemoteDesc}>
+  <DemoView lang={lang} kind="remote" />
+</Base>

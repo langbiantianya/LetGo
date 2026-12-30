@@ -1,38 +1,17 @@
 // 版本历史与下载资产的共享工具（构建期数据 + 浏览器实时数据共用）。
 
-// classify 按包名推断平台族与显示名，兼容 lgdm-/letgo- 两代命名。
-export function classify(assetName) {
+// groupOf 按包名推断平台族，兼容 lgdm-/letgo- 两代命名。
+export function groupOf(assetName) {
   const n = assetName.toLowerCase();
-  if (n.includes('extension-chrome')) return { group: 'browser', label: 'Chrome 扩展' };
-  if (n.includes('extension-firefox')) return { group: 'browser', label: 'Firefox 扩展' };
-  if (n.endsWith('.msi')) return { group: 'windows', label: 'MSI 安装包' };
-  if (n.endsWith('.exe')) return { group: 'windows', label: 'EXE 安装包' };
-  if (n.endsWith('.dmg')) return { group: 'macos', label: 'DMG 磁盘镜像' };
-  if (n.endsWith('.pkg')) return { group: 'macos', label: 'PKG 安装包' };
-  if (n.endsWith('.zip') && (n.includes('mac') || n.includes('darwin'))) return { group: 'macos', label: 'ZIP 归档' };
-  if (n.endsWith('.deb')) return { group: 'linux', label: 'Debian .deb' };
-  if (n.endsWith('.rpm')) return { group: 'linux', label: 'RPM .rpm' };
-  if (n.endsWith('.pkg.tar.zst')) return { group: 'linux', label: 'Arch 包' };
-  if (n.endsWith('.appimage')) return { group: 'linux', label: 'AppImage' };
-  if (n.endsWith('.flatpak')) return { group: 'linux', label: 'Flatpak' };
-  if (n.endsWith('.zip')) return { group: 'other', label: 'ZIP 归档' };
-  if (n.endsWith('.tar.gz') || n.endsWith('.tgz')) return { group: 'other', label: 'tar.gz 归档' };
-  return { group: 'other', label: '文件' };
+  if (n.includes('extension-chrome') || n.includes('extension-firefox')) return 'browser';
+  if (n.endsWith('.msi') || n.endsWith('.exe')) return 'windows';
+  if (n.endsWith('.dmg') || n.endsWith('.pkg')) return 'macos';
+  if (n.endsWith('.zip') && (n.includes('mac') || n.includes('darwin'))) return 'macos';
+  if (n.endsWith('.deb') || n.endsWith('.rpm') || n.endsWith('.pkg.tar.zst') || n.endsWith('.appimage') || n.endsWith('.flatpak')) return 'linux';
+  return 'other';
 }
 
 export const GROUP_ORDER = ['windows', 'macos', 'linux', 'browser', 'other'];
-export const GROUP_TITLE = {
-  windows: 'Windows',
-  macos: 'macOS',
-  linux: 'Linux',
-  browser: '浏览器扩展',
-  other: '其他',
-};
-export const GROUP_ARCH = {
-  windows: ['x86_64', 'amd64', 'arm64'],
-  macos: ['arm64', 'amd64', 'x86_64', 'intel', 'apple'],
-  linux: ['x86_64', 'amd64', 'aarch64', 'arm64', 'armv7', 'armhf', 'loong64'],
-};
 
 // osHint 按浏览器环境推断当前访客最可能需要的平台族。
 export function osHint() {
@@ -70,6 +49,38 @@ export function cleanBody(body) {
     return true;
   });
   return out.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+
+// notesText 去掉 GitHub 自动生成的 "Full Changelog" 行，只留真正的更新说明。
+export function notesText(body) {
+  return (body || '')
+    .split('\n')
+    .filter((line) => !/\*\*Full Changelog\*\*/.test(line))
+    .join('\n')
+    .replace(/\r/g, '')
+    .trim();
+}
+
+// hasNotes 判断一个版本是否带了可展示的更新说明（多数版本只有构建产物）。
+export function hasNotes(body) {
+  return notesText(body).length >= 20;
+}
+
+function plain(line) {
+  return line
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/[*_`#>]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+// summary 取一条有信息量的列表项作为版本摘要，供首页「最近更新」列表使用。
+export function summary(body, max = 140) {
+  const lines = notesText(body).split('\n').filter((line) => line.trim());
+  const bullets = lines.filter((line) => /^\s*[-*]\s+/.test(line)).map((line) => line.replace(/^\s*[-*]\s+/, ''));
+  const pick = bullets.find((line) => plain(line).length >= 16) || bullets[0] || lines[0] || '';
+  const text = plain(pick);
+  return text.length > max ? `${text.slice(0, max).trimEnd()}…` : text;
 }
 
 // fmtDate 把 ISO 时间渲染为 zh-CN 日期。

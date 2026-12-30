@@ -1,21 +1,5 @@
 ---
-import Base from '../../layouts/Base.astro';
+import LegacyRedirect from '../../components/LegacyRedirect.astro';
 ---
 
-<Base title="在线试用远程 Web 管理 · LetGo">
-  <section class="demo-frame">
-    <div class="wrap">
-      <div class="bar">
-        <span>远程 Web 管理演示 —— 与发行版内置前端同一套页面，配内存 mock 服务</span>
-        <span style="margin-left:auto;">登录账号 demo / 任意密码</span>
-        <a href="/demo/desktop/">→ 桌面版演示</a>
-        <a href="/">← 返回</a>
-      </div>
-      <iframe src="/demo-remote/" title="LetGo 远程 Web 管理在线演示"></iframe>
-      <p class="demo-note" style="margin-top: 12px;">
-        任务进度、BT 详情与设置均为演示数据；真实使用时在
-        「设置 → 远程服务」中开启 API，即可在手机或另一台电脑上访问同一个界面。
-      </p>
-    </div>
-  </section>
-</Base>
+<LegacyRedirect path="/demo/remote/" />

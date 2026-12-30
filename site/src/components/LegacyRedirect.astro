@@ -1,0 +1,24 @@
+---
+// 旧的无前缀地址（/download/、/changelog/、/demo/*）在引入 /zh/ /en/ 双前缀后
+// 统一 302 到中文站对应页面，保住此前分享出去的链接。
+interface Props {
+  path: string;
+}
+
+const { path } = Astro.props;
+const to = `/zh${path}`;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>LetGo</title>
+    <link rel="canonical" href={to} />
+    <meta name="robots" content="noindex" />
+    <meta http-equiv="refresh" content={`0; url=${to}`} />
+  </head>
+  <body>
+    <p><a href={to}>{to}</a></p>
+  </body>
+</html>

@@ -1,0 +1,12 @@
+---
+import Base from '../../layouts/Base.astro';
+import Home from '../../components/Home.astro';
+import { dict } from '../../i18n/ui';
+
+const lang = 'en' as const;
+const t = dict[lang];
+---
+
+<Base lang={lang} path="/" title={t.meta.homeTitle} desc={t.meta.homeDesc}>
+  <Home lang={lang} />
+</Base>

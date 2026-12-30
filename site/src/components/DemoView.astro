@@ -1,0 +1,36 @@
+---
+import { dict, localePath, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  kind: 'desktop' | 'remote';
+}
+
+const { lang, kind } = Astro.props;
+const t = dict[lang];
+const d = t.demo;
+const info = kind === 'desktop' ? d.desktop : d.remote;
+const src = kind === 'desktop' ? '/demo-desktop/index.html' : '/demo-remote/';
+const otherHref = kind === 'desktop' ? localePath(lang, '/demo/remote/') : localePath(lang, '/demo/desktop/');
+---
+
+<section class="demo-frame">
+  <div class="wrap">
+    <div class="bar">
+      <span class="bar-title">{info.bar}</span>
+      <span class="bar-tag">{info.tag}</span>
+      <a href={otherHref}>{info.other} →</a>
+      <a href={localePath(lang, '/')}>← {d.back}</a>
+    </div>
+    {kind === 'remote' && (
+      <script is:inline define:vars={{ demoLang: lang === 'en' ? 'en' : 'zh-Hans' }}>
+        // 首次进入远程演示时把界面语言对齐到站点语言；演示里若已选过语言则尊重它。
+        try {
+          if (!localStorage.getItem('letgo.lang')) localStorage.setItem('letgo.lang', demoLang);
+        } catch {}
+      </script>
+    )}
+    <iframe src={src} title={info.iframeTitle} allow="clipboard-read; clipboard-write"></iframe>
+    <p class="demo-note">{info.note}</p>
+  </div>
+</section>

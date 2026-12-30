@@ -1,39 +1,78 @@
 ---
 import '../styles/global.css';
+import { dict, localePath, otherLang, type Lang } from '../i18n/ui';
 
 const GITHUB = 'https://github.com/langbiantianya/LetGo';
-const { title, desc = 'LetGo —— 用 Go 从零实现的跨平台下载管理器：原生界面、BitTorrent、远程 Web 管理，纯 Go 无 Electron。' } = Astro.props;
-const nav = [
-  { href: '/#features', label: '功能' },
-  { href: '/#arch', label: '架构' },
-  { href: '/demo/desktop/', label: '在线试用' },
-  { href: '/changelog/', label: '更新历史' },
-  { href: '/download/', label: '下载' },
+
+interface Props {
+  lang: Lang;
+  /** 当前页面不带语言前缀的站内路径，如 `/download/`。 */
+  path: string;
+  title: string;
+  desc: string;
+}
+
+const { lang, path, title, desc } = Astro.props;
+const t = dict[lang];
+const alt = otherLang(lang);
+const home = localePath(lang, '/');
+
+const navItems = [
+  { href: localePath(lang, '/#features'), label: t.nav.features },
+  { href: localePath(lang, '/#design'), label: t.nav.design },
+  { href: localePath(lang, '/#arch'), label: t.nav.arch },
+  { href: localePath(lang, '/#gallery'), label: t.gallery.eyebrow },
+  { href: localePath(lang, '/changelog/'), label: t.nav.changelog },
 ];
+
+// 站点真实域名未知时不发 canonical / hreflang：写错域名会让搜索引擎把
+// 页面归到别的站点去。需要时在构建环境里设 PUBLIC_SITE_URL。
+const siteUrl = import.meta.env.PUBLIC_SITE_URL as string | undefined;
+const abs = (p: string) => (siteUrl ? new URL(p, siteUrl).href : null);
 ---
 <!doctype html>
-<html lang="zh-CN">
+<html lang={t.htmlLang} data-lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={desc} />
+    <meta name="theme-color" content="#090d0f" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={desc} />
+    {siteUrl && <meta property="og:url" content={abs(localePath(lang, path))} />}
+    {siteUrl && <meta property="og:image" content={abs('/letgo-icon.png')} />}
     <link rel="icon" type="image/png" href="/letgo-icon.png" />
+    {siteUrl && <link rel="canonical" href={abs(localePath(lang, path))} />}
+    {siteUrl && <link rel="alternate" hreflang="zh-CN" href={abs(localePath('zh', path))} />}
+    {siteUrl && <link rel="alternate" hreflang="en" href={abs(localePath('en', path))} />}
+    {siteUrl && <link rel="alternate" hreflang="x-default" href={abs('/')} />}
     <title>{title}</title>
   </head>
   <body>
-    <header class="site-header">
+    <header class="site-header" id="site-header">
       <div class="wrap">
-        <a class="brand" href="/">
-          <img src="/letgo-icon.png" alt="LetGo 图标" />
-          LetGo
+        <a class="brand" href={home}>
+          <img src="/letgo-icon.png" alt="" width="28" height="28" />
+          <span>LetGo</span>
         </a>
-        <nav class="nav">
-          {nav.map((n) => <a href={n.href}>{n.label}</a>)}
+        <nav class="nav" id="site-nav">
+          {navItems.map((n) => <a href={n.href}>{n.label}</a>)}
         </nav>
-        <a class="btn btn-ghost btn-sm" href={GITHUB} rel="noopener">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.49 0-.24-.01-1.05-.01-1.9-2.78.62-3.37-1.2-3.37-1.2-.45-1.18-1.11-1.5-1.11-1.5-.91-.63.07-.62.07-.62 1 .07 1.53 1.06 1.53 1.06.9 1.57 2.35 1.12 2.92.85.09-.66.35-1.11.63-1.37-2.22-.25-4.56-1.14-4.56-4.99 0-1.1.39-2 1.03-2.71-.1-.26-.45-1.29.1-2.68 0 0 .84-.28 2.75 1.05a9.36 9.36 0 0 1 5 0c1.91-1.33 2.75-1.05 2.75-1.05.55 1.39.2 2.42.1 2.68.64.71 1.03 1.61 1.03 2.71 0 3.86-2.34 4.73-4.57 4.99.36.32.68.94.68 1.9 0 1.37-.01 2.47-.01 2.81 0 .27.18.6.69.49A10.26 10.26 0 0 0 22 12.25C22 6.58 17.52 2 12 2Z"/></svg>
-          GitHub
-        </a>
+        <div class="header-tools">
+          <div class="lang-switch" role="group" aria-label={t.nav.langSwitch}>
+            <a href={localePath('zh', path)} lang="zh-CN" aria-current={lang === 'zh' ? 'true' : undefined}>中文</a>
+            <a href={localePath('en', path)} lang="en" aria-current={lang === 'en' ? 'true' : undefined}>EN</a>
+          </div>
+          <a class="btn btn-ghost btn-sm github-btn" href={GITHUB} rel="noopener" aria-label="GitHub">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.49 0-.24-.01-1.05-.01-1.9-2.78.62-3.37-1.2-3.37-1.2-.45-1.18-1.11-1.5-1.11-1.5-.91-.63.07-.62.07-.62 1 .07 1.53 1.06 1.53 1.06.9 1.57 2.35 1.12 2.92.85.09-.66.35-1.11.63-1.37-2.22-.25-4.56-1.14-4.56-4.99 0-1.1.39-2 1.03-2.71-.1-.26-.45-1.29.1-2.68 0 0 .84-.28 2.75 1.05a9.36 9.36 0 0 1 5 0c1.91-1.33 2.75-1.05 2.75-1.05.55 1.39.2 2.42.1 2.68.64.71 1.03 1.61 1.03 2.71 0 3.86-2.34 4.73-4.57 4.99.36.32.68.94.68 1.9 0 1.37-.01 2.47-.01 2.81 0 .27.18.6.69.49A10.26 10.26 0 0 0 22 12.25C22 6.58 17.52 2 12 2Z"/></svg>
+            <span>{t.nav.github}</span>
+          </a>
+          <a class="btn btn-primary btn-sm" href={localePath(lang, '/download/')}>{t.nav.download}</a>
+          <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" aria-label={t.nav.menu}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          </button>
+        </div>
       </div>
     </header>
 
@@ -42,38 +81,75 @@ const nav = [
     </main>
 
     <footer class="site-footer">
-      <div class="wrap">
-        <span>LetGo · 纯 Go 跨平台下载管理器 · Mozilla Public License 2.0</span>
-        <nav>
-          <a href={GITHUB}>源码仓库</a>
-          <a href={`${GITHUB}/issues`}>反馈问题</a>
-          <a href={`${GITHUB}/blob/master/docs/usage.md`}>使用指南</a>
-          <a href={`${GITHUB}/blob/master/docs/architecture.md`}>架构文档</a>
+      <div class="wrap footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href={home}>
+            <img src="/letgo-icon.png" alt="" width="28" height="28" />
+            <span>LetGo</span>
+          </a>
+          <p>{t.footer.tagline}</p>
+          <p class="footer-license">{t.footer.license}</p>
+        </div>
+        <nav class="footer-links">
+          <a href={GITHUB} rel="noopener">{t.footer.source}</a>
+          <a href={`${GITHUB}/issues`} rel="noopener">{t.footer.issues}</a>
+          <a href={`${GITHUB}/blob/master/docs/usage.md`} rel="noopener">{t.footer.usage}</a>
+          <a href={`${GITHUB}/blob/master/docs/architecture.md`} rel="noopener">{t.footer.architecture}</a>
+          <a href={localePath(lang, '/changelog/')}>{t.nav.changelog}</a>
+          <a href={localePath(lang, '/demo/desktop/')}>{t.demos.desktop.title}</a>
+          <a href={localePath(lang, '/demo/remote/')}>{t.demos.remote.title}</a>
         </nav>
+        <div class="footer-lang">
+          <span>{t.footer.langHeading}</span>
+          <div class="lang-switch" role="group" aria-label={t.nav.langSwitch}>
+            <a href={localePath('zh', path)} lang="zh-CN" aria-current={lang === 'zh' ? 'true' : undefined}>中文</a>
+            <a href={localePath('en', path)} lang="en" aria-current={lang === 'en' ? 'true' : undefined}>EN</a>
+          </div>
+        </div>
       </div>
     </footer>
+
     <script>
+      // 记住上次浏览的语言：根路径的语言入口页据此决定跳到 /zh/ 还是 /en/。
+      try {
+        localStorage.setItem('letgo.site.lang', document.documentElement.dataset.lang || 'zh');
+      } catch {}
+
+      // 移动端导航抽屉。
+      const header = document.getElementById('site-header');
+      const menuBtn = document.getElementById('menu-btn');
+      const setOpen = (open: boolean) => {
+        header?.toggleAttribute('data-open', open);
+        menuBtn?.setAttribute('aria-expanded', String(open));
+      };
+      menuBtn?.addEventListener('click', () => setOpen(!header?.hasAttribute('data-open')));
+      document.getElementById('site-nav')?.addEventListener('click', (ev) => {
+        if ((ev.target as HTMLElement).closest('a')) setOpen(false);
+      });
+      document.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Escape') setOpen(false);
+      });
+
       // 实时获取 GitHub 最新 release：所有 data-latest 元素都会收到事件，
       // 由各自决定如何呈现（版本号、跳转地址、推荐资产）。
       const REPO = 'langbiantianya/LetGo';
-      async function loadLatest() {
-        try {
-          const res = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, {
-            headers: { accept: 'application/vnd.github+json' },
-          });
+      const emit = (name: string, detail?: unknown) => {
+        document.querySelectorAll('[data-latest]').forEach((el) =>
+          el.dispatchEvent(new CustomEvent(name, { detail })),
+        );
+      };
+      fetch(`https://api.github.com/repos/${REPO}/releases/latest`, {
+        headers: { accept: 'application/vnd.github+json' },
+      })
+        .then((res) => {
           if (!res.ok) throw new Error(`GitHub API ${res.status}`);
-          const rel = await res.json();
-          window.__letgoLatest = rel;
-          document.querySelectorAll('[data-latest]').forEach((el) =>
-            el.dispatchEvent(new CustomEvent('latest', { detail: rel })),
-          );
-        } catch (err) {
-          document.querySelectorAll('[data-latest]').forEach((el) =>
-            el.dispatchEvent(new CustomEvent('latest-fail', { detail: err })),
-          );
-        }
-      }
-      loadLatest();
+          return res.json();
+        })
+        .then((rel) => {
+          (window as unknown as { __letgoLatest?: unknown }).__letgoLatest = rel;
+          emit('latest', rel);
+        })
+        .catch((err) => emit('latest-fail', err));
     </script>
   </body>
 </html>

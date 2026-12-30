@@ -1,0 +1,58 @@
+---
+import { marked } from 'marked';
+import SectionHead from './SectionHead.astro';
+import { dict, fill, localePath, type Lang } from '../i18n/ui';
+import releases from '../data/releases.json';
+import { cleanBody, fmtDate, hasNotes } from '../lib/releases';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = dict[lang];
+
+marked.setOptions({ gfm: true, breaks: false });
+const items = [];
+for (const r of releases) {
+  const notes = hasNotes(r.body);
+  items.push({
+    ...r,
+    notes,
+    html: notes ? await marked.parse(cleanBody(r.body)) : '',
+  });
+}
+---
+
+<section class="block page-top">
+  <div class="wrap">
+    <SectionHead index="02" eyebrow={t.nav.changelog} title={t.changelog.title} sub={fill(t.changelog.sub, { count: items.length })} />
+
+    <div class="chips tag-chips">
+      {items.map((r) => (
+        <a class="chip" href={`#release-${r.tag}`}><b>{r.tag}</b></a>
+      ))}
+    </div>
+
+    {items.map((r) => (
+      <article class="release" id={`release-${r.tag}`}>
+        <div class="release-head">
+          <h3>{r.tag}</h3>
+          <time datetime={r.publishedAt}>{fmtDate(r.publishedAt)}</time>
+          <span class="release-links">
+            <a href={r.htmlUrl} rel="noopener">{t.changelog.releasePage}</a>
+            <a href={localePath(lang, `/download/#v-${r.tag}`)}>{fill(t.changelog.downloadAssets, { count: r.assets.length })}</a>
+          </span>
+        </div>
+        {r.notes ? (
+          <>
+            <div class="md" set:html={r.html} />
+            {lang === 'en' && <p class="note">{t.changelog.notesLangNote}</p>}
+          </>
+        ) : (
+          <p class="release-empty">{t.changelog.noNotes}</p>
+        )}
+      </article>
+    ))}
+  </div>
+</section>

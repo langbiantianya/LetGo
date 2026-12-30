@@ -1,0 +1,148 @@
+---
+import SectionHead from './SectionHead.astro';
+import { dict, fill, type Lang } from '../i18n/ui';
+import releases from '../data/releases.json';
+import { fmtDate } from '../lib/releases';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = dict[lang];
+---
+
+<section class="block page-top">
+  <div class="wrap">
+    <SectionHead index="01" eyebrow={t.nav.download} title={t.download.title} sub={t.download.sub} />
+    <p class="repo-line">
+      {t.download.repoLabel}：<a href="https://github.com/langbiantianya/LetGo" rel="noopener">github.com/langbiantianya/LetGo</a>
+    </p>
+
+    <div class="card dl-card" id="latest-card" data-latest>
+      <h3 id="latest-title">{t.download.loading}</h3>
+      <p class="dl-status" id="latest-note"></p>
+      <div id="latest-groups"></div>
+    </div>
+
+    <div class="section-head sub-head">
+      <h2>{t.download.historyTitle}</h2>
+      <p>{fill(t.download.historySub, { count: releases.length })}</p>
+    </div>
+    <div class="table-scroll">
+      <table class="procs history">
+        <thead>
+          <tr>{t.download.cols.map((c) => <th>{c}</th>)}</tr>
+        </thead>
+        <tbody>
+          {releases.map((r) => (
+            <tr id={`v-${r.tag}`}>
+              <td>{r.tag}</td>
+              <td class="cell-plain">{fmtDate(r.publishedAt)}</td>
+              <td class="cell-plain">{r.assets.length}</td>
+              <td class="cell-plain"><a href={r.htmlUrl} rel="noopener">{t.download.releasePage}</a></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<script type="application/json" id="fallback-release" set:html={JSON.stringify(releases[0])} />
+
+<script>
+  import { dict, fill, type Lang } from '../i18n/ui';
+  import { groupOf, GROUP_ORDER, osHint, fmtBytes } from '../lib/releases';
+
+  type Dict = (typeof dict)['zh'];
+  type Asset = { name: string; url: string; size: number; group: string };
+
+  const lang = (document.documentElement.dataset.lang || 'zh') as Lang;
+  const t: Dict = dict[lang];
+
+  // 主流平台/架构在分组内的优先权重（桌面 x86_64 最优先，其次 arm64）。
+  // 按声明顺序首个命中即返回，故 x86_64 必须排在 x64 之前。
+  const PREFS: [string, number][] = [['x86_64', 5], ['amd64', 5], ['-x64', 5], ['arm64', 3], ['aarch64', 3], ['armv7', 2], ['loong', 1]];
+  function score(name: string) {
+    const n = name.toLowerCase();
+    for (const [k, w] of PREFS) if (n.includes(k)) return w;
+    return 0;
+  }
+  const best = (list: Asset[]) => Math.max(...list.map((a) => score(a.name)));
+
+  function render(release: { tag_name?: string; tag?: string; published_at?: string; publishedAt?: string; assets?: { name: string; browser_download_url?: string; url: string; size: number }[] }, live: boolean) {
+    const tag = release.tag_name || release.tag || '';
+    document.getElementById('latest-title').textContent = `${t.download.latestPrefix} ${tag}`;
+    const note = document.getElementById('latest-note')!;
+    const published = (release.published_at || release.publishedAt || '').slice(0, 10);
+    note.textContent = `${live ? t.download.liveNote : t.download.snapshotNote} · ${t.download.publishedAt} ${published}`;
+
+    const hint = osHint();
+    const groups: Record<string, Asset[]> = {};
+    for (const raw of release.assets || []) {
+      const a: Asset = {
+        name: raw.name,
+        url: raw.browser_download_url || raw.url,
+        size: raw.size,
+        group: groupOf(raw.name),
+      };
+      (groups[a.group] ||= []).push(a);
+    }
+
+    const box = document.getElementById('latest-groups')!;
+    box.replaceChildren();
+    for (const g of GROUP_ORDER) {
+      const list = groups[g];
+      if (!list?.length) continue;
+      const sec = document.createElement('section');
+      sec.className = 'dl-group';
+      const h = document.createElement('h4');
+      h.textContent = t.download.groups[g];
+      if (hint && g === hint) {
+        const b = document.createElement('span');
+        b.className = 'badge-rec';
+        b.textContent = t.download.yourPlatform;
+        h.appendChild(b);
+      }
+      sec.appendChild(h);
+      const ul = document.createElement('ul');
+      ul.className = 'dl-assets';
+      const ranked = [...list].sort((a, b) => score(b.name) - score(a.name) || a.name.localeCompare(b.name));
+      for (const a of ranked) {
+        const li = document.createElement('li');
+        const link = document.createElement('a');
+        link.href = a.url;
+        link.textContent = a.name;
+        if (g === hint && score(a.name) === best(list)) {
+          const b = document.createElement('span');
+          b.className = 'badge-rec';
+          b.textContent = t.download.recommended;
+          li.appendChild(b);
+        }
+        li.appendChild(link);
+        const sz = document.createElement('span');
+        sz.className = 'size';
+        sz.textContent = fmtBytes(a.size);
+        li.appendChild(sz);
+        ul.appendChild(li);
+      }
+      sec.appendChild(ul);
+      box.appendChild(sec);
+    }
+  }
+
+  const el = document.querySelector('#latest-card')!;
+  el.addEventListener('latest', (ev) => render((ev as CustomEvent).detail, true));
+  el.addEventListener('latest-fail', () => {
+    const fallback = document.getElementById('fallback-release');
+    if (!fallback) return;
+    try {
+      render(JSON.parse(fallback.textContent || ''), false);
+    } catch {
+      document.getElementById('latest-note')!.textContent = t.download.fetchFailed;
+    }
+  });
+  const latest = (window as unknown as { __letgoLatest?: Parameters<typeof render>[0] }).__letgoLatest;
+  if (latest) render(latest, true);
+</script>

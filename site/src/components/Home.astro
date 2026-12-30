@@ -1,0 +1,292 @@
+---
+import SectionHead from './SectionHead.astro';
+import releases from '../data/releases.json';
+import { dict, fill, localePath, type Lang } from '../i18n/ui';
+import { fmtDate, hasNotes, summary } from '../lib/releases';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = dict[lang];
+const shot = (id: string) => t.gallery.tabs.find((tab) => tab.id === id)?.src ?? '';
+
+const featureIcons = [
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg>',
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l7 4v10l-7 4-7-4V7z"/><path d="M12 12v9"/><path d="m5 7 7 5 7-5"/></svg>',
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"/></svg>',
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h6v6H9z"/><path d="M9 2v2M15 2v2M9 20v2M15 20v2M2 9h2M2 15h2M20 9h2M20 15h2"/></svg>',
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="m8.6 10.6 6.8-3.2M8.6 13.4l6.8 3.2"/></svg>',
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>',
+];
+
+const recent = releases.slice(0, 3);
+---
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <p class="kicker">{t.hero.kicker}</p>
+      <h1 class="hero-title">
+        {t.hero.titleLead}
+        <em>{t.hero.titleEm}</em>
+      </h1>
+      <p class="hero-sub">{t.hero.sub}</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href={localePath(lang, '/download/')} data-latest id="hero-dl">{t.hero.ctaDownload}</a>
+        <a class="btn btn-ghost" href={localePath(lang, '/demo/desktop/')}>{t.hero.ctaDemo}</a>
+        <a class="text-link" href="https://github.com/langbiantianya/LetGo" rel="noopener">{t.hero.ctaSource} →</a>
+      </div>
+      <ul class="hero-meta">
+        <li data-latest id="hero-version">{t.hero.versionLoading}</li>
+        <li>{t.hero.metaLicense}</li>
+        <li>{t.hero.metaLangs}</li>
+      </ul>
+    </div>
+
+    <div class="hero-stage">
+      <figure class="stage-main">
+        <img src={shot('main')} alt={t.hero.shotMainAlt} width="1600" height="900" fetchpriority="high" />
+      </figure>
+      <figure class="stage-side">
+        <img src="/screens/desktop-detail.webp" alt={t.hero.shotSideAlt} width="764" height="954" />
+      </figure>
+      <div class="stage-chip">
+        <strong>64.4 MB</strong>
+        <span>{t.hero.chipLabel}</span>
+        <i>{t.hero.chipNote}</i>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="metrics">
+  <div class="wrap">
+    <ul class="metric-list">
+      {t.metrics.items.map((m) => (
+        <li>
+          <p class="metric-value">{m.value}<small>{m.unit}</small></p>
+          <p class="metric-label">{m.label}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<section class="block" id="features">
+  <div class="wrap">
+    <SectionHead index={t.features.index} eyebrow={t.features.eyebrow} title={t.features.title} sub={t.features.sub} />
+    <div class="grid cols-3">
+      {t.features.items.map((f, i) => (
+        <article class="card feature">
+          <div class="icon" set:html={featureIcons[i]} />
+          <h3>{f.title}</h3>
+          <p>{f.desc}</p>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<section class="block" id="design">
+  <div class="wrap design-grid">
+    <div>
+      <SectionHead index={t.design.index} eyebrow={t.design.eyebrow} title={t.design.title} sub={t.design.sub} />
+      <ol class="principles">
+        {t.design.items.map((item, i) => (
+          <li>
+            <span class="principle-index">{String(i + 1).padStart(2, '0')}</span>
+            <div>
+              <h3>{item.title}</h3>
+              <p>{item.desc}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+    <figure class="shot">
+      <img src="/screens/desktop-memory.webp" alt={t.design.shotAlt} width="964" height="757" loading="lazy" />
+      <figcaption>{t.design.shotCaption}</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="block" id="arch">
+  <div class="wrap">
+    <SectionHead index={t.arch.index} eyebrow={t.arch.eyebrow} title={t.arch.title} sub={t.arch.sub} />
+    <div class="table-scroll">
+      <table class="procs">
+        <thead>
+          <tr>{t.arch.cols.map((c) => <th>{c}</th>)}</tr>
+        </thead>
+        <tbody>
+          {t.arch.procs.map(([name, duty, when]) => (
+            <tr><td>{name}</td><td>{duty}</td><td>{when}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="chips-label">{t.arch.platformsLabel}</p>
+    <div class="chips">
+      {t.arch.platforms.map((p) => (
+        <span class="chip"><b>{p.os}</b> · {p.arch} · {p.fmt}</span>
+      ))}
+    </div>
+  </div>
+</section>
+
+<section class="block" id="demos">
+  <div class="wrap">
+    <SectionHead index={t.demos.index} eyebrow={t.demos.eyebrow} title={t.demos.title} sub={t.demos.sub} />
+    <div class="grid cols-2">
+      <article class="card demo-card">
+        <div class="preview">
+          <img src="/screens/desktop-main.webp" alt={t.demos.desktop.alt} width="984" height="291" loading="lazy" />
+        </div>
+        <div class="demo-body">
+          <p class="tag">{t.demos.desktop.tag}</p>
+          <h3>{t.demos.desktop.title}</h3>
+          <p>{t.demos.desktop.desc}</p>
+        </div>
+        <a class="btn btn-ghost btn-sm" href={localePath(lang, '/demo/desktop/')}>{t.demos.desktop.cta}</a>
+      </article>
+      <article class="card demo-card">
+        <div class="preview">
+          <img src={shot('light')} alt={t.demos.remote.alt} width="1600" height="900" loading="lazy" />
+        </div>
+        <div class="demo-body">
+          <p class="tag">{t.demos.remote.tag}</p>
+          <h3>{t.demos.remote.title}</h3>
+          <p>{t.demos.remote.desc}</p>
+        </div>
+        <a class="btn btn-ghost btn-sm" href={localePath(lang, '/demo/remote/')}>{t.demos.remote.cta}</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="gallery">
+  <div class="wrap">
+    <SectionHead index={t.gallery.index} eyebrow={t.gallery.eyebrow} title={t.gallery.title} sub={t.gallery.sub} />
+    <div class="gallery">
+      {t.gallery.tabs.map((tab, i) => (
+        <input type="radio" name="gallery" id={`tab-${tab.id}`} checked={i === 0} />
+      ))}
+      <div class="gallery-tabs">
+        {t.gallery.tabs.map((tab) => (
+          <label for={`tab-${tab.id}`}>{tab.label}</label>
+        ))}
+      </div>
+      <div class="gallery-panels">
+        {t.gallery.tabs.map((tab) => (
+          <figure class="gallery-panel" data-panel={tab.id}>
+            <img src={tab.src} alt={tab.caption} loading="lazy" />
+            <figcaption>{tab.caption}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+    <p class="note">{t.gallery.note}</p>
+  </div>
+</section>
+
+<section class="block" id="compare">
+  <div class="wrap">
+    <SectionHead index={t.compare.index} eyebrow={t.compare.eyebrow} title={t.compare.title} sub={t.compare.sub} />
+    <div class="table-scroll">
+      <table class="compare">
+        <thead>
+          <tr>{t.compare.cols.map((c, i) => <th class:list={[i === 1 && 'is-letgo']}>{c}</th>)}</tr>
+        </thead>
+        <tbody>
+          {t.compare.rows.map((row) => (
+            <tr>
+              {row.map((cell, i) => (
+                <td class:list={[i === 0 && 'is-feature', i === 1 && 'is-letgo']}>{cell}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="note">{t.compare.note}</p>
+  </div>
+</section>
+
+<section class="block" id="faq">
+  <div class="wrap faq-grid">
+    <SectionHead index={t.faq.index} eyebrow={t.faq.eyebrow} title={t.faq.title} />
+    <div class="faq-list">
+      {t.faq.items.map((item, i) => (
+        <details open={i === 0}>
+          <summary>{item.q}</summary>
+          <p>{item.a}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<section class="block" id="latest">
+  <div class="wrap">
+    <SectionHead
+      index={t.latest.index}
+      eyebrow={t.latest.eyebrow}
+      title={t.latest.title}
+      sub={fill(t.latest.sub, { count: releases.length })}
+    />
+    <ol class="release-list">
+      {recent.map((r) => (
+        <li>
+          <div class="release-meta">
+            <a class="release-tag" href={r.htmlUrl} rel="noopener">{r.tag}</a>
+            <time datetime={r.publishedAt}>{fmtDate(r.publishedAt)}</time>
+          </div>
+          <p class="release-summary">{hasNotes(r.body) ? summary(r.body) : t.latest.noNotes}</p>
+          <div class="release-links">
+            <span>{fill(t.latest.assets, { count: r.assets.length })}</span>
+            <a href={r.htmlUrl} rel="noopener">{t.latest.releasePage}</a>
+            <a href={localePath(lang, `/download/#v-${r.tag}`)}>{t.nav.download}</a>
+          </div>
+        </li>
+      ))}
+    </ol>
+    {lang === 'en' && <p class="note">{t.latest.notesLangNote}</p>}
+    <p class="section-more"><a href={localePath(lang, '/changelog/')}>{t.latest.viewAll} →</a></p>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="wrap">
+    <div class="cta-card">
+      <h2>{t.cta.title}</h2>
+      <p>{t.cta.sub}</p>
+      <div class="cta-actions">
+        <a class="btn btn-primary" href={localePath(lang, '/download/')}>{t.cta.primary}</a>
+        <a class="btn btn-ghost" href={localePath(lang, '/demo/remote/')}>{t.cta.secondary}</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script is:inline define:vars={{ downloadPrefix: t.hero.downloadPrefix, versionLabel: t.hero.versionLabel, versionFail: t.hero.versionFail }}>
+  document.querySelectorAll('[data-latest]').forEach((el) => {
+    el.addEventListener('latest', (ev) => {
+      const rel = ev.detail;
+      if (el.id === 'hero-dl') el.textContent = downloadPrefix + ' ' + rel.tag_name;
+      if (el.id === 'hero-version') {
+        const label = document.createElement('strong');
+        label.textContent = versionLabel;
+        el.replaceChildren(label, ' ' + rel.tag_name + ' · ' + rel.published_at.slice(0, 10));
+      }
+    });
+    el.addEventListener('latest-fail', () => {
+      if (el.id === 'hero-version') el.textContent = versionFail;
+    });
+  });
+  if (window.__letgoLatest) {
+    document.querySelectorAll('[data-latest]').forEach((el) =>
+      el.dispatchEvent(new CustomEvent('latest', { detail: window.__letgoLatest })));
+  }
+</script>

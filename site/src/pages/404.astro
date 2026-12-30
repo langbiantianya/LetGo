@@ -1,0 +1,62 @@
+---
+// 404 不依赖 Base 布局：漏网路径下语言切换器指向的 /zh/404/ 本身也不存在。
+import { dict } from '../i18n/ui';
+
+const zh = dict.zh.notFound;
+const en = dict.en.notFound;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>404 · LetGo</title>
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#090d0f" />
+    <link rel="icon" type="image/png" href="/letgo-icon.png" />
+    <style>
+      :root { color-scheme: dark; }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        background:
+          radial-gradient(900px 500px at 80% -10%, rgb(127 209 199 / 0.12), transparent 62%),
+          #090d0f;
+        color: #f4ecd8;
+        font: 16px/1.7 system-ui, -apple-system, "Segoe UI", Roboto, "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+        padding: 24px;
+        text-align: center;
+      }
+      code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: #e8c98f; font-size: 46px; letter-spacing: 2px; }
+      h1 { margin: 6px 0 6px; font-size: 24px; }
+      p { margin: 0 0 24px; color: #9bb0b0; font-size: 14.5px; }
+      .links { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+      a {
+        padding: 10px 18px;
+        border-radius: 10px;
+        border: 1px solid #2b4048;
+        color: #f4ecd8;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 14px;
+      }
+      a:hover { border-color: #7fd1c7; background: rgb(127 209 199 / 0.1); }
+      a.primary { background: #fdf3dc; color: #0b1417; border-color: transparent; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <code>404</code>
+      <h1>{zh.title} / {en.title}</h1>
+      <p>{zh.sub} / {en.sub}</p>
+      <div class="links">
+        <a class="primary" href="/zh/" lang="zh-CN">{zh.zh}</a>
+        <a href="/en/" lang="en">{en.en}</a>
+      </div>
+    </main>
+  </body>
+</html>

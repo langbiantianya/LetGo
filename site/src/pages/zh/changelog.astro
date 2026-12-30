@@ -1,0 +1,12 @@
+---
+import Base from '../../layouts/Base.astro';
+import ChangelogView from '../../components/ChangelogView.astro';
+import { dict } from '../../i18n/ui';
+
+const lang = 'zh' as const;
+const t = dict[lang];
+---
+
+<Base lang={lang} path="/changelog/" title={t.meta.changelogTitle} desc={t.meta.changelogDesc}>
+  <ChangelogView lang={lang} />
+</Base>

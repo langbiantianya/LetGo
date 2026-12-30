@@ -1,0 +1,12 @@
+---
+import Base from '../../layouts/Base.astro';
+import DownloadView from '../../components/DownloadView.astro';
+import { dict } from '../../i18n/ui';
+
+const lang = 'zh' as const;
+const t = dict[lang];
+---
+
+<Base lang={lang} path="/download/" title={t.meta.downloadTitle} desc={t.meta.downloadDesc}>
+  <DownloadView lang={lang} />
+</Base>
