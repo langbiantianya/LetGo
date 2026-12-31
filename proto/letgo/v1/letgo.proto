@@ -401,6 +401,8 @@ message Settings {
   string theme = 75;
   // 日夜模式：system（跟随系统）/ light（日间）/ dark（夜间）。
   string color_scheme = 76;
+  // 开启后带动态背景的主题（如手账）改用静态背景。
+  bool reduce_animations = 77;
 }
 
 // RemoteBuiltinConfig 是唯一内置用户的配置快照。

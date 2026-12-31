@@ -690,6 +690,8 @@ components:
         theme: { type: string }
         # 日夜模式：system（跟随系统）/ light（日间）/ dark（夜间）
         color_scheme: { type: string }
+        # 开启后带动态背景的主题（如手账）改用静态背景
+        reduce_animations: { type: boolean }
         bt_download_limit_kib: { type: integer }
         bt_upload_limit_kib: { type: integer }
         bt_dht: { type: boolean }

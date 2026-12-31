@@ -810,6 +810,33 @@ input:disabled, select:disabled, textarea:disabled { opacity: .55; cursor: not-a
 .row.stack .control > textarea,
 .row.stack .control > input { max-width: 100%; }
 
+.about-deps-desc { margin-bottom: 6px; color: var(--text-faint); font-size: 12px; }
+.about-deps-gomod { display: inline-block; color: var(--accent); font-size: 12px; text-decoration: none; }
+.about-deps-gomod:hover { text-decoration: underline; }
+.about-deps-group { margin-top: 14px; }
+.about-deps-group-title {
+  margin-bottom: 4px;
+  color: var(--text-dim);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+.about-dep { padding: 5px 0; }
+.about-dep + .about-dep { border-top: 1px solid var(--border); }
+.about-dep-head { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.about-dep-name { font-weight: 600; font-size: 13px; }
+.about-dep-license { color: var(--text-faint); font-size: 11.5px; }
+.about-dep-url {
+  display: inline-block;
+  margin-top: 1px;
+  color: var(--accent);
+  font-size: 12px;
+  text-decoration: none;
+  word-break: break-all;
+}
+.about-dep-url:hover { text-decoration: underline; }
+
 .status-line {
   padding: 8px 11px;
   border-radius: var(--radius);

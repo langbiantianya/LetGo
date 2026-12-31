@@ -352,6 +352,17 @@ func buildTaskRow(s *taskRowSignals) {
 	row := ui.Column().Style(st.Of(st.Gap(8), st.Padding(st.Pad(14, 16)),
 		st.Radius(func() float32 { return themeCardRadius(12) })))
 	glassWhenActive(row, st.Hover(st.Background(st.Palette.Text.Alpha(0.05))))
+	journalWhenActive(row,
+		st.Background(st.Palette.Surface.Alpha(0.72)),
+		st.BorderWidth(1), st.BorderStyle(st.Dashed),
+		st.BorderColor(st.Palette.BorderStrong.Alpha(0.5)),
+		st.Hover(st.Background(st.Palette.SurfaceHover.Alpha(0.84))),
+	)
+	seed := s.name.Peek()
+	if seed == "" && s.task != nil {
+		seed = s.task.ID
+	}
+	journalTiltByText(row, "row:"+seed, 0.55, 1.8)
 	row.ContextMenu(func(m *ui.Menu) { s.buildContextMenu(m) }).
 		Group().
 		Children(func() {
@@ -416,11 +427,11 @@ func (s *taskRowSignals) startButton() {
 		b.Children(func() {
 			// 同一位置按形态换图标：继续 / 重新下载 / 重试。
 			ui.Show(func() bool { return s.startKindSig.Get() == startPlay },
-				func() { ui.Icon(iconPlay).Style(st.Width(16), st.Height(16)) })
+				func() { ui.Icon(iconPlay.get).Style(st.Width(16), st.Height(16)) })
 			ui.Show(func() bool { return s.startKindSig.Get() == startDownload },
-				func() { ui.Icon(iconDownload).Style(st.Width(16), st.Height(16)) })
+				func() { ui.Icon(iconDownload.get).Style(st.Width(16), st.Height(16)) })
 			ui.Show(func() bool { return s.startKindSig.Get() == startReplay },
-				func() { ui.Icon(iconReplay).Style(st.Width(16), st.Height(16)) })
+				func() { ui.Icon(iconReplay.get).Style(st.Width(16), st.Height(16)) })
 		})
 	})
 }

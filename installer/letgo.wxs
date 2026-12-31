@@ -189,6 +189,12 @@
       <Component Id="LicenseFile" Guid="2E2EBBAF-FB75-4694-B1FF-95A2123C24C4">
         <File Id="LicenseTxt" Source="$(sys.SOURCEFILEDIR)\..\LICENSE" KeyPath="yes" />
       </Component>
+
+      <Component Id="FontLicenseFile" Guid="A3D9D5C1-D08D-4346-B437-A58FE97A0514">
+        <File Id="FontLicenseTxt"
+              Source="$(sys.SOURCEFILEDIR)\..\internal\ui\assets\fonts\LXGWMarkerGothic-OFL.txt"
+              KeyPath="yes" />
+      </Component>
     </ComponentGroup>
 
     <!--

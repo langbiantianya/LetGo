@@ -135,6 +135,7 @@ Source: "{#SourcePath}\..\bin\{#MyAppSourceEngineExe}"; DestDir: "{app}"; DestNa
 Source: "{#SourcePath}\..\bin\{#MyAppSourceTUIExe}"; DestDir: "{app}"; DestName: "{#MyAppTUIExeName}"; Flags: ignoreversion
 Source: "{#SourcePath}\..\assets\letgo.ico"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SourcePath}\..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#SourcePath}\..\internal\ui\assets\fonts\LXGWMarkerGothic-OFL.txt"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 Name: "{autoprograms}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; IconFilename: "{app}\letgo.ico"; Tasks: startmenu

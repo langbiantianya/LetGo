@@ -57,6 +57,8 @@ func TestNormalizeTheme(t *testing.T) {
 		"GTK":           api.ThemeGTK,
 		"kde":           api.ThemeKDE,
 		"KDE":           api.ThemeKDE,
+		"journal":       api.ThemeJournal,
+		" Journal ":     api.ThemeJournal,
 		"MACOS":         api.ThemeMacOS,
 		"system":        api.ThemeDefault,
 		"unknown-theme": api.ThemeDefault,
@@ -114,6 +116,8 @@ func TestThemeBasePalettes(t *testing.T) {
 		{api.ThemeGTK, true, true, 6, "", s.Hex("#3584e4"), s.Hex("#242424"), true, false},
 		{api.ThemeKDE, false, false, 4, "", s.Hex("#3daee9"), s.Hex("#eff0f1"), true, false},
 		{api.ThemeKDE, true, true, 4, "", s.Hex("#3daee9"), s.Hex("#232629"), true, false},
+		{api.ThemeJournal, false, false, 8, journalFontFamily, s.Hex("#c96545"), s.Hex("#f3ead7"), true, false},
+		{api.ThemeJournal, true, true, 8, journalFontFamily, s.Hex("#d97c58"), s.Hex("#1f1a15"), true, false},
 	}
 	for _, c := range cases {
 		got := baseThemeFor(c.theme, c.night)
@@ -148,6 +152,27 @@ func TestThemeBasePalettes(t *testing.T) {
 	if macDay.FontSize != 13 || macDay.FocusRingWidth != 3 {
 		t.Errorf("macOS Catalina details = %+v", macDay)
 	}
+	for _, night := range []bool{false, true} {
+		jt := baseThemeFor(api.ThemeJournal, night)
+		if jt.FontSize != 14 || jt.Font != journalFontFamily {
+			t.Errorf("journal night=%v details = %+v", night, jt)
+		}
+	}
+}
+
+// TestJournalThemeFontRegistered 锁定手账主题引用的手写字体已随应用注册，
+// 而不是依赖用户系统恰好装有同名字体。
+func TestJournalThemeFontRegistered(t *testing.T) {
+	var found bool
+	for _, f := range ui.FontFamilies() {
+		if f.Name == journalFontFamily && f.Registered {
+			found = true
+			break
+		}
+	}
+	if !found {
+		t.Fatalf("embedded journal font %q is not registered", journalFontFamily)
+	}
 }
 
 func TestThemeOptions(t *testing.T) {
@@ -160,6 +185,7 @@ func TestThemeOptions(t *testing.T) {
 		locales.SettingsThemeGlass(),
 		locales.SettingsThemeGTK(),
 		locales.SettingsThemeKDE(),
+		locales.SettingsThemeJournal(),
 	}
 	if !slices.Equal(opts, want) {
 		t.Fatalf("theme options = %v, want %v", opts, want)
@@ -216,6 +242,14 @@ func TestWindowThemeEffectAppliesThemeAndScheme(t *testing.T) {
 	texts = render(api.ThemeKDE, api.ColorSchemeLight)
 	if !slices.Contains(texts, "dark=false radius=4 font= bg="+fmt.Sprint(s.Hex("#eff0f1"))) {
 		t.Errorf("KDE day window theme not applied; texts = %q", texts)
+	}
+	texts = render(api.ThemeJournal, api.ColorSchemeLight)
+	if !slices.Contains(texts, "dark=false radius=8 font="+journalFontFamily+" bg="+fmt.Sprint(s.Hex("#f3ead7"))) {
+		t.Errorf("journal day window theme not applied; texts = %q", texts)
+	}
+	texts = render(api.ThemeJournal, api.ColorSchemeDark)
+	if !slices.Contains(texts, "dark=true radius=8 font="+journalFontFamily+" bg="+fmt.Sprint(s.Hex("#1f1a15"))) {
+		t.Errorf("journal night window theme not applied; texts = %q", texts)
 	}
 	texts = render(api.ThemeDefault, api.ColorSchemeDark)
 	if !slices.Contains(texts, "dark=true radius=6 font= bg="+fmt.Sprint(s.Hex("#18181b"))) {
@@ -466,6 +500,15 @@ func TestThemeSettingPersistsAcrossTransports(t *testing.T) {
 			got = env.client.Settings()
 			if got.Theme != api.ThemeGlass || got.ColorScheme != api.ColorSchemeLight {
 				t.Fatalf("%s SaveSettings 后快照 = %+v, want glass/light", tr, got)
+			}
+			snap.Theme = api.ThemeJournal
+			snap.ColorScheme = api.ColorSchemeDark
+			if err := env.client.SaveSettings(snap); err != nil {
+				t.Fatalf("SaveSettings(journal dark): %v", err)
+			}
+			got = env.client.Settings()
+			if got.Theme != api.ThemeJournal || got.ColorScheme != api.ColorSchemeDark {
+				t.Fatalf("%s SaveSettings 后快照 = %+v, want journal/dark", tr, got)
 			}
 		})
 	}

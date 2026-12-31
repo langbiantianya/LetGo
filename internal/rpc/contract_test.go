@@ -343,6 +343,7 @@ func contractSettings() api.Settings {
 		LightMode:                 true,
 		Theme:                     api.ThemeGlass,
 		ColorScheme:               api.ColorSchemeDark,
+		ReduceAnimations:          true,
 		MaxConcurrent:             5,
 		MaxRetries:                6,
 		StallTimeoutSec:           90,

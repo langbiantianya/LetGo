@@ -553,6 +553,8 @@ install -m 0644 "$REPO_ROOT/internal/tray/assets/tray-22.png" "$STAGE/usr/share/
 install -m 0644 "$REPO_ROOT/internal/tray/assets/tray-32.png" "$STAGE/usr/share/icons/hicolor/32x32/apps/org.langbiantianya.LetGo.png"
 install -m 0644 "$REPO_ROOT/internal/tray/assets/tray.png"    "$STAGE/usr/share/icons/hicolor/64x64/apps/org.langbiantianya.LetGo.png"
 install -m 0644 "$REPO_ROOT/LICENSE" "$STAGE/usr/share/doc/letgo/LICENSE"
+install -m 0644 "$REPO_ROOT/internal/ui/assets/fonts/LXGWMarkerGothic-OFL.txt" \
+    "$STAGE/usr/share/doc/letgo/LXGWMarkerGothic-OFL.txt"
 install -m 0644 "$REPO_ROOT/README.md" "$STAGE/usr/share/doc/letgo/README.md"
 
 mkdir -p "$OUTPUT_DIR"
@@ -679,6 +681,7 @@ fi
 /usr/share/icons/hicolor/64x64/apps/org.langbiantianya.LetGo.png
 %dir /usr/share/doc/letgo
 /usr/share/doc/letgo/LICENSE
+/usr/share/doc/letgo/LXGWMarkerGothic-OFL.txt
 /usr/share/doc/letgo/README.md
 
 %changelog

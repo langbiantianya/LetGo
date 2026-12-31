@@ -165,6 +165,8 @@ func applyDefaults(s *store.Settings) {
 	// 默认主题：默认样式 + 跟随系统日夜模式。
 	s.Theme = string(api.ThemeDefault)
 	s.ColorScheme = string(api.ColorSchemeSystem)
+	// 手账主题的动态背景默认播放；用户可在「外观」里开启减弱动画效果。
+	s.ReduceAnimations = false
 	// 启动时自动恢复上次未完成的下载，并在仍有活动任务时退出前确认。
 	s.ResumeOnStartup = true
 	s.ConfirmBeforeExit = true

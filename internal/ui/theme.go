@@ -15,14 +15,15 @@ import (
 	"letgo/locales"
 )
 
-// 主题样式（默认 / macOS Catalina / Windows 2000 / 玻璃 / GTK / KDE）与日夜模式
+// 主题样式（默认 / macOS Catalina / Windows 2000 / 玻璃 / GTK / KDE / 手账）与日夜模式
 // （日间 / 夜间 / 跟随系统）各自有独立信号，共同决定当前应用的主题：每个
 // 样式都有日、夜两套配色，由设置页独立的三段滑块切换，选「跟随系统」时由
 // 系统外观在所选样式的日/夜两套之间自动选择。玻璃（Liquid Glass）是主题
 // 之一，不再是独立开关。
 var (
-	themeStyleSignal  = ui.NewSignal(string(api.ThemeDefault))
-	themeSchemeSignal = ui.NewSignal(string(api.ColorSchemeSystem))
+	themeStyleSignal       = ui.NewSignal(string(api.ThemeDefault))
+	themeSchemeSignal      = ui.NewSignal(string(api.ColorSchemeSystem))
+	reduceAnimationsSignal = ui.NewSignal(false)
 )
 
 // 每个主题样式 × 日夜两套的基础配色（尚未套用系统强调色等桌面偏好）。
@@ -46,6 +47,9 @@ var (
 
 	kdeDayTheme   = buildKDEDayTheme()
 	kdeNightTheme = buildKDENightTheme()
+
+	journalDayTheme   = buildJournalDayTheme()
+	journalNightTheme = buildJournalNightTheme()
 )
 
 func buildMacOSLightTheme() *ui.Theme {
@@ -343,6 +347,73 @@ func buildKDENightTheme() *ui.Theme {
 	return &t
 }
 
+// buildJournalDayTheme 是手账（手绘纸质）主题的日间外观：暖米色纸面、
+// 棕褐色墨水字、陶土红印章式强调色、淡黄荧光笔选区与内嵌的霞鹜漫黑
+// 手写字体，圆角略放大模拟剪贴簿卡片。
+func buildJournalDayTheme() *ui.Theme {
+	t := *ui.LightTheme()
+	t.Dark = false
+	t.Background = s.Hex("#f3ead7")
+	t.Surface = s.Hex("#fbf6ea")
+	t.SurfaceHover = s.Hex("#f2e8d4")
+	t.SurfacePressed = s.Hex("#e8dac0")
+	t.Border = s.Hex("#d5c5a8")
+	t.BorderStrong = s.Hex("#b3a082")
+	t.Text = s.Hex("#3f3528")
+	t.TextMuted = s.Hex("#857766")
+	t.Accent = s.Hex("#c96545")
+	t.AccentHover = s.Hex("#d87856")
+	t.AccentPressed = s.Hex("#b35539")
+	t.AccentText = s.Hex("#fff9ee")
+	t.InactiveAccent = s.Hex("#b0a18b")
+	t.Danger = s.Hex("#c44a3b")
+	t.Warning = s.Hex("#b9842a")
+	t.Success = s.Hex("#648c55")
+	t.Selection = s.RGBA(255, 214, 102, 0.55)
+	t.Focus = s.RGBA(201, 101, 69, 0.55)
+	t.Scrollbar = s.RGBA(96, 78, 56, 0.32)
+	t.Inverse = s.Hex("#4a3a2c")
+	t.InverseText = s.Hex("#fff9ee")
+	t.Radius = 8
+	t.Font = journalFontFamily
+	t.FontSize = 14
+	t.Spacing = 4
+	return &t
+}
+
+// buildJournalNightTheme 是手账主题的夜间外观：深棕墨色纸面配米白字，
+// 保留手写字体、暖珊瑚强调色与琥珀色选区高亮。
+func buildJournalNightTheme() *ui.Theme {
+	t := *ui.DarkTheme()
+	t.Dark = true
+	t.Background = s.Hex("#1f1a15")
+	t.Surface = s.Hex("#2a231c")
+	t.SurfaceHover = s.Hex("#352c23")
+	t.SurfacePressed = s.Hex("#41362a")
+	t.Border = s.Hex("#4d4032")
+	t.BorderStrong = s.Hex("#7a6650")
+	t.Text = s.Hex("#f0e6d3")
+	t.TextMuted = s.Hex("#a89880")
+	t.Accent = s.Hex("#d97c58")
+	t.AccentHover = s.Hex("#e89372")
+	t.AccentPressed = s.Hex("#bf6543")
+	t.AccentText = s.Hex("#241b13")
+	t.InactiveAccent = s.Hex("#7d6e5b")
+	t.Danger = s.Hex("#e06b5a")
+	t.Warning = s.Hex("#d9a441")
+	t.Success = s.Hex("#8fb87a")
+	t.Selection = s.RGBA(255, 196, 107, 0.32)
+	t.Focus = s.RGBA(217, 124, 88, 0.65)
+	t.Scrollbar = s.RGBA(240, 230, 211, 0.28)
+	t.Inverse = s.Hex("#f3e8d5")
+	t.InverseText = s.Hex("#241b13")
+	t.Radius = 8
+	t.Font = journalFontFamily
+	t.FontSize = 14
+	t.Spacing = 4
+	return &t
+}
+
 // baseThemeFor 返回主题样式在日/夜模式下的基础配色（尚未套桌面偏好）。
 func baseThemeFor(theme api.Theme, night bool) *ui.Theme {
 	switch api.NormalizeTheme(string(theme)) {
@@ -371,6 +442,11 @@ func baseThemeFor(theme api.Theme, night bool) *ui.Theme {
 			return kdeNightTheme
 		}
 		return kdeDayTheme
+	case api.ThemeJournal:
+		if night {
+			return journalNightTheme
+		}
+		return journalDayTheme
 	default:
 		if night {
 			return defaultDarkTheme
@@ -418,6 +494,15 @@ func syncTheme(theme api.Theme, scheme api.ColorScheme) {
 	}
 	if appThemeSourceReady() {
 		setAppThemeSource(themeSourceFor(t, sc))
+	}
+	syncReduceAnimations(GlobalSettings.ReduceAnimations)
+}
+
+// syncReduceAnimations 把手账等动态背景主题的「减弱动画效果」设置同步到
+// 界面信号，供背景绘制与设置页响应式读取。
+func syncReduceAnimations(on bool) {
+	if reduceAnimationsSignal.Peek() != on {
+		reduceAnimationsSignal.Set(on)
 	}
 }
 
@@ -494,6 +579,8 @@ func themeLabel(theme api.Theme) string {
 		return locales.SettingsThemeGTK()
 	case api.ThemeKDE:
 		return locales.SettingsThemeKDE()
+	case api.ThemeJournal:
+		return locales.SettingsThemeJournal()
 	default:
 		return locales.SettingsThemeDefault()
 	}

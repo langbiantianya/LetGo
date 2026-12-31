@@ -991,8 +991,15 @@ func buildSettingsContent(svc rpc.Client, onChange func(), suppressPersist func(
 	}
 
 	// appearancePane 集中管理外观主题：主题样式（默认 / macOS Catalina /
-	// Windows 2000 / 玻璃）+ 独立的日夜模式按钮，后者切换所选主题的
-	// 日间/夜间两套外观；玻璃已是主题之一，不再作为独立开关。
+	// Windows 2000 / 玻璃 / GTK / KDE / 手账）+ 独立的日夜模式按钮，
+	// 后者切换所选主题的日间/夜间两套外观；玻璃已是主题之一，不再作为
+	// 独立开关。减弱动画效果只对带动态背景的主题（当前为手账）显示。
+	reduceAnimations := ui.NewSignal(GlobalSettings.ReduceAnimations)
+	watchChange(reduceAnimations, func(on bool) {
+		GlobalSettings.ReduceAnimations = on
+		syncReduceAnimations(on)
+		persist()
+	})
 	appearancePane := func() {
 		glassForm(func() {
 			ui.Field(locales.SettingsLabelTheme(), func() {
@@ -1004,6 +1011,15 @@ func buildSettingsContent(svc rpc.Client, onChange func(), suppressPersist func(
 				buildDayNightSwitch(persist)
 			}).Description(func() string {
 				return locales.SettingsDayNightDesc()
+			})
+			ui.Show(func() bool {
+				return api.ThemeHasDynamicBackground(api.Theme(themeStyleSignal.Get()))
+			}, func() {
+				ui.Field(locales.SettingsLabelReduceAnimations(), func() {
+					glassSwitch(reduceAnimations, "")
+				}).Description(func() string {
+					return locales.SettingsReduceAnimationsDesc()
+				})
 			})
 		})
 	}
@@ -1337,6 +1353,35 @@ func buildSettingsContent(svc rpc.Client, onChange func(), suppressPersist func(
 					ui.Text(handoffStatusText(logDir))
 					ui.Text(locales.SettingsHandoffHint()).
 						Style(s.FontSize(11), s.TextColor(s.Palette.TextMuted))
+				})
+			})
+			ui.Field(locales.SettingsAboutDepsLabel(), func() {
+				ui.Column().Style(s.Gap(10)).Children(func() {
+					ui.Text(locales.SettingsAboutDepsDesc()).
+						Style(s.FontSize(11), s.TextColor(s.Palette.TextMuted))
+					ui.Link(locales.SettingsAboutDepsGoModLink(), "").
+						Style(s.FontSize(11)).
+						Tooltip(aboutGoModURL).
+						OnClick(func() { openAboutURL(aboutGoModURL) })
+					for _, group := range aboutDependencyGroups() {
+						ui.Column().Style(s.Gap(4)).Children(func() {
+							ui.Text(group.Label).
+								Style(s.FontSize(11), s.FontWeight(s.Bold), s.TextColor(s.Palette.TextMuted))
+							for _, dep := range group.Deps {
+								ui.Column().Style(s.Gap(1)).Children(func() {
+									ui.Row().Style(s.Gap(6), s.Align(s.Center)).Children(func() {
+										ui.Text(dep.Name).Style(s.FontWeight(s.Bold))
+										ui.Text(dep.License).
+											Style(s.FontSize(11), s.TextColor(s.Palette.TextMuted))
+									})
+									ui.Link(dep.URL, "").
+										Style(s.FontSize(11)).
+										Tooltip(dep.URL).
+										OnClick(func() { openAboutURL(dep.URL) })
+								})
+							}
+						})
+					}
 				})
 			})
 		})
@@ -1701,7 +1746,16 @@ func buildDayNightSwitch(persist func()) ui.Element {
 	parts.Group.Children(func() {
 		for _, sc := range schemes {
 			lbl := colorSchemeLabel(sc)
-			parts.Segment().Style(segStyle...).Label(lbl).Children(func() {
+			seg := parts.Segment().Style(segStyle...).Label(lbl)
+			journalWhenActive(seg,
+				s.Hover(s.Background(s.Palette.Accent.Alpha(0.14)), s.TextColor(s.Palette.Text)),
+				s.Pressed(s.Background(s.Palette.Accent.Alpha(0.22))),
+				s.Checked(
+					s.Background(s.Palette.Accent),
+					s.TextColor(s.Palette.AccentText),
+				),
+			)
+			seg.Children(func() {
 				ui.Text(lbl).Style(s.SingleLine(true))
 			})
 		}

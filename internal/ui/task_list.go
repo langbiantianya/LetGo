@@ -129,6 +129,7 @@ func (tl *taskList) view() {
 	ui.Column().Style(s.Of(s.Gap(0), s.Grow(1), s.Width(s.Fill))).Children(func() {
 		// 表头：列顺序与任务行第一行保持一致（名称 / 优先级 / 大小 / 状态）。
 		header := ui.Row().Style(s.Of(s.Gap(8), s.Padding(s.Pad(12, 16)), s.Align(s.Center)))
+		header = journalTiltByText(header, "task-list-header", 0.7, 1.4)
 		header.Children(func() {
 			ui.Text(func() string { return tl.headerName.Get() }).
 				Style(s.Of(s.Grow(1), s.FontWeight(s.Bold))).

@@ -167,3 +167,5 @@ go build -o bin/letgo-tui ./cmd/letgo-tui
 ## 许可证
 
 本项目采用 [Mozilla Public License 2.0](LICENSE)（MPL 2.0）。
+
+第三方依赖、内嵌资源、各自的开源协议与用途见 [第三方依赖与许可协议](docs/dependencies.md)。

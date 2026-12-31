@@ -48,11 +48,13 @@ func spaceInput(el ui.Element) ui.Element {
 }
 
 func glassButton[V ui.StringValue](label V) ui.Element {
-	return glassWhenActive(ui.Button(label).Style(s.Padding(s.Pad(8, 16))),
+	el := ui.Button(label).Style(s.Padding(s.Pad(8, 16)))
+	glassWhenActive(el,
 		s.Background(s.Transparent),
 		s.Hover(s.Background(s.Palette.Text.Alpha(0.08))),
 		s.Pressed(s.Background(s.Palette.Text.Alpha(0.14))),
 	)
+	return journalSoftHover(el)
 }
 
 func glassPrimaryButton[V ui.StringValue](label V) ui.Element {
@@ -106,6 +108,13 @@ func selectArrow() ui.Element {
 	el := ui.Box().Style(s.Width(10), s.Height(10), s.NoShrink(true), s.AlignSelf(s.Center))
 	el.Draw(func(p *ui.Painter, r ui.Rect) {
 		var path ui.Path
+		if journalThemeActivePeek() {
+			path.MoveTo(r.X+r.W*0.06, r.Y+r.H*0.28)
+			path.QuadTo(r.X+r.W*0.28, r.Y+r.H*0.52, r.X+r.W*0.52, r.Y+r.H*0.76)
+			path.QuadTo(r.X+r.W*0.72, r.Y+r.H*0.52, r.X+r.W*0.95, r.Y+r.H*0.26)
+			p.StrokePath(&path, 1.45, s.Palette.TextMuted)
+			return
+		}
 		path.MoveTo(r.X+r.W*0.1, r.Y+r.H*0.3).LineTo(r.X+r.W*0.5, r.Y+r.H*0.7).LineTo(r.X+r.W*0.9, r.Y+r.H*0.3)
 		p.StrokePath(&path, 1.5, s.Palette.TextMuted)
 	})
@@ -129,6 +138,7 @@ func glassSelect[V ui.ListValue[string]](selected *ui.Signal[string], options V)
 		s.Hover(s.Background(s.Palette.Text.Alpha(0.08)), s.BorderColor(s.Palette.Text.Alpha(0.38))),
 		s.Pressed(s.Background(s.Palette.Text.Alpha(0.14))),
 	)
+	journalSoftHover(trigger)
 	trigger.Children(func() {
 		ui.Text(selected).Style(s.SingleLine(true))
 		selectArrow()
@@ -159,6 +169,12 @@ func glassSelect[V ui.ListValue[string]](selected *ui.Signal[string], options V)
 					s.TextColor(s.Palette.AccentText),
 				),
 			)
+			journalWhenActive(item,
+				s.Focused(
+					s.Background(s.Palette.Accent.Alpha(0.16)),
+					s.TextColor(s.Palette.Text),
+				),
+			)
 			item.Children(func() {
 				ui.Text(func() string {
 					if selected.Get() == o {
@@ -182,6 +198,7 @@ func glassTabs(selected *ui.Signal[int], labels ...string) *ui.ChoiceElement {
 			s.Background(s.Transparent),
 			s.Hover(s.Background(s.Palette.Text.Alpha(0.06))),
 		)
+		journalSoftHover(item)
 	}
 	return ch
 }
@@ -189,12 +206,23 @@ func glassTabs(selected *ui.Signal[int], labels ...string) *ui.ChoiceElement {
 func glassSidebar(selected *ui.Signal[string], fn func()) ui.Element {
 	// 侧栏列表本身始终透明：玻璃主题由外层玻璃面板承托，非玻璃主题直接
 	// 露出窗口背景，不再给侧栏整块铺一层 Surface 底色。
-	return ui.Sidebar(selected, fn).Style(s.Gap(5), s.Background(s.Transparent))
+	// 关闭 Sidebar 自带的独立滚动，由外层统一滚动筛选与分组两个分区，
+	// 避免窗口变小时只有其中一个分区能滚动。
+	return ui.Sidebar(selected, fn).Style(s.Gap(5), s.Background(s.Transparent), s.Overflow(s.Visible))
 }
 
 func glassSidebarItemSelected[V ui.StringValue](selected *ui.Signal[string], id string, icon *ui.SVG, label V) ui.Element {
 	el := ui.SidebarItem(id, icon, label).Style(s.Padding(s.Pad(8, 10)))
 	return el.Style(s.Dynamic(func() s.Attr {
+		if journalThemeActive() {
+			if selected.Get() == id {
+				return s.Of(s.Hover(s.Background(s.Palette.Selection)))
+			}
+			return s.Of(
+				s.Background(s.Transparent),
+				s.Hover(s.Background(s.Palette.Accent.Alpha(0.13))),
+			)
+		}
 		if !glassActive() {
 			return s.Of()
 		}
@@ -247,10 +275,24 @@ func glassProgressBar[V ui.FloatValue](value V) ui.Element {
 // liquidGlassWindow 作为独立窗口的根包装：挂载当前窗口的主题并响应式读取
 // 当前是否为玻璃主题；玻璃主题下套一层玻璃面板，其它主题原样渲染 content。
 // 窗口底色沿用当前主题的 Background。
+func journalBackgroundBox(content func()) ui.Element {
+	box := ui.Box().Style(s.Of(s.Width(s.Fill), s.Height(s.Fill))).Draw(drawJournalBackground)
+	box.Children(func() {
+		ui.Effect(func() {
+			_ = themeStyleSignal.Get()
+			_ = themeSchemeSignal.Get()
+			_ = reduceAnimationsSignal.Get()
+			box.Repaint()
+		})
+		content()
+	})
+	return box
+}
+
 func liquidGlassWindow(content func()) {
 	windowThemeEffect()
 	ui.Show(glassActive, func() {
-		ui.Box().Style(s.Of(s.Width(s.Fill), s.Height(s.Fill))).Children(func() {
+		journalBackgroundBox(func() {
 			ui.Column().Style(s.Of(s.Width(s.Fill), s.Height(s.Fill), s.Padding(12))).Children(func() {
 				ui.Column().
 					Style(s.Of(s.Width(s.Fill), s.Height(s.Fill),
@@ -259,5 +301,7 @@ func liquidGlassWindow(content func()) {
 					Children(content)
 			})
 		})
-	}, content)
+	}, func() {
+		journalBackgroundBox(content)
+	})
 }

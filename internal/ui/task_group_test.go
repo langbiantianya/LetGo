@@ -7,6 +7,7 @@
 package ui
 
 import (
+	"fmt"
 	"reflect"
 	"strings"
 	"testing"
@@ -280,6 +281,53 @@ func TestAddTaskDialogGroupAndRowDisplay(t *testing.T) {
 	}, nopClient{})
 	if got := row.group.Peek(); !strings.Contains(got, "Work") {
 		t.Fatalf("row group = %q, want Work", got)
+	}
+}
+
+// TestSidebarStatusAndGroupsScrollTogether 锁定状态筛选与分组作为一个整体滚动：
+// 窗口较矮时滚动侧边栏，状态筛选区也应随分组区一起上移，而不是只有分组能滚。
+func TestSidebarStatusAndGroupsScrollTogether(t *testing.T) {
+	setTestLocale(t, "en")
+	m := newShellOnlyMainWindow(t)
+	groups := make([]string, 24)
+	for i := range groups {
+		groups[i] = fmt.Sprintf("Group %02d", i)
+	}
+	m.groupList.Set(groups)
+
+	tt := ui.NewTester(func() { m.view() }, 1100, 320)
+	t.Cleanup(tt.Close)
+	tt.Frame()
+
+	findY := func(label string) (float32, bool) {
+		for _, a := range tt.AccessAll() {
+			if a.Role != ui.RoleTreeItem || !a.Selectable {
+				continue
+			}
+			if a.Name == label || strings.HasPrefix(a.Name, label+" ") {
+				return a.Bounds.Y, true
+			}
+		}
+		return 0, false
+	}
+
+	beforeFilter, ok := findY(locales.MainFilterPaused())
+	if !ok {
+		t.Fatalf("未找到状态筛选条目 %q", locales.MainFilterPaused())
+	}
+	if _, ok := findY(locales.MainFilterAll()); !ok {
+		t.Fatalf("未找到分组区 %q 条目", locales.MainFilterAll())
+	}
+
+	// 在侧边栏区域内向下滚动。
+	tt.Scroll(ui.Point{X: 60, Y: 160}, 0, 240)
+
+	afterFilter, ok := findY(locales.MainFilterPaused())
+	if !ok {
+		t.Fatalf("滚动后未找到状态筛选条目 %q", locales.MainFilterPaused())
+	}
+	if afterFilter >= beforeFilter {
+		t.Fatalf("滚动侧边栏后状态筛选区未跟随滚动: y %.1f -> %.1f", beforeFilter, afterFilter)
 	}
 }
 
