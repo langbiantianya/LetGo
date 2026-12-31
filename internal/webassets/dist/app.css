@@ -601,7 +601,7 @@ label.field { display: block; }
 .col-size { width: 170px; white-space: nowrap; }
 .col-progress { width: 190px; }
 .col-speed { width: 110px; }
-.col-eta { width: 130px; }
+.col-eta { width: 130px; white-space: nowrap; }
 .col-status { width: 108px; }
 .col-actions { width: 184px; }
 
