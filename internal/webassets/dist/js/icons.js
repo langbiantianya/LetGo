@@ -36,6 +36,7 @@ const ICONS = (() => {
     "user": [["path", {"d": "M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"}], ["circle", {"cx": "12", "cy": "7", "r": "4"}]],
     "chevron-down": [["path", {"d": "m6 9 6 6 6-6"}]],
     "menu": [["path", {"d": "M4 5h16"}], ["path", {"d": "M4 12h16"}], ["path", {"d": "M4 19h16"}]],
+    "search": [["circle", {"cx": "11", "cy": "11", "r": "8"}], ["path", {"d": "m21 21-4.3-4.3"}]],
   };
 
   // svg 造一个图标节点。size 为空时只给 viewBox，由 CSS 决定大小。

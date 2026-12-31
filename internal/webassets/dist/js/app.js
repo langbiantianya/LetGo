@@ -70,6 +70,7 @@ const App = (() => {
       // 新语言一半旧语言。
       SettingsPage.relocalize();
       DetailDialog.relocalize();
+      if (typeof TorrentSearchPage !== 'undefined') TorrentSearchPage.relocalize();
     });
     applyTheme();
     fillLangSelects();
@@ -99,6 +100,7 @@ const App = (() => {
     UI.$('view-login').hidden = false;
     UI.$('view-app').hidden = true;
     UI.$('view-settings').hidden = true;
+    UI.$('view-torrent-search').hidden = true;
     UI.$('boot').hidden = true;
     const box = UI.$('login-error');
     box.hidden = true;
@@ -110,6 +112,7 @@ const App = (() => {
     UI.$('view-login').hidden = true;
     UI.$('view-app').hidden = false;
     UI.$('view-settings').hidden = true;
+    UI.$('view-torrent-search').hidden = true;
     UI.$('boot').hidden = true;
     updateUserMenuName();
     await loadTasks();
@@ -133,6 +136,7 @@ const App = (() => {
       if (s && s.language && s.language !== I18n.getLang()) {
         await I18n.setLang(s.language);
       }
+      renderToolbar();
       if (s && s.task_sort) {
         sort = s.task_sort;
         const sel = UI.$('sort-select');
@@ -218,11 +222,12 @@ const App = (() => {
   // TOOLBAR_BUTTONS 是工具栏左侧的图标按钮。图标与桌面端同一套 lucide
   // 图形（js/icons.js），文案取同一套语言键，两端看起来是同一个应用。
   //
-  // 顺序与桌面端 viewToolbar 一致：新建 / 添加种子 / 暂停全部 / 恢复全部 /
-  // 重试失败。
+  // 顺序与桌面端 viewToolbar 一致：新建 / 添加种子 /（种子搜索，实验室开启时）/
+  // 暂停全部 / 恢复全部 / 重试失败。when(settings) 控制条件显隐。
   const TOOLBAR_BUTTONS = [
     { icon: 'plus', labelKey: 'mainToolbarNew', action: () => TaskDialog.open('add') },
     { icon: 'file', labelKey: 'mainToolbarAddTorrent', action: addTorrentFromFile },
+    { icon: 'search', labelKey: 'mainToolbarTorrentSearch', when: (s) => !!(s && s.torrent_search), action: openTorrentSearch },
     { icon: 'pause', labelKey: 'mainToolbarPauseAll', action: () => bulk('pause') },
     { icon: 'play', labelKey: 'mainToolbarResumeAll', action: () => bulk('resume') },
     { icon: 'rotate-ccw', labelKey: 'mainToolbarRetryFailed', action: () => bulk('retry') },
@@ -292,6 +297,7 @@ const App = (() => {
     UI.clear(host);
 
     TOOLBAR_BUTTONS.forEach((spec) => {
+      if (spec.when && !spec.when(settings)) return;
       host.appendChild(iconButton(spec.icon, I18n.t(spec.labelKey), spec.action));
     });
 
@@ -336,8 +342,25 @@ const App = (() => {
   }
 
   // paintStaticIcons 给写死在 HTML 里的纯图标按钮装上图形。
+  // openTorrentSearch 切到整窗种子搜索页（实验室开关开启时才能进入）。
+  function openTorrentSearch() {
+    if (!settings || !settings.torrent_search) return;
+    UI.$('view-settings').hidden = true;
+    UI.$('view-app').hidden = true;
+    UI.$('view-torrent-search').hidden = false;
+    if (typeof TorrentSearchPage !== 'undefined') TorrentSearchPage.open();
+  }
+
+  // closeTorrentSearch 关闭搜索页：若设置页开着则回到设置页，否则回到主任务视图。
+  function closeTorrentSearch() {
+    const view = UI.$('view-torrent-search');
+    if (view) view.hidden = true;
+    UI.$('view-app').hidden = !UI.$('view-settings').hidden;
+    if (typeof TorrentSearchPage !== 'undefined') TorrentSearchPage.onClose();
+  }
+
   function paintStaticIcons() {
-    [['btn-sidebar', 'menu'], ['btn-settings-back', 'arrow-left'], ['btn-search-clear', 'x'],
+    [['btn-sidebar', 'menu'], ['btn-settings-back', 'arrow-left'], ['btn-ts-back', 'arrow-left'], ['btn-search-clear', 'x'],
       ['btn-settings', 'settings'], ['btn-user', 'user']].forEach((pair) => {
       const btn = UI.$(pair[0]);
       if (!btn) return;
@@ -351,9 +374,11 @@ const App = (() => {
   function bindHeader() {
     UI.$('btn-theme').addEventListener('click', cycleTheme);
     UI.$('btn-settings').addEventListener('click', () => {
+      closeTorrentSearch();
       stopStream();
       SettingsPage.open();
     });
+    UI.$('btn-ts-back').addEventListener('click', closeTorrentSearch);
     UI.$('btn-settings-back').addEventListener('click', () => {
       UI.$('view-settings').hidden = true;
       UI.$('view-app').hidden = false;
@@ -419,11 +444,20 @@ const App = (() => {
       }
       if (mod && (ev.key === 'f' || ev.key === 'F')) {
         ev.preventDefault();
+        if (!UI.$('view-torrent-search').hidden) {
+          const tsInput = UI.$('ts-query');
+          if (tsInput) { tsInput.focus(); tsInput.select(); }
+          return;
+        }
         searchInput.focus();
         searchInput.select();
         return;
       }
       if (ev.key === 'Escape') {
+        if (!UI.$('view-torrent-search').hidden) {
+          closeTorrentSearch();
+          return;
+        }
         if (!UI.$('view-settings').hidden) {
           UI.$('btn-settings-back').click();
           return;
@@ -1251,6 +1285,10 @@ const App = (() => {
   // 工具栏与新建任务对话框都从这份快照里读默认保存目录等字段。
   function onSettingsChanged(next) {
     if (next && typeof next === 'object') settings = next;
+    renderToolbar();
+    if (!settings || !settings.torrent_search) {
+      if (!UI.$('view-torrent-search').hidden) closeTorrentSearch();
+    }
   }
 
   // getSettings 返回当前缓存的设置快照，供任务对话框读默认保存目录等项。

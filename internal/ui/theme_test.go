@@ -441,8 +441,8 @@ func TestSettingsLabNoLongerShowsLiquidGlass(t *testing.T) {
 	if tt.HasExactText("Liquid Glass") {
 		t.Fatal("lab pane still shows the old liquid glass switch; glass is now a theme")
 	}
-	if !tt.HasText(locales.SettingsLabGlassMovedHint()) {
-		t.Errorf("lab pane missing moved hint %q", locales.SettingsLabGlassMovedHint())
+	if tt.HasText("Glass is now a standalone theme") {
+		t.Error("lab pane still shows the glass migration hint")
 	}
 }
 

@@ -30,6 +30,9 @@ type Service struct {
 	st *store.Store
 	sc *scheduler.Scheduler
 
+	torrentSearcher torrentSearcher
+	searchPlugins   searchPluginManager
+
 	// remoteAuth 是监督者的独立认证库。只有引擎进程会注入；测试里为 nil，
 	// 远程管理方法会给出明确错误而不是 panic。
 	remoteAuth *remoteauth.DB
@@ -402,6 +405,101 @@ func (s *Service) Call(ctx context.Context, method string, in, out any) error {
 		res.Filename = probe.filename
 		res.BTName = probe.btName
 		res.BTFiles = probe.btFiles
+		return nil
+
+	case api.MethodSearchTorrents:
+		p, ok := in.(*api.SearchTorrentsParams)
+		if !ok {
+			return fmt.Errorf("appservice: search_torrents 参数类型不对")
+		}
+		res, ok := out.(*api.SearchTorrentsResult)
+		if !ok {
+			return fmt.Errorf("appservice: search_torrents 结果类型不对")
+		}
+		items, err := s.searchTorrents(ctx, *p)
+		if err != nil {
+			return err
+		}
+		res.Results = items
+		return nil
+
+	case api.MethodSearchPluginsList:
+		if _, ok := in.(*api.Empty); !ok {
+			return fmt.Errorf("appservice: search_plugins_list 参数类型不对")
+		}
+		res, ok := out.(*api.SearchPluginsResult)
+		if !ok {
+			return fmt.Errorf("appservice: search_plugins_list 结果类型不对")
+		}
+		plugins, err := s.listSearchPlugins(ctx)
+		if err != nil {
+			return err
+		}
+		res.Plugins = plugins
+		return nil
+
+	case api.MethodSearchPluginsReload:
+		if _, ok := in.(*api.Empty); !ok {
+			return fmt.Errorf("appservice: search_plugins_reload 参数类型不对")
+		}
+		res, ok := out.(*api.SearchPluginsResult)
+		if !ok {
+			return fmt.Errorf("appservice: search_plugins_reload 结果类型不对")
+		}
+		plugins, err := s.reloadSearchPlugins(ctx)
+		if err != nil {
+			return err
+		}
+		res.Plugins = plugins
+		return nil
+
+	case api.MethodSearchPluginSetEnabled:
+		p, ok := in.(*api.SearchPluginSetEnabledParams)
+		if !ok {
+			return fmt.Errorf("appservice: search_plugin_set_enabled 参数类型不对")
+		}
+		res, ok := out.(*api.SearchPluginsResult)
+		if !ok {
+			return fmt.Errorf("appservice: search_plugin_set_enabled 结果类型不对")
+		}
+		plugins, err := s.setSearchPluginEnabled(ctx, *p)
+		if err != nil {
+			return err
+		}
+		res.Plugins = plugins
+		return nil
+
+	case api.MethodSearchPluginDelete:
+		p, ok := in.(*api.SearchPluginFileParams)
+		if !ok {
+			return fmt.Errorf("appservice: search_plugin_delete 参数类型不对")
+		}
+		res, ok := out.(*api.SearchPluginsResult)
+		if !ok {
+			return fmt.Errorf("appservice: search_plugin_delete 结果类型不对")
+		}
+		plugins, err := s.deleteSearchPlugin(ctx, p.File)
+		if err != nil {
+			return err
+		}
+		res.Plugins = plugins
+		return nil
+
+	case api.MethodSearchPluginImportZip:
+		p, ok := in.(*api.SearchPluginImportZipParams)
+		if !ok {
+			return fmt.Errorf("appservice: search_plugin_import_zip 参数类型不对")
+		}
+		res, ok := out.(*api.SearchPluginImportZipResult)
+		if !ok {
+			return fmt.Errorf("appservice: search_plugin_import_zip 结果类型不对")
+		}
+		imported, plugins, err := s.importSearchPluginZip(ctx, p.Data)
+		if err != nil {
+			return err
+		}
+		res.Imported = imported
+		res.Plugins = plugins
 		return nil
 
 	case api.MethodGetSettings:

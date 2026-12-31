@@ -96,7 +96,6 @@
   "settingsReduceAnimationsDesc": "开启后，带动态背景的主题（如手账）将显示静态背景；关闭时播放流星雨与花开花谢动画",
   "settingsThemeDay": "日间",
   "settingsThemeNight": "夜间",
-  "settingsLabGlassMovedHint": "玻璃材质已作为独立主题并入「外观」页签的主题选择。",
   "settingsLabelAutoStart": "开机自启",
   "settingsLabelStartMinimized": "启动时最小化到托盘",
   "settingsAutoStartDesc": "开机自启（静默拉起,不显示主窗口）",
@@ -1364,5 +1363,72 @@
   "tuiUnknown": "未知",
   "tuiColumnName": "名称",
   "tuiAppStartFailedTasks": "未连接引擎：启动完整程序 letgo 失败（{err}），任务功能不可用；设置可离线编辑",
-  "tuiAppStartFailedSettings": "离线模式：启动完整程序 letgo 失败（{err}），修改将在下次启动 letgo 时生效"
+  "tuiAppStartFailedSettings": "离线模式：启动完整程序 letgo 失败（{err}），修改将在下次启动 letgo 时生效",
+  "settingsLabelTorrentSearch": "BT 种子搜索",
+  "settingsTorrentSearchDesc": "开启后，主界面工具栏会显示搜索图标，点击可在应用内搜索并添加 BT 种子。",
+  "settingsTorrentSearchFiltersLabel": "过滤选项",
+  "settingsLabelTorrentSearchFilterAdult": "过滤成人内容",
+  "settingsTorrentSearchFilterAdultDesc": "开启后，内置 DHT/RSS 索引在入库前丢弃命中成人关键词、成人站点域名或 JAV 番号特征的种子。仅影响新入库记录，不影响插件搜索结果。",
+  "settingsLabelTorrentSearchFilterSpam": "过滤垃圾内容",
+  "settingsTorrentSearchFilterSpamDesc": "开启后，内置 DHT/RSS 索引在入库前丢弃空标题、关键词堆砌、随机文件名、异常体积或文件数等垃圾种子。仅影响新入库记录，不影响插件搜索结果。",
+  "mainToolbarTorrentSearch": "种子搜索",
+  "torrentSearchPlaceholder": "输入种子名称或关键词（英文关键词效果更好）…",
+  "torrentSearchButton": "搜索",
+  "torrentSearchCategory": "分类",
+  "torrentSearchCategoryAudio": "音频",
+  "torrentSearchCategoryVideo": "视频",
+  "torrentSearchCategoryApps": "软件",
+  "torrentSearchCategoryGames": "游戏",
+  "torrentSearchCategoryOther": "其他",
+  "torrentSearchPrompt": "输入关键词，开始搜索公开 BT 索引。",
+  "torrentSearchSearching": "正在搜索种子…",
+  "torrentSearchEmpty": "没有找到匹配的种子，换个关键词试试（建议使用英文）。",
+  "torrentSearchFailed": "种子搜索失败：{err}",
+  "torrentSearchDownload": "下载",
+  "torrentSearchCopyMagnet": "复制磁力链接",
+  "torrentSearchSourceHint": "结果来自内置 DHT/RSS 索引与已启用插件的聚合，请自行判断内容来源与版权风险。",
+  "@torrentSearchFailed": {
+    "placeholders": {
+      "err": {
+        "type": "String"
+      }
+    }
+  },
+  "torrentSearchMeta": "{size} · 做种 {seed} · 下载 {leech} · {date}",
+  "@torrentSearchMeta": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      },
+      "seed": {
+        "type": "String"
+      },
+      "leech": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsSearchPluginsLabel": "搜索插件",
+  "settingsSearchPluginsDesc": "使用 Lua 插件扩展种子搜索。启用后会在搜索时调用；可导入包含 .lua 文件的 ZIP 压缩包。",
+  "settingsSearchPluginsImportBtn": "导入 ZIP",
+  "settingsSearchPluginsReloadBtn": "重新加载",
+  "settingsSearchPluginsZipFilter": "ZIP 压缩包",
+  "settingsSearchPluginsLoading": "正在加载插件…",
+  "settingsSearchPluginsEmpty": "尚未安装插件。",
+  "settingsSearchPluginsStatusEnabled": "已启用",
+  "settingsSearchPluginsStatusDisabled": "已停用",
+  "settingsSearchPluginsEnableBtn": "启用",
+  "settingsSearchPluginsDisableBtn": "停用",
+  "settingsSearchPluginsDeleteBtn": "删除",
+  "settingsSearchPluginsDeleteConfirmTitle": "删除插件",
+  "settingsSearchPluginsDeleteConfirmMessage": "确定删除插件「{file}」吗？此操作无法撤销。",
+  "@settingsSearchPluginsDeleteConfirmMessage": {"placeholders": {"file": {"type": "String"}}},
+  "settingsSearchPluginsImportDoneTitle": "插件导入完成",
+  "settingsSearchPluginsImportDoneMessage": "已导入：{files}",
+  "@settingsSearchPluginsImportDoneMessage": {"placeholders": {"files": {"type": "String"}}},
+  "settingsSearchPluginsZipTooLarge": "插件 ZIP 不能超过 4 MiB。",
+  "settingsSearchPluginsUnavailable": "插件管理不可用。"
 }

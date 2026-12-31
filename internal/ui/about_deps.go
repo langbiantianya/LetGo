@@ -44,8 +44,10 @@ func aboutDependencyGroups() []aboutDependencyGroup {
 			Label: locales.SettingsAboutDepsGroupNet(),
 			Deps: []aboutDependency{
 				{Name: "anacrolix/torrent", URL: "https://github.com/anacrolix/torrent", License: "MPL-2.0", Module: "github.com/anacrolix/torrent"},
+				{Name: "anacrolix/dht", URL: "https://github.com/anacrolix/dht", License: "MPL-2.0", Module: "github.com/anacrolix/dht/v2"},
 				{Name: "jlaffaye/ftp", URL: "https://github.com/jlaffaye/ftp", License: "ISC", Module: "github.com/jlaffaye/ftp"},
 				{Name: "Goja", URL: "https://github.com/dop251/goja", License: "MIT", Module: "github.com/dop251/goja"},
+				{Name: "gopher-lua", URL: "https://github.com/yuin/gopher-lua", License: "MIT", Module: "github.com/yuin/gopher-lua"},
 				{Name: "golang.org/x/crypto", URL: "https://cs.opensource.google/go/x/crypto", License: "BSD-3-Clause", Module: "golang.org/x/crypto"},
 				{Name: "golang.org/x/net", URL: "https://cs.opensource.google/go/x/net", License: "BSD-3-Clause", Module: "golang.org/x/net"},
 				{Name: "golang.org/x/sys", URL: "https://cs.opensource.google/go/x/sys", License: "BSD-3-Clause", Module: "golang.org/x/sys"},

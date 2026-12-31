@@ -478,6 +478,106 @@ func (c *Client) Call(ctx context.Context, method string, in, out any) error {
 		*r = *d
 		return nil
 
+	case api.MethodSearchTorrents:
+		p, ok := asPtr[api.SearchTorrentsParams](in)
+		if !ok {
+			return badIn(method, in, "*api.SearchTorrentsParams")
+		}
+		r, ok := asPtr[api.SearchTorrentsResult](out)
+		if !ok {
+			return badOut(method, out, "*api.SearchTorrentsResult")
+		}
+		res, err := c.cli.SearchTorrents(ctx, &pb.SearchTorrentsRequest{
+			Query: p.Query, Category: int32(p.Category),
+		})
+		if err != nil {
+			return methodErrorf(method, err)
+		}
+		items := make([]api.TorrentSearchItem, 0, len(res.GetResults()))
+		for _, it := range res.GetResults() {
+			items = append(items, torrentSearchItemFromPB(it))
+		}
+		r.Results = items
+		return nil
+
+	case api.MethodSearchPluginsList, api.MethodSearchPluginsReload:
+		if _, ok := asPtr[api.Empty](in); !ok {
+			return badIn(method, in, "*api.Empty")
+		}
+		r, ok := asPtr[api.SearchPluginsResult](out)
+		if !ok {
+			return badOut(method, out, "*api.SearchPluginsResult")
+		}
+		var (
+			res *pb.SearchPluginsResponse
+			err error
+		)
+		if method == api.MethodSearchPluginsReload {
+			res, err = c.cli.SearchPluginsReload(ctx, &pb.Empty{})
+		} else {
+			res, err = c.cli.SearchPluginsList(ctx, &pb.Empty{})
+		}
+		if err != nil {
+			return methodErrorf(method, err)
+		}
+		r.Plugins = searchPluginsFromPB(res.GetPlugins())
+		return nil
+
+	case api.MethodSearchPluginSetEnabled:
+		p, ok := asPtr[api.SearchPluginSetEnabledParams](in)
+		if !ok {
+			return badIn(method, in, "*api.SearchPluginSetEnabledParams")
+		}
+		r, ok := asPtr[api.SearchPluginsResult](out)
+		if !ok {
+			return badOut(method, out, "*api.SearchPluginsResult")
+		}
+		res, err := c.cli.SearchPluginSetEnabled(ctx, &pb.SearchPluginSetEnabledRequest{
+			File: p.File, Enabled: p.Enabled,
+		})
+		if err != nil {
+			return methodErrorf(method, err)
+		}
+		r.Plugins = searchPluginsFromPB(res.GetPlugins())
+		return nil
+
+	case api.MethodSearchPluginDelete:
+		p, ok := asPtr[api.SearchPluginFileParams](in)
+		if !ok {
+			return badIn(method, in, "*api.SearchPluginFileParams")
+		}
+		r, ok := asPtr[api.SearchPluginsResult](out)
+		if !ok {
+			return badOut(method, out, "*api.SearchPluginsResult")
+		}
+		res, err := c.cli.SearchPluginDelete(ctx, &pb.SearchPluginFileRequest{File: p.File})
+		if err != nil {
+			return methodErrorf(method, err)
+		}
+		r.Plugins = searchPluginsFromPB(res.GetPlugins())
+		return nil
+
+	case api.MethodSearchPluginImportZip:
+		p, ok := asPtr[api.SearchPluginImportZipParams](in)
+		if !ok {
+			return badIn(method, in, "*api.SearchPluginImportZipParams")
+		}
+		r, ok := asPtr[api.SearchPluginImportZipResult](out)
+		if !ok {
+			return badOut(method, out, "*api.SearchPluginImportZipResult")
+		}
+		res, err := c.cli.SearchPluginImportZip(ctx, &pb.SearchPluginImportZipRequest{Data: p.Data})
+		if err != nil {
+			return methodErrorf(method, err)
+		}
+		imported := append([]string(nil), res.GetImported()...)
+		if imported == nil {
+			imported = []string{}
+		}
+		r.Imported = imported
+		r.Plugins = searchPluginsFromPB(res.GetPlugins())
+		return nil
+
 	default:
 		if api.IsStreamMethod(method) {
 			return fmt.Errorf("grpcx: %s: 消息流请用 Stream()，不能用 Call()", method)

@@ -96,7 +96,6 @@
   "settingsReduceAnimationsDesc": "開啟後，帶動態背景的主題（如手帳）將顯示靜態背景；關閉時播放流星雨與花開花謝動畫",
   "settingsThemeDay": "日間",
   "settingsThemeNight": "夜間",
-  "settingsLabGlassMovedHint": "玻璃材質已作為獨立主題併入「外觀」頁籤的主題選擇。",
   "settingsLabelAutoStart": "開機自動啟動",
   "settingsLabelStartMinimized": "啟動時最小化到系統匣",
   "settingsAutoStartDesc": "開機自動啟動（靜默啟動,不顯示主視窗）",
@@ -875,5 +874,72 @@
   "tuiUnknown": "未知",
   "tuiColumnName": "名稱",
   "tuiAppStartFailedTasks": "未連線引擎：啟動完整程式 letgo 失敗（{err}），任務功能不可用；設定可離線編輯",
-  "tuiAppStartFailedSettings": "離線模式：啟動完整程式 letgo 失敗（{err}），修改將在下次啟動 letgo 時生效"
+  "tuiAppStartFailedSettings": "離線模式：啟動完整程式 letgo 失敗（{err}），修改將在下次啟動 letgo 時生效",
+  "settingsLabelTorrentSearch": "BT 種子搜尋",
+  "settingsTorrentSearchDesc": "開啟後，主介面工具列會顯示搜尋圖示，點擊即可在應用程式內搜尋並新增 BT 種子。",
+  "settingsTorrentSearchFiltersLabel": "過濾選項",
+  "settingsLabelTorrentSearchFilterAdult": "過濾成人內容",
+  "settingsTorrentSearchFilterAdultDesc": "開啟後，內建 DHT/RSS 索引在入庫前捨棄命中成人關鍵字、成人網域或 JAV 番号特徵的種子。僅影響新入庫記錄，不影響外掛搜尋結果。",
+  "settingsLabelTorrentSearchFilterSpam": "過濾垃圾內容",
+  "settingsTorrentSearchFilterSpamDesc": "開啟後，內建 DHT/RSS 索引在入庫前捨棄空標題、關鍵字堆砌、隨機檔名、異常體積或檔案數等垃圾種子。僅影響新入庫記錄，不影響外掛搜尋結果。",
+  "mainToolbarTorrentSearch": "種子搜尋",
+  "torrentSearchPlaceholder": "輸入種子名稱或關鍵字（英文關鍵字效果更好）…",
+  "torrentSearchButton": "搜尋",
+  "torrentSearchCategory": "分類",
+  "torrentSearchCategoryAudio": "音訊",
+  "torrentSearchCategoryVideo": "影片",
+  "torrentSearchCategoryApps": "軟體",
+  "torrentSearchCategoryGames": "遊戲",
+  "torrentSearchCategoryOther": "其他",
+  "torrentSearchPrompt": "輸入關鍵字，開始搜尋公開 BT 索引。",
+  "torrentSearchSearching": "正在搜尋種子…",
+  "torrentSearchEmpty": "找不到符合的種子，換個關鍵字試試（建議使用英文）。",
+  "torrentSearchFailed": "種子搜尋失敗：{err}",
+  "torrentSearchDownload": "下載",
+  "torrentSearchCopyMagnet": "複製磁力連結",
+  "torrentSearchSourceHint": "結果來自內建 DHT/RSS 索引與已啟用外掛的彙整，請自行判斷內容來源與版權風險。",
+  "@torrentSearchFailed": {
+    "placeholders": {
+      "err": {
+        "type": "String"
+      }
+    }
+  },
+  "torrentSearchMeta": "{size} · 做種 {seed} · 下載 {leech} · {date}",
+  "@torrentSearchMeta": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      },
+      "seed": {
+        "type": "String"
+      },
+      "leech": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsSearchPluginsLabel": "搜尋外掛",
+  "settingsSearchPluginsDesc": "使用 Lua 外掛擴充種子搜尋。啟用後會在搜尋時呼叫；可匯入包含 .lua 檔案的 ZIP 壓縮檔。",
+  "settingsSearchPluginsImportBtn": "匯入 ZIP",
+  "settingsSearchPluginsReloadBtn": "重新載入",
+  "settingsSearchPluginsZipFilter": "ZIP 壓縮檔",
+  "settingsSearchPluginsLoading": "正在載入外掛…",
+  "settingsSearchPluginsEmpty": "尚未安裝外掛。",
+  "settingsSearchPluginsStatusEnabled": "已啟用",
+  "settingsSearchPluginsStatusDisabled": "已停用",
+  "settingsSearchPluginsEnableBtn": "啟用",
+  "settingsSearchPluginsDisableBtn": "停用",
+  "settingsSearchPluginsDeleteBtn": "刪除",
+  "settingsSearchPluginsDeleteConfirmTitle": "刪除外掛",
+  "settingsSearchPluginsDeleteConfirmMessage": "確定刪除外掛「{file}」嗎？此操作無法復原。",
+  "@settingsSearchPluginsDeleteConfirmMessage": {"placeholders": {"file": {"type": "String"}}},
+  "settingsSearchPluginsImportDoneTitle": "外掛匯入完成",
+  "settingsSearchPluginsImportDoneMessage": "已匯入：{files}",
+  "@settingsSearchPluginsImportDoneMessage": {"placeholders": {"files": {"type": "String"}}},
+  "settingsSearchPluginsZipTooLarge": "外掛 ZIP 不能超過 4 MiB。",
+  "settingsSearchPluginsUnavailable": "外掛管理不可用。"
 }

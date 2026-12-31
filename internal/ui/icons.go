@@ -81,6 +81,7 @@ var (
 	iconSettings = newThemeIcon("settings")
 	iconBack     = newThemeIcon("arrow-left")
 	iconClose    = newThemeIcon("x")
+	iconSearch   = newThemeIcon("search")
 )
 
 // iconButton 是 ui.Button 的官方"纯图标按钮"写法：
@@ -89,6 +90,13 @@ var (
 // 按钮一点随机的歪斜，看起来像手贴在页面上。
 func iconButton(icon themeIcon, label, tooltip string, onClick func()) ui.Element {
 	b := glassButton("").Label(label).Tooltip(tooltip).OnClick(onClick)
+	// 手账主题里图标按钮都像画在纸上：去掉默认按钮的纸片底与描边，
+	// 只保留悬停时的柔和晕染；工具栏之外（设置返回、行内操作）也一致。
+	b = journalWhenActive(b,
+		s.Background(s.Transparent),
+		s.BorderWidth(0),
+		s.Padding(s.Pad(6, 10)),
+	)
 	b.Children(func() {
 		ui.Icon(icon.get).Style(s.Width(16), s.Height(16))
 	})

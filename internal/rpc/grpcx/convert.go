@@ -336,6 +336,9 @@ func settingsToPB(s api.Settings) *pb.Settings {
 		Theme:                     string(s.Theme),
 		ColorScheme:               string(s.ColorScheme),
 		ReduceAnimations:          s.ReduceAnimations,
+		TorrentSearch:             s.TorrentSearch,
+		TorrentSearchAdultFilter:  s.TorrentSearchAdultFilter,
+		TorrentSearchSpamFilter:   s.TorrentSearchSpamFilter,
 		MaxConcurrent:             int32(s.MaxConcurrent),
 		MaxRetries:                int32(s.MaxRetries),
 		StallTimeoutSec:           int32(s.StallTimeoutSec),
@@ -421,6 +424,9 @@ func settingsFromPB(s *pb.Settings) api.Settings {
 		Theme:                     api.Theme(s.GetTheme()),
 		ColorScheme:               api.ColorScheme(s.GetColorScheme()),
 		ReduceAnimations:          s.GetReduceAnimations(),
+		TorrentSearch:             s.GetTorrentSearch(),
+		TorrentSearchAdultFilter:  s.GetTorrentSearchAdultFilter(),
+		TorrentSearchSpamFilter:   s.GetTorrentSearchSpamFilter(),
 		MaxConcurrent:             int(s.GetMaxConcurrent()),
 		MaxRetries:                int(s.GetMaxRetries()),
 		StallTimeoutSec:           int(s.GetStallTimeoutSec()),
@@ -625,6 +631,98 @@ func addTaskInputFromPB(r *pb.AddTaskRequest) *api.AddTaskInput {
 }
 
 // btDetailToPB 把 BT 详情转成 proto 消息。
+func torrentSearchItemToPB(it api.TorrentSearchItem) *pb.TorrentSearchItem {
+	return &pb.TorrentSearchItem{
+		InfoHash: it.InfoHash,
+		Name:     it.Name,
+		Magnet:   it.Magnet,
+		Size:     it.Size,
+		Seeders:  int32(it.Seeders),
+		Leechers: int32(it.Leechers),
+		Added:    it.Added,
+		Category: int32(it.Category),
+		Status:   it.Status,
+		NumFiles: int32(it.NumFiles),
+		Source:   it.Source,
+	}
+}
+
+func torrentSearchItemFromPB(it *pb.TorrentSearchItem) api.TorrentSearchItem {
+	if it == nil {
+		return api.TorrentSearchItem{}
+	}
+	return api.TorrentSearchItem{
+		InfoHash: it.GetInfoHash(),
+		Name:     it.GetName(),
+		Magnet:   it.GetMagnet(),
+		Size:     it.GetSize(),
+		Seeders:  int(it.GetSeeders()),
+		Leechers: int(it.GetLeechers()),
+		Added:    it.GetAdded(),
+		Category: int(it.GetCategory()),
+		Status:   it.GetStatus(),
+		NumFiles: int(it.GetNumFiles()),
+		Source:   it.GetSource(),
+	}
+}
+
+func searchPluginToPB(p api.SearchPlugin) *pb.SearchPlugin {
+	cats := make([]int32, 0, len(p.Categories))
+	for _, c := range p.Categories {
+		cats = append(cats, int32(c))
+	}
+	return &pb.SearchPlugin{
+		File:        p.File,
+		Id:          p.ID,
+		Name:        p.Name,
+		Version:     p.Version,
+		Description: p.Description,
+		Categories:  cats,
+		Enabled:     p.Enabled,
+		Error:       p.Error,
+	}
+}
+
+func searchPluginFromPB(p *pb.SearchPlugin) api.SearchPlugin {
+	if p == nil {
+		return api.SearchPlugin{}
+	}
+	cats := p.GetCategories()
+	if cats == nil {
+		cats = []int32{}
+	}
+	outCats := make([]int, 0, len(cats))
+	for _, c := range cats {
+		outCats = append(outCats, int(c))
+	}
+	return api.SearchPlugin{
+		File:        p.GetFile(),
+		ID:          p.GetId(),
+		Name:        p.GetName(),
+		Version:     p.GetVersion(),
+		Description: p.GetDescription(),
+		Categories:  outCats,
+		Enabled:     p.GetEnabled(),
+		Error:       p.GetError(),
+	}
+}
+
+func searchPluginsToPB(list []api.SearchPlugin) []*pb.SearchPlugin {
+	out := make([]*pb.SearchPlugin, 0, len(list))
+	for _, p := range list {
+		out = append(out, searchPluginToPB(p))
+	}
+	return out
+}
+
+func searchPluginsFromPB(list []*pb.SearchPlugin) []api.SearchPlugin {
+	out := make([]api.SearchPlugin, 0, len(list))
+	for _, p := range list {
+		out = append(out, searchPluginFromPB(p))
+	}
+	return out
+}
+
 func btDetailToPB(d *api.BTDetail) *pb.BTDetail {
 	if d == nil {
 		return nil

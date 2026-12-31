@@ -101,6 +101,11 @@ type stubCall struct {
 	// 单任务限速字段同样需要穿过线格式。
 	DownloadLimitKiB int
 	UploadLimitKiB   int
+	Query            string
+	Category         int
+	PluginFile       string
+	PluginEnabled    bool
+	PluginData       []byte
 }
 
 // Call 是一次服务端调用。
@@ -152,6 +157,16 @@ func (s *stubHandler) Call(ctx context.Context, method string, in, out any) erro
 		call.Filter, call.Sort = p.Filter, p.Sort
 	case *api.BTInfoParams:
 		call.TaskID = p.TaskID
+	case *api.SearchTorrentsParams:
+		call.Query = p.Query
+		call.Category = p.Category
+	case *api.SearchPluginSetEnabledParams:
+		call.PluginFile = p.File
+		call.PluginEnabled = p.Enabled
+	case *api.SearchPluginFileParams:
+		call.PluginFile = p.File
+	case *api.SearchPluginImportZipParams:
+		call.PluginData = append([]byte(nil), p.Data...)
 	case *api.Settings:
 		call.Settings = *p
 	}
@@ -198,6 +213,18 @@ func (s *stubHandler) Call(ctx context.Context, method string, in, out any) erro
 		s.mu.Lock()
 		*out.(*api.BTDetail) = s.btDetail
 		s.mu.Unlock()
+	case api.MethodSearchTorrents:
+		out.(*api.SearchTorrentsResult).Results = []api.TorrentSearchItem{contractTorrentSearchItem()}
+	case api.MethodSearchPluginsList, api.MethodSearchPluginsReload:
+		out.(*api.SearchPluginsResult).Plugins = contractSearchPlugins()
+	case api.MethodSearchPluginSetEnabled:
+		out.(*api.SearchPluginsResult).Plugins = contractSearchPlugins()
+	case api.MethodSearchPluginDelete:
+		out.(*api.SearchPluginsResult).Plugins = contractSearchPlugins()
+	case api.MethodSearchPluginImportZip:
+		r := out.(*api.SearchPluginImportZipResult)
+		r.Imported = []string{"demo.lua", "extra.lua"}
+		r.Plugins = contractSearchPlugins()
 	case api.MethodExportTorrent:
 		out.(*api.ExportTorrentResult).Data = []byte{0x00, 0x01, 0xfe, 0xff, 't', 'o', 'r'}
 	case api.MethodStart, api.MethodPause, api.MethodResetTask, api.MethodDelete, api.MethodSetPriority,
@@ -344,6 +371,9 @@ func contractSettings() api.Settings {
 		Theme:                     api.ThemeGlass,
 		ColorScheme:               api.ColorSchemeDark,
 		ReduceAnimations:          true,
+		TorrentSearch:             true,
+		TorrentSearchAdultFilter:  true,
+		TorrentSearchSpamFilter:   true,
 		MaxConcurrent:             5,
 		MaxRetries:                6,
 		StallTimeoutSec:           90,
@@ -625,6 +655,8 @@ func contractCases() []contractCase {
 		{"准备阶段", nil, caseIsPreparing},
 		{"探测", nil, caseProbe},
 		{"BT 详情", nil, caseBTInfo},
+		{"种子搜索", nil, caseSearchTorrents},
+		{"搜索插件管理", nil, caseSearchPlugins},
 		{"编辑任务", nil, caseEditTask},
 		{"导出种子", nil, caseExportTorrent},
 		{"设置 BT 文件", nil, caseSetBTFiles},
@@ -828,6 +860,111 @@ func caseBTInfo(t *testing.T, env *contractEnv) {
 	calls := env.h.callsOf(api.MethodBTInfo)
 	if len(calls) != 1 || calls[0].TaskID != "t1" {
 		t.Fatalf("BT 查询参数没原样送到服务端: %+v", calls)
+	}
+}
+
+func contractTorrentSearchItem() api.TorrentSearchItem {
+	return api.TorrentSearchItem{
+		InfoHash: "2C6B6858D61DA9543D4231A71DB4B1C9264B0685",
+		Name:     "Ubuntu 22.04 LTS",
+		Magnet:   "magnet:?xt=urn:btih:2C6B6858D61DA9543D4231A71DB4B1C9264B0685",
+		Size:     3654957056,
+		Seeders:  34,
+		Leechers: 11,
+		Added:    1652877231,
+		Category: 303,
+		Status:   "vip",
+		NumFiles: 1,
+		Source:   "apibay.org",
+	}
+}
+
+func caseSearchTorrents(t *testing.T, env *contractEnv) {
+	items, err := env.cli.SearchTorrents(api.SearchTorrentsParams{Query: "ubuntu 22.04", Category: 300})
+	if err != nil {
+		t.Fatal(err)
+	}
+	sameJSON(t, "种子搜索结果", []api.TorrentSearchItem{contractTorrentSearchItem()}, items)
+
+	env.h.setError(api.MethodSearchTorrents, errors.New("upstream unavailable"))
+	if _, err := env.cli.SearchTorrents(api.SearchTorrentsParams{Query: "ubuntu"}); err == nil || !strings.Contains(err.Error(), "upstream unavailable") {
+		t.Fatalf("种子搜索错误应透传，实际 %v", err)
+	}
+
+	calls := env.h.callsOf(api.MethodSearchTorrents)
+	if len(calls) != 1 || calls[0].Query != "ubuntu 22.04" || calls[0].Category != 300 {
+		t.Fatalf("种子搜索参数没原样送到服务端: %+v", calls)
+	}
+}
+
+func contractSearchPlugins() []api.SearchPlugin {
+	return []api.SearchPlugin{
+		{
+			File: "demo.lua", ID: "demo", Name: "Demo", Version: "2.0.0", Description: "demo plugin",
+			Categories: []int{0, 200}, Enabled: true,
+		},
+		{
+			File: "broken.lua", ID: "broken", Name: "Broken", Categories: []int{},
+			Enabled: false, Error: "parse: boom",
+		},
+	}
+}
+
+func caseSearchPlugins(t *testing.T, env *contractEnv) {
+	want := contractSearchPlugins()
+	got, err := env.cli.SearchPluginsList()
+	if err != nil {
+		t.Fatal(err)
+	}
+	sameJSON(t, "插件列表", want, got)
+
+	got, err = env.cli.SearchPluginsReload()
+	if err != nil {
+		t.Fatal(err)
+	}
+	sameJSON(t, "重载插件", want, got)
+
+	got, err = env.cli.SearchPluginSetEnabled(api.SearchPluginSetEnabledParams{File: "demo.lua", Enabled: false})
+	if err != nil {
+		t.Fatal(err)
+	}
+	sameJSON(t, "开关插件", want, got)
+	calls := env.h.callsOf(api.MethodSearchPluginSetEnabled)
+	if len(calls) != 1 || calls[0].PluginFile != "demo.lua" || calls[0].PluginEnabled {
+		t.Fatalf("插件开关参数没原样送到服务端: %+v", calls)
+	}
+
+	got, err = env.cli.SearchPluginDelete("broken.lua")
+	if err != nil {
+		t.Fatal(err)
+	}
+	sameJSON(t, "删除插件", want, got)
+	calls = env.h.callsOf(api.MethodSearchPluginDelete)
+	if len(calls) != 1 || calls[0].PluginFile != "broken.lua" {
+		t.Fatalf("插件删除参数没原样送到服务端: %+v", calls)
+	}
+
+	// 大于 HTTP 默认 1 MiB 的 zip 负载验证插件导入放宽后的请求体上限。
+	data := bytes.Repeat([]byte("z"), 4<<20)
+	imported, err := env.cli.SearchPluginImportZip(data)
+	if err != nil {
+		t.Fatalf("import zip: %v", err)
+	}
+	if imported.Imported == nil || len(imported.Imported) != 2 || imported.Imported[0] != "demo.lua" {
+		t.Fatalf("imported=%+v", imported)
+	}
+	sameJSON(t, "导入插件清单", want, imported.Plugins)
+	calls = env.h.callsOf(api.MethodSearchPluginImportZip)
+	if len(calls) != 1 {
+		t.Fatalf("插件导入调用次数不对: %d", len(calls))
+	}
+	if !bytes.Equal(calls[0].PluginData, data) {
+		t.Fatalf("插件导入字节未原样送达: got=%d want=%d", len(calls[0].PluginData), len(data))
+	}
+
+	env.h.setError(api.MethodSearchPluginDelete, errors.New("plugin delete failed"))
+	if _, err := env.cli.SearchPluginDelete("demo.lua"); err == nil || !strings.Contains(err.Error(), "plugin delete failed") {
+		t.Fatalf("插件错误应透传，实际 %v", err)
 	}
 }
 

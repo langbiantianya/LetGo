@@ -22,7 +22,7 @@
 | 依赖 | 说明 |
 | --- | --- |
 | `flatpak` / `flatpak-builder` | 构建与安装 |
-| Go | 在宿主机上按目标架构以 `CGO_ENABLED=0` 构建四个二进制；`--skip-build` 可省略 |
+| Go | 在宿主机上按目标架构以 `CGO_ENABLED=0` 构建五个二进制；`--skip-build` 可省略 |
 | 目标架构 runtime 与 SDK | `flatpak install --user --arch=<架构> flathub org.gnome.Sdk//51 org.gnome.Platform//51` |
 | 跨架构：`qemu-user-static` | 仅 `build_flatpak.sh` 跨架构时用于执行目标架构沙箱里的构建步骤；以 binfmt 注册为生效判据 |
 
@@ -37,7 +37,7 @@
 | --- | --- | --- |
 | `--arch` | `x86_64,aarch64` | 逗号分隔，接受 `amd64`/`x64`、`arm64`/`aarch64`；原生脚本只接受宿主架构 |
 | `--version` | `git describe --tags --always --dirty` | 写入二进制与安装包文件名 |
-| `--skip-build` | 关 | 复用已有的托盘、UI、引擎与 TUI 二进制，校验 ELF 架构 |
+| `--skip-build` | 关 | 复用已有的托盘、UI、引擎、搜索与 TUI 二进制，校验 ELF 架构 |
 | `--install` | 关 | 出包后安装本机架构那份 |
 
 ## 产物
@@ -49,13 +49,14 @@ bin/letgo-<架构>
 bin/letgo-ui-<架构>
 bin/letgo-engine-<架构>
 bin/letgo-tui-<架构>
+bin/letgo-search-<架构>
 dist/flatpak/<架构>/build-dir/
 dist/flatpak/<架构>/repo/
 dist/flatpak/<架构>/state/
 ```
 
 Flatpak bundle 与架构绑定，不能合并。manifest 用 `only-arches` module 把托盘
-`letgo`、独立 UI `letgo-ui`、下载引擎 `letgo-engine` 与终端界面 `letgo-tui` 安装到同一个
+`letgo`、独立 UI `letgo-ui`、下载引擎 `letgo-engine`、种子搜索 `letgo-search` 与终端界面 `letgo-tui` 安装到同一个
 `/app/bin`；`flatpak-builder --arch=X` 缺任一文件都会直接报错，避免串架构。
 
 ```sh
@@ -72,8 +73,9 @@ flatpak uninstall --user org.langbiantianya.LetGo
 - **配置与数据库**：`--filesystem=home` 使沙箱访问宿主家目录，
   `~/.config/letgo` 与 `~/.local/share/letgo` 和原生版
   共用；单实例锁保证只运行一个实例。
-- **三个进程 + TUI**：托盘、`letgo-ui` 与 `letgo-engine` 都在同一 Flatpak 沙箱内运行，
-  托盘按需拉起 UI 与引擎并支持空闲释放；`letgo-tui` 可按需由 `letgo tui` 启动。
+- **多进程 + TUI**：托盘、`letgo-ui`、`letgo-engine` 与 `letgo-search` 都在同一
+  Flatpak 沙箱内运行，托盘按需拉起 UI 与引擎并支持引擎空闲释放；开启实验室种子搜索
+  时搜索子进程按开关常驻；`letgo-tui` 可按需由 `letgo tui` 启动。
 - **`letgo://` 与 `.torrent`**：Flatpak 导出带
   `MimeType=x-scheme-handler/letgo;application/x-bittorrent;` 与 `Exec=... %U` 的
   桌面文件；宿主打开链接或双击（可多选）`.torrent` 时把 `letgo://` URL 或 `file://`
@@ -104,5 +106,5 @@ flatpak uninstall --user org.langbiantianya.LetGo
 | `未发现用于 "flathub" 的远程引用` | 发行版 flathub 被过滤；添加 `https://dl.flathub.org/repo/flathub.flatpakrepo` 后用未过滤远端安装 |
 | ELF 架构与目标不符 | 删除 `bin/` 下错误架构的旧文件，或去掉 `--skip-build` 重编 |
 | `create: 'letgo' not found` | 先不带 `--skip-build` 构建 |
-| 缺少 `letgo-engine`、`letgo-ui` 或 `letgo-tui` | 先不带 `--skip-build` 重新构建四个二进制 |
+| 缺少 `letgo-engine`、`letgo-ui`、`letgo-tui` 或 `letgo-search` | 先不带 `--skip-build` 重新构建五个二进制 |
 | AppStream 校验失败 | 检查 `flatpak/org.langbiantianya.LetGo.metainfo.xml` |

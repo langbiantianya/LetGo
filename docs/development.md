@@ -6,6 +6,8 @@
 - UI 使用纯 Go 的 [mygo](https://github.com/egoist/mygo) 框架，整个项目
   `CGO_ENABLED=0` 即可构建，不需要 C/C++ 工具链。
 - BitTorrent 使用纯 Go 的 `github.com/anacrolix/torrent`，同样无 C 依赖。
+- 内置种子搜索使用纯 Go 的 `anacrolix/dht`、`anacrolix/torrent`、`modernc.org/sqlite`
+  与 `gopher-lua`，同样不引入 C 依赖。
 
 Flatpak、Windows 与 macOS 打包均以 `CGO_ENABLED=0` 按目标架构构建；打包说明见
 [Flatpak 安装包](../flatpak/README.md)、[Windows 安装包](../installer/README.md) 与
@@ -17,17 +19,19 @@ Linux 的 `.deb` / `.rpm` / Arch `.pkg.tar.zst` 由 `scripts/package_linux.sh`
 ## 本机构建
 
 ```sh
-go build -o bin/letgo.exe .                         # Windows 托盘主进程
-go build -o bin/letgo-ui.exe ./cmd/letgo-ui          # Windows 独立 UI
-go build -o bin/letgo-engine.exe ./cmd/letgo-engine  # Windows 下载引擎
-go build -o bin/letgo-tui.exe ./cmd/letgo-tui        # Windows 独立终端界面
-go build -o bin/letgo .                             # Linux / macOS 托盘主进程
-go build -o bin/letgo-ui ./cmd/letgo-ui              # Linux / macOS 独立 UI
-go build -o bin/letgo-engine ./cmd/letgo-engine      # Linux / macOS 下载引擎
-go build -o bin/letgo-tui ./cmd/letgo-tui            # Linux / macOS 独立终端界面
+go build -o bin/letgo.exe .                            # Windows 托盘主进程
+go build -o bin/letgo-ui.exe ./cmd/letgo-ui             # Windows 独立 UI
+go build -o bin/letgo-engine.exe ./cmd/letgo-engine     # Windows 下载引擎
+go build -o bin/letgo-tui.exe ./cmd/letgo-tui           # Windows 独立终端界面
+go build -o bin/letgo-search.exe ./cmd/letgo-search     # Windows 种子搜索子进程
+go build -o bin/letgo .                                # Linux / macOS 托盘主进程
+go build -o bin/letgo-ui ./cmd/letgo-ui                 # Linux / macOS 独立 UI
+go build -o bin/letgo-engine ./cmd/letgo-engine         # Linux / macOS 下载引擎
+go build -o bin/letgo-tui ./cmd/letgo-tui               # Linux / macOS 独立终端界面
+go build -o bin/letgo-search ./cmd/letgo-search         # Linux / macOS 种子搜索子进程
 ```
 
-托盘主进程按需拉起同目录的 `letgo-ui` 与 `letgo-engine`，`letgo tui` 启动同目录的 `letgo-tui`；缺少任一程序时会明确报错，所以四个二进制都要构建。正式打包始终同时发布这四个程序。
+托盘主进程按需拉起同目录的 `letgo-ui`、`letgo-engine`（开启搜索时还有 `letgo-search`），`letgo tui` 启动同目录的 `letgo-tui`；缺少任一程序时会明确报错，所以五个二进制都要构建。正式打包始终同时发布这五个程序。
 
 正式安装包由各平台脚本生成，统一写入版本信息并校验目标架构：
 
@@ -78,8 +82,8 @@ pwsh -File scripts\package.ps1
 ./scripts/package_macos.sh --arch universal --format all # universal DMG + ZIP + PKG
 ```
 
-脚本生成 `LetGo.app` 并把 `letgo`、`letgo-ui`、`letgo-engine`、`letgo-tui` 四个二进制
-全部放进 `Contents/MacOS/`（保持主进程按可执行文件同目录查找子进程的逻辑不变），
+脚本生成 `LetGo.app` 并把 `letgo`、`letgo-ui`、`letgo-engine`、`letgo-tui`、
+`letgo-search` 五个二进制全部放进 `Contents/MacOS/`（保持主进程按可执行文件同目录查找子进程的逻辑不变），
 声明 `org.langbiantianya.LetGo`、`letgo://` URL scheme 与 `.torrent` 文档关联。默认使用
 ad-hoc 签名；传 `--sign` 与 `--notarize-profile` 可启用 Developer ID 签名与公证。
 在 Linux 等非 macOS 主机上可加 `--stage-only` 交叉编译并验证 `.app` 结构。完整说明
@@ -120,6 +124,16 @@ go test -race \
   ./internal/enginemgr/... ./internal/api/ ./internal/urlkind/ ./internal/ui/...
 ```
 
+### 内置种子搜索测试
+
+```sh
+go test ./internal/search/... ./internal/searchmgr/ ./internal/torrentsearch/
+```
+
+搜索子进程各包（crawler / scraper / metadata / enginesync / feeds / store / filter /
+plugin / server）与进程管理、引擎客户端都有独立单元测试；桌面端与远程 Web 的搜索
+入口和实验室折叠子选项也有界面测试。细节见 [内置种子搜索引擎](search-engine.md)。
+
 ### 各包测试重点
 
 | 范围 | 覆盖内容 |
@@ -130,7 +144,9 @@ go test -race \
 | `internal/appservice` | 契约 Handler、设置归一与同步、BT 详情映射、远程内置用户与 OAuth 绑定管理 |
 | `internal/rpc` | 契约/OpenAPI 一致性、gRPC 与 HTTP 传输、单协议恢复与重连 |
 | `internal/uimgr` / `internal/enginemgr` | UI 会话与引擎子进程生命周期、转发、空闲释放、EOF 退出与重启 |
-| `cmd/letgo-engine` / `cmd/letgo-ui` / `cmd/letgo-tui` | 进程入口、依赖边界与同目录可执行文件解析 |
+| `internal/search/...` | 配置默认值与硬件资源推导、聚合去重排序、成人/垃圾过滤、RSS 解析与重试、插件沙箱与隔离、内部 HTTP 鉴权与热更新 |
+| `internal/searchmgr` / `internal/torrentsearch` | 搜索子进程生命周期、过滤开关同步、发现文件客户端、内部 HTTP 调用与依赖边界 |
+| `cmd/letgo-engine` / `cmd/letgo-ui` / `cmd/letgo-tui` / `cmd/letgo-search` | 进程入口、依赖边界与同目录可执行文件解析 |
 | `internal/ui` | mygo 无头 Tester 的交互与渲染、任务详情与设置页 |
 | `internal/handoff` | 扩展来源策略、候选端口顺延、回环绑定、请求校验与发现文件 |
 | `internal/bittorrent` | 种子解析、元数据缓存、本机做种端到端下载、每任务限速器 |
@@ -216,5 +232,6 @@ go test -race -count=1 ./internal/remotehttp/ ./internal/remoteauth/ ./internal/
 
 ## 代码入口
 
-托盘主进程、UI 子进程、下载引擎子进程和浏览器接力的整体关系见
-[架构说明](architecture.md)。各模块职责见根 README 的文档索引。
+托盘主进程、UI 子进程、下载引擎子进程、种子搜索子进程和浏览器接力的整体关系见
+[架构说明](architecture.md)。种子搜索的流水线、配置与插件开发说明见
+[内置种子搜索引擎](search-engine.md)。各模块职责见根 README 的文档索引。

@@ -4831,16 +4831,6 @@ func (msgs Messages) SettingsThemeWin2000() string {
 	return Catalog.Format(msgs.locale, "settingsThemeWin2000", nil)
 }
 
-// SettingsLabGlassMovedHint says "玻璃材质已作为独立主题并入「外观」页签的主题选择。"
-// in the language the app shows.
-func SettingsLabGlassMovedHint() string { return In(i18n.Locale()).SettingsLabGlassMovedHint() }
-
-// SettingsLabGlassMovedHint says "玻璃材质已作为独立主题并入「外观」页签的主题选择。"
-// in the language of msgs.
-func (msgs Messages) SettingsLabGlassMovedHint() string {
-	return Catalog.Format(msgs.locale, "settingsLabGlassMovedHint", nil)
-}
-
 // SettingsTabAbout says "关于"
 // in the language the app shows.
 func SettingsTabAbout() string { return In(i18n.Locale()).SettingsTabAbout() }
@@ -6315,4 +6305,424 @@ func WebLabelETag() string { return In(i18n.Locale()).WebLabelETag() }
 // in the language of msgs.
 func (msgs Messages) WebLabelETag() string {
 	return Catalog.Format(msgs.locale, "webLabelETag", nil)
+}
+
+// SettingsLabelTorrentSearch says "BT torrent search"
+func SettingsLabelTorrentSearch() string { return In(i18n.Locale()).SettingsLabelTorrentSearch() }
+
+// SettingsLabelTorrentSearch says "BT torrent search"
+// in the language of msgs.
+func (msgs Messages) SettingsLabelTorrentSearch() string {
+	return Catalog.Format(msgs.locale, "settingsLabelTorrentSearch", nil)
+}
+
+// SettingsTorrentSearchDesc says "When enabled, a search icon appears in the main toolbar to search for and add BT torrents inside the app."
+func SettingsTorrentSearchDesc() string { return In(i18n.Locale()).SettingsTorrentSearchDesc() }
+
+// SettingsTorrentSearchDesc says "When enabled, a search icon appears in the main toolbar to search for and add BT torrents inside the app."
+// in the language of msgs.
+func (msgs Messages) SettingsTorrentSearchDesc() string {
+	return Catalog.Format(msgs.locale, "settingsTorrentSearchDesc", nil)
+}
+
+// SettingsTorrentSearchFiltersLabel says "Filter options"
+func SettingsTorrentSearchFiltersLabel() string {
+	return In(i18n.Locale()).SettingsTorrentSearchFiltersLabel()
+}
+
+// SettingsTorrentSearchFiltersLabel says "Filter options"
+// in the language of msgs.
+func (msgs Messages) SettingsTorrentSearchFiltersLabel() string {
+	return Catalog.Format(msgs.locale, "settingsTorrentSearchFiltersLabel", nil)
+}
+
+// SettingsLabelTorrentSearchFilterAdult says "Filter adult content"
+func SettingsLabelTorrentSearchFilterAdult() string {
+	return In(i18n.Locale()).SettingsLabelTorrentSearchFilterAdult()
+}
+
+// SettingsLabelTorrentSearchFilterAdult says "Filter adult content"
+// in the language of msgs.
+func (msgs Messages) SettingsLabelTorrentSearchFilterAdult() string {
+	return Catalog.Format(msgs.locale, "settingsLabelTorrentSearchFilterAdult", nil)
+}
+
+// SettingsTorrentSearchFilterAdultDesc says "When enabled, the built-in DHT/RSS index drops torrents matching adult keywords, adult-site domains or JAV release codes before storing them. Only affects newly indexed records, not plugin results."
+func SettingsTorrentSearchFilterAdultDesc() string {
+	return In(i18n.Locale()).SettingsTorrentSearchFilterAdultDesc()
+}
+
+// SettingsTorrentSearchFilterAdultDesc says "When enabled, the built-in DHT/RSS index drops torrents matching adult keywords, adult-site domains or JAV release codes before storing them. Only affects newly indexed records, not plugin results."
+// in the language of msgs.
+func (msgs Messages) SettingsTorrentSearchFilterAdultDesc() string {
+	return Catalog.Format(msgs.locale, "settingsTorrentSearchFilterAdultDesc", nil)
+}
+
+// SettingsLabelTorrentSearchFilterSpam says "Filter spam content"
+func SettingsLabelTorrentSearchFilterSpam() string {
+	return In(i18n.Locale()).SettingsLabelTorrentSearchFilterSpam()
+}
+
+// SettingsLabelTorrentSearchFilterSpam says "Filter spam content"
+// in the language of msgs.
+func (msgs Messages) SettingsLabelTorrentSearchFilterSpam() string {
+	return Catalog.Format(msgs.locale, "settingsLabelTorrentSearchFilterSpam", nil)
+}
+
+// SettingsTorrentSearchFilterSpamDesc says "When enabled, the built-in DHT/RSS index drops junk torrents before storing them: empty or symbol-only names, keyword stuffing, random file names, implausible sizes or file counts. Only affects newly indexed records, not plugin results."
+func SettingsTorrentSearchFilterSpamDesc() string {
+	return In(i18n.Locale()).SettingsTorrentSearchFilterSpamDesc()
+}
+
+// SettingsTorrentSearchFilterSpamDesc says "When enabled, the built-in DHT/RSS index drops junk torrents before storing them: empty or symbol-only names, keyword stuffing, random file names, implausible sizes or file counts. Only affects newly indexed records, not plugin results."
+// in the language of msgs.
+func (msgs Messages) SettingsTorrentSearchFilterSpamDesc() string {
+	return Catalog.Format(msgs.locale, "settingsTorrentSearchFilterSpamDesc", nil)
+}
+
+// MainToolbarTorrentSearch says "Torrent Search"
+func MainToolbarTorrentSearch() string { return In(i18n.Locale()).MainToolbarTorrentSearch() }
+
+// MainToolbarTorrentSearch says "Torrent Search"
+// in the language of msgs.
+func (msgs Messages) MainToolbarTorrentSearch() string {
+	return Catalog.Format(msgs.locale, "mainToolbarTorrentSearch", nil)
+}
+
+// TorrentSearchPlaceholder says "Enter a torrent title or keyword (English works best)…"
+func TorrentSearchPlaceholder() string { return In(i18n.Locale()).TorrentSearchPlaceholder() }
+
+// TorrentSearchPlaceholder says "Enter a torrent title or keyword (English works best)…"
+// in the language of msgs.
+func (msgs Messages) TorrentSearchPlaceholder() string {
+	return Catalog.Format(msgs.locale, "torrentSearchPlaceholder", nil)
+}
+
+// TorrentSearchButton says "Search"
+func TorrentSearchButton() string { return In(i18n.Locale()).TorrentSearchButton() }
+
+// TorrentSearchButton says "Search"
+// in the language of msgs.
+func (msgs Messages) TorrentSearchButton() string {
+	return Catalog.Format(msgs.locale, "torrentSearchButton", nil)
+}
+
+// TorrentSearchCategory says "Category"
+func TorrentSearchCategory() string { return In(i18n.Locale()).TorrentSearchCategory() }
+
+// TorrentSearchCategory says "Category"
+// in the language of msgs.
+func (msgs Messages) TorrentSearchCategory() string {
+	return Catalog.Format(msgs.locale, "torrentSearchCategory", nil)
+}
+
+// TorrentSearchCategoryAudio says "Audio"
+func TorrentSearchCategoryAudio() string { return In(i18n.Locale()).TorrentSearchCategoryAudio() }
+
+// TorrentSearchCategoryAudio says "Audio"
+// in the language of msgs.
+func (msgs Messages) TorrentSearchCategoryAudio() string {
+	return Catalog.Format(msgs.locale, "torrentSearchCategoryAudio", nil)
+}
+
+// TorrentSearchCategoryVideo says "Video"
+func TorrentSearchCategoryVideo() string { return In(i18n.Locale()).TorrentSearchCategoryVideo() }
+
+// TorrentSearchCategoryVideo says "Video"
+// in the language of msgs.
+func (msgs Messages) TorrentSearchCategoryVideo() string {
+	return Catalog.Format(msgs.locale, "torrentSearchCategoryVideo", nil)
+}
+
+// TorrentSearchCategoryApps says "Applications"
+func TorrentSearchCategoryApps() string { return In(i18n.Locale()).TorrentSearchCategoryApps() }
+
+// TorrentSearchCategoryApps says "Applications"
+// in the language of msgs.
+func (msgs Messages) TorrentSearchCategoryApps() string {
+	return Catalog.Format(msgs.locale, "torrentSearchCategoryApps", nil)
+}
+
+// TorrentSearchCategoryGames says "Games"
+func TorrentSearchCategoryGames() string { return In(i18n.Locale()).TorrentSearchCategoryGames() }
+
+// TorrentSearchCategoryGames says "Games"
+// in the language of msgs.
+func (msgs Messages) TorrentSearchCategoryGames() string {
+	return Catalog.Format(msgs.locale, "torrentSearchCategoryGames", nil)
+}
+
+// TorrentSearchCategoryOther says "Other"
+func TorrentSearchCategoryOther() string { return In(i18n.Locale()).TorrentSearchCategoryOther() }
+
+// TorrentSearchCategoryOther says "Other"
+// in the language of msgs.
+func (msgs Messages) TorrentSearchCategoryOther() string {
+	return Catalog.Format(msgs.locale, "torrentSearchCategoryOther", nil)
+}
+
+// TorrentSearchPrompt says "Enter a keyword to search public BT indexes."
+func TorrentSearchPrompt() string { return In(i18n.Locale()).TorrentSearchPrompt() }
+
+// TorrentSearchPrompt says "Enter a keyword to search public BT indexes."
+// in the language of msgs.
+func (msgs Messages) TorrentSearchPrompt() string {
+	return Catalog.Format(msgs.locale, "torrentSearchPrompt", nil)
+}
+
+// TorrentSearchSearching says "Searching torrents…"
+func TorrentSearchSearching() string { return In(i18n.Locale()).TorrentSearchSearching() }
+
+// TorrentSearchSearching says "Searching torrents…"
+// in the language of msgs.
+func (msgs Messages) TorrentSearchSearching() string {
+	return Catalog.Format(msgs.locale, "torrentSearchSearching", nil)
+}
+
+// TorrentSearchEmpty says "No matching torrents found. Try another keyword (English recommended)."
+func TorrentSearchEmpty() string { return In(i18n.Locale()).TorrentSearchEmpty() }
+
+// TorrentSearchEmpty says "No matching torrents found. Try another keyword (English recommended)."
+// in the language of msgs.
+func (msgs Messages) TorrentSearchEmpty() string {
+	return Catalog.Format(msgs.locale, "torrentSearchEmpty", nil)
+}
+
+// TorrentSearchFailed says "Torrent search failed: {err}"
+func TorrentSearchFailed(err string) string {
+	return In(i18n.Locale()).TorrentSearchFailed(err)
+}
+
+// TorrentSearchFailed says "Torrent search failed: {err}"
+// in the language of msgs.
+func (msgs Messages) TorrentSearchFailed(err string) string {
+	return Catalog.Format(msgs.locale, "torrentSearchFailed", map[string]any{"err": err})
+}
+
+// TorrentSearchDownload says "Download"
+func TorrentSearchDownload() string { return In(i18n.Locale()).TorrentSearchDownload() }
+
+// TorrentSearchDownload says "Download"
+// in the language of msgs.
+func (msgs Messages) TorrentSearchDownload() string {
+	return Catalog.Format(msgs.locale, "torrentSearchDownload", nil)
+}
+
+// TorrentSearchCopyMagnet says "Copy magnet link"
+func TorrentSearchCopyMagnet() string { return In(i18n.Locale()).TorrentSearchCopyMagnet() }
+
+// TorrentSearchCopyMagnet says "Copy magnet link"
+// in the language of msgs.
+func (msgs Messages) TorrentSearchCopyMagnet() string {
+	return Catalog.Format(msgs.locale, "torrentSearchCopyMagnet", nil)
+}
+
+// TorrentSearchSourceHint says "结果来自内置 DHT/RSS 索引与已启用插件的聚合，请自行判断内容来源与版权风险。"
+func TorrentSearchSourceHint() string { return In(i18n.Locale()).TorrentSearchSourceHint() }
+
+// TorrentSearchSourceHint says "结果来自内置 DHT/RSS 索引与已启用插件的聚合，请自行判断内容来源与版权风险。"
+// in the language of msgs.
+func (msgs Messages) TorrentSearchSourceHint() string {
+	return Catalog.Format(msgs.locale, "torrentSearchSourceHint", nil)
+}
+
+// TorrentSearchMeta says "{size} · Seeders {seed} · Leechers {leech} · {date}"
+func TorrentSearchMeta(size string, seed string, leech string, date string) string {
+	return In(i18n.Locale()).TorrentSearchMeta(size, seed, leech, date)
+}
+
+// TorrentSearchMeta says "{size} · Seeders {seed} · Leechers {leech} · {date}"
+// in the language of msgs.
+func (msgs Messages) TorrentSearchMeta(size string, seed string, leech string, date string) string {
+	return Catalog.Format(msgs.locale, "torrentSearchMeta", map[string]any{"size": size, "seed": seed, "leech": leech, "date": date})
+}
+
+// SettingsSearchPluginsLabel says "Search plugins"
+func SettingsSearchPluginsLabel() string { return In(i18n.Locale()).SettingsSearchPluginsLabel() }
+
+// SettingsSearchPluginsLabel says "Search plugins"
+// in the language of msgs.
+func (msgs Messages) SettingsSearchPluginsLabel() string {
+	return Catalog.Format(msgs.locale, "settingsSearchPluginsLabel", nil)
+}
+
+// SettingsSearchPluginsDesc says "Lua plugins extend torrent search. Enabled plugins run during searches; import a ZIP containing .lua files."
+func SettingsSearchPluginsDesc() string { return In(i18n.Locale()).SettingsSearchPluginsDesc() }
+
+// SettingsSearchPluginsDesc says "Lua plugins extend torrent search. Enabled plugins run during searches; import a ZIP containing .lua files."
+// in the language of msgs.
+func (msgs Messages) SettingsSearchPluginsDesc() string {
+	return Catalog.Format(msgs.locale, "settingsSearchPluginsDesc", nil)
+}
+
+// SettingsSearchPluginsImportBtn says "Import ZIP"
+func SettingsSearchPluginsImportBtn() string {
+	return In(i18n.Locale()).SettingsSearchPluginsImportBtn()
+}
+
+// SettingsSearchPluginsImportBtn says "Import ZIP"
+// in the language of msgs.
+func (msgs Messages) SettingsSearchPluginsImportBtn() string {
+	return Catalog.Format(msgs.locale, "settingsSearchPluginsImportBtn", nil)
+}
+
+// SettingsSearchPluginsReloadBtn says "Reload"
+func SettingsSearchPluginsReloadBtn() string {
+	return In(i18n.Locale()).SettingsSearchPluginsReloadBtn()
+}
+
+// SettingsSearchPluginsReloadBtn says "Reload"
+// in the language of msgs.
+func (msgs Messages) SettingsSearchPluginsReloadBtn() string {
+	return Catalog.Format(msgs.locale, "settingsSearchPluginsReloadBtn", nil)
+}
+
+// SettingsSearchPluginsZipFilter says "ZIP archive"
+func SettingsSearchPluginsZipFilter() string {
+	return In(i18n.Locale()).SettingsSearchPluginsZipFilter()
+}
+
+// SettingsSearchPluginsZipFilter says "ZIP archive"
+// in the language of msgs.
+func (msgs Messages) SettingsSearchPluginsZipFilter() string {
+	return Catalog.Format(msgs.locale, "settingsSearchPluginsZipFilter", nil)
+}
+
+// SettingsSearchPluginsLoading says "Loading plugins…"
+func SettingsSearchPluginsLoading() string { return In(i18n.Locale()).SettingsSearchPluginsLoading() }
+
+// SettingsSearchPluginsLoading says "Loading plugins…"
+// in the language of msgs.
+func (msgs Messages) SettingsSearchPluginsLoading() string {
+	return Catalog.Format(msgs.locale, "settingsSearchPluginsLoading", nil)
+}
+
+// SettingsSearchPluginsEmpty says "No plugins installed."
+func SettingsSearchPluginsEmpty() string { return In(i18n.Locale()).SettingsSearchPluginsEmpty() }
+
+// SettingsSearchPluginsEmpty says "No plugins installed."
+// in the language of msgs.
+func (msgs Messages) SettingsSearchPluginsEmpty() string {
+	return Catalog.Format(msgs.locale, "settingsSearchPluginsEmpty", nil)
+}
+
+// SettingsSearchPluginsStatusEnabled says "Enabled"
+func SettingsSearchPluginsStatusEnabled() string {
+	return In(i18n.Locale()).SettingsSearchPluginsStatusEnabled()
+}
+
+// SettingsSearchPluginsStatusEnabled says "Enabled"
+// in the language of msgs.
+func (msgs Messages) SettingsSearchPluginsStatusEnabled() string {
+	return Catalog.Format(msgs.locale, "settingsSearchPluginsStatusEnabled", nil)
+}
+
+// SettingsSearchPluginsStatusDisabled says "Disabled"
+func SettingsSearchPluginsStatusDisabled() string {
+	return In(i18n.Locale()).SettingsSearchPluginsStatusDisabled()
+}
+
+// SettingsSearchPluginsStatusDisabled says "Disabled"
+// in the language of msgs.
+func (msgs Messages) SettingsSearchPluginsStatusDisabled() string {
+	return Catalog.Format(msgs.locale, "settingsSearchPluginsStatusDisabled", nil)
+}
+
+// SettingsSearchPluginsEnableBtn says "Enable"
+func SettingsSearchPluginsEnableBtn() string {
+	return In(i18n.Locale()).SettingsSearchPluginsEnableBtn()
+}
+
+// SettingsSearchPluginsEnableBtn says "Enable"
+// in the language of msgs.
+func (msgs Messages) SettingsSearchPluginsEnableBtn() string {
+	return Catalog.Format(msgs.locale, "settingsSearchPluginsEnableBtn", nil)
+}
+
+// SettingsSearchPluginsDisableBtn says "Disable"
+func SettingsSearchPluginsDisableBtn() string {
+	return In(i18n.Locale()).SettingsSearchPluginsDisableBtn()
+}
+
+// SettingsSearchPluginsDisableBtn says "Disable"
+// in the language of msgs.
+func (msgs Messages) SettingsSearchPluginsDisableBtn() string {
+	return Catalog.Format(msgs.locale, "settingsSearchPluginsDisableBtn", nil)
+}
+
+// SettingsSearchPluginsDeleteBtn says "Delete"
+func SettingsSearchPluginsDeleteBtn() string {
+	return In(i18n.Locale()).SettingsSearchPluginsDeleteBtn()
+}
+
+// SettingsSearchPluginsDeleteBtn says "Delete"
+// in the language of msgs.
+func (msgs Messages) SettingsSearchPluginsDeleteBtn() string {
+	return Catalog.Format(msgs.locale, "settingsSearchPluginsDeleteBtn", nil)
+}
+
+// SettingsSearchPluginsDeleteConfirmTitle says "Delete plugin"
+func SettingsSearchPluginsDeleteConfirmTitle() string {
+	return In(i18n.Locale()).SettingsSearchPluginsDeleteConfirmTitle()
+}
+
+// SettingsSearchPluginsDeleteConfirmTitle says "Delete plugin"
+// in the language of msgs.
+func (msgs Messages) SettingsSearchPluginsDeleteConfirmTitle() string {
+	return Catalog.Format(msgs.locale, "settingsSearchPluginsDeleteConfirmTitle", nil)
+}
+
+// SettingsSearchPluginsDeleteConfirmMessage says "Delete plugin \"{file}\"? This cannot be undone."
+func SettingsSearchPluginsDeleteConfirmMessage(file string) string {
+	return In(i18n.Locale()).SettingsSearchPluginsDeleteConfirmMessage(file)
+}
+
+// SettingsSearchPluginsDeleteConfirmMessage says "Delete plugin \"{file}\"? This cannot be undone."
+// in the language of msgs.
+func (msgs Messages) SettingsSearchPluginsDeleteConfirmMessage(file string) string {
+	return Catalog.Format(msgs.locale, "settingsSearchPluginsDeleteConfirmMessage", map[string]any{"file": file})
+}
+
+// SettingsSearchPluginsImportDoneTitle says "Plugins imported"
+func SettingsSearchPluginsImportDoneTitle() string {
+	return In(i18n.Locale()).SettingsSearchPluginsImportDoneTitle()
+}
+
+// SettingsSearchPluginsImportDoneTitle says "Plugins imported"
+// in the language of msgs.
+func (msgs Messages) SettingsSearchPluginsImportDoneTitle() string {
+	return Catalog.Format(msgs.locale, "settingsSearchPluginsImportDoneTitle", nil)
+}
+
+// SettingsSearchPluginsImportDoneMessage says "Imported: {files}"
+func SettingsSearchPluginsImportDoneMessage(files string) string {
+	return In(i18n.Locale()).SettingsSearchPluginsImportDoneMessage(files)
+}
+
+// SettingsSearchPluginsImportDoneMessage says "Imported: {files}"
+// in the language of msgs.
+func (msgs Messages) SettingsSearchPluginsImportDoneMessage(files string) string {
+	return Catalog.Format(msgs.locale, "settingsSearchPluginsImportDoneMessage", map[string]any{"files": files})
+}
+
+// SettingsSearchPluginsZipTooLarge says "Plugin ZIP cannot exceed 4 MiB."
+func SettingsSearchPluginsZipTooLarge() string {
+	return In(i18n.Locale()).SettingsSearchPluginsZipTooLarge()
+}
+
+// SettingsSearchPluginsZipTooLarge says "Plugin ZIP cannot exceed 4 MiB."
+// in the language of msgs.
+func (msgs Messages) SettingsSearchPluginsZipTooLarge() string {
+	return Catalog.Format(msgs.locale, "settingsSearchPluginsZipTooLarge", nil)
+}
+
+// SettingsSearchPluginsUnavailable says "Plugin management is unavailable."
+func SettingsSearchPluginsUnavailable() string {
+	return In(i18n.Locale()).SettingsSearchPluginsUnavailable()
+}
+
+// SettingsSearchPluginsUnavailable says "Plugin management is unavailable."
+// in the language of msgs.
+func (msgs Messages) SettingsSearchPluginsUnavailable() string {
+	return Catalog.Format(msgs.locale, "settingsSearchPluginsUnavailable", nil)
 }

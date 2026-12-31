@@ -158,6 +158,18 @@ func (h *helperEngine) Call(ctx context.Context, method string, in, out any) err
 		d := out.(*api.BTDetail)
 		d.Name = "helper"
 		return nil
+	case api.MethodSearchTorrents:
+		out.(*api.SearchTorrentsResult).Results = []api.TorrentSearchItem{{Name: "helper", InfoHash: "0123456789ABCDEF0123456789ABCDEF01234567"}}
+		return nil
+	case api.MethodSearchPluginsList, api.MethodSearchPluginsReload,
+		api.MethodSearchPluginSetEnabled, api.MethodSearchPluginDelete:
+		out.(*api.SearchPluginsResult).Plugins = []api.SearchPlugin{{File: "demo.lua", ID: "demo", Name: "Demo", Categories: []int{0}, Enabled: true}}
+		return nil
+	case api.MethodSearchPluginImportZip:
+		p := in.(*api.SearchPluginImportZipParams)
+		out.(*api.SearchPluginImportZipResult).Imported = []string{"demo.lua"}
+		out.(*api.SearchPluginImportZipResult).Plugins = []api.SearchPlugin{{File: "demo.lua", ID: "demo", Enabled: len(p.Data) > 0}}
+		return nil
 	case api.MethodRemoteBuiltinGet:
 		out.(*api.RemoteBuiltinConfig).Username = "helper-user"
 		return nil

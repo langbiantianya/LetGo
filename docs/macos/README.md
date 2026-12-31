@@ -1,7 +1,7 @@
 # macOS 安装包构建
 
 LetGo 的 macOS 打包脚本是 `scripts/package_macos.sh`，生成标准 `.app` 应用包以及
-DMG、ZIP、PKG 三种安装/分发格式。四个二进制均为纯 Go（`CGO_ENABLED=0`），不需要
+DMG、ZIP、PKG 三种安装/分发格式。五个二进制均为纯 Go（`CGO_ENABLED=0`），不需要
 C/C++ 工具链；签名、图标封装、DMG/ZIP/PKG 制作全部使用 macOS 自带工具，不依赖
 第三方打包工具。
 
@@ -30,14 +30,16 @@ LetGo.app/Contents/
 │   ├── letgo                    # 托盘主进程（CFBundleExecutable）
 │   ├── letgo-ui                 # 独立 UI 子进程
 │   ├── letgo-engine             # 独立下载引擎子进程（兼 config 子命令后端）
-│   └── letgo-tui                # 独立终端界面子进程
+│   ├── letgo-tui                # 独立终端界面子进程
+│   └── letgo-search             # 独立种子搜索子进程（按实验室开关拉起）
 └── Resources/
     └── AppIcon.icns            # 由 assets/icon-1024.png 生成
 ```
 
-四个可执行文件必须放在同一个 `Contents/MacOS/` 目录下：托盘主进程通过
-`filepath.Dir(os.Executable())` 查找同目录的 `letgo-ui`、`letgo-engine` 和
-`letgo-tui`（见 `internal/uimgr`、`internal/enginemgr` 与 `main.go`），这样放
+五个可执行文件必须放在同一个 `Contents/MacOS/` 目录下：托盘主进程通过
+`filepath.Dir(os.Executable())` 查找同目录的 `letgo-ui`、`letgo-engine`、
+`letgo-tui` 与 `letgo-search`（见 `internal/uimgr`、`internal/enginemgr`、
+`internal/searchmgr` 与 `main.go`），这样放
 不需要改动进程查找逻辑，也能被 `codesign` 一并签名封入 bundle。
 
 macOS 的 `letgo://` 深链与双击 `.torrent` 文件走 LaunchServices 的 AppleEvent

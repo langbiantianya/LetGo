@@ -18,6 +18,7 @@
 #   bin/letgo-ui-<架构>                     独立 UI 进程
 #   bin/letgo-engine-<架构>                 独立下载引擎进程
 #   bin/letgo-tui-<架构>                    独立终端界面（TUI）
+#   bin/letgo-search-<架构>                 独立种子搜索子进程
 #   dist/flatpak/<架构>/{build-dir,repo,state}/   flatpak-builder 的构建目录/仓库/缓存
 #
 # 依赖:
@@ -45,6 +46,7 @@ BIN_NAME="letgo"
 UI_BIN_NAME="letgo-ui"
 ENGINE_BIN_NAME="letgo-engine"
 TUI_BIN_NAME="letgo-tui"
+SEARCH_BIN_NAME="letgo-search"
 DIST_DIR="${REPO_ROOT}/dist"
 
 # 默认出本机架构 + aarch64:arm64 是 Linux 桌面上除 x86_64 外最要紧的目标
@@ -243,14 +245,15 @@ for arch in "${ARCHES[@]}"; do
     UI_BIN_PATH="${REPO_ROOT}/bin/${UI_BIN_NAME}-${arch}"
     ENGINE_BIN_PATH="${REPO_ROOT}/bin/${ENGINE_BIN_NAME}-${arch}"
     TUI_BIN_PATH="${REPO_ROOT}/bin/${TUI_BIN_NAME}-${arch}"
+    SEARCH_BIN_PATH="${REPO_ROOT}/bin/${SEARCH_BIN_NAME}-${arch}"
     BUILD_ROOT="${DIST_DIR}/flatpak/${arch}"
     OUT_PATH="${DIST_DIR}/letgo-linux-${VERSION}-${arch}.flatpak"
 
     if $SKIP_BUILD; then
-        for path in "$BIN_PATH" "$UI_BIN_PATH" "$ENGINE_BIN_PATH" "$TUI_BIN_PATH"; do
+        for path in "$BIN_PATH" "$UI_BIN_PATH" "$ENGINE_BIN_PATH" "$TUI_BIN_PATH" "$SEARCH_BIN_PATH"; do
             [[ -f "$path" ]] || die "--skip-build 指定为跳过编译,但 $path 不存在"
         done
-        log_ok "复用已有二进制 $BIN_PATH、$UI_BIN_PATH、$ENGINE_BIN_PATH、$TUI_BIN_PATH"
+        log_ok "复用已有二进制 $BIN_PATH、$UI_BIN_PATH、$ENGINE_BIN_PATH、$TUI_BIN_PATH、$SEARCH_BIN_PATH"
     else
         require_cmd go "Flatpak 包里的二进制要在宿主机上编好(沙箱内未必能访问 module proxy)"
 
@@ -262,7 +265,7 @@ for arch in "${ARCHES[@]}"; do
         LDFLAGS+=" -X letgo/internal/version.Date=${DATE}"
         UI_LDFLAGS="$LDFLAGS"
 
-        log_step "go build → bin/${BIN_NAME}-${arch}, bin/${UI_BIN_NAME}-${arch}, bin/${ENGINE_BIN_NAME}-${arch}, bin/${TUI_BIN_NAME}-${arch}(CGO_ENABLED=0, 纯 Go)"
+        log_step "go build → bin/${BIN_NAME}-${arch}, bin/${UI_BIN_NAME}-${arch}, bin/${ENGINE_BIN_NAME}-${arch}, bin/${TUI_BIN_NAME}-${arch}, bin/${SEARCH_BIN_NAME}-${arch}(CGO_ENABLED=0, 纯 Go)"
         mkdir -p "${REPO_ROOT}/bin"
         # 纯 Go 构建(CGO_ENABLED=0):不依赖 C/C++ 工具链或 SDK sysroot,
         # 跨架构只靠 GOARCH。
@@ -273,11 +276,13 @@ for arch in "${ARCHES[@]}"; do
             go build -trimpath -ldflags "$UI_LDFLAGS" -o "$UI_BIN_PATH" ./cmd/letgo-ui
             go build -trimpath -ldflags "$LDFLAGS" -o "$ENGINE_BIN_PATH" ./cmd/letgo-engine
             go build -trimpath -ldflags "$LDFLAGS" -o "$TUI_BIN_PATH" ./cmd/letgo-tui
+        go build -trimpath -ldflags "$LDFLAGS" -o "$SEARCH_BIN_PATH" ./cmd/letgo-search
+            go build -trimpath -ldflags "$LDFLAGS" -o "$SEARCH_BIN_PATH" ./cmd/letgo-search
         )
-        log_ok "二进制 $BIN_PATH、$UI_BIN_PATH、$ENGINE_BIN_PATH、$TUI_BIN_PATH"
+        log_ok "二进制 $BIN_PATH、$UI_BIN_PATH、$ENGINE_BIN_PATH、$TUI_BIN_PATH、$SEARCH_BIN_PATH"
     fi
 
-    for path in "$BIN_PATH" "$UI_BIN_PATH" "$ENGINE_BIN_PATH" "$TUI_BIN_PATH"; do
+    for path in "$BIN_PATH" "$UI_BIN_PATH" "$ENGINE_BIN_PATH" "$TUI_BIN_PATH" "$SEARCH_BIN_PATH"; do
         actual="$(binary_arch "$path")"
         if [[ "$actual" == "unknown" ]]; then
             log_warn "识别不出 $path 的架构,跳过架构校验"

@@ -182,11 +182,25 @@ func (nopClient) StopSeeding(string) error                    { return nil }
 func (nopClient) IsPreparing(string) bool                     { return false }
 func (nopClient) Probe(string) (*api.ProbeResult, error)      { return &api.ProbeResult{}, nil }
 func (nopClient) BTTaskDetail(string) (*api.BTDetail, error)  { return nil, nil }
-func (nopClient) Settings() api.Settings                      { return api.Settings{} }
-func (nopClient) GetSettings() (api.Settings, error)          { return api.Settings{}, nil }
-func (nopClient) SaveSettings(api.Settings) error             { return nil }
-func (nopClient) ResetSettings() (api.Settings, error)        { return api.Settings{}, nil }
-func (nopClient) ResetSourceProfiles() error                  { return nil }
+func (nopClient) SearchTorrents(api.SearchTorrentsParams) ([]api.TorrentSearchItem, error) {
+	return nil, nil
+}
+func (nopClient) SearchPluginsList() ([]api.SearchPlugin, error) { return nil, nil }
+func (nopClient) SearchPluginsReload() ([]api.SearchPlugin, error) {
+	return nil, nil
+}
+func (nopClient) SearchPluginSetEnabled(api.SearchPluginSetEnabledParams) ([]api.SearchPlugin, error) {
+	return nil, nil
+}
+func (nopClient) SearchPluginDelete(string) ([]api.SearchPlugin, error) { return nil, nil }
+func (nopClient) SearchPluginImportZip([]byte) (api.SearchPluginImportZipResult, error) {
+	return api.SearchPluginImportZipResult{}, nil
+}
+func (nopClient) Settings() api.Settings               { return api.Settings{} }
+func (nopClient) GetSettings() (api.Settings, error)   { return api.Settings{}, nil }
+func (nopClient) SaveSettings(api.Settings) error      { return nil }
+func (nopClient) ResetSettings() (api.Settings, error) { return api.Settings{}, nil }
+func (nopClient) ResetSourceProfiles() error           { return nil }
 func (nopClient) RemoteBuiltinGet() (api.RemoteBuiltinConfig, error) {
 	return api.RemoteBuiltinConfig{}, nil
 }

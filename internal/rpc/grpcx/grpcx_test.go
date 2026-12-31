@@ -101,6 +101,30 @@ func (m *mockHandler) Call(ctx context.Context, method string, in, out any) erro
 			return errors.New("mock: 响应类型不对")
 		}
 		*o = api.BTDetail{Name: "种子"}
+	case api.MethodSearchTorrents:
+		o, ok := out.(*api.SearchTorrentsResult)
+		if !ok {
+			return errors.New("mock: 响应类型不对")
+		}
+		o.Results = []api.TorrentSearchItem{{Name: "种子"}}
+	case api.MethodSearchPluginsList, api.MethodSearchPluginsReload,
+		api.MethodSearchPluginSetEnabled, api.MethodSearchPluginDelete:
+		o, ok := out.(*api.SearchPluginsResult)
+		if !ok {
+			return errors.New("mock: 响应类型不对")
+		}
+		o.Plugins = []api.SearchPlugin{{File: "demo.lua", ID: "demo", Name: "Demo", Categories: []int{0}, Enabled: true}}
+	case api.MethodSearchPluginImportZip:
+		o, ok := out.(*api.SearchPluginImportZipResult)
+		if !ok {
+			return errors.New("mock: 响应类型不对")
+		}
+		p, ok := in.(*api.SearchPluginImportZipParams)
+		if !ok {
+			return errors.New("mock: 请求类型不对")
+		}
+		o.Imported = []string{"demo.lua"}
+		o.Plugins = []api.SearchPlugin{{File: "demo.lua", ID: "demo", Enabled: len(p.Data) > 0}}
 	case api.MethodAdd:
 		o, ok := out.(*api.Task)
 		if !ok {
@@ -764,6 +788,12 @@ func TestCallRejectsWrongTypesForEveryMethod(t *testing.T) {
 		{api.MethodSaveSettings, &api.Settings{}, &api.Empty{}},
 		{api.MethodResetSettings, &api.Empty{}, &api.Settings{}},
 		{api.MethodBTInfo, &api.BTInfoParams{}, &api.BTDetail{}},
+		{api.MethodSearchTorrents, &api.SearchTorrentsParams{}, &api.SearchTorrentsResult{}},
+		{api.MethodSearchPluginsList, &api.Empty{}, &api.SearchPluginsResult{}},
+		{api.MethodSearchPluginsReload, &api.Empty{}, &api.SearchPluginsResult{}},
+		{api.MethodSearchPluginSetEnabled, &api.SearchPluginSetEnabledParams{}, &api.SearchPluginsResult{}},
+		{api.MethodSearchPluginDelete, &api.SearchPluginFileParams{}, &api.SearchPluginsResult{}},
+		{api.MethodSearchPluginImportZip, &api.SearchPluginImportZipParams{}, &api.SearchPluginImportZipResult{}},
 	}
 	for _, tc := range cases {
 		t.Run(tc.method, func(t *testing.T) {

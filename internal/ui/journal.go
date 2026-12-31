@@ -268,16 +268,16 @@ func drawJournalDoodles(p *ui.Painter, r ui.Rect, t float64, night bool) {
 	drawJournalHeart(p, heartX, heartY+bob, heartSize*beat, heartRot, s.Palette.Accent)
 }
 
-// journalCelestialMetrics 返回左上角太阳/月亮 doodle 的圆心与半径，紧凑
-// 窗口按比例缩小，避开装订孔与页边红线。
+// journalCelestialMetrics 返回页面右上角太阳/月亮 doodle 的圆心与半径，
+// 放在工具栏与设置页签右侧的留白处；紧凑窗口按比例缩小并贴近右上角。
 func journalCelestialMetrics(r ui.Rect, compact bool) (cx, cy, radius float32) {
 	if compact {
-		return r.X + 48, r.Y + 42, 11.5
+		return r.X + r.W - 42, r.Y + 42, 11.5
 	}
-	return r.X + 66, r.Y + 62, 17
+	return r.X + r.W - 78, r.Y + 92, 16
 }
 
-// drawJournalCelestial 在页面左上角画一枚手绘太阳或月亮：日间显示旋转
+// drawJournalCelestial 在页面右上角画一枚手绘太阳或月亮：日间显示旋转
 // 光芒的太阳，夜间显示轻轻摇晃、星星闪烁的月亮。
 func drawJournalCelestial(p *ui.Painter, r ui.Rect, t float64, compact, night bool) {
 	cx, cy, radius := journalCelestialMetrics(r, compact)

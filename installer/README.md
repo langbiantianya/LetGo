@@ -85,7 +85,7 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 | `-Version` | `git describe --tags --always --dirty` | 写入二进制与包文件名 |
 | `-WinVersion` | 从 `-Version` 推导 | MSI `ProductVersion` / `VersionInfoVersion` 的 `X.Y.Z.W` |
 | `-OutputDir` | `<repo>\dist` | 产物目录 |
-| `-SkipBuild` | 关 | 复用 `bin\letgo-<arch>.exe`、`bin\letgo-ui-<arch>.exe`、`bin\letgo-engine-<arch>.exe` 与 `bin\letgo-tui-<arch>.exe`，仍校验 PE 架构 |
+| `-SkipBuild` | 关 | 复用 `bin\letgo-<arch>.exe`、`bin\letgo-ui-<arch>.exe`、`bin\letgo-engine-<arch>.exe`、`bin\letgo-tui-<arch>.exe` 与 `bin\letgo-search-<arch>.exe`，仍校验 PE 架构 |
 | `-SkipToolInstall` | 关 | 工具缺失时直接报错 |
 | `-WixPath` / `-IsccPath` | 自动查找 | 指定 `wix.exe` / `ISCC.exe` |
 
@@ -107,11 +107,12 @@ bin\letgo-x64.exe                     bin\letgo-arm64.exe
 bin\letgo-ui-x64.exe                  bin\letgo-ui-arm64.exe
 bin\letgo-engine-x64.exe              bin\letgo-engine-arm64.exe
 bin\letgo-tui-x64.exe                 bin\letgo-tui-arm64.exe
+bin\letgo-search-x64.exe              bin\letgo-search-arm64.exe
 ```
 
 MSI 一个包只能承载一种架构，因此每个架构单独出包；同一架构的 MSI 与 EXE 功能对等，
 任选一个即可。安装后分别命名为 `letgo.exe`、同目录的 `letgo-ui.exe`、
-`letgo-engine.exe` 与 `letgo-tui.exe`：托盘主进程负责托盘与监督，UI 子进程只承载界面，
+`letgo-engine.exe`、`letgo-tui.exe` 与 `letgo-search.exe`：托盘主进程负责托盘与监督，UI 子进程只承载界面，
 下载引擎子进程承载调度、存储与下载协议并在空闲时由托盘释放，`letgo-tui.exe` 提供
 `letgo tui` 终端界面。`dist/`、`bin/` 和中间产物
 `*.wixpdb` 已被 Git 忽略。
@@ -128,6 +129,7 @@ go build -trimpath -ldflags '-H windowsgui' -o bin\letgo-arm64.exe .
 go build -trimpath -ldflags '-H windowsgui' -o bin\letgo-ui-arm64.exe ./cmd/letgo-ui
 go build -trimpath -ldflags '-H windowsgui' -o bin\letgo-engine-arm64.exe ./cmd/letgo-engine
 go build -trimpath -ldflags '-s -w' -o bin\letgo-tui-arm64.exe ./cmd/letgo-tui
+go build -trimpath -ldflags '-H windowsgui' -o bin\letgo-search-arm64.exe ./cmd/letgo-search
 ```
 
 `letgo-tui.exe` 是控制台程序，不要加 `-H windowsgui`，否则没有可用的终端窗口。
@@ -147,10 +149,10 @@ go build -trimpath -ldflags '-s -w' -o bin\letgo-tui-arm64.exe ./cmd/letgo-tui
   `ChangesAssociations=yes`，安装/卸载后通知资源管理器刷新关联与图标。若之前已通过
   “打开方式”为 `.torrent` 指定过其他默认程序（Windows 的 `UserChoice`），系统会
   保留该选择，请在“打开方式”里改选 letgo。
-- 同时安装同目录的 `letgo-ui.exe`、`letgo-engine.exe` 与 `letgo-tui.exe`；托盘按需
+- 同时安装同目录的 `letgo-ui.exe`、`letgo-engine.exe`、`letgo-tui.exe` 与 `letgo-search.exe`；托盘按需
   启动 UI/引擎，`letgo tui` 启动 TUI，缺失时会明确报错。
 - 创建开始菜单快捷方式；EXE 安装包还提供桌面快捷方式选项，MSI 直接创建。
-- 安装、升级、卸载前结束正在运行的 `letgo.exe`、`letgo-ui.exe`、`letgo-engine.exe` 与 `letgo-tui.exe`。
+- 安装、升级、卸载前结束正在运行的 `letgo.exe`、`letgo-ui.exe`、`letgo-engine.exe`、`letgo-tui.exe` 与 `letgo-search.exe`。
 - 升级保留 `%LOCALAPPDATA%\letgo` 中的数据库、日志和 socket；
   卸载会删除安装目录、协议键、快捷方式以及该用户数据目录。
 

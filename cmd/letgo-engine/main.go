@@ -48,6 +48,7 @@ import (
 	"letgo/internal/scheduler"
 	"letgo/internal/settings"
 	"letgo/internal/store"
+	"letgo/internal/torrentsearch"
 	"letgo/internal/version"
 )
 
@@ -166,6 +167,11 @@ func main() {
 
 	svc := appservice.New(st, sc)
 	svc.SetSettings(cur)
+	searchClient := torrentsearch.NewDiscoveryClient(torrentsearch.DiscoveryConfig{
+		ConfigDir: *configPath,
+	})
+	svc.SetTorrentSearcher(searchClient)
+	svc.SetSearchPluginManager(searchClient)
 
 	// 远程 HTTP 服务直接跑在主引擎进程里：唯一内置用户鉴权后进程内直连
 	// appservice，与本地桌面用户共用主 letgo.sqlite。

@@ -17,9 +17,11 @@ internal/webassets/
 ├── webassets.go        go:embed 入口
 ├── tests/              前端浏览器测试（不进 dist/，不随二进制内嵌）
 │   ├── picker.browser.test.mjs
-│   └── settings_bt_conns.browser.test.mjs  BitTorrent 下载/上传最大连接数渲染与保存测试
+│   ├── settings_bt_conns.browser.test.mjs  BitTorrent 下载/上传最大连接数渲染与保存测试
+│   ├── settings_search_plugins.browser.test.mjs 实验室插件列表、启停、重载、删除与 ZIP 导入
+│   └── torrent_search.browser.test.mjs     种子搜索入口、实验室折叠过滤子选项、搜索页与新建任务预填
 └── dist/               前端产物：构建期内嵌进二进制
-    ├── index.html      单页外壳：登录页 + 主界面 + 设置页 + 对话框
+    ├── index.html      单页外壳：登录页 + 主界面 + 设置页 + 种子搜索页 + 对话框
     ├── app.css         全部样式（CSS 自定义属性做深浅色主题）
     ├── js/
     │   ├── i18n.js     语言包运行时
@@ -29,6 +31,7 @@ internal/webassets/
     │   ├── picker.js   纯手写日期时间选择器（日历弹窗、时间列表弹窗、整点选择）
     │   ├── dialogs.js  新建/编辑任务对话框、任务详情面板
     │   ├── settings.js 设置页（字段表驱动）
+    │   ├── torrent_search.js BT 种子搜索页（实验室开关控制入口）
     │   └── app.js      主界面装配
 ```
 
@@ -62,7 +65,7 @@ Web 独有的表单分区标题）才写进 `locales/<lang>.json` 并以 `web` �
 
 `settings.js` 的 `TABS` 与 `FIELDS` 对齐桌面端 `internal/ui/settings_dialog.go`
 的 `generalPane` / `downloadPane` / `limitPane` / `networkPane` / `bittorrentPane` /
-`remotePane` / `aboutPane`（自适应已并入 `downloadPane`，不再单独占一个页签）：
+`remotePane` / `labPane` / `aboutPane`（自适应已并入 `downloadPane`，不再单独占一个页签）：
 页签集合与顺序、字段归属、字段顺序、`label`/`placeholder`/`hint`/`unit`、
 `min`/`max`/`step`、下拉取值都取自桌面同一套配置。改动桌面设置项时同步这张表，
 不要复制出新的文案 key。
@@ -228,3 +231,34 @@ GET /auth/methods  ->  {"password":true,"oauth":true,"oauth_provider":"myidp"}
 静态资源一律带 `Cache-Control: no-cache`：前端随二进制分发，浏览器按启发式缓存
 直接用旧副本会让升级后的界面停留在上一版。`no-cache` 不是「不缓存」而是「可以
 缓存，但每次回源校验」——内容没变就回 304。
+
+## 实验室：BT 种子搜索
+
+`settings.js` 的「实验室」页签与桌面端 `labPane` 对齐：
+
+- `torrent_search` 总开关（修改后立即走 `save_settings` 落盘并回调
+  `App.onSettingsChanged`）。总开关关闭时，工具栏搜索图标隐藏、搜索页自动退回主界面；
+- 总开关开启后显示默认折叠的过滤子分组（字段表中的 `collapsible: 'torrent_search_filters'`
+  渲染为 `<details class="advanced-options settings-collapsible">`），包含
+  `torrent_search_adult_filter` 与 `torrent_search_spam_filter` 两个开关，默认都关闭；
+  总开关关闭时整组隐藏。过滤只作用于内置 DHT/RSS 索引入库环节，不影响插件结果。
+- 总开关开启后还显示「搜索插件」管理区（`#search-plugins-box`）：加载
+  `search_plugins_list` 列出全部插件及错误信息，支持启用/停用
+  （`search_plugin_set_enabled`）、删除确认（`search_plugin_delete`）、重新加载
+  （`search_plugins_reload`）与本地 ZIP 导入（读取文件转 base64 调
+  `search_plugin_import_zip`，成功后刷新清单并提示导入文件名）。总开关关闭时整区隐藏。
+
+开关开启后：
+
+- 两端主界面工具栏在「添加种子」后多出一个搜索图标（Web 由 `TOOLBAR_BUTTONS` 的
+  `when` 条件渲染，桌面由 `m.torrentSearchOn` 驱动 `ui.Show`）；
+- 点击图标在应用内整窗切换到种子搜索页（Web 为 `#view-torrent-search` +
+  `torrent_search.js`，桌面为 `internal/ui/torrent_search.go`），Esc 或返回按钮回到主界面；
+- 搜索请求统一经后端 `search_torrents` RPC：下载引擎的 `torrentsearch` 客户端读取
+  `<config>/search.json` 后调用独立子进程 `letgo-search` 的内部 HTTP 接口，聚合内置
+  DHT/RSS 本地 SQLite 索引与已启用的 Lua 插件结果（服务端先校验实验室开关已开启）；
+  分类为音频 100 / 视频 200 / 应用 300 / 游戏 400 / 其他 600，成人分类 500 不开放；
+  结果按做种数、加入时间排序，支持一键预填磁力链接新建任务或复制磁力链接；
+- 内置搜索子进程尚未启动、插件失败或上游不可达时展示明确错误原因，不影响本地下载
+  任务。RSS 默认不带馈源，需用户在 `search-config.json` 中自行添加。配置与插件开发
+  说明见 [内置种子搜索引擎](../../docs/search-engine.md)。

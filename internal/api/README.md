@@ -26,6 +26,8 @@
 | 任务控制 | `list`、`add`、`start`、`pause`、`reset_task`、`delete` |
 | 任务编辑 | `set_priority`、`edit_task`、`set_bt_files`、`export_torrent` |
 | BT 控制 | `resume_seeding`、`stop_seeding`、`bt_info`、`is_preparing` |
+| 种子搜索 | `search_torrents` |
+| 种子搜索插件 | `search_plugins_list`、`search_plugins_reload`、`search_plugin_set_enabled`、`search_plugin_delete`、`search_plugin_import_zip` |
 | 探测 | `probe` |
 | 设置 | `get_settings`、`save_settings`、`reset_settings`、`reset_source_profiles` |
 | 远程管理 | `remote_builtin_get`、`remote_builtin_configure`、`oauth_binding_list`、`oauth_binding_delete` |
@@ -63,6 +65,7 @@
 | `TaskSort` | 名称 / 添加时间 / 完成时间，各正倒序 |
 | `ProxyMode` | `system` / `disabled` / `manual` |
 | 下载完成后动作 | `open_file` / `open_folder` / `run_script` / `play_sound` / `exit_app` / `shutdown` |
+| 种子搜索分类 | `0`（全部）/ `100` 音频 / `200` 视频 / `300` 应用 / `400` 游戏 / `600` 其他；不开放 `500` 成人 |
 | 远程服务模式 | `api` / `api_static` |
 | BT 详情状态 | `metadata` / `searching` / `stalled` / `downloading` / `completed` / `seeding` |
 

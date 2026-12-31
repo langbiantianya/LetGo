@@ -48,6 +48,7 @@
 
   <provides>
     <binary>letgo</binary>
+    <binary>letgo-search</binary>
     <mediatype>x-scheme-handler/letgo</mediatype>
     <mediatype>application/x-bittorrent</mediatype>
   </provides>

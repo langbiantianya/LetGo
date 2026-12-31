@@ -431,6 +431,30 @@ func (c *mockClient) Probe(url string) (*api.ProbeResult, error) {
 	return out, nil
 }
 
+func (c *mockClient) SearchTorrents(params api.SearchTorrentsParams) ([]api.TorrentSearchItem, error) {
+	return []api.TorrentSearchItem{}, nil
+}
+
+func (c *mockClient) SearchPluginsList() ([]api.SearchPlugin, error) {
+	return []api.SearchPlugin{}, nil
+}
+
+func (c *mockClient) SearchPluginsReload() ([]api.SearchPlugin, error) {
+	return []api.SearchPlugin{}, nil
+}
+
+func (c *mockClient) SearchPluginSetEnabled(params api.SearchPluginSetEnabledParams) ([]api.SearchPlugin, error) {
+	return []api.SearchPlugin{}, nil
+}
+
+func (c *mockClient) SearchPluginDelete(file string) ([]api.SearchPlugin, error) {
+	return []api.SearchPlugin{}, nil
+}
+
+func (c *mockClient) SearchPluginImportZip(data []byte) (api.SearchPluginImportZipResult, error) {
+	return api.SearchPluginImportZipResult{Imported: []string{}, Plugins: []api.SearchPlugin{}}, nil
+}
+
 func (c *mockClient) BTTaskDetail(taskID string) (*api.BTDetail, error) {
 	c.mu.Lock()
 	t, ok := c.tasks[taskID]
@@ -478,7 +502,7 @@ func (c *mockClient) BTTaskDetail(taskID string) (*api.BTDetail, error) {
 	}
 	for i := 0; i < 8; i++ {
 		d.PeerList = append(d.PeerList, api.PeerInfo{
-			Addr: fmt.Sprintf("203.0.113.%d:%d", 10+i, 40000+rand.Intn(20000)),
+			Addr:   fmt.Sprintf("203.0.113.%d:%d", 10+i, 40000+rand.Intn(20000)),
 			Source: "pex", Network: "utp", DownBPS: rand.Float64() * float64(800<<10),
 			UpBPS: rand.Float64() * float64(40<<10), Downloaded: rand.Int63n(64 << 20),
 			Uploaded: rand.Int63n(8 << 20), Pieces: rand.Intn(200),

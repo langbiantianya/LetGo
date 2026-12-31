@@ -90,10 +90,18 @@ type Settings struct {
 	ColorScheme ColorScheme `json:"color_scheme"`
 	// ReduceAnimations 开启后，带动态背景的主题（如手账）改用静态背景。
 	ReduceAnimations bool `json:"reduce_animations"`
-	MaxConcurrent    int  `json:"max_concurrent"`
-	MaxRetries       int  `json:"max_retries"`
-	StallTimeoutSec  int  `json:"stall_timeout_sec"`
-	AutoStart        bool `json:"auto_start"`
+	// TorrentSearch 实验室开关：开启后主界面工具栏显示 BT 种子搜索图标。
+	TorrentSearch bool `json:"torrent_search"`
+	// TorrentSearchAdultFilter 开启后，内置 DHT/RSS 索引在入库前过滤命中
+	// 成人内容特征的种子（只影响新入库记录，不影响插件搜索结果）。
+	TorrentSearchAdultFilter bool `json:"torrent_search_adult_filter"`
+	// TorrentSearchSpamFilter 开启后，内置 DHT/RSS 索引在入库前过滤命中
+	// 垃圾内容特征（空标题、关键词堆砌、随机文件名等）的种子。
+	TorrentSearchSpamFilter bool `json:"torrent_search_spam_filter"`
+	MaxConcurrent           int  `json:"max_concurrent"`
+	MaxRetries              int  `json:"max_retries"`
+	StallTimeoutSec         int  `json:"stall_timeout_sec"`
+	AutoStart               bool `json:"auto_start"`
 	// StartMinimized 控制启动时是否只保留托盘与后台任务、不拉起主窗口。
 	StartMinimized bool `json:"start_minimized"`
 	// ResumeOnStartup 控制引擎启动时是否自动恢复上次未完成的下载。
@@ -399,6 +407,72 @@ type ProbeResult struct {
 // BoolResult 是布尔结果。
 type BoolResult struct {
 	Value bool `json:"value"`
+}
+
+// SearchTorrentsParams 是 BT 种子搜索请求。Category 为公开索引的一级分类码
+// （0=全部，100 音频，200 视频，300 软件，400 游戏，600 其他）。
+type SearchTorrentsParams struct {
+	Query    string `json:"query"`
+	Category int    `json:"category"`
+}
+
+// TorrentSearchItem 是一条 BT 种子搜索结果。Magnet 由服务端根据 InfoHash 生成。
+type TorrentSearchItem struct {
+	InfoHash string `json:"info_hash"`
+	Name     string `json:"name"`
+	Magnet   string `json:"magnet"`
+	Size     int64  `json:"size"`
+	Seeders  int    `json:"seeders"`
+	Leechers int    `json:"leechers"`
+	Added    int64  `json:"added"`
+	Category int    `json:"category"`
+	Status   string `json:"status"`
+	NumFiles int    `json:"num_files"`
+	Source   string `json:"source"`
+}
+
+// SearchTorrentsResult 是 BT 种子搜索结果集（Results 为空时返回空切片而非 null）。
+type SearchTorrentsResult struct {
+	Results []TorrentSearchItem `json:"results"`
+}
+
+// SearchPlugin 是种子搜索 Lua 插件目录条目。
+type SearchPlugin struct {
+	File        string `json:"file"`
+	ID          string `json:"id"`
+	Name        string `json:"name"`
+	Version     string `json:"version"`
+	Description string `json:"description"`
+	Categories  []int  `json:"categories"`
+	Enabled     bool   `json:"enabled"`
+	Error       string `json:"error,omitempty"`
+}
+
+// SearchPluginsResult 是插件目录清单（Plugins 为空时返回空切片而非 null）。
+type SearchPluginsResult struct {
+	Plugins []SearchPlugin `json:"plugins"`
+}
+
+// SearchPluginSetEnabledParams 是启用或停用插件的请求。
+type SearchPluginSetEnabledParams struct {
+	File    string `json:"file"`
+	Enabled bool   `json:"enabled"`
+}
+
+// SearchPluginFileParams 是按文件操作单个插件的请求。
+type SearchPluginFileParams struct {
+	File string `json:"file"`
+}
+
+// SearchPluginImportZipParams 是导入本地插件 ZIP 的请求；Data 为原始 zip 字节。
+type SearchPluginImportZipParams struct {
+	Data []byte `json:"data"`
+}
+
+// SearchPluginImportZipResult 是导入结果与最新的完整插件清单。
+type SearchPluginImportZipResult struct {
+	Imported []string       `json:"imported"`
+	Plugins  []SearchPlugin `json:"plugins"`
 }
 
 // BTInfoParams 是 BT 详情查询的请求。

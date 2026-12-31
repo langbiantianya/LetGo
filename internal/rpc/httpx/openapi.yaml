@@ -467,6 +467,120 @@ paths:
         "401": { $ref: "#/components/responses/Unauthorized" }
         "405": { $ref: "#/components/responses/MethodNotAllowed" }
         "500": { $ref: "#/components/responses/InternalError" }
+  /letgo.v1.DownloadService/search_torrents:
+    post:
+      summary: 搜索 BT 种子
+      operationId: searchTorrents
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SearchTorrentsParams" }
+      responses:
+        "200":
+          description: 种子搜索结果
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SearchTorrentsResult" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "405": { $ref: "#/components/responses/MethodNotAllowed" }
+        "500": { $ref: "#/components/responses/InternalError" }
+  /letgo.v1.DownloadService/search_plugins_list:
+    post:
+      summary: 列出种子搜索插件
+      operationId: searchPluginsList
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Empty" }
+      responses:
+        "200":
+          description: 插件目录清单
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SearchPluginsResult" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "405": { $ref: "#/components/responses/MethodNotAllowed" }
+        "500": { $ref: "#/components/responses/InternalError" }
+  /letgo.v1.DownloadService/search_plugins_reload:
+    post:
+      summary: 重新加载种子搜索插件
+      operationId: searchPluginsReload
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Empty" }
+      responses:
+        "200":
+          description: 插件目录清单
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SearchPluginsResult" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "405": { $ref: "#/components/responses/MethodNotAllowed" }
+        "500": { $ref: "#/components/responses/InternalError" }
+  /letgo.v1.DownloadService/search_plugin_set_enabled:
+    post:
+      summary: 启用或停用种子搜索插件
+      operationId: searchPluginSetEnabled
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SearchPluginSetEnabledParams" }
+      responses:
+        "200":
+          description: 插件目录清单
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SearchPluginsResult" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "405": { $ref: "#/components/responses/MethodNotAllowed" }
+        "500": { $ref: "#/components/responses/InternalError" }
+  /letgo.v1.DownloadService/search_plugin_delete:
+    post:
+      summary: 删除种子搜索插件
+      operationId: searchPluginDelete
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SearchPluginFileParams" }
+      responses:
+        "200":
+          description: 插件目录清单
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SearchPluginsResult" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "405": { $ref: "#/components/responses/MethodNotAllowed" }
+        "500": { $ref: "#/components/responses/InternalError" }
+  /letgo.v1.DownloadService/search_plugin_import_zip:
+    post:
+      summary: 导入本地种子搜索插件 ZIP
+      operationId: searchPluginImportZip
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SearchPluginImportZipParams" }
+      responses:
+        "200":
+          description: 导入结果与插件目录清单
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SearchPluginImportZipResult" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "405": { $ref: "#/components/responses/MethodNotAllowed" }
+        "500": { $ref: "#/components/responses/InternalError" }
   /letgo.v1.DownloadService/stream_messages:
     post:
       summary: 订阅消息流（进度事件 + 控制消息）
@@ -692,6 +806,12 @@ components:
         color_scheme: { type: string }
         # 开启后带动态背景的主题（如手账）改用静态背景
         reduce_animations: { type: boolean }
+        # 实验室开关：开启后主界面工具栏显示 BT 种子搜索图标
+        torrent_search: { type: boolean }
+        # 实验室子选项：内置种子索引入库前过滤成人内容（不影响插件结果）
+        torrent_search_adult_filter: { type: boolean }
+        # 实验室子选项：内置种子索引入库前过滤垃圾内容（不影响插件结果）
+        torrent_search_spam_filter: { type: boolean }
         bt_download_limit_kib: { type: integer }
         bt_upload_limit_kib: { type: integer }
         bt_dht: { type: boolean }
@@ -792,6 +912,73 @@ components:
       required: [task_id]
       properties:
         task_id: { type: string }
+    SearchTorrentsParams:
+      type: object
+      required: [query]
+      properties:
+        query: { type: string }
+        category: { type: integer }
+    TorrentSearchItem:
+      type: object
+      properties:
+        info_hash: { type: string }
+        name: { type: string }
+        magnet: { type: string }
+        size: { type: integer, format: int64 }
+        seeders: { type: integer }
+        leechers: { type: integer }
+        added: { type: integer, format: int64 }
+        category: { type: integer }
+        status: { type: string }
+        num_files: { type: integer }
+        source: { type: string }
+    SearchTorrentsResult:
+      type: object
+      properties:
+        results:
+          type: array
+          items: { $ref: "#/components/schemas/TorrentSearchItem" }
+    SearchPlugin:
+      type: object
+      properties:
+        file: { type: string }
+        id: { type: string }
+        name: { type: string }
+        version: { type: string }
+        description: { type: string }
+        categories:
+          type: array
+          items: { type: integer }
+        enabled: { type: boolean }
+        error: { type: string }
+    SearchPluginsResult:
+      type: object
+      properties:
+        plugins:
+          type: array
+          items: { $ref: "#/components/schemas/SearchPlugin" }
+    SearchPluginSetEnabledParams:
+      type: object
+      properties:
+        file: { type: string }
+        enabled: { type: boolean }
+    SearchPluginFileParams:
+      type: object
+      properties:
+        file: { type: string }
+    SearchPluginImportZipParams:
+      type: object
+      properties:
+        data: { type: string, format: byte }
+    SearchPluginImportZipResult:
+      type: object
+      properties:
+        imported:
+          type: array
+          items: { type: string }
+        plugins:
+          type: array
+          items: { $ref: "#/components/schemas/SearchPlugin" }
     FileProgress:
       type: object
       properties:

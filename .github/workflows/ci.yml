@@ -43,14 +43,26 @@ jobs:
             ./internal/rpc/grpcx/
             ./internal/rpc/httpx/
             ./internal/scheduler/
+            ./internal/search/
+            ./internal/search/crawler/
+            ./internal/search/feeds/
+            ./internal/search/filter/
+            ./internal/search/metadata/
+            ./internal/search/plugin/
+            ./internal/search/scraper/
+            ./internal/search/server/
+            ./internal/search/store/
+            ./internal/searchmgr/
             ./internal/settings/
             ./internal/store/
+            ./internal/torrentsearch/
             ./internal/ui/
             ./internal/ui/nativefolder/
             ./internal/uimgr/
             ./internal/urlkind/
             ./internal/urllauncher/
             ./cmd/letgo-tui/
+            ./cmd/letgo-search/
           "
           for os in linux darwin windows; do
             for arch in amd64 arm64; do

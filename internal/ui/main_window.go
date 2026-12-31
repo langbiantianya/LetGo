@@ -62,6 +62,13 @@ type MainWindow struct {
 	settingsPage *ui.Signal[bool]
 	// settingsRevision 递增时重建设置页表单，刷新未绑定的控件初值与文案。
 	settingsRevision *ui.Signal[uint64]
+	// torrentSearchPage 为 true 时显示应用内种子搜索页；torrentSearchOn
+	// 镜像实验室开关，控制工具栏搜索图标显隐。
+	torrentSearchPage     *ui.Signal[bool]
+	torrentSearchOn       *ui.Signal[bool]
+	torrentSearchRevision *ui.Signal[uint64]
+	ts                    *torrentSearchState
+	tsInput               ui.Element
 
 	taskList *taskList
 
@@ -122,26 +129,30 @@ func NewMainWindow(svc rpc.Client) *MainWindow {
 	syncTheme(GlobalSettings.Theme, GlobalSettings.ColorScheme)
 	setGlobalSvc(svc)
 	m := &MainWindow{
-		svc:              svc,
-		filter:           ui.NewSignal("all"),
-		groupFilter:      ui.NewSignal(filterAll),
-		searchDraft:      ui.NewSignal(""),
-		searchApplied:    ui.NewSignal(""),
-		settingsPage:     ui.NewSignal(false),
-		settingsRevision: ui.NewSignal(uint64(0)),
-		speedDown:        ui.NewSignal(""),
-		speedUp:          ui.NewSignal(""),
-		totalDown:        ui.NewSignal(locales.MainStatusTotalDownFormat(formatBytes(0))),
-		totalUp:          ui.NewSignal(locales.MainStatusTotalUpFormat(formatBytes(0))),
-		taskStatuses:     make(map[string]api.Status),
-		taskGroups:       make(map[string]string),
-		groupList:        ui.NewSignalFunc([]string(nil), slices.Equal),
-		sidebarCounts:    make(map[string]*ui.Signal[string], len(sidebarFilters)),
-		taskStats:        ui.NewSignal(""),
+		svc:                   svc,
+		filter:                ui.NewSignal("all"),
+		groupFilter:           ui.NewSignal(filterAll),
+		searchDraft:           ui.NewSignal(""),
+		searchApplied:         ui.NewSignal(""),
+		settingsPage:          ui.NewSignal(false),
+		settingsRevision:      ui.NewSignal(uint64(0)),
+		torrentSearchPage:     ui.NewSignal(false),
+		torrentSearchOn:       ui.NewSignal(GlobalSettings.TorrentSearch),
+		torrentSearchRevision: ui.NewSignal(uint64(0)),
+		speedDown:             ui.NewSignal(""),
+		speedUp:               ui.NewSignal(""),
+		totalDown:             ui.NewSignal(locales.MainStatusTotalDownFormat(formatBytes(0))),
+		totalUp:               ui.NewSignal(locales.MainStatusTotalUpFormat(formatBytes(0))),
+		taskStatuses:          make(map[string]api.Status),
+		taskGroups:            make(map[string]string),
+		groupList:             ui.NewSignalFunc([]string(nil), slices.Equal),
+		sidebarCounts:         make(map[string]*ui.Signal[string], len(sidebarFilters)),
+		taskStats:             ui.NewSignal(""),
 		searchDebounce: &debouncer{
 			delay: searchDebounceDelay,
 		},
 	}
+	m.ts = newTorrentSearchState(svc, m.post)
 	m.taskList = newTaskList(svc, m.filter, m.groupFilter)
 	m.taskList.onSortChange = func(sort api.TaskSort) {
 		if m.sortLabelSig != nil {
@@ -244,7 +255,7 @@ func (m *MainWindow) glassOn() bool {
 }
 
 // view 是主窗口的根视图：工具栏 + 侧边栏/列表 + 状态栏。
-// 窗口里只有两个互斥的整窗页面:主视图与设置页。
+// 窗口里有三个互斥的整窗页面:主视图、种子搜索页与设置页。
 //
 // 必须整窗切换,不能只替换中间那块:迁移前的 Fyne 版是
 // win.SetContent(设置页) 直接换掉整个内容,工具栏与状态栏随之消失;改成
@@ -263,7 +274,7 @@ func (m *MainWindow) view() {
 		ui.Show(func() bool { return m.settingsPage.Get() }, func() {
 			m.viewSettings()
 		}, func() {
-			m.viewMain()
+			ui.Show(func() bool { return m.torrentSearchPage != nil && m.torrentSearchPage.Get() }, m.viewTorrentSearch, m.viewMain)
 		})
 	})
 }
@@ -367,6 +378,11 @@ func (m *MainWindow) viewToolbar() {
 		})
 		iconButton(iconFile, locales.MainToolbarAddTorrent(), locales.MainToolbarAddTorrent(), func() {
 			m.pickTorrentTasks()
+		})
+		ui.Show(func() bool { return m.torrentSearchOn != nil && m.torrentSearchOn.Get() }, func() {
+			iconButton(iconSearch, locales.MainToolbarTorrentSearch(), locales.MainToolbarTorrentSearch(), func() {
+				m.openTorrentSearch()
+			})
 		})
 		iconButton(iconPause, locales.MainToolbarPauseAll(), locales.MainToolbarPauseAll(), func() {
 			q := m.bulkQuery()
@@ -670,6 +686,7 @@ func (m *MainWindow) viewSettings() {
 								m.taskList.refresh()
 								m.refreshStatsLabels()
 								m.syncClipboardWatch()
+								m.syncTorrentSearchFlag()
 								syncTheme(GlobalSettings.Theme, GlobalSettings.ColorScheme)
 							}, func() bool {
 								return m.suppressPersist
@@ -764,6 +781,12 @@ func (m *MainWindow) applyLanguage() {
 	if m.sortLabelSig != nil {
 		m.sortLabelSig.Set(sortLabel(GlobalSettings.TaskSort))
 	}
+	if m.ts != nil {
+		m.ts.relocalizeCategory()
+	}
+	if m.torrentSearchPage != nil && m.torrentSearchPage.Peek() && m.torrentSearchRevision != nil {
+		m.torrentSearchRevision.Set(m.torrentSearchRevision.Peek() + 1)
+	}
 	if m.settingsPage.Peek() && m.settingsRevision != nil {
 		// 设置页的表单文案与未绑定控件的初值是在构建时读取的，重置默认
 		// 设置或切语言时递增版本号重建。不能用 settingsPage 的 false→true
@@ -778,6 +801,7 @@ func (m *MainWindow) applyLanguage() {
 func (m *MainWindow) resync() {
 	GlobalSettings = m.svc.Settings()
 	syncTheme(GlobalSettings.Theme, GlobalSettings.ColorScheme)
+	m.syncTorrentSearchFlag()
 	applyConfiguredLanguage(GlobalSettings.Language)
 	// 断线期间速度读数已经过期，等下一次 speed 事件再刷新。
 	m.setTrafficSpeed(0, 0)
@@ -981,6 +1005,18 @@ func (m *MainWindow) ShowFromTray() {
 	m.win.Focus()
 }
 
+// syncTorrentSearchFlag 把实验室开关同步到工具栏图标与当前页面状态；
+// 开关被关闭时立即收起搜索页并取消在途请求。
+func (m *MainWindow) syncTorrentSearchFlag() {
+	if m.torrentSearchOn == nil {
+		return
+	}
+	m.torrentSearchOn.Set(GlobalSettings.TorrentSearch)
+	if !GlobalSettings.TorrentSearch {
+		m.closeTorrentSearch()
+	}
+}
+
 // openSettings 打开（或重建）设置页。打开前先向业务侧拉一次最新设置，
 // 避免托盘菜单等外部入口改过的值（例如限速开关）在设置页里显示旧值，
 // 也避免随后保存时把外部修改覆盖回去。
@@ -991,6 +1027,7 @@ func (m *MainWindow) openSettings() {
 		} else {
 			GlobalSettings = s
 			syncTheme(s.Theme, s.ColorScheme)
+			m.syncTorrentSearchFlag()
 		}
 	}
 	if m.settingsPage == nil {
@@ -1013,6 +1050,9 @@ func (m *MainWindow) ShowSettingsFromTray() {
 
 // Close 清理事件订阅与后台周期任务（进程退出路径）。
 func (m *MainWindow) Close() {
+	if m.ts != nil {
+		m.ts.cancelPending()
+	}
 	if m.searchDebounce != nil {
 		m.searchDebounce.Stop()
 	}
@@ -1251,6 +1291,10 @@ func (m *MainWindow) refreshSpeedLabels() {
 func (m *MainWindow) handleEscape() {
 	if m.settingsPage != nil && m.settingsPage.Peek() {
 		m.settingsPage.Set(false)
+		return
+	}
+	if m.torrentSearchPage != nil && m.torrentSearchPage.Peek() {
+		m.closeTorrentSearch()
 		return
 	}
 	if m.searchDraft != nil && m.searchDraft.Peek() != "" {

@@ -46,7 +46,7 @@
 #   .tools/loong64-go/<world>/。
 #
 # 注意:
-#   - 四个二进制均以 CGO_ENABLED=0 构建；x86_64/aarch64/armv7 可用宿主机 Go 交叉编译。
+#   - 五个二进制均以 CGO_ENABLED=0 构建；x86_64/aarch64/armv7 可用宿主机 Go 交叉编译。
 #   - 新世界工具链 Go 1.27.1 低于 go.mod / mygo 的版本下限，脚本会在临时副本
 #     中用宿主机 Go 生成 vendor、下调模块语言版本标注后再用龙芯工具链编译，
 #     不改动工作区的 go.mod 与依赖缓存。
@@ -461,7 +461,7 @@ if $NEED_VENDOR; then
 fi
 
 # ---------------------------------------------------------------------------
-# 编译四个二进制
+# 编译五个二进制
 # ---------------------------------------------------------------------------
 
 STAGE="$WORK_DIR/pkg"
@@ -495,9 +495,10 @@ build_go "$STAGE/usr/bin/letgo" .
 build_go "$STAGE/usr/bin/letgo-ui" ./cmd/letgo-ui
 build_go "$STAGE/usr/bin/letgo-engine" ./cmd/letgo-engine
 build_go "$STAGE/usr/bin/letgo-tui" ./cmd/letgo-tui
+build_go "$STAGE/usr/bin/letgo-search" ./cmd/letgo-search
 chmod 0755 "$STAGE/usr/bin/"*
 
-for bin in letgo letgo-ui letgo-engine letgo-tui; do
+for bin in letgo letgo-ui letgo-engine letgo-tui letgo-search; do
     path="$STAGE/usr/bin/$bin"
     header="$(LC_ALL=C readelf -h "$path")"
     case "$TARGET_ARCH" in
@@ -525,9 +526,9 @@ for bin in letgo letgo-ui letgo-engine letgo-tui; do
     esac
 done
 if $LOONG; then
-    log_ok "四个二进制均为 LoongArch ELF 且 ABI 标志为 ${EXPECT_ABI_FLAG}"
+    log_ok "五个二进制均为 LoongArch ELF 且 ABI 标志为 ${EXPECT_ABI_FLAG}"
 else
-    log_ok "四个二进制均为 ${TARGET_ARCH} ELF"
+    log_ok "五个二进制均为 ${TARGET_ARCH} ELF"
 fi
 
 # ---------------------------------------------------------------------------
@@ -674,6 +675,7 @@ fi
 /usr/bin/letgo-ui
 /usr/bin/letgo-engine
 /usr/bin/letgo-tui
+/usr/bin/letgo-search
 /usr/share/applications/org.langbiantianya.LetGo.desktop
 /usr/share/metainfo/org.langbiantianya.LetGo.metainfo.xml
 /usr/share/icons/hicolor/22x22/apps/org.langbiantianya.LetGo.png

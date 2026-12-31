@@ -96,7 +96,6 @@
   "settingsReduceAnimationsDesc": "Wenn aktiviert, zeigen Themes mit animiertem Hintergrund (z. B. Notizbuch) einen statischen Hintergrund statt Meteorschauer und blühender Blumen",
   "settingsThemeDay": "Hell",
   "settingsThemeNight": "Dunkel",
-  "settingsLabGlassMovedHint": "Glas ist jetzt ein eigenständiges Design unter Darstellung → Design.",
   "settingsLabelAutoStart": "Automatisch bei Anmeldung starten",
   "settingsLabelStartMinimized": "Minimiert im Tray starten",
   "settingsAutoStartDesc": "Automatisch bei Anmeldung starten (ohne Hauptfenster)",
@@ -875,5 +874,72 @@
   "tuiUnknown": "Unbekannt",
   "tuiColumnName": "Name",
   "tuiAppStartFailedTasks": "Engine nicht verbunden: vollständiges letgo-Programm konnte nicht gestartet werden ({err}); Aufgabenaktionen nicht verfügbar, Einstellungen können offline bearbeitet werden",
-  "tuiAppStartFailedSettings": "Offline-Modus: vollständiges letgo-Programm konnte nicht gestartet werden ({err}); Änderungen wirksam beim nächsten Start von letgo"
+  "tuiAppStartFailedSettings": "Offline-Modus: vollständiges letgo-Programm konnte nicht gestartet werden ({err}); Änderungen wirksam beim nächsten Start von letgo",
+  "settingsLabelTorrentSearch": "BT-Torrent-Suche",
+  "settingsTorrentSearchDesc": "Wenn aktiviert, erscheint ein Suchsymbol in der Hauptsymbolleiste, um BT-Torrents direkt in der App zu suchen und hinzuzufügen.",
+  "settingsTorrentSearchFiltersLabel": "Filteroptionen",
+  "settingsLabelTorrentSearchFilterAdult": "Adult-Inhalte filtern",
+  "settingsTorrentSearchFilterAdultDesc": "Wenn aktiviert, verwirft der integrierte DHT/RSS-Index Torrents mit Adult-Schlüsselwörtern, Adult-Domains oder JAV-Codes vor der Speicherung. Betrifft nur neu erfasste Einträge, nicht Plugin-Ergebnisse.",
+  "settingsLabelTorrentSearchFilterSpam": "Spam-Inhalte filtern",
+  "settingsTorrentSearchFilterSpamDesc": "Wenn aktiviert, verwirft der integrierte DHT/RSS-Index Müll-Torrents vor der Speicherung: leere oder reine Symboltitel, Keyword-Stuffing, zufällige Dateinamen, unplausible Größen oder Dateimengen. Betrifft nur neu erfasste Einträge, nicht Plugin-Ergebnisse.",
+  "mainToolbarTorrentSearch": "Torrent-Suche",
+  "torrentSearchPlaceholder": "Torrent-Titel oder Suchbegriff eingeben (am besten Englisch)…",
+  "torrentSearchButton": "Suchen",
+  "torrentSearchCategory": "Kategorie",
+  "torrentSearchCategoryAudio": "Audio",
+  "torrentSearchCategoryVideo": "Video",
+  "torrentSearchCategoryApps": "Anwendungen",
+  "torrentSearchCategoryGames": "Spiele",
+  "torrentSearchCategoryOther": "Sonstiges",
+  "torrentSearchPrompt": "Suchbegriff eingeben, um öffentliche BT-Indizes zu durchsuchen.",
+  "torrentSearchSearching": "Suche Torrents…",
+  "torrentSearchEmpty": "Keine passenden Torrents gefunden. Anderen Begriff versuchen (Englisch empfohlen).",
+  "torrentSearchFailed": "Torrent-Suche fehlgeschlagen: {err}",
+  "torrentSearchDownload": "Herunterladen",
+  "torrentSearchCopyMagnet": "Magnet-Link kopieren",
+  "torrentSearchSourceHint": "Ergebnisse werden aus dem integrierten DHT/RSS-Index und aktivierten Plugins aggregiert. Quelle und Urheberrechtsrisiken selbst prüfen.",
+  "@torrentSearchFailed": {
+    "placeholders": {
+      "err": {
+        "type": "String"
+      }
+    }
+  },
+  "torrentSearchMeta": "{size} · Seeds {seed} · Peers {leech} · {date}",
+  "@torrentSearchMeta": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      },
+      "seed": {
+        "type": "String"
+      },
+      "leech": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsSearchPluginsLabel": "Such-Plugins",
+  "settingsSearchPluginsDesc": "Lua-Plugins erweitern die Torrent-Suche. Aktivierte Plugins werden bei Suchen ausgeführt; importiere eine ZIP-Datei mit .lua-Dateien.",
+  "settingsSearchPluginsImportBtn": "ZIP importieren",
+  "settingsSearchPluginsReloadBtn": "Neu laden",
+  "settingsSearchPluginsZipFilter": "ZIP-Archiv",
+  "settingsSearchPluginsLoading": "Plugins werden geladen…",
+  "settingsSearchPluginsEmpty": "Keine Plugins installiert.",
+  "settingsSearchPluginsStatusEnabled": "Aktiviert",
+  "settingsSearchPluginsStatusDisabled": "Deaktiviert",
+  "settingsSearchPluginsEnableBtn": "Aktivieren",
+  "settingsSearchPluginsDisableBtn": "Deaktivieren",
+  "settingsSearchPluginsDeleteBtn": "Löschen",
+  "settingsSearchPluginsDeleteConfirmTitle": "Plugin löschen",
+  "settingsSearchPluginsDeleteConfirmMessage": "Plugin „{file}“ löschen? Dies kann nicht rückgängig gemacht werden.",
+  "@settingsSearchPluginsDeleteConfirmMessage": {"placeholders": {"file": {"type": "String"}}},
+  "settingsSearchPluginsImportDoneTitle": "Plugins importiert",
+  "settingsSearchPluginsImportDoneMessage": "Importiert: {files}",
+  "@settingsSearchPluginsImportDoneMessage": {"placeholders": {"files": {"type": "String"}}},
+  "settingsSearchPluginsZipTooLarge": "Plugin-ZIP darf höchstens 4 MiB groß sein.",
+  "settingsSearchPluginsUnavailable": "Plugin-Verwaltung ist nicht verfügbar."
 }

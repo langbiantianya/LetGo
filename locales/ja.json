@@ -96,7 +96,6 @@
   "settingsReduceAnimationsDesc": "有効にすると、動く背景のあるテーマ（手帳など）は流星群や花のアニメーションを止めて静止背景を表示します",
   "settingsThemeDay": "ライト",
   "settingsThemeNight": "ダーク",
-  "settingsLabGlassMovedHint": "ガラス素材は独立したテーマとして「外観」タブのテーマ選択に統合されました。",
   "settingsLabelAutoStart": "ログイン時に自動起動",
   "settingsLabelStartMinimized": "起動時にトレイへ最小化",
   "settingsAutoStartDesc": "ログイン時に自動起動 (メインウィンドウは表示しない)",
@@ -875,5 +874,72 @@
   "tuiUnknown": "不明",
   "tuiColumnName": "名前",
   "tuiAppStartFailedTasks": "エンジン未接続: 完全な letgo プログラムの起動に失敗しました（{err}）。タスク操作は利用不可、設定はオフラインで編集可能",
-  "tuiAppStartFailedSettings": "オフラインモード: 完全な letgo プログラムの起動に失敗しました（{err}）。変更は次回 letgo 起動時に有効になります"
+  "tuiAppStartFailedSettings": "オフラインモード: 完全な letgo プログラムの起動に失敗しました（{err}）。変更は次回 letgo 起動時に有効になります",
+  "settingsLabelTorrentSearch": "BT トレント検索",
+  "settingsTorrentSearchDesc": "有効にすると、メイン画面のツールバーに検索アイコンが表示され、アプリ内で BT トレントを検索して追加できます。",
+  "settingsTorrentSearchFiltersLabel": "フィルターオプション",
+  "settingsLabelTorrentSearchFilterAdult": "成人コンテンツをフィルタ",
+  "settingsTorrentSearchFilterAdultDesc": "有効にすると、組み込み DHT/RSS インデックスは成人キーワード・成人サイトドメイン・JAV 番号に一致するトレントを保存前に破棄します。新規登録のみに影響し、プラグイン結果には影響しません。",
+  "settingsLabelTorrentSearchFilterSpam": "スパムコンテンツをフィルタ",
+  "settingsTorrentSearchFilterSpamDesc": "有効にすると、組み込み DHT/RSS インデックスは空や記号のみのタイトル、キーワードの詰め込み、ランダムなファイル名、異常なサイズやファイル数を持つトレントを保存前に破棄します。新規登録のみに影響し、プラグイン結果には影響しません。",
+  "mainToolbarTorrentSearch": "トレント検索",
+  "torrentSearchPlaceholder": "トレント名またはキーワードを入力（英語キーワード推奨）…",
+  "torrentSearchButton": "検索",
+  "torrentSearchCategory": "カテゴリ",
+  "torrentSearchCategoryAudio": "オーディオ",
+  "torrentSearchCategoryVideo": "ビデオ",
+  "torrentSearchCategoryApps": "アプリケーション",
+  "torrentSearchCategoryGames": "ゲーム",
+  "torrentSearchCategoryOther": "その他",
+  "torrentSearchPrompt": "キーワードを入力して公開 BT インデックスを検索します。",
+  "torrentSearchSearching": "トレントを検索中…",
+  "torrentSearchEmpty": "一致するトレントが見つかりません。別のキーワードをお試しください（英語推奨）。",
+  "torrentSearchFailed": "トレント検索に失敗しました：{err}",
+  "torrentSearchDownload": "ダウンロード",
+  "torrentSearchCopyMagnet": "マグネットリンクをコピー",
+  "torrentSearchSourceHint": "結果は内蔵の DHT/RSS インデックスと有効なプラグインの集約結果です。内容の出所と著作権リスクはご自身でご確認ください。",
+  "@torrentSearchFailed": {
+    "placeholders": {
+      "err": {
+        "type": "String"
+      }
+    }
+  },
+  "torrentSearchMeta": "{size} · シード {seed} · ダウンロード {leech} · {date}",
+  "@torrentSearchMeta": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      },
+      "seed": {
+        "type": "String"
+      },
+      "leech": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsSearchPluginsLabel": "検索プラグイン",
+  "settingsSearchPluginsDesc": "Lua プラグインでトレント検索を拡張します。有効なプラグインは検索時に実行されます。.lua ファイルを含む ZIP をインポートできます。",
+  "settingsSearchPluginsImportBtn": "ZIP をインポート",
+  "settingsSearchPluginsReloadBtn": "再読み込み",
+  "settingsSearchPluginsZipFilter": "ZIP アーカイブ",
+  "settingsSearchPluginsLoading": "プラグインを読み込み中…",
+  "settingsSearchPluginsEmpty": "インストールされているプラグインはありません。",
+  "settingsSearchPluginsStatusEnabled": "有効",
+  "settingsSearchPluginsStatusDisabled": "無効",
+  "settingsSearchPluginsEnableBtn": "有効にする",
+  "settingsSearchPluginsDisableBtn": "無効にする",
+  "settingsSearchPluginsDeleteBtn": "削除",
+  "settingsSearchPluginsDeleteConfirmTitle": "プラグインを削除",
+  "settingsSearchPluginsDeleteConfirmMessage": "プラグイン「{file}」を削除しますか？この操作は元に戻せません。",
+  "@settingsSearchPluginsDeleteConfirmMessage": {"placeholders": {"file": {"type": "String"}}},
+  "settingsSearchPluginsImportDoneTitle": "プラグインをインポートしました",
+  "settingsSearchPluginsImportDoneMessage": "インポート済み: {files}",
+  "@settingsSearchPluginsImportDoneMessage": {"placeholders": {"files": {"type": "String"}}},
+  "settingsSearchPluginsZipTooLarge": "プラグインの ZIP は 4 MiB を超えられません。",
+  "settingsSearchPluginsUnavailable": "プラグイン管理を利用できません。"
 }

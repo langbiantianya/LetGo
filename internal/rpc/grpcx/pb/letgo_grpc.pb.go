@@ -48,6 +48,12 @@ const (
 	DownloadService_OAuthBindingList_FullMethodName       = "/letgo.v1.DownloadService/OAuthBindingList"
 	DownloadService_OAuthBindingDelete_FullMethodName     = "/letgo.v1.DownloadService/OAuthBindingDelete"
 	DownloadService_BTTaskDetail_FullMethodName           = "/letgo.v1.DownloadService/BTTaskDetail"
+	DownloadService_SearchTorrents_FullMethodName         = "/letgo.v1.DownloadService/SearchTorrents"
+	DownloadService_SearchPluginsList_FullMethodName      = "/letgo.v1.DownloadService/SearchPluginsList"
+	DownloadService_SearchPluginsReload_FullMethodName    = "/letgo.v1.DownloadService/SearchPluginsReload"
+	DownloadService_SearchPluginSetEnabled_FullMethodName = "/letgo.v1.DownloadService/SearchPluginSetEnabled"
+	DownloadService_SearchPluginDelete_FullMethodName     = "/letgo.v1.DownloadService/SearchPluginDelete"
+	DownloadService_SearchPluginImportZip_FullMethodName  = "/letgo.v1.DownloadService/SearchPluginImportZip"
 	DownloadService_StreamMessages_FullMethodName         = "/letgo.v1.DownloadService/StreamMessages"
 )
 
@@ -86,6 +92,12 @@ type DownloadServiceClient interface {
 	OAuthBindingList(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*OAuthBindingList, error)
 	OAuthBindingDelete(ctx context.Context, in *OAuthBindingDelete, opts ...grpc.CallOption) (*Empty, error)
 	BTTaskDetail(ctx context.Context, in *BTInfoRequest, opts ...grpc.CallOption) (*BTDetailResponse, error)
+	SearchTorrents(ctx context.Context, in *SearchTorrentsRequest, opts ...grpc.CallOption) (*SearchTorrentsResponse, error)
+	SearchPluginsList(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*SearchPluginsResponse, error)
+	SearchPluginsReload(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*SearchPluginsResponse, error)
+	SearchPluginSetEnabled(ctx context.Context, in *SearchPluginSetEnabledRequest, opts ...grpc.CallOption) (*SearchPluginsResponse, error)
+	SearchPluginDelete(ctx context.Context, in *SearchPluginFileRequest, opts ...grpc.CallOption) (*SearchPluginsResponse, error)
+	SearchPluginImportZip(ctx context.Context, in *SearchPluginImportZipRequest, opts ...grpc.CallOption) (*SearchPluginImportZipResponse, error)
 	StreamMessages(ctx context.Context, in *Empty, opts ...grpc.CallOption) (grpc.ServerStreamingClient[Message], error)
 }
 
@@ -327,6 +339,66 @@ func (c *downloadServiceClient) BTTaskDetail(ctx context.Context, in *BTInfoRequ
 	return out, nil
 }
 
+func (c *downloadServiceClient) SearchTorrents(ctx context.Context, in *SearchTorrentsRequest, opts ...grpc.CallOption) (*SearchTorrentsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SearchTorrentsResponse)
+	err := c.cc.Invoke(ctx, DownloadService_SearchTorrents_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *downloadServiceClient) SearchPluginsList(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*SearchPluginsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SearchPluginsResponse)
+	err := c.cc.Invoke(ctx, DownloadService_SearchPluginsList_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *downloadServiceClient) SearchPluginsReload(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*SearchPluginsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SearchPluginsResponse)
+	err := c.cc.Invoke(ctx, DownloadService_SearchPluginsReload_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *downloadServiceClient) SearchPluginSetEnabled(ctx context.Context, in *SearchPluginSetEnabledRequest, opts ...grpc.CallOption) (*SearchPluginsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SearchPluginsResponse)
+	err := c.cc.Invoke(ctx, DownloadService_SearchPluginSetEnabled_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *downloadServiceClient) SearchPluginDelete(ctx context.Context, in *SearchPluginFileRequest, opts ...grpc.CallOption) (*SearchPluginsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SearchPluginsResponse)
+	err := c.cc.Invoke(ctx, DownloadService_SearchPluginDelete_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *downloadServiceClient) SearchPluginImportZip(ctx context.Context, in *SearchPluginImportZipRequest, opts ...grpc.CallOption) (*SearchPluginImportZipResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SearchPluginImportZipResponse)
+	err := c.cc.Invoke(ctx, DownloadService_SearchPluginImportZip_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *downloadServiceClient) StreamMessages(ctx context.Context, in *Empty, opts ...grpc.CallOption) (grpc.ServerStreamingClient[Message], error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	stream, err := c.cc.NewStream(ctx, &DownloadService_ServiceDesc.Streams[0], DownloadService_StreamMessages_FullMethodName, cOpts...)
@@ -381,6 +453,12 @@ type DownloadServiceServer interface {
 	OAuthBindingList(context.Context, *Empty) (*OAuthBindingList, error)
 	OAuthBindingDelete(context.Context, *OAuthBindingDelete) (*Empty, error)
 	BTTaskDetail(context.Context, *BTInfoRequest) (*BTDetailResponse, error)
+	SearchTorrents(context.Context, *SearchTorrentsRequest) (*SearchTorrentsResponse, error)
+	SearchPluginsList(context.Context, *Empty) (*SearchPluginsResponse, error)
+	SearchPluginsReload(context.Context, *Empty) (*SearchPluginsResponse, error)
+	SearchPluginSetEnabled(context.Context, *SearchPluginSetEnabledRequest) (*SearchPluginsResponse, error)
+	SearchPluginDelete(context.Context, *SearchPluginFileRequest) (*SearchPluginsResponse, error)
+	SearchPluginImportZip(context.Context, *SearchPluginImportZipRequest) (*SearchPluginImportZipResponse, error)
 	StreamMessages(*Empty, grpc.ServerStreamingServer[Message]) error
 	mustEmbedUnimplementedDownloadServiceServer()
 }
@@ -460,6 +538,24 @@ func (UnimplementedDownloadServiceServer) OAuthBindingDelete(context.Context, *O
 }
 func (UnimplementedDownloadServiceServer) BTTaskDetail(context.Context, *BTInfoRequest) (*BTDetailResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method BTTaskDetail not implemented")
+}
+func (UnimplementedDownloadServiceServer) SearchTorrents(context.Context, *SearchTorrentsRequest) (*SearchTorrentsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method SearchTorrents not implemented")
+}
+func (UnimplementedDownloadServiceServer) SearchPluginsList(context.Context, *Empty) (*SearchPluginsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method SearchPluginsList not implemented")
+}
+func (UnimplementedDownloadServiceServer) SearchPluginsReload(context.Context, *Empty) (*SearchPluginsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method SearchPluginsReload not implemented")
+}
+func (UnimplementedDownloadServiceServer) SearchPluginSetEnabled(context.Context, *SearchPluginSetEnabledRequest) (*SearchPluginsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method SearchPluginSetEnabled not implemented")
+}
+func (UnimplementedDownloadServiceServer) SearchPluginDelete(context.Context, *SearchPluginFileRequest) (*SearchPluginsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method SearchPluginDelete not implemented")
+}
+func (UnimplementedDownloadServiceServer) SearchPluginImportZip(context.Context, *SearchPluginImportZipRequest) (*SearchPluginImportZipResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method SearchPluginImportZip not implemented")
 }
 func (UnimplementedDownloadServiceServer) StreamMessages(*Empty, grpc.ServerStreamingServer[Message]) error {
 	return status.Error(codes.Unimplemented, "method StreamMessages not implemented")
@@ -899,6 +995,114 @@ func _DownloadService_BTTaskDetail_Handler(srv interface{}, ctx context.Context,
 	return interceptor(ctx, in, info, handler)
 }
 
+func _DownloadService_SearchTorrents_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SearchTorrentsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(DownloadServiceServer).SearchTorrents(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: DownloadService_SearchTorrents_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(DownloadServiceServer).SearchTorrents(ctx, req.(*SearchTorrentsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _DownloadService_SearchPluginsList_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(Empty)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(DownloadServiceServer).SearchPluginsList(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: DownloadService_SearchPluginsList_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(DownloadServiceServer).SearchPluginsList(ctx, req.(*Empty))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _DownloadService_SearchPluginsReload_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(Empty)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(DownloadServiceServer).SearchPluginsReload(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: DownloadService_SearchPluginsReload_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(DownloadServiceServer).SearchPluginsReload(ctx, req.(*Empty))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _DownloadService_SearchPluginSetEnabled_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SearchPluginSetEnabledRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(DownloadServiceServer).SearchPluginSetEnabled(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: DownloadService_SearchPluginSetEnabled_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(DownloadServiceServer).SearchPluginSetEnabled(ctx, req.(*SearchPluginSetEnabledRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _DownloadService_SearchPluginDelete_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SearchPluginFileRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(DownloadServiceServer).SearchPluginDelete(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: DownloadService_SearchPluginDelete_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(DownloadServiceServer).SearchPluginDelete(ctx, req.(*SearchPluginFileRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _DownloadService_SearchPluginImportZip_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SearchPluginImportZipRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(DownloadServiceServer).SearchPluginImportZip(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: DownloadService_SearchPluginImportZip_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(DownloadServiceServer).SearchPluginImportZip(ctx, req.(*SearchPluginImportZipRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _DownloadService_StreamMessages_Handler(srv interface{}, stream grpc.ServerStream) error {
 	m := new(Empty)
 	if err := stream.RecvMsg(m); err != nil {
@@ -1008,6 +1212,30 @@ var DownloadService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "BTTaskDetail",
 			Handler:    _DownloadService_BTTaskDetail_Handler,
+		},
+		{
+			MethodName: "SearchTorrents",
+			Handler:    _DownloadService_SearchTorrents_Handler,
+		},
+		{
+			MethodName: "SearchPluginsList",
+			Handler:    _DownloadService_SearchPluginsList_Handler,
+		},
+		{
+			MethodName: "SearchPluginsReload",
+			Handler:    _DownloadService_SearchPluginsReload_Handler,
+		},
+		{
+			MethodName: "SearchPluginSetEnabled",
+			Handler:    _DownloadService_SearchPluginSetEnabled_Handler,
+		},
+		{
+			MethodName: "SearchPluginDelete",
+			Handler:    _DownloadService_SearchPluginDelete_Handler,
+		},
+		{
+			MethodName: "SearchPluginImportZip",
+			Handler:    _DownloadService_SearchPluginImportZip_Handler,
 		},
 	},
 	Streams: []grpc.StreamDesc{

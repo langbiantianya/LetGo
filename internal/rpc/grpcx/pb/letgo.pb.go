@@ -1949,8 +1949,14 @@ type Settings struct {
 	ColorScheme string `protobuf:"bytes,76,opt,name=color_scheme,json=colorScheme,proto3" json:"color_scheme,omitempty"`
 	// 开启后带动态背景的主题（如手账）改用静态背景。
 	ReduceAnimations bool `protobuf:"varint,77,opt,name=reduce_animations,json=reduceAnimations,proto3" json:"reduce_animations,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// 实验室开关：开启后主界面工具栏显示 BT 种子搜索图标。
+	TorrentSearch bool `protobuf:"varint,78,opt,name=torrent_search,json=torrentSearch,proto3" json:"torrent_search,omitempty"`
+	// 实验室子选项：内置种子索引在入库前过滤成人内容（不影响插件结果）。
+	TorrentSearchAdultFilter bool `protobuf:"varint,79,opt,name=torrent_search_adult_filter,json=torrentSearchAdultFilter,proto3" json:"torrent_search_adult_filter,omitempty"`
+	// 实验室子选项：内置种子索引在入库前过滤垃圾内容（不影响插件结果）。
+	TorrentSearchSpamFilter bool `protobuf:"varint,80,opt,name=torrent_search_spam_filter,json=torrentSearchSpamFilter,proto3" json:"torrent_search_spam_filter,omitempty"`
+	unknownFields           protoimpl.UnknownFields
+	sizeCache               protoimpl.SizeCache
 }
 
 func (x *Settings) Reset() {
@@ -2511,6 +2517,27 @@ func (x *Settings) GetColorScheme() string {
 func (x *Settings) GetReduceAnimations() bool {
 	if x != nil {
 		return x.ReduceAnimations
+	}
+	return false
+}
+
+func (x *Settings) GetTorrentSearch() bool {
+	if x != nil {
+		return x.TorrentSearch
+	}
+	return false
+}
+
+func (x *Settings) GetTorrentSearchAdultFilter() bool {
+	if x != nil {
+		return x.TorrentSearchAdultFilter
+	}
+	return false
+}
+
+func (x *Settings) GetTorrentSearchSpamFilter() bool {
+	if x != nil {
+		return x.TorrentSearchSpamFilter
 	}
 	return false
 }
@@ -3118,6 +3145,571 @@ func (x *TrackerStatus) GetFailures() int32 {
 	return 0
 }
 
+// SearchTorrentsRequest 是 BT 种子搜索请求。
+type SearchTorrentsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Query         string                 `protobuf:"bytes,1,opt,name=query,proto3" json:"query,omitempty"`
+	Category      int32                  `protobuf:"varint,2,opt,name=category,proto3" json:"category,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SearchTorrentsRequest) Reset() {
+	*x = SearchTorrentsRequest{}
+	mi := &file_letgo_v1_letgo_proto_msgTypes[29]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SearchTorrentsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SearchTorrentsRequest) ProtoMessage() {}
+
+func (x *SearchTorrentsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_letgo_v1_letgo_proto_msgTypes[29]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SearchTorrentsRequest.ProtoReflect.Descriptor instead.
+func (*SearchTorrentsRequest) Descriptor() ([]byte, []int) {
+	return file_letgo_v1_letgo_proto_rawDescGZIP(), []int{29}
+}
+
+func (x *SearchTorrentsRequest) GetQuery() string {
+	if x != nil {
+		return x.Query
+	}
+	return ""
+}
+
+func (x *SearchTorrentsRequest) GetCategory() int32 {
+	if x != nil {
+		return x.Category
+	}
+	return 0
+}
+
+// TorrentSearchItem 是一条种子搜索结果。
+type TorrentSearchItem struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	InfoHash      string                 `protobuf:"bytes,1,opt,name=info_hash,json=infoHash,proto3" json:"info_hash,omitempty"`
+	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	Magnet        string                 `protobuf:"bytes,3,opt,name=magnet,proto3" json:"magnet,omitempty"`
+	Size          int64                  `protobuf:"varint,4,opt,name=size,proto3" json:"size,omitempty"`
+	Seeders       int32                  `protobuf:"varint,5,opt,name=seeders,proto3" json:"seeders,omitempty"`
+	Leechers      int32                  `protobuf:"varint,6,opt,name=leechers,proto3" json:"leechers,omitempty"`
+	Added         int64                  `protobuf:"varint,7,opt,name=added,proto3" json:"added,omitempty"`
+	Category      int32                  `protobuf:"varint,8,opt,name=category,proto3" json:"category,omitempty"`
+	Status        string                 `protobuf:"bytes,9,opt,name=status,proto3" json:"status,omitempty"`
+	NumFiles      int32                  `protobuf:"varint,10,opt,name=num_files,json=numFiles,proto3" json:"num_files,omitempty"`
+	Source        string                 `protobuf:"bytes,11,opt,name=source,proto3" json:"source,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TorrentSearchItem) Reset() {
+	*x = TorrentSearchItem{}
+	mi := &file_letgo_v1_letgo_proto_msgTypes[30]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TorrentSearchItem) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TorrentSearchItem) ProtoMessage() {}
+
+func (x *TorrentSearchItem) ProtoReflect() protoreflect.Message {
+	mi := &file_letgo_v1_letgo_proto_msgTypes[30]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TorrentSearchItem.ProtoReflect.Descriptor instead.
+func (*TorrentSearchItem) Descriptor() ([]byte, []int) {
+	return file_letgo_v1_letgo_proto_rawDescGZIP(), []int{30}
+}
+
+func (x *TorrentSearchItem) GetInfoHash() string {
+	if x != nil {
+		return x.InfoHash
+	}
+	return ""
+}
+
+func (x *TorrentSearchItem) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *TorrentSearchItem) GetMagnet() string {
+	if x != nil {
+		return x.Magnet
+	}
+	return ""
+}
+
+func (x *TorrentSearchItem) GetSize() int64 {
+	if x != nil {
+		return x.Size
+	}
+	return 0
+}
+
+func (x *TorrentSearchItem) GetSeeders() int32 {
+	if x != nil {
+		return x.Seeders
+	}
+	return 0
+}
+
+func (x *TorrentSearchItem) GetLeechers() int32 {
+	if x != nil {
+		return x.Leechers
+	}
+	return 0
+}
+
+func (x *TorrentSearchItem) GetAdded() int64 {
+	if x != nil {
+		return x.Added
+	}
+	return 0
+}
+
+func (x *TorrentSearchItem) GetCategory() int32 {
+	if x != nil {
+		return x.Category
+	}
+	return 0
+}
+
+func (x *TorrentSearchItem) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
+func (x *TorrentSearchItem) GetNumFiles() int32 {
+	if x != nil {
+		return x.NumFiles
+	}
+	return 0
+}
+
+func (x *TorrentSearchItem) GetSource() string {
+	if x != nil {
+		return x.Source
+	}
+	return ""
+}
+
+// SearchTorrentsResponse 返回种子搜索结果集。
+type SearchTorrentsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Results       []*TorrentSearchItem   `protobuf:"bytes,1,rep,name=results,proto3" json:"results,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SearchTorrentsResponse) Reset() {
+	*x = SearchTorrentsResponse{}
+	mi := &file_letgo_v1_letgo_proto_msgTypes[31]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SearchTorrentsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SearchTorrentsResponse) ProtoMessage() {}
+
+func (x *SearchTorrentsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_letgo_v1_letgo_proto_msgTypes[31]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SearchTorrentsResponse.ProtoReflect.Descriptor instead.
+func (*SearchTorrentsResponse) Descriptor() ([]byte, []int) {
+	return file_letgo_v1_letgo_proto_rawDescGZIP(), []int{31}
+}
+
+func (x *SearchTorrentsResponse) GetResults() []*TorrentSearchItem {
+	if x != nil {
+		return x.Results
+	}
+	return nil
+}
+
+// SearchPlugin 是种子搜索 Lua 插件目录条目。
+type SearchPlugin struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	File          string                 `protobuf:"bytes,1,opt,name=file,proto3" json:"file,omitempty"`
+	Id            string                 `protobuf:"bytes,2,opt,name=id,proto3" json:"id,omitempty"`
+	Name          string                 `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
+	Version       string                 `protobuf:"bytes,4,opt,name=version,proto3" json:"version,omitempty"`
+	Description   string                 `protobuf:"bytes,5,opt,name=description,proto3" json:"description,omitempty"`
+	Categories    []int32                `protobuf:"varint,6,rep,packed,name=categories,proto3" json:"categories,omitempty"`
+	Enabled       bool                   `protobuf:"varint,7,opt,name=enabled,proto3" json:"enabled,omitempty"`
+	Error         string                 `protobuf:"bytes,8,opt,name=error,proto3" json:"error,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SearchPlugin) Reset() {
+	*x = SearchPlugin{}
+	mi := &file_letgo_v1_letgo_proto_msgTypes[32]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SearchPlugin) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SearchPlugin) ProtoMessage() {}
+
+func (x *SearchPlugin) ProtoReflect() protoreflect.Message {
+	mi := &file_letgo_v1_letgo_proto_msgTypes[32]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SearchPlugin.ProtoReflect.Descriptor instead.
+func (*SearchPlugin) Descriptor() ([]byte, []int) {
+	return file_letgo_v1_letgo_proto_rawDescGZIP(), []int{32}
+}
+
+func (x *SearchPlugin) GetFile() string {
+	if x != nil {
+		return x.File
+	}
+	return ""
+}
+
+func (x *SearchPlugin) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *SearchPlugin) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *SearchPlugin) GetVersion() string {
+	if x != nil {
+		return x.Version
+	}
+	return ""
+}
+
+func (x *SearchPlugin) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
+func (x *SearchPlugin) GetCategories() []int32 {
+	if x != nil {
+		return x.Categories
+	}
+	return nil
+}
+
+func (x *SearchPlugin) GetEnabled() bool {
+	if x != nil {
+		return x.Enabled
+	}
+	return false
+}
+
+func (x *SearchPlugin) GetError() string {
+	if x != nil {
+		return x.Error
+	}
+	return ""
+}
+
+// SearchPluginsResponse 返回插件目录清单。
+type SearchPluginsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Plugins       []*SearchPlugin        `protobuf:"bytes,1,rep,name=plugins,proto3" json:"plugins,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SearchPluginsResponse) Reset() {
+	*x = SearchPluginsResponse{}
+	mi := &file_letgo_v1_letgo_proto_msgTypes[33]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SearchPluginsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SearchPluginsResponse) ProtoMessage() {}
+
+func (x *SearchPluginsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_letgo_v1_letgo_proto_msgTypes[33]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SearchPluginsResponse.ProtoReflect.Descriptor instead.
+func (*SearchPluginsResponse) Descriptor() ([]byte, []int) {
+	return file_letgo_v1_letgo_proto_rawDescGZIP(), []int{33}
+}
+
+func (x *SearchPluginsResponse) GetPlugins() []*SearchPlugin {
+	if x != nil {
+		return x.Plugins
+	}
+	return nil
+}
+
+// SearchPluginSetEnabledRequest 是启用或停用插件的请求。
+type SearchPluginSetEnabledRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	File          string                 `protobuf:"bytes,1,opt,name=file,proto3" json:"file,omitempty"`
+	Enabled       bool                   `protobuf:"varint,2,opt,name=enabled,proto3" json:"enabled,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SearchPluginSetEnabledRequest) Reset() {
+	*x = SearchPluginSetEnabledRequest{}
+	mi := &file_letgo_v1_letgo_proto_msgTypes[34]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SearchPluginSetEnabledRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SearchPluginSetEnabledRequest) ProtoMessage() {}
+
+func (x *SearchPluginSetEnabledRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_letgo_v1_letgo_proto_msgTypes[34]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SearchPluginSetEnabledRequest.ProtoReflect.Descriptor instead.
+func (*SearchPluginSetEnabledRequest) Descriptor() ([]byte, []int) {
+	return file_letgo_v1_letgo_proto_rawDescGZIP(), []int{34}
+}
+
+func (x *SearchPluginSetEnabledRequest) GetFile() string {
+	if x != nil {
+		return x.File
+	}
+	return ""
+}
+
+func (x *SearchPluginSetEnabledRequest) GetEnabled() bool {
+	if x != nil {
+		return x.Enabled
+	}
+	return false
+}
+
+// SearchPluginFileRequest 是按文件操作单个插件的请求。
+type SearchPluginFileRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	File          string                 `protobuf:"bytes,1,opt,name=file,proto3" json:"file,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SearchPluginFileRequest) Reset() {
+	*x = SearchPluginFileRequest{}
+	mi := &file_letgo_v1_letgo_proto_msgTypes[35]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SearchPluginFileRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SearchPluginFileRequest) ProtoMessage() {}
+
+func (x *SearchPluginFileRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_letgo_v1_letgo_proto_msgTypes[35]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SearchPluginFileRequest.ProtoReflect.Descriptor instead.
+func (*SearchPluginFileRequest) Descriptor() ([]byte, []int) {
+	return file_letgo_v1_letgo_proto_rawDescGZIP(), []int{35}
+}
+
+func (x *SearchPluginFileRequest) GetFile() string {
+	if x != nil {
+		return x.File
+	}
+	return ""
+}
+
+// SearchPluginImportZipRequest 携带原始插件 zip 字节。
+type SearchPluginImportZipRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Data          []byte                 `protobuf:"bytes,1,opt,name=data,proto3" json:"data,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SearchPluginImportZipRequest) Reset() {
+	*x = SearchPluginImportZipRequest{}
+	mi := &file_letgo_v1_letgo_proto_msgTypes[36]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SearchPluginImportZipRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SearchPluginImportZipRequest) ProtoMessage() {}
+
+func (x *SearchPluginImportZipRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_letgo_v1_letgo_proto_msgTypes[36]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SearchPluginImportZipRequest.ProtoReflect.Descriptor instead.
+func (*SearchPluginImportZipRequest) Descriptor() ([]byte, []int) {
+	return file_letgo_v1_letgo_proto_rawDescGZIP(), []int{36}
+}
+
+func (x *SearchPluginImportZipRequest) GetData() []byte {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
+// SearchPluginImportZipResponse 返回导入结果与最新插件清单。
+type SearchPluginImportZipResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Imported      []string               `protobuf:"bytes,1,rep,name=imported,proto3" json:"imported,omitempty"`
+	Plugins       []*SearchPlugin        `protobuf:"bytes,2,rep,name=plugins,proto3" json:"plugins,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SearchPluginImportZipResponse) Reset() {
+	*x = SearchPluginImportZipResponse{}
+	mi := &file_letgo_v1_letgo_proto_msgTypes[37]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SearchPluginImportZipResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SearchPluginImportZipResponse) ProtoMessage() {}
+
+func (x *SearchPluginImportZipResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_letgo_v1_letgo_proto_msgTypes[37]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SearchPluginImportZipResponse.ProtoReflect.Descriptor instead.
+func (*SearchPluginImportZipResponse) Descriptor() ([]byte, []int) {
+	return file_letgo_v1_letgo_proto_rawDescGZIP(), []int{37}
+}
+
+func (x *SearchPluginImportZipResponse) GetImported() []string {
+	if x != nil {
+		return x.Imported
+	}
+	return nil
+}
+
+func (x *SearchPluginImportZipResponse) GetPlugins() []*SearchPlugin {
+	if x != nil {
+		return x.Plugins
+	}
+	return nil
+}
+
 // BTDetail 是 BT 任务的实时详情快照。
 type BTDetail struct {
 	state        protoimpl.MessageState `protogen:"open.v1"`
@@ -3152,7 +3744,7 @@ type BTDetail struct {
 
 func (x *BTDetail) Reset() {
 	*x = BTDetail{}
-	mi := &file_letgo_v1_letgo_proto_msgTypes[29]
+	mi := &file_letgo_v1_letgo_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3164,7 +3756,7 @@ func (x *BTDetail) String() string {
 func (*BTDetail) ProtoMessage() {}
 
 func (x *BTDetail) ProtoReflect() protoreflect.Message {
-	mi := &file_letgo_v1_letgo_proto_msgTypes[29]
+	mi := &file_letgo_v1_letgo_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3177,7 +3769,7 @@ func (x *BTDetail) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BTDetail.ProtoReflect.Descriptor instead.
 func (*BTDetail) Descriptor() ([]byte, []int) {
-	return file_letgo_v1_letgo_proto_rawDescGZIP(), []int{29}
+	return file_letgo_v1_letgo_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *BTDetail) GetName() string {
@@ -3351,7 +3943,7 @@ type BTDetailResponse struct {
 
 func (x *BTDetailResponse) Reset() {
 	*x = BTDetailResponse{}
-	mi := &file_letgo_v1_letgo_proto_msgTypes[30]
+	mi := &file_letgo_v1_letgo_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3363,7 +3955,7 @@ func (x *BTDetailResponse) String() string {
 func (*BTDetailResponse) ProtoMessage() {}
 
 func (x *BTDetailResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_letgo_v1_letgo_proto_msgTypes[30]
+	mi := &file_letgo_v1_letgo_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3376,7 +3968,7 @@ func (x *BTDetailResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BTDetailResponse.ProtoReflect.Descriptor instead.
 func (*BTDetailResponse) Descriptor() ([]byte, []int) {
-	return file_letgo_v1_letgo_proto_rawDescGZIP(), []int{30}
+	return file_letgo_v1_letgo_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *BTDetailResponse) GetDetail() *BTDetail {
@@ -3408,7 +4000,7 @@ type Event struct {
 
 func (x *Event) Reset() {
 	*x = Event{}
-	mi := &file_letgo_v1_letgo_proto_msgTypes[31]
+	mi := &file_letgo_v1_letgo_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3420,7 +4012,7 @@ func (x *Event) String() string {
 func (*Event) ProtoMessage() {}
 
 func (x *Event) ProtoReflect() protoreflect.Message {
-	mi := &file_letgo_v1_letgo_proto_msgTypes[31]
+	mi := &file_letgo_v1_letgo_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3433,7 +4025,7 @@ func (x *Event) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Event.ProtoReflect.Descriptor instead.
 func (*Event) Descriptor() ([]byte, []int) {
-	return file_letgo_v1_letgo_proto_rawDescGZIP(), []int{31}
+	return file_letgo_v1_letgo_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *Event) GetWhy() string {
@@ -3513,7 +4105,7 @@ type ShowAddTaskParams struct {
 
 func (x *ShowAddTaskParams) Reset() {
 	*x = ShowAddTaskParams{}
-	mi := &file_letgo_v1_letgo_proto_msgTypes[32]
+	mi := &file_letgo_v1_letgo_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3525,7 +4117,7 @@ func (x *ShowAddTaskParams) String() string {
 func (*ShowAddTaskParams) ProtoMessage() {}
 
 func (x *ShowAddTaskParams) ProtoReflect() protoreflect.Message {
-	mi := &file_letgo_v1_letgo_proto_msgTypes[32]
+	mi := &file_letgo_v1_letgo_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3538,7 +4130,7 @@ func (x *ShowAddTaskParams) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ShowAddTaskParams.ProtoReflect.Descriptor instead.
 func (*ShowAddTaskParams) Descriptor() ([]byte, []int) {
-	return file_letgo_v1_letgo_proto_rawDescGZIP(), []int{32}
+	return file_letgo_v1_letgo_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *ShowAddTaskParams) GetUrl() string {
@@ -3606,7 +4198,7 @@ type Message struct {
 
 func (x *Message) Reset() {
 	*x = Message{}
-	mi := &file_letgo_v1_letgo_proto_msgTypes[33]
+	mi := &file_letgo_v1_letgo_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3618,7 +4210,7 @@ func (x *Message) String() string {
 func (*Message) ProtoMessage() {}
 
 func (x *Message) ProtoReflect() protoreflect.Message {
-	mi := &file_letgo_v1_letgo_proto_msgTypes[33]
+	mi := &file_letgo_v1_letgo_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3631,7 +4223,7 @@ func (x *Message) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Message.ProtoReflect.Descriptor instead.
 func (*Message) Descriptor() ([]byte, []int) {
-	return file_letgo_v1_letgo_proto_rawDescGZIP(), []int{33}
+	return file_letgo_v1_letgo_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *Message) GetKind() string {
@@ -3888,7 +4480,7 @@ const file_letgo_v1_letgo_proto_rawDesc = "" +
 	"\x11scheduled_stop_at\x18' \x01(\tR\x0fscheduledStopAt\x12\x14\n" +
 	"\x05group\x18( \x01(\tR\x05group\x12,\n" +
 	"\x12download_limit_kib\x18) \x01(\x05R\x10downloadLimitKib\x12(\n" +
-	"\x10upload_limit_kib\x18* \x01(\x05R\x0euploadLimitKib\"\x92\x18\n" +
+	"\x10upload_limit_kib\x18* \x01(\x05R\x0euploadLimitKib\"\xb5\x19\n" +
 	"\bSettings\x12(\n" +
 	"\x10default_save_dir\x18\x01 \x01(\tR\x0edefaultSaveDir\x12'\n" +
 	"\x0fdefault_threads\x18\x02 \x01(\x05R\x0edefaultThreads\x12$\n" +
@@ -3978,7 +4570,10 @@ const file_letgo_v1_letgo_proto_rawDesc = "" +
 	"\x13bt_max_upload_conns\x18I \x01(\x05R\x10btMaxUploadConns\x12\x14\n" +
 	"\x05theme\x18K \x01(\tR\x05theme\x12!\n" +
 	"\fcolor_scheme\x18L \x01(\tR\vcolorScheme\x12+\n" +
-	"\x11reduce_animations\x18M \x01(\bR\x10reduceAnimations\"i\n" +
+	"\x11reduce_animations\x18M \x01(\bR\x10reduceAnimations\x12%\n" +
+	"\x0etorrent_search\x18N \x01(\bR\rtorrentSearch\x12=\n" +
+	"\x1btorrent_search_adult_filter\x18O \x01(\bR\x18torrentSearchAdultFilter\x12;\n" +
+	"\x1atorrent_search_spam_filter\x18P \x01(\bR\x17torrentSearchSpamFilter\"i\n" +
 	"\x13RemoteBuiltinConfig\x12\x1a\n" +
 	"\busername\x18\x01 \x01(\tR\busername\x12\x1a\n" +
 	"\bpassword\x18\x02 \x01(\tR\bpassword\x12\x1a\n" +
@@ -4019,7 +4614,48 @@ const file_letgo_v1_letgo_proto_rawDesc = "" +
 	"\x06status\x18\x02 \x01(\tR\x06status\x12\x18\n" +
 	"\amessage\x18\x03 \x01(\tR\amessage\x12\x1c\n" +
 	"\tsuccesses\x18\x04 \x01(\x05R\tsuccesses\x12\x1a\n" +
-	"\bfailures\x18\x05 \x01(\x05R\bfailures\"\xf8\x05\n" +
+	"\bfailures\x18\x05 \x01(\x05R\bfailures\"I\n" +
+	"\x15SearchTorrentsRequest\x12\x14\n" +
+	"\x05query\x18\x01 \x01(\tR\x05query\x12\x1a\n" +
+	"\bcategory\x18\x02 \x01(\x05R\bcategory\"\xa5\x02\n" +
+	"\x11TorrentSearchItem\x12\x1b\n" +
+	"\tinfo_hash\x18\x01 \x01(\tR\binfoHash\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x12\x16\n" +
+	"\x06magnet\x18\x03 \x01(\tR\x06magnet\x12\x12\n" +
+	"\x04size\x18\x04 \x01(\x03R\x04size\x12\x18\n" +
+	"\aseeders\x18\x05 \x01(\x05R\aseeders\x12\x1a\n" +
+	"\bleechers\x18\x06 \x01(\x05R\bleechers\x12\x14\n" +
+	"\x05added\x18\a \x01(\x03R\x05added\x12\x1a\n" +
+	"\bcategory\x18\b \x01(\x05R\bcategory\x12\x16\n" +
+	"\x06status\x18\t \x01(\tR\x06status\x12\x1b\n" +
+	"\tnum_files\x18\n" +
+	" \x01(\x05R\bnumFiles\x12\x16\n" +
+	"\x06source\x18\v \x01(\tR\x06source\"O\n" +
+	"\x16SearchTorrentsResponse\x125\n" +
+	"\aresults\x18\x01 \x03(\v2\x1b.letgo.v1.TorrentSearchItemR\aresults\"\xd2\x01\n" +
+	"\fSearchPlugin\x12\x12\n" +
+	"\x04file\x18\x01 \x01(\tR\x04file\x12\x0e\n" +
+	"\x02id\x18\x02 \x01(\tR\x02id\x12\x12\n" +
+	"\x04name\x18\x03 \x01(\tR\x04name\x12\x18\n" +
+	"\aversion\x18\x04 \x01(\tR\aversion\x12 \n" +
+	"\vdescription\x18\x05 \x01(\tR\vdescription\x12\x1e\n" +
+	"\n" +
+	"categories\x18\x06 \x03(\x05R\n" +
+	"categories\x12\x18\n" +
+	"\aenabled\x18\a \x01(\bR\aenabled\x12\x14\n" +
+	"\x05error\x18\b \x01(\tR\x05error\"I\n" +
+	"\x15SearchPluginsResponse\x120\n" +
+	"\aplugins\x18\x01 \x03(\v2\x16.letgo.v1.SearchPluginR\aplugins\"M\n" +
+	"\x1dSearchPluginSetEnabledRequest\x12\x12\n" +
+	"\x04file\x18\x01 \x01(\tR\x04file\x12\x18\n" +
+	"\aenabled\x18\x02 \x01(\bR\aenabled\"-\n" +
+	"\x17SearchPluginFileRequest\x12\x12\n" +
+	"\x04file\x18\x01 \x01(\tR\x04file\"2\n" +
+	"\x1cSearchPluginImportZipRequest\x12\x12\n" +
+	"\x04data\x18\x01 \x01(\fR\x04data\"m\n" +
+	"\x1dSearchPluginImportZipResponse\x12\x1a\n" +
+	"\bimported\x18\x01 \x03(\tR\bimported\x120\n" +
+	"\aplugins\x18\x02 \x03(\v2\x16.letgo.v1.SearchPluginR\aplugins\"\xf8\x05\n" +
 	"\bBTDetail\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1b\n" +
 	"\tinfo_hash\x18\x02 \x01(\tR\binfoHash\x12\x14\n" +
@@ -4117,7 +4753,7 @@ const file_letgo_v1_letgo_proto_rawDesc = "" +
 	"\x13PROTOCOL_KIND_HTTPS\x10\x02\x12\x15\n" +
 	"\x11PROTOCOL_KIND_FTP\x10\x03\x12\x18\n" +
 	"\x14PROTOCOL_KIND_WEBDAV\x10\x04\x12\x14\n" +
-	"\x10PROTOCOL_KIND_BT\x10\x052\xbd\v\n" +
+	"\x10PROTOCOL_KIND_BT\x10\x052\xca\x0f\n" +
 	"\x0fDownloadService\x125\n" +
 	"\x04List\x12\x15.letgo.v1.ListRequest\x1a\x16.letgo.v1.ListResponse\x12>\n" +
 	"\aAddTask\x12\x18.letgo.v1.AddTaskRequest\x1a\x19.letgo.v1.AddTaskResponse\x12/\n" +
@@ -4143,7 +4779,13 @@ const file_letgo_v1_letgo_proto_rawDesc = "" +
 	"\x16RemoteBuiltinConfigure\x12\x1d.letgo.v1.RemoteBuiltinConfig\x1a\x0f.letgo.v1.Empty\x12?\n" +
 	"\x10OAuthBindingList\x12\x0f.letgo.v1.Empty\x1a\x1a.letgo.v1.OAuthBindingList\x12C\n" +
 	"\x12OAuthBindingDelete\x12\x1c.letgo.v1.OAuthBindingDelete\x1a\x0f.letgo.v1.Empty\x12C\n" +
-	"\fBTTaskDetail\x12\x17.letgo.v1.BTInfoRequest\x1a\x1a.letgo.v1.BTDetailResponse\x126\n" +
+	"\fBTTaskDetail\x12\x17.letgo.v1.BTInfoRequest\x1a\x1a.letgo.v1.BTDetailResponse\x12S\n" +
+	"\x0eSearchTorrents\x12\x1f.letgo.v1.SearchTorrentsRequest\x1a .letgo.v1.SearchTorrentsResponse\x12E\n" +
+	"\x11SearchPluginsList\x12\x0f.letgo.v1.Empty\x1a\x1f.letgo.v1.SearchPluginsResponse\x12G\n" +
+	"\x13SearchPluginsReload\x12\x0f.letgo.v1.Empty\x1a\x1f.letgo.v1.SearchPluginsResponse\x12b\n" +
+	"\x16SearchPluginSetEnabled\x12'.letgo.v1.SearchPluginSetEnabledRequest\x1a\x1f.letgo.v1.SearchPluginsResponse\x12X\n" +
+	"\x12SearchPluginDelete\x12!.letgo.v1.SearchPluginFileRequest\x1a\x1f.letgo.v1.SearchPluginsResponse\x12h\n" +
+	"\x15SearchPluginImportZip\x12&.letgo.v1.SearchPluginImportZipRequest\x1a'.letgo.v1.SearchPluginImportZipResponse\x126\n" +
 	"\x0eStreamMessages\x12\x0f.letgo.v1.Empty\x1a\x11.letgo.v1.Message0\x01B Z\x1eletgo/internal/rpc/grpcx/pb;pbb\x06proto3"
 
 var (
@@ -4159,47 +4801,56 @@ func file_letgo_v1_letgo_proto_rawDescGZIP() []byte {
 }
 
 var file_letgo_v1_letgo_proto_enumTypes = make([]protoimpl.EnumInfo, 5)
-var file_letgo_v1_letgo_proto_msgTypes = make([]protoimpl.MessageInfo, 34)
+var file_letgo_v1_letgo_proto_msgTypes = make([]protoimpl.MessageInfo, 43)
 var file_letgo_v1_letgo_proto_goTypes = []any{
-	(Status)(0),                   // 0: letgo.v1.Status
-	(StatusFilter)(0),             // 1: letgo.v1.StatusFilter
-	(TaskSort)(0),                 // 2: letgo.v1.TaskSort
-	(ProxyMode)(0),                // 3: letgo.v1.ProxyMode
-	(ProtocolKind)(0),             // 4: letgo.v1.ProtocolKind
-	(*Empty)(nil),                 // 5: letgo.v1.Empty
-	(*TaskRef)(nil),               // 6: letgo.v1.TaskRef
-	(*DeleteRequest)(nil),         // 7: letgo.v1.DeleteRequest
-	(*SetPriorityRequest)(nil),    // 8: letgo.v1.SetPriorityRequest
-	(*EditTaskRequest)(nil),       // 9: letgo.v1.EditTaskRequest
-	(*SetBTFilesRequest)(nil),     // 10: letgo.v1.SetBTFilesRequest
-	(*ExportTorrentRequest)(nil),  // 11: letgo.v1.ExportTorrentRequest
-	(*ExportTorrentResponse)(nil), // 12: letgo.v1.ExportTorrentResponse
-	(*BoolResponse)(nil),          // 13: letgo.v1.BoolResponse
-	(*ProbeRequest)(nil),          // 14: letgo.v1.ProbeRequest
-	(*BTFileEntry)(nil),           // 15: letgo.v1.BTFileEntry
-	(*ProbeResponse)(nil),         // 16: letgo.v1.ProbeResponse
-	(*ListRequest)(nil),           // 17: letgo.v1.ListRequest
-	(*ListResponse)(nil),          // 18: letgo.v1.ListResponse
-	(*AuthOptions)(nil),           // 19: letgo.v1.AuthOptions
-	(*AddTaskRequest)(nil),        // 20: letgo.v1.AddTaskRequest
-	(*AddTaskResponse)(nil),       // 21: letgo.v1.AddTaskResponse
-	(*Task)(nil),                  // 22: letgo.v1.Task
-	(*Settings)(nil),              // 23: letgo.v1.Settings
-	(*RemoteBuiltinConfig)(nil),   // 24: letgo.v1.RemoteBuiltinConfig
-	(*OAuthBinding)(nil),          // 25: letgo.v1.OAuthBinding
-	(*OAuthBindingList)(nil),      // 26: letgo.v1.OAuthBindingList
-	(*OAuthBindingDelete)(nil),    // 27: letgo.v1.OAuthBindingDelete
-	(*GetSettingsResponse)(nil),   // 28: letgo.v1.GetSettingsResponse
-	(*SaveSettingsRequest)(nil),   // 29: letgo.v1.SaveSettingsRequest
-	(*BTInfoRequest)(nil),         // 30: letgo.v1.BTInfoRequest
-	(*FileProgress)(nil),          // 31: letgo.v1.FileProgress
-	(*PeerInfo)(nil),              // 32: letgo.v1.PeerInfo
-	(*TrackerStatus)(nil),         // 33: letgo.v1.TrackerStatus
-	(*BTDetail)(nil),              // 34: letgo.v1.BTDetail
-	(*BTDetailResponse)(nil),      // 35: letgo.v1.BTDetailResponse
-	(*Event)(nil),                 // 36: letgo.v1.Event
-	(*ShowAddTaskParams)(nil),     // 37: letgo.v1.ShowAddTaskParams
-	(*Message)(nil),               // 38: letgo.v1.Message
+	(Status)(0),                           // 0: letgo.v1.Status
+	(StatusFilter)(0),                     // 1: letgo.v1.StatusFilter
+	(TaskSort)(0),                         // 2: letgo.v1.TaskSort
+	(ProxyMode)(0),                        // 3: letgo.v1.ProxyMode
+	(ProtocolKind)(0),                     // 4: letgo.v1.ProtocolKind
+	(*Empty)(nil),                         // 5: letgo.v1.Empty
+	(*TaskRef)(nil),                       // 6: letgo.v1.TaskRef
+	(*DeleteRequest)(nil),                 // 7: letgo.v1.DeleteRequest
+	(*SetPriorityRequest)(nil),            // 8: letgo.v1.SetPriorityRequest
+	(*EditTaskRequest)(nil),               // 9: letgo.v1.EditTaskRequest
+	(*SetBTFilesRequest)(nil),             // 10: letgo.v1.SetBTFilesRequest
+	(*ExportTorrentRequest)(nil),          // 11: letgo.v1.ExportTorrentRequest
+	(*ExportTorrentResponse)(nil),         // 12: letgo.v1.ExportTorrentResponse
+	(*BoolResponse)(nil),                  // 13: letgo.v1.BoolResponse
+	(*ProbeRequest)(nil),                  // 14: letgo.v1.ProbeRequest
+	(*BTFileEntry)(nil),                   // 15: letgo.v1.BTFileEntry
+	(*ProbeResponse)(nil),                 // 16: letgo.v1.ProbeResponse
+	(*ListRequest)(nil),                   // 17: letgo.v1.ListRequest
+	(*ListResponse)(nil),                  // 18: letgo.v1.ListResponse
+	(*AuthOptions)(nil),                   // 19: letgo.v1.AuthOptions
+	(*AddTaskRequest)(nil),                // 20: letgo.v1.AddTaskRequest
+	(*AddTaskResponse)(nil),               // 21: letgo.v1.AddTaskResponse
+	(*Task)(nil),                          // 22: letgo.v1.Task
+	(*Settings)(nil),                      // 23: letgo.v1.Settings
+	(*RemoteBuiltinConfig)(nil),           // 24: letgo.v1.RemoteBuiltinConfig
+	(*OAuthBinding)(nil),                  // 25: letgo.v1.OAuthBinding
+	(*OAuthBindingList)(nil),              // 26: letgo.v1.OAuthBindingList
+	(*OAuthBindingDelete)(nil),            // 27: letgo.v1.OAuthBindingDelete
+	(*GetSettingsResponse)(nil),           // 28: letgo.v1.GetSettingsResponse
+	(*SaveSettingsRequest)(nil),           // 29: letgo.v1.SaveSettingsRequest
+	(*BTInfoRequest)(nil),                 // 30: letgo.v1.BTInfoRequest
+	(*FileProgress)(nil),                  // 31: letgo.v1.FileProgress
+	(*PeerInfo)(nil),                      // 32: letgo.v1.PeerInfo
+	(*TrackerStatus)(nil),                 // 33: letgo.v1.TrackerStatus
+	(*SearchTorrentsRequest)(nil),         // 34: letgo.v1.SearchTorrentsRequest
+	(*TorrentSearchItem)(nil),             // 35: letgo.v1.TorrentSearchItem
+	(*SearchTorrentsResponse)(nil),        // 36: letgo.v1.SearchTorrentsResponse
+	(*SearchPlugin)(nil),                  // 37: letgo.v1.SearchPlugin
+	(*SearchPluginsResponse)(nil),         // 38: letgo.v1.SearchPluginsResponse
+	(*SearchPluginSetEnabledRequest)(nil), // 39: letgo.v1.SearchPluginSetEnabledRequest
+	(*SearchPluginFileRequest)(nil),       // 40: letgo.v1.SearchPluginFileRequest
+	(*SearchPluginImportZipRequest)(nil),  // 41: letgo.v1.SearchPluginImportZipRequest
+	(*SearchPluginImportZipResponse)(nil), // 42: letgo.v1.SearchPluginImportZipResponse
+	(*BTDetail)(nil),                      // 43: letgo.v1.BTDetail
+	(*BTDetailResponse)(nil),              // 44: letgo.v1.BTDetailResponse
+	(*Event)(nil),                         // 45: letgo.v1.Event
+	(*ShowAddTaskParams)(nil),             // 46: letgo.v1.ShowAddTaskParams
+	(*Message)(nil),                       // 47: letgo.v1.Message
 }
 var file_letgo_v1_letgo_proto_depIdxs = []int32{
 	19, // 0: letgo.v1.EditTaskRequest.auth:type_name -> letgo.v1.AuthOptions
@@ -4217,66 +4868,81 @@ var file_letgo_v1_letgo_proto_depIdxs = []int32{
 	25, // 12: letgo.v1.OAuthBindingList.bindings:type_name -> letgo.v1.OAuthBinding
 	23, // 13: letgo.v1.GetSettingsResponse.settings:type_name -> letgo.v1.Settings
 	23, // 14: letgo.v1.SaveSettingsRequest.settings:type_name -> letgo.v1.Settings
-	31, // 15: letgo.v1.BTDetail.files:type_name -> letgo.v1.FileProgress
-	32, // 16: letgo.v1.BTDetail.peer_list:type_name -> letgo.v1.PeerInfo
-	33, // 17: letgo.v1.BTDetail.tracker_statuses:type_name -> letgo.v1.TrackerStatus
-	34, // 18: letgo.v1.BTDetailResponse.detail:type_name -> letgo.v1.BTDetail
-	22, // 19: letgo.v1.Event.task:type_name -> letgo.v1.Task
-	36, // 20: letgo.v1.Message.event:type_name -> letgo.v1.Event
-	37, // 21: letgo.v1.Message.show_add_task:type_name -> letgo.v1.ShowAddTaskParams
-	17, // 22: letgo.v1.DownloadService.List:input_type -> letgo.v1.ListRequest
-	20, // 23: letgo.v1.DownloadService.AddTask:input_type -> letgo.v1.AddTaskRequest
-	6,  // 24: letgo.v1.DownloadService.StartTask:input_type -> letgo.v1.TaskRef
-	6,  // 25: letgo.v1.DownloadService.PauseTask:input_type -> letgo.v1.TaskRef
-	6,  // 26: letgo.v1.DownloadService.ResetTask:input_type -> letgo.v1.TaskRef
-	7,  // 27: letgo.v1.DownloadService.DeleteTask:input_type -> letgo.v1.DeleteRequest
-	8,  // 28: letgo.v1.DownloadService.SetPriority:input_type -> letgo.v1.SetPriorityRequest
-	9,  // 29: letgo.v1.DownloadService.EditTask:input_type -> letgo.v1.EditTaskRequest
-	10, // 30: letgo.v1.DownloadService.SetBTFiles:input_type -> letgo.v1.SetBTFilesRequest
-	11, // 31: letgo.v1.DownloadService.ExportTorrent:input_type -> letgo.v1.ExportTorrentRequest
-	6,  // 32: letgo.v1.DownloadService.ResumeSeeding:input_type -> letgo.v1.TaskRef
-	6,  // 33: letgo.v1.DownloadService.StopSeeding:input_type -> letgo.v1.TaskRef
-	6,  // 34: letgo.v1.DownloadService.IsPreparing:input_type -> letgo.v1.TaskRef
-	14, // 35: letgo.v1.DownloadService.Probe:input_type -> letgo.v1.ProbeRequest
-	5,  // 36: letgo.v1.DownloadService.GetSettings:input_type -> letgo.v1.Empty
-	29, // 37: letgo.v1.DownloadService.SaveSettings:input_type -> letgo.v1.SaveSettingsRequest
-	5,  // 38: letgo.v1.DownloadService.ResetSettings:input_type -> letgo.v1.Empty
-	5,  // 39: letgo.v1.DownloadService.ResetSourceProfiles:input_type -> letgo.v1.Empty
-	5,  // 40: letgo.v1.DownloadService.RemoteBuiltinGet:input_type -> letgo.v1.Empty
-	24, // 41: letgo.v1.DownloadService.RemoteBuiltinConfigure:input_type -> letgo.v1.RemoteBuiltinConfig
-	5,  // 42: letgo.v1.DownloadService.OAuthBindingList:input_type -> letgo.v1.Empty
-	27, // 43: letgo.v1.DownloadService.OAuthBindingDelete:input_type -> letgo.v1.OAuthBindingDelete
-	30, // 44: letgo.v1.DownloadService.BTTaskDetail:input_type -> letgo.v1.BTInfoRequest
-	5,  // 45: letgo.v1.DownloadService.StreamMessages:input_type -> letgo.v1.Empty
-	18, // 46: letgo.v1.DownloadService.List:output_type -> letgo.v1.ListResponse
-	21, // 47: letgo.v1.DownloadService.AddTask:output_type -> letgo.v1.AddTaskResponse
-	5,  // 48: letgo.v1.DownloadService.StartTask:output_type -> letgo.v1.Empty
-	5,  // 49: letgo.v1.DownloadService.PauseTask:output_type -> letgo.v1.Empty
-	5,  // 50: letgo.v1.DownloadService.ResetTask:output_type -> letgo.v1.Empty
-	5,  // 51: letgo.v1.DownloadService.DeleteTask:output_type -> letgo.v1.Empty
-	5,  // 52: letgo.v1.DownloadService.SetPriority:output_type -> letgo.v1.Empty
-	5,  // 53: letgo.v1.DownloadService.EditTask:output_type -> letgo.v1.Empty
-	5,  // 54: letgo.v1.DownloadService.SetBTFiles:output_type -> letgo.v1.Empty
-	12, // 55: letgo.v1.DownloadService.ExportTorrent:output_type -> letgo.v1.ExportTorrentResponse
-	5,  // 56: letgo.v1.DownloadService.ResumeSeeding:output_type -> letgo.v1.Empty
-	5,  // 57: letgo.v1.DownloadService.StopSeeding:output_type -> letgo.v1.Empty
-	13, // 58: letgo.v1.DownloadService.IsPreparing:output_type -> letgo.v1.BoolResponse
-	16, // 59: letgo.v1.DownloadService.Probe:output_type -> letgo.v1.ProbeResponse
-	28, // 60: letgo.v1.DownloadService.GetSettings:output_type -> letgo.v1.GetSettingsResponse
-	5,  // 61: letgo.v1.DownloadService.SaveSettings:output_type -> letgo.v1.Empty
-	28, // 62: letgo.v1.DownloadService.ResetSettings:output_type -> letgo.v1.GetSettingsResponse
-	5,  // 63: letgo.v1.DownloadService.ResetSourceProfiles:output_type -> letgo.v1.Empty
-	24, // 64: letgo.v1.DownloadService.RemoteBuiltinGet:output_type -> letgo.v1.RemoteBuiltinConfig
-	5,  // 65: letgo.v1.DownloadService.RemoteBuiltinConfigure:output_type -> letgo.v1.Empty
-	26, // 66: letgo.v1.DownloadService.OAuthBindingList:output_type -> letgo.v1.OAuthBindingList
-	5,  // 67: letgo.v1.DownloadService.OAuthBindingDelete:output_type -> letgo.v1.Empty
-	35, // 68: letgo.v1.DownloadService.BTTaskDetail:output_type -> letgo.v1.BTDetailResponse
-	38, // 69: letgo.v1.DownloadService.StreamMessages:output_type -> letgo.v1.Message
-	46, // [46:70] is the sub-list for method output_type
-	22, // [22:46] is the sub-list for method input_type
-	22, // [22:22] is the sub-list for extension type_name
-	22, // [22:22] is the sub-list for extension extendee
-	0,  // [0:22] is the sub-list for field type_name
+	35, // 15: letgo.v1.SearchTorrentsResponse.results:type_name -> letgo.v1.TorrentSearchItem
+	37, // 16: letgo.v1.SearchPluginsResponse.plugins:type_name -> letgo.v1.SearchPlugin
+	37, // 17: letgo.v1.SearchPluginImportZipResponse.plugins:type_name -> letgo.v1.SearchPlugin
+	31, // 18: letgo.v1.BTDetail.files:type_name -> letgo.v1.FileProgress
+	32, // 19: letgo.v1.BTDetail.peer_list:type_name -> letgo.v1.PeerInfo
+	33, // 20: letgo.v1.BTDetail.tracker_statuses:type_name -> letgo.v1.TrackerStatus
+	43, // 21: letgo.v1.BTDetailResponse.detail:type_name -> letgo.v1.BTDetail
+	22, // 22: letgo.v1.Event.task:type_name -> letgo.v1.Task
+	45, // 23: letgo.v1.Message.event:type_name -> letgo.v1.Event
+	46, // 24: letgo.v1.Message.show_add_task:type_name -> letgo.v1.ShowAddTaskParams
+	17, // 25: letgo.v1.DownloadService.List:input_type -> letgo.v1.ListRequest
+	20, // 26: letgo.v1.DownloadService.AddTask:input_type -> letgo.v1.AddTaskRequest
+	6,  // 27: letgo.v1.DownloadService.StartTask:input_type -> letgo.v1.TaskRef
+	6,  // 28: letgo.v1.DownloadService.PauseTask:input_type -> letgo.v1.TaskRef
+	6,  // 29: letgo.v1.DownloadService.ResetTask:input_type -> letgo.v1.TaskRef
+	7,  // 30: letgo.v1.DownloadService.DeleteTask:input_type -> letgo.v1.DeleteRequest
+	8,  // 31: letgo.v1.DownloadService.SetPriority:input_type -> letgo.v1.SetPriorityRequest
+	9,  // 32: letgo.v1.DownloadService.EditTask:input_type -> letgo.v1.EditTaskRequest
+	10, // 33: letgo.v1.DownloadService.SetBTFiles:input_type -> letgo.v1.SetBTFilesRequest
+	11, // 34: letgo.v1.DownloadService.ExportTorrent:input_type -> letgo.v1.ExportTorrentRequest
+	6,  // 35: letgo.v1.DownloadService.ResumeSeeding:input_type -> letgo.v1.TaskRef
+	6,  // 36: letgo.v1.DownloadService.StopSeeding:input_type -> letgo.v1.TaskRef
+	6,  // 37: letgo.v1.DownloadService.IsPreparing:input_type -> letgo.v1.TaskRef
+	14, // 38: letgo.v1.DownloadService.Probe:input_type -> letgo.v1.ProbeRequest
+	5,  // 39: letgo.v1.DownloadService.GetSettings:input_type -> letgo.v1.Empty
+	29, // 40: letgo.v1.DownloadService.SaveSettings:input_type -> letgo.v1.SaveSettingsRequest
+	5,  // 41: letgo.v1.DownloadService.ResetSettings:input_type -> letgo.v1.Empty
+	5,  // 42: letgo.v1.DownloadService.ResetSourceProfiles:input_type -> letgo.v1.Empty
+	5,  // 43: letgo.v1.DownloadService.RemoteBuiltinGet:input_type -> letgo.v1.Empty
+	24, // 44: letgo.v1.DownloadService.RemoteBuiltinConfigure:input_type -> letgo.v1.RemoteBuiltinConfig
+	5,  // 45: letgo.v1.DownloadService.OAuthBindingList:input_type -> letgo.v1.Empty
+	27, // 46: letgo.v1.DownloadService.OAuthBindingDelete:input_type -> letgo.v1.OAuthBindingDelete
+	30, // 47: letgo.v1.DownloadService.BTTaskDetail:input_type -> letgo.v1.BTInfoRequest
+	34, // 48: letgo.v1.DownloadService.SearchTorrents:input_type -> letgo.v1.SearchTorrentsRequest
+	5,  // 49: letgo.v1.DownloadService.SearchPluginsList:input_type -> letgo.v1.Empty
+	5,  // 50: letgo.v1.DownloadService.SearchPluginsReload:input_type -> letgo.v1.Empty
+	39, // 51: letgo.v1.DownloadService.SearchPluginSetEnabled:input_type -> letgo.v1.SearchPluginSetEnabledRequest
+	40, // 52: letgo.v1.DownloadService.SearchPluginDelete:input_type -> letgo.v1.SearchPluginFileRequest
+	41, // 53: letgo.v1.DownloadService.SearchPluginImportZip:input_type -> letgo.v1.SearchPluginImportZipRequest
+	5,  // 54: letgo.v1.DownloadService.StreamMessages:input_type -> letgo.v1.Empty
+	18, // 55: letgo.v1.DownloadService.List:output_type -> letgo.v1.ListResponse
+	21, // 56: letgo.v1.DownloadService.AddTask:output_type -> letgo.v1.AddTaskResponse
+	5,  // 57: letgo.v1.DownloadService.StartTask:output_type -> letgo.v1.Empty
+	5,  // 58: letgo.v1.DownloadService.PauseTask:output_type -> letgo.v1.Empty
+	5,  // 59: letgo.v1.DownloadService.ResetTask:output_type -> letgo.v1.Empty
+	5,  // 60: letgo.v1.DownloadService.DeleteTask:output_type -> letgo.v1.Empty
+	5,  // 61: letgo.v1.DownloadService.SetPriority:output_type -> letgo.v1.Empty
+	5,  // 62: letgo.v1.DownloadService.EditTask:output_type -> letgo.v1.Empty
+	5,  // 63: letgo.v1.DownloadService.SetBTFiles:output_type -> letgo.v1.Empty
+	12, // 64: letgo.v1.DownloadService.ExportTorrent:output_type -> letgo.v1.ExportTorrentResponse
+	5,  // 65: letgo.v1.DownloadService.ResumeSeeding:output_type -> letgo.v1.Empty
+	5,  // 66: letgo.v1.DownloadService.StopSeeding:output_type -> letgo.v1.Empty
+	13, // 67: letgo.v1.DownloadService.IsPreparing:output_type -> letgo.v1.BoolResponse
+	16, // 68: letgo.v1.DownloadService.Probe:output_type -> letgo.v1.ProbeResponse
+	28, // 69: letgo.v1.DownloadService.GetSettings:output_type -> letgo.v1.GetSettingsResponse
+	5,  // 70: letgo.v1.DownloadService.SaveSettings:output_type -> letgo.v1.Empty
+	28, // 71: letgo.v1.DownloadService.ResetSettings:output_type -> letgo.v1.GetSettingsResponse
+	5,  // 72: letgo.v1.DownloadService.ResetSourceProfiles:output_type -> letgo.v1.Empty
+	24, // 73: letgo.v1.DownloadService.RemoteBuiltinGet:output_type -> letgo.v1.RemoteBuiltinConfig
+	5,  // 74: letgo.v1.DownloadService.RemoteBuiltinConfigure:output_type -> letgo.v1.Empty
+	26, // 75: letgo.v1.DownloadService.OAuthBindingList:output_type -> letgo.v1.OAuthBindingList
+	5,  // 76: letgo.v1.DownloadService.OAuthBindingDelete:output_type -> letgo.v1.Empty
+	44, // 77: letgo.v1.DownloadService.BTTaskDetail:output_type -> letgo.v1.BTDetailResponse
+	36, // 78: letgo.v1.DownloadService.SearchTorrents:output_type -> letgo.v1.SearchTorrentsResponse
+	38, // 79: letgo.v1.DownloadService.SearchPluginsList:output_type -> letgo.v1.SearchPluginsResponse
+	38, // 80: letgo.v1.DownloadService.SearchPluginsReload:output_type -> letgo.v1.SearchPluginsResponse
+	38, // 81: letgo.v1.DownloadService.SearchPluginSetEnabled:output_type -> letgo.v1.SearchPluginsResponse
+	38, // 82: letgo.v1.DownloadService.SearchPluginDelete:output_type -> letgo.v1.SearchPluginsResponse
+	42, // 83: letgo.v1.DownloadService.SearchPluginImportZip:output_type -> letgo.v1.SearchPluginImportZipResponse
+	47, // 84: letgo.v1.DownloadService.StreamMessages:output_type -> letgo.v1.Message
+	55, // [55:85] is the sub-list for method output_type
+	25, // [25:55] is the sub-list for method input_type
+	25, // [25:25] is the sub-list for extension type_name
+	25, // [25:25] is the sub-list for extension extendee
+	0,  // [0:25] is the sub-list for field type_name
 }
 
 func init() { file_letgo_v1_letgo_proto_init() }
@@ -4284,7 +4950,7 @@ func file_letgo_v1_letgo_proto_init() {
 	if File_letgo_v1_letgo_proto != nil {
 		return
 	}
-	file_letgo_v1_letgo_proto_msgTypes[33].OneofWrappers = []any{
+	file_letgo_v1_letgo_proto_msgTypes[42].OneofWrappers = []any{
 		(*Message_Event)(nil),
 		(*Message_Show)(nil),
 		(*Message_ShowAddTask)(nil),
@@ -4298,7 +4964,7 @@ func file_letgo_v1_letgo_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_letgo_v1_letgo_proto_rawDesc), len(file_letgo_v1_letgo_proto_rawDesc)),
 			NumEnums:      5,
-			NumMessages:   34,
+			NumMessages:   43,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

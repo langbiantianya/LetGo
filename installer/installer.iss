@@ -13,9 +13,9 @@
 ;   - 写 HKCU\Software\Classes\.torrent 与 LetGo.Torrent 注册 .torrent 文件
 ;     关联,命令行同样是 "<install>\letgo.exe" "%1";资源管理器双击种子文件
 ;     或“打开方式”选择 letgo 时把本地路径交给新进程并转发给主实例。
-;   - 同时安装 letgo.exe、同目录的 letgo-ui.exe、letgo-engine.exe 与 letgo-tui.exe；
-;     托盘分别拉起独立 UI 与下载引擎子进程，用户可用 letgo tui 打开终端界面。
-;   - 安装/升级/卸载前都要结束正在运行的 letgo、letgo-ui、letgo-engine 与 letgo-tui
+;   - 同时安装 letgo.exe、同目录的 letgo-ui.exe、letgo-engine.exe、letgo-tui.exe 与 letgo-search.exe；
+;     托盘分别拉起独立 UI、下载引擎与种子搜索子进程，用户可用 letgo tui 打开终端界面。
+;   - 安装/升级/卸载前都要结束正在运行的 letgo、letgo-ui、letgo-engine、letgo-tui 与 letgo-search
 ;     (托盘常驻、子进程 exe 被占用都会让文件替换失败):安装时 [Code] 的
 ;     PrepareToInstall 直接 taskkill,
 ;     配合 CloseApplications 的 Restart Manager 兜底;卸载时 UninstallRun
@@ -42,6 +42,7 @@
   #define MyAppSourceUIExe "letgo-ui-arm64.exe"
   #define MyAppSourceEngineExe "letgo-engine-arm64.exe"
   #define MyAppSourceTUIExe "letgo-tui-arm64.exe"
+  #define MyAppSourceSearchExe "letgo-search-arm64.exe"
 #else
   #define MyArchAllowed "x64compatible"
   #define MyArchInstallMode "x64compatible"
@@ -49,15 +50,17 @@
   #define MyAppSourceUIExe "letgo-ui-x64.exe"
   #define MyAppSourceEngineExe "letgo-engine-x64.exe"
   #define MyAppSourceTUIExe "letgo-tui-x64.exe"
+  #define MyAppSourceSearchExe "letgo-search-x64.exe"
 #endif
 
 #define MyAppName "LetGo"
-; 装到目标机器上的文件名固定是 letgo.exe / letgo-ui.exe / letgo-engine.exe / letgo-tui.exe(协议注册表命令行与
-; uimgr、enginemgr、TUI 的同目录查找都按这些名字找),架构只体现在 bin\ 里的待打包文件名上。
+; 装到目标机器上的文件名固定是 letgo.exe / letgo-ui.exe / letgo-engine.exe / letgo-tui.exe / letgo-search.exe(协议注册表命令行与
+; uimgr、enginemgr、searchmgr、TUI 的同目录查找都按这些名字找),架构只体现在 bin\ 里的待打包文件名上。
 #define MyAppExeName "letgo.exe"
 #define MyAppUIExeName "letgo-ui.exe"
 #define MyAppEngineExeName "letgo-engine.exe"
 #define MyAppTUIExeName "letgo-tui.exe"
+#define MyAppSearchExeName "letgo-search.exe"
 #define MyAppPublisher "langbiantianya"
 #define MyAppURL "https://github.com/langbiantianya/letgo"
 ; AppId 是卸载/升级的身份标识;Inno 里 "{{" 转义成字面量 "{"。
@@ -133,6 +136,7 @@ Source: "{#SourcePath}\..\bin\{#MyAppSourceExe}"; DestDir: "{app}"; DestName: "{
 Source: "{#SourcePath}\..\bin\{#MyAppSourceUIExe}"; DestDir: "{app}"; DestName: "{#MyAppUIExeName}"; Flags: ignoreversion
 Source: "{#SourcePath}\..\bin\{#MyAppSourceEngineExe}"; DestDir: "{app}"; DestName: "{#MyAppEngineExeName}"; Flags: ignoreversion
 Source: "{#SourcePath}\..\bin\{#MyAppSourceTUIExe}"; DestDir: "{app}"; DestName: "{#MyAppTUIExeName}"; Flags: ignoreversion
+Source: "{#SourcePath}\..\bin\{#MyAppSourceSearchExe}"; DestDir: "{app}"; DestName: "{#MyAppSearchExeName}"; Flags: ignoreversion
 Source: "{#SourcePath}\..\assets\letgo.ico"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SourcePath}\..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SourcePath}\..\internal\ui\assets\fonts\LXGWMarkerGothic-OFL.txt"; DestDir: "{app}"; Flags: ignoreversion
@@ -174,6 +178,7 @@ Filename: "{cmd}"; Parameters: "/C taskkill /IM {#MyAppExeName} /F"; Flags: runh
 Filename: "{cmd}"; Parameters: "/C taskkill /IM {#MyAppUIExeName} /F"; Flags: runhidden; RunOnceId: "StopLetGoUIBeforeUninstall"
 Filename: "{cmd}"; Parameters: "/C taskkill /IM {#MyAppEngineExeName} /F"; Flags: runhidden; RunOnceId: "StopLetGoEngineBeforeUninstall"
 Filename: "{cmd}"; Parameters: "/C taskkill /IM {#MyAppTUIExeName} /F"; Flags: runhidden; RunOnceId: "StopLetGoTUIBeforeUninstall"
+Filename: "{cmd}"; Parameters: "/C taskkill /IM {#MyAppSearchExeName} /F"; Flags: runhidden; RunOnceId: "StopLetGoSearchBeforeUninstall"
 
 [UninstallDelete]
 ; 用户数据目录(letgo.sqlite 任务库 + wal/shm + UI/引擎 IPC 的 ui-*.sock、engine-*.sock)。
@@ -197,6 +202,8 @@ begin
   Exec(ExpandConstant('{cmd}'), '/C taskkill /IM {#MyAppEngineExeName} /F',
     '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
   Exec(ExpandConstant('{cmd}'), '/C taskkill /IM {#MyAppTUIExeName} /F',
+    '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  Exec(ExpandConstant('{cmd}'), '/C taskkill /IM {#MyAppSearchExeName} /F',
     '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
   Result := '';
 end;

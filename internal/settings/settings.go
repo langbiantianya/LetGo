@@ -167,6 +167,11 @@ func applyDefaults(s *store.Settings) {
 	s.ColorScheme = string(api.ColorSchemeSystem)
 	// 手账主题的动态背景默认播放；用户可在「外观」里开启减弱动画效果。
 	s.ReduceAnimations = false
+	s.TorrentSearch = false
+	// 成人/垃圾过滤作为实验室扩展的折叠子选项默认关闭：开启后仅影响内置
+	// DHT/RSS 索引新入库的种子，不影响插件搜索结果。
+	s.TorrentSearchAdultFilter = false
+	s.TorrentSearchSpamFilter = false
 	// 启动时自动恢复上次未完成的下载，并在仍有活动任务时退出前确认。
 	s.ResumeOnStartup = true
 	s.ConfirmBeforeExit = true

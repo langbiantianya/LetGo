@@ -3,6 +3,7 @@ module letgo
 go 1.27.4
 
 require (
+	github.com/anacrolix/dht/v2 v2.25.0
 	github.com/anacrolix/torrent v1.66.2
 	github.com/charmbracelet/bubbles v1.0.1
 	github.com/charmbracelet/bubbletea v1.3.11
@@ -11,6 +12,7 @@ require (
 	github.com/dop251/goja v0.0.0-20261224144934-61795315d335
 	github.com/egoist/mygo v1.0.0-beta.16
 	github.com/jlaffaye/ftp v0.2.4
+	github.com/yuin/gopher-lua v1.1.1
 	go.yaml.in/yaml/v3 v3.0.6
 	golang.org/x/crypto v0.62.0
 	golang.org/x/net v0.65.0
@@ -25,7 +27,6 @@ require (
 	github.com/RoaringBitmap/roaring/v2 v2.36.0 // indirect
 	github.com/anacrolix/btree v0.2.0 // indirect
 	github.com/anacrolix/chansync v0.8.0 // indirect
-	github.com/anacrolix/dht/v2 v2.25.0 // indirect
 	github.com/anacrolix/envpprof v1.6.0 // indirect
 	github.com/anacrolix/generics v0.3.0 // indirect
 	github.com/anacrolix/go-libutp v1.6.0 // indirect

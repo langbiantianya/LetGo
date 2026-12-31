@@ -59,6 +59,8 @@ func Serve(ctx context.Context, a addr.Addr, token string, h Handler) error {
 // ServeListener 在已经就绪的监听器上启动 gRPC 服务，不负责关闭 ln。
 func ServeListener(ctx context.Context, ln net.Listener, token string, h Handler) error {
 	srv := grpc.NewServer(
+		// 插件 zip 导入（原始 4 MiB）需要放宽默认 4 MiB 的接收上限。
+		grpc.MaxRecvMsgSize(8<<20),
 		// 拦截器的顺序：recover 在最外层，连鉴权那一步的 panic 也兜得住。
 		grpc.ChainUnaryInterceptor(unaryRecover(), unaryAuth(token)),
 		grpc.ChainStreamInterceptor(streamRecover(), streamAuth(token)),
@@ -361,6 +363,75 @@ func (s *server) BTTaskDetail(ctx context.Context, req *pb.BTInfoRequest) (*pb.B
 		return nil, internalErr(err)
 	}
 	return &pb.BTDetailResponse{Detail: btDetailToPB(out)}, nil
+}
+
+func (s *server) SearchTorrents(ctx context.Context, req *pb.SearchTorrentsRequest) (*pb.SearchTorrentsResponse, error) {
+	out := &api.SearchTorrentsResult{}
+	if err := s.h.Call(ctx, api.MethodSearchTorrents, &api.SearchTorrentsParams{
+		Query: req.GetQuery(), Category: int(req.GetCategory()),
+	}, out); err != nil {
+		return nil, internalErr(err)
+	}
+	items := out.Results
+	if items == nil {
+		items = []api.TorrentSearchItem{}
+	}
+	results := make([]*pb.TorrentSearchItem, 0, len(items))
+	for _, it := range items {
+		results = append(results, torrentSearchItemToPB(it))
+	}
+	return &pb.SearchTorrentsResponse{Results: results}, nil
+}
+
+func (s *server) SearchPluginsList(ctx context.Context, _ *pb.Empty) (*pb.SearchPluginsResponse, error) {
+	out := &api.SearchPluginsResult{}
+	if err := s.h.Call(ctx, api.MethodSearchPluginsList, &api.Empty{}, out); err != nil {
+		return nil, internalErr(err)
+	}
+	return &pb.SearchPluginsResponse{Plugins: searchPluginsToPB(out.Plugins)}, nil
+}
+
+func (s *server) SearchPluginsReload(ctx context.Context, _ *pb.Empty) (*pb.SearchPluginsResponse, error) {
+	out := &api.SearchPluginsResult{}
+	if err := s.h.Call(ctx, api.MethodSearchPluginsReload, &api.Empty{}, out); err != nil {
+		return nil, internalErr(err)
+	}
+	return &pb.SearchPluginsResponse{Plugins: searchPluginsToPB(out.Plugins)}, nil
+}
+
+func (s *server) SearchPluginSetEnabled(ctx context.Context, req *pb.SearchPluginSetEnabledRequest) (*pb.SearchPluginsResponse, error) {
+	out := &api.SearchPluginsResult{}
+	if err := s.h.Call(ctx, api.MethodSearchPluginSetEnabled, &api.SearchPluginSetEnabledParams{
+		File: req.GetFile(), Enabled: req.GetEnabled(),
+	}, out); err != nil {
+		return nil, internalErr(err)
+	}
+	return &pb.SearchPluginsResponse{Plugins: searchPluginsToPB(out.Plugins)}, nil
+}
+
+func (s *server) SearchPluginDelete(ctx context.Context, req *pb.SearchPluginFileRequest) (*pb.SearchPluginsResponse, error) {
+	out := &api.SearchPluginsResult{}
+	if err := s.h.Call(ctx, api.MethodSearchPluginDelete, &api.SearchPluginFileParams{File: req.GetFile()}, out); err != nil {
+		return nil, internalErr(err)
+	}
+	return &pb.SearchPluginsResponse{Plugins: searchPluginsToPB(out.Plugins)}, nil
+}
+
+func (s *server) SearchPluginImportZip(ctx context.Context, req *pb.SearchPluginImportZipRequest) (*pb.SearchPluginImportZipResponse, error) {
+	out := &api.SearchPluginImportZipResult{}
+	if err := s.h.Call(ctx, api.MethodSearchPluginImportZip, &api.SearchPluginImportZipParams{
+		Data: req.GetData(),
+	}, out); err != nil {
+		return nil, internalErr(err)
+	}
+	imported := append([]string(nil), out.Imported...)
+	if imported == nil {
+		imported = []string{}
+	}
+	return &pb.SearchPluginImportZipResponse{
+		Imported: imported,
+		Plugins:  searchPluginsToPB(out.Plugins),
+	}, nil
 }
 
 // StreamMessages 把事件流与控制消息合并后逐条推送。

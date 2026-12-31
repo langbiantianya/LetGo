@@ -37,4 +37,21 @@ const (
 	EnvEngineListen    = "LETGO_ENGINE_LISTEN"
 	EnvEngineToken     = "LETGO_ENGINE_TOKEN"
 	EnvEngineTransport = "LETGO_ENGINE_TRANSPORT"
+
+	// EnvSearchChild 标记当前进程是种子搜索子进程（letgo-search）。托盘进程
+	// 拉起同目录的 letgo-search 时设置；缺少该变量的 letgo-search 会直接退出，
+	// 避免误起第二个实例并发写同一 SQLite 索引库。
+	EnvSearchChild = "LETGO_SEARCH_CHILD"
+	// EnvSearchListen / EnvSearchToken / EnvSearchTransport 是托盘与搜索
+	// 子进程之间内部 HTTP 通道的连接参数。
+	EnvSearchListen    = "LETGO_SEARCH_LISTEN"
+	EnvSearchToken     = "LETGO_SEARCH_TOKEN"
+	EnvSearchTransport = "LETGO_SEARCH_TRANSPORT"
+	// EnvSearchConfigDir 是搜索子进程的配置目录（-config 未提供时使用）。
+	EnvSearchConfigDir = "LETGO_SEARCH_CONFIG_DIR"
+	// EnvSearchFilterAdult / EnvSearchFilterSpam 是托盘下发的内置索引
+	// 内容过滤开关（"1"/"0"）：开启后 letgo-search 在入库前分别丢弃命中
+	// 成人内容 / 垃圾内容特征的种子。
+	EnvSearchFilterAdult = "LETGO_SEARCH_FILTER_ADULT"
+	EnvSearchFilterSpam  = "LETGO_SEARCH_FILTER_SPAM"
 )

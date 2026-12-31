@@ -139,6 +139,27 @@
   </div>
 </section>
 
+<!-- ===================== BT 种子搜索页 ===================== -->
+<section id="view-torrent-search" class="settings-view" hidden>
+  <header class="topbar">
+    <button class="icon-btn" id="btn-ts-back" type="button" aria-label="back"></button>
+    <div class="brand"><span class="brand-text" data-i18n="mainToolbarTorrentSearch"></span></div>
+    <div class="tb-spacer"></div>
+  </header>
+  <div class="ts-body">
+    <p class="hint ts-source-hint" data-i18n="torrentSearchSourceHint"></p>
+    <form id="ts-form" class="ts-form">
+      <input id="ts-query" type="search" autocomplete="off" data-i18n-attr="placeholder:torrentSearchPlaceholder" aria-label="torrent search">
+      <select id="ts-category" aria-label="category"></select>
+      <button class="btn primary" id="ts-submit" type="submit" data-i18n="torrentSearchButton"></button>
+    </form>
+    <div class="ts-status-row">
+      <span id="ts-status" class="hint" aria-live="polite"></span>
+    </div>
+    <div id="ts-results" class="ts-results"></div>
+  </div>
+</section>
+
 <!-- ===================== 任务编辑对话框 ===================== -->
 <dialog id="dlg-task" class="dlg">
   <form method="dialog" class="dlg-form" id="task-form">
@@ -181,6 +202,7 @@
 <script src="/js/picker.js"></script>
 <script src="/js/dialogs.js"></script>
 <script src="/js/settings.js"></script>
+<script src="/js/torrent_search.js"></script>
 <script src="/js/app.js"></script>
 </body>
 </html>

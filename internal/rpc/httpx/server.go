@@ -23,7 +23,11 @@ import (
 
 // maxRequestBody 是请求体上限（1 MiB）。本机 socket + token 鉴权之下风险
 // 不高，但限制一下比没有强。
-const maxRequestBody = 1 << 20
+const (
+	maxRequestBody = 1 << 20
+	// maxPluginImportBody 单独放宽插件导入：4 MiB zip 经 base64 编码后约 5.4 MiB。
+	maxPluginImportBody = 8 << 20
+)
 
 // readHeaderTimeout 是读请求头的超时上限。
 const readHeaderTimeout = 10 * time.Second
@@ -171,7 +175,11 @@ func serveCall(w http.ResponseWriter, r *http.Request, h Handler, method string)
 	spec := api.Spec(method)
 	in := spec.NewIn()
 	if r.Body != nil {
-		r.Body = http.MaxBytesReader(originalWriter(w), r.Body, maxRequestBody)
+		limit := int64(maxRequestBody)
+		if method == api.MethodSearchPluginImportZip {
+			limit = maxPluginImportBody
+		}
+		r.Body = http.MaxBytesReader(originalWriter(w), r.Body, limit)
 		// 没有请求体（空 POST）不算错误：像 get_settings 这样的方法本来就没有参数。
 		if err := json.NewDecoder(r.Body).Decode(in); err != nil && !errors.Is(err, io.EOF) {
 			writeError(w, http.StatusBadRequest, "解码请求: "+err.Error())

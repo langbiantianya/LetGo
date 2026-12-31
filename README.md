@@ -5,8 +5,8 @@
 提交 issue。
 
 用 Go 从零实现的跨平台下载管理器：原生 mygo 桌面界面、SQLite 状态持久化、并发分片
-下载、BitTorrent、浏览器接力，以及一个可选的远程 HTTP 服务（自带 Web 前端，可在
-手机或另一台电脑上管理任务）。
+下载、BitTorrent、内置种子搜索引擎、浏览器接力，以及一个可选的远程 HTTP 服务
+（自带 Web 前端，可在手机或另一台电脑上管理任务）。
 
 整个项目是**纯 Go**（`CGO_ENABLED=0` 即可构建），不依赖 Electron、不依赖 Qt、不需要
 C/C++ 工具链。UI 用 [mygo](https://github.com/egoist/mygo) 原生控件，BitTorrent 用
@@ -36,7 +36,7 @@ C/C++ 工具链。UI 用 [mygo](https://github.com/egoist/mygo) 原生控件，B
 运行时与一条 UI 通道，下载引擎在没有 UI 会话、也没有活动任务时会主动退出。Linux
 上的内存占用相比 Electron 类方案通常低一个数量级。
 
-**拆成三个进程，各自只该知道自己该知道的事。**
+**拆成多个独立进程，各自只该知道自己该知道的事。**
 
 | 进程 | 职责 | 何时存在 |
 | --- | --- | --- |
@@ -44,6 +44,7 @@ C/C++ 工具链。UI 用 [mygo](https://github.com/egoist/mygo) 原生控件，B
 | `letgo-ui` | mygo 原生窗口、设置、任务详情 | 有界面时 |
 | `letgo-engine` | SQLite、调度器、下载引擎、协议、BitTorrent | 有任务或远程服务时 |
 | `letgo-tui` | 终端界面（任务管理与设置），独立编译 | 手动运行 `letgo tui` 或直接启动时 |
+| `letgo-search` | 内置 DHT/RSS 种子索引、元数据抓取、Lua 插件聚合 | 开启种子搜索时 |
 
 UI 与引擎都通过 RPC 与托盘通信，托盘不直接链接 store / scheduler / 协议 / BitTorrent，
 因此释放引擎后常驻内存里只剩托盘本身。`letgo-tui` 是独立的终端界面二进制，由
@@ -70,6 +71,16 @@ UI 与引擎都通过 RPC 与托盘通信，托盘不直接链接 store / schedu
 - 任务级 tracker 编辑、选择性下载文件、顺序下载、导出 `.torrent`。
 - 主工具栏多选本地 `.torrent`、新建任务选择或拖入、系统文件关联打开；普通 HTTP
   响应实际为 `.torrent` 时自动转成 BT 任务。
+
+### 种子搜索
+
+- 实验室可选开启内置 DHT/RSS 种子搜索引擎，独立子进程常驻爬虫建档，不占托盘内存；
+  RSS 默认不带任何馈源，由用户按需自行添加；下载引擎运行期间会自动同步 BT 任务的
+  种子元数据到本地索引。
+- 支持 Lua 插件聚合外部站点（内嵌 apibay 插件示例），结果按做种数/时间去重排序，
+  可一键用磁力链接新建任务；桌面端与远程 Web 实验室页可管理插件（启停、删除、重载）
+  并导入本地 ZIP 插件包。
+- 实验室折叠子选项提供成人/垃圾内容入库过滤，默认关闭，只影响内置索引新入库记录。
 
 ### 集成与系统
 
@@ -99,11 +110,12 @@ go build -o bin/letgo .
 go build -o bin/letgo-ui ./cmd/letgo-ui
 go build -o bin/letgo-engine ./cmd/letgo-engine
 go build -o bin/letgo-tui ./cmd/letgo-tui
+go build -o bin/letgo-search ./cmd/letgo-search
 ./bin/letgo
 ```
 
-`letgo` 是托盘主进程，会按需拉起同目录的 `letgo-ui` 与 `letgo-engine`，`letgo tui`
-会启动同目录的 `letgo-tui`；四个二进制都需构建，对应程序缺失时会明确报错。
+`letgo` 是托盘主进程，会按需拉起同目录的 `letgo-ui`、`letgo-engine` 与 `letgo-search`，`letgo tui`
+会启动同目录的 `letgo-tui`；五个二进制都需构建，对应程序缺失时会明确报错。
 
 无界面运行（托盘与下载引擎后台运行，不启动 UI 窗口）：
 
@@ -117,7 +129,8 @@ go build -o bin/letgo-tui ./cmd/letgo-tui
 
 | 文档 | 内容 |
 | --- | --- |
-| [使用指南](docs/usage.md) | 启动方式、命令行参数、界面功能、远程服务、运行时目录 |
+| [使用指南](docs/usage.md) | 启动方式、命令行参数、界面功能、种子搜索、远程服务、运行时目录 |
+| [内置种子搜索引擎](docs/search-engine.md) | 搜索子进程与通信、DHT/RSS 流水线、Lua 插件、入库过滤、配置文件与排障 |
 | [整体架构](docs/architecture.md) | 系统架构图、进程模型、分层、模块职责与数据流 |
 | [开发与构建](docs/development.md) | 本地构建、版本元数据、全量与分模块测试、FTP 测试服务器 |
 
@@ -145,6 +158,9 @@ go build -o bin/letgo-tui ./cmd/letgo-tui
 | 下载引擎 | [internal/engine](internal/engine/README.md) |
 | 下载协议与代理 | [internal/protocol](internal/protocol/README.md) |
 | BitTorrent | [internal/bittorrent](internal/bittorrent/README.md) |
+| 内置种子搜索实现 | [internal/search](internal/search/README.md) |
+| 搜索子进程管理 | [internal/searchmgr](internal/searchmgr/README.md) |
+| 引擎侧搜索客户端 | [internal/torrentsearch](internal/torrentsearch/README.md) |
 | 自适应策略与带宽预算 | [internal/adaptive](internal/adaptive/README.md) |
 | 任务调度 | [internal/scheduler](internal/scheduler/README.md) |
 | 任务存储与状态 | [internal/store](internal/store/README.md) |

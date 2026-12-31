@@ -22,6 +22,7 @@ const SettingsPage = (() => {
     { id: 'network', labelKey: 'settingsTabNetwork' },
     { id: 'bittorrent', labelKey: 'settingsTabBittorrent' },
     { id: 'remote', labelKey: 'settingsTabRemote' },
+    { id: 'lab', labelKey: 'settingsTabLab' },
     { id: 'about', labelKey: 'settingsTabAbout' },
   ];
 
@@ -144,6 +145,20 @@ const SettingsPage = (() => {
     { key: 'remote_tls_cert', type: 'text', tab: 'remote', label: 'settingsRemoteTLSCertLabel', hint: 'settingsRemoteTLSHint' },
     { key: 'remote_tls_key', type: 'text', tab: 'remote', label: 'settingsRemoteTLSKeyLabel' },
 
+    // 实验室
+    { key: 'torrent_search', type: 'checkbox', tab: 'lab', label: 'settingsLabelTorrentSearch', hint: 'settingsTorrentSearchDesc' },
+    // 内嵌 DHT 爬虫引擎扩展的折叠子选项：只在搜索开启时出现，默认折叠。
+    {
+      key: 'torrent_search_adult_filter', type: 'checkbox', tab: 'lab', label: 'settingsLabelTorrentSearchFilterAdult',
+      hint: 'settingsTorrentSearchFilterAdultDesc', collapsible: 'torrent_search_filters',
+      collapsibleLabel: 'settingsTorrentSearchFiltersLabel', when: (v) => !!v.torrent_search,
+    },
+    {
+      key: 'torrent_search_spam_filter', type: 'checkbox', tab: 'lab', label: 'settingsLabelTorrentSearchFilterSpam',
+      hint: 'settingsTorrentSearchFilterSpamDesc', collapsible: 'torrent_search_filters',
+      collapsibleLabel: 'settingsTorrentSearchFiltersLabel', when: (v) => !!v.torrent_search,
+    },
+
     // 关于（桌面 aboutPane 里的设置项）
     { key: 'log_level', type: 'select', tab: 'about', label: 'settingsLogLevelLabel', options: OPT.logLevels },
   ];
@@ -158,6 +173,9 @@ const SettingsPage = (() => {
   // 避免连续输入时被同一个对话框反复打断（与桌面端 settingsPersist 的
   // lastPersistErr 同一套做法）。
   let lastPersistErr = '';
+
+  // 种子搜索插件管理状态在页签切换/语言重画之间保留，避免每次重画都丢清单。
+  const searchPluginState = { loaded: false, loading: false, items: [], error: '' };
 
   function renderTabs() {
     const host = UI.$('settings-tabs');
@@ -182,6 +200,7 @@ const SettingsPage = (() => {
     TABS.forEach((tab) => {
       const pane = UI.el('div', { class: 'pane' + (tab.id === activeTab ? ' active' : '') });
       const box = UI.el('div', { class: 'group' });
+      const collapsibles = {}; // collapsible id -> details 节点，首次遇到时创建
       FIELDS.forEach((spec) => {
         if (spec.tab !== tab.id) return;
         // 带 scale 的字段（分块大小）在表单里以 MiB 显示，存库是字节：
@@ -199,7 +218,8 @@ const SettingsPage = (() => {
         built.input.addEventListener('input', applyVisibility);
         // 与桌面端一致：设置项改完立即落盘，没有「保存」按钮。
         specsByKey[spec.key] = spec;
-        box.appendChild(built.row);
+        if (spec.collapsible) collapsibleBox(collapsibles, box, spec).appendChild(built.row);
+        else box.appendChild(built.row);
       });
       pane.appendChild(box);
 
@@ -217,10 +237,27 @@ const SettingsPage = (() => {
         pane.appendChild(remoteAccountBox());
         pane.appendChild(oauthBox());
       }
+      if (tab.id === 'lab') pane.appendChild(searchPluginsBox());
 
       host.appendChild(pane);
     });
     applyVisibility();
+    renderSearchPlugins();
+  }
+
+  // collapsibleBox 返回 spec 所属折叠分组的正文节点；同一 tab 内按 id 惰性
+  // 创建一个 <details>（默认折叠），样式与新建任务对话框的高级选项一致。
+  function collapsibleBox(map, box, spec) {
+    if (!map[spec.collapsible]) {
+      const body = UI.el('div', { class: 'advanced-body' });
+      const details = UI.el('details', { class: 'advanced-options settings-collapsible' });
+      details.dataset.collapsible = spec.collapsible;
+      details.appendChild(UI.el('summary', { text: I18n.t(spec.collapsibleLabel || 'settingsLabel') }));
+      details.appendChild(body);
+      map[spec.collapsible] = { details: details, body: body };
+      box.appendChild(details);
+    }
+    return map[spec.collapsible].body;
   }
 
   // onFieldChange 在某个设置项改动后立即把整份设置写回服务端。
@@ -254,6 +291,9 @@ const SettingsPage = (() => {
       await API.call('save_settings', payload);
       settings = payload;
       lastPersistErr = '';
+      if (key === 'torrent_search' && value && !searchPluginState.loaded && !searchPluginState.loading) {
+        loadSearchPlugins(false);
+      }
       if (App && App.onSettingsChanged) App.onSettingsChanged(payload);
     } catch (e) {
       const msg = e.message || I18n.t('commonError');
@@ -281,12 +321,25 @@ const SettingsPage = (() => {
     fieldRows.forEach((entry) => {
       entry.row.hidden = entry.spec.when ? !entry.spec.when(values) : false;
     });
+    // 折叠分组当前没有任何可见字段时整组隐藏（如实验室总开关关闭）。
+    document.querySelectorAll('#settings-panes details[data-collapsible]').forEach((box) => {
+      const anyVisible = Array.from(box.querySelectorAll('.row')).some((row) => !row.hidden);
+      box.hidden = !anyVisible;
+    });
     // 时段限速编辑器与带宽权重同条件（自适应 + 带宽代理都开才显示）。
     const sched = UI.$('bw-schedule-box');
     if (sched) sched.hidden = !(values.adaptive_enabled && values.bandwidth_broker);
     // 源画像重置入口随自适应总开关显隐（对应桌面 downloadPane 的 ui.Show(adaptiveOn)）。
     const extras = UI.$('adaptive-extras-box');
     if (extras) extras.hidden = !values.adaptive_enabled;
+    const pluginBox = UI.$('search-plugins-box');
+    if (pluginBox) {
+      pluginBox.hidden = !values.torrent_search;
+      if (values.torrent_search && settings && settings.torrent_search &&
+        !searchPluginState.loaded && !searchPluginState.loading) {
+        loadSearchPlugins(false);
+      }
+    }
   }
 
   // onLiveChange 处理「改了立刻生效」的字段（目前只有语言）。
@@ -600,6 +653,201 @@ const SettingsPage = (() => {
     }
     renderTabs();
     renderPanes();
+  }
+
+  // ---- 种子搜索插件管理（实验室）----
+
+  function renderSearchPlugins() {
+    const box = UI.$('search-plugins-box');
+    if (!box) return;
+    const importBtn = box.querySelector('[data-role="plugins-import"]');
+    const reloadBtn = box.querySelector('[data-role="plugins-reload"]');
+    if (importBtn) importBtn.disabled = searchPluginState.loading;
+    if (reloadBtn) reloadBtn.disabled = searchPluginState.loading;
+
+    const status = box.querySelector('[data-role="plugins-status"]');
+    if (status) {
+      if (searchPluginState.loading) status.textContent = I18n.t('settingsSearchPluginsLoading');
+      else if (searchPluginState.error) status.textContent = searchPluginState.error;
+      else status.textContent = '';
+    }
+    const list = box.querySelector('[data-role="plugins-list"]');
+    if (!list) return;
+    UI.clear(list);
+    const items = searchPluginState.items || [];
+    if (!items.length) {
+      if (!searchPluginState.loading && !searchPluginState.error) {
+        list.appendChild(UI.el('div', { class: 'hint', text: I18n.t('settingsSearchPluginsEmpty') }));
+      }
+      return;
+    }
+    items.forEach((item) => {
+      const title = (item.name || item.id || item.file) + (item.version ? ' v' + item.version : '');
+      const statusText = I18n.t(item.enabled ? 'settingsSearchPluginsStatusEnabled' : 'settingsSearchPluginsStatusDisabled');
+      const toggleLabel = I18n.t(item.enabled ? 'settingsSearchPluginsDisableBtn' : 'settingsSearchPluginsEnableBtn');
+      const toggleBtn = UI.el('button', {
+        type: 'button', class: 'btn', text: toggleLabel,
+        onclick: () => setSearchPluginEnabled(item, !item.enabled),
+      });
+      toggleBtn.disabled = searchPluginState.loading;
+      const deleteBtn = UI.el('button', {
+        type: 'button', class: 'btn danger', text: I18n.t('settingsSearchPluginsDeleteBtn'),
+        onclick: () => deleteSearchPlugin(item),
+      });
+      deleteBtn.disabled = searchPluginState.loading;
+      const head = UI.el('div', { class: 'search-plugin-head' }, [
+        UI.el('span', { class: 'search-plugin-name', text: title, title: title }),
+        UI.el('span', { class: 'hint', text: statusText }),
+        toggleBtn,
+        deleteBtn,
+      ]);
+      const row = UI.el('div', { class: 'search-plugin-item' }, [
+        head,
+        UI.el('div', { class: 'search-plugin-file', text: item.file || '' }),
+      ]);
+      if (item.description) {
+        row.appendChild(UI.el('div', { class: 'search-plugin-desc', text: item.description }));
+      }
+      if (item.error) {
+        row.appendChild(UI.el('div', { class: 'search-plugin-error', text: item.error }));
+      }
+      list.appendChild(row);
+    });
+  }
+
+  async function loadSearchPlugins(reload) {
+    if (searchPluginState.loading) return;
+    searchPluginState.loading = true;
+    searchPluginState.error = '';
+    renderSearchPlugins();
+    try {
+      const res = await API.call(reload ? 'search_plugins_reload' : 'search_plugins_list', {});
+      searchPluginState.items = (res && res.plugins) || [];
+      searchPluginState.loaded = true;
+    } catch (e) {
+      searchPluginState.error = e.message || I18n.t('commonError');
+      searchPluginState.loaded = true;
+      UI.toast(searchPluginState.error, 'bad');
+    } finally {
+      searchPluginState.loading = false;
+      renderSearchPlugins();
+    }
+  }
+
+  async function setSearchPluginEnabled(item, enabled) {
+    if (searchPluginState.loading) return;
+    searchPluginState.loading = true;
+    searchPluginState.error = '';
+    renderSearchPlugins();
+    try {
+      const res = await API.call('search_plugin_set_enabled', { file: item.file, enabled: enabled });
+      searchPluginState.items = (res && res.plugins) || [];
+    } catch (e) {
+      searchPluginState.error = e.message || I18n.t('commonError');
+      UI.toast(searchPluginState.error, 'bad');
+    } finally {
+      searchPluginState.loading = false;
+      renderSearchPlugins();
+    }
+  }
+
+  async function deleteSearchPlugin(item) {
+    const ok = await UI.confirmDialog({
+      title: I18n.t('settingsSearchPluginsDeleteConfirmTitle'),
+      message: I18n.t('settingsSearchPluginsDeleteConfirmMessage', { file: item.file }),
+      buttons: [
+        { value: 'cancel', label: I18n.t('commonCancel') },
+        { value: 'ok', label: I18n.t('settingsSearchPluginsDeleteBtn'), cls: 'danger' },
+      ],
+    });
+    if (ok !== 'ok' || searchPluginState.loading) return;
+    searchPluginState.loading = true;
+    searchPluginState.error = '';
+    renderSearchPlugins();
+    try {
+      const res = await API.call('search_plugin_delete', { file: item.file });
+      searchPluginState.items = (res && res.plugins) || [];
+    } catch (e) {
+      searchPluginState.error = e.message || I18n.t('commonError');
+      UI.toast(searchPluginState.error, 'bad');
+    } finally {
+      searchPluginState.loading = false;
+      renderSearchPlugins();
+    }
+  }
+
+  function arrayBufferToBase64(buf) {
+    const bytes = new Uint8Array(buf);
+    const chunk = 0x8000;
+    let binary = '';
+    for (let i = 0; i < bytes.length; i += chunk) {
+      binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(binary);
+  }
+
+  async function importSearchPluginFile(file) {
+    if (!file || searchPluginState.loading) return;
+    if (file.size > 4 * 1024 * 1024) {
+      UI.toast(I18n.t('settingsSearchPluginsZipTooLarge'), 'bad');
+      return;
+    }
+    searchPluginState.loading = true;
+    searchPluginState.error = '';
+    renderSearchPlugins();
+    try {
+      const buf = await file.arrayBuffer();
+      const res = await API.call('search_plugin_import_zip', { data: arrayBufferToBase64(buf) });
+      searchPluginState.items = (res && res.plugins) || [];
+      searchPluginState.loaded = true;
+      const imported = (res && res.imported) || [];
+      UI.toast(I18n.t('settingsSearchPluginsImportDoneMessage', { files: imported.join(', ') }), 'ok');
+    } catch (e) {
+      searchPluginState.error = e.message || I18n.t('commonError');
+      UI.toast(searchPluginState.error, 'bad');
+    } finally {
+      searchPluginState.loading = false;
+      renderSearchPlugins();
+    }
+  }
+
+  function searchPluginsBox() {
+    const box = UI.el('div', { class: 'group', id: 'search-plugins-box' }, [
+      UI.el('h4', { text: I18n.t('settingsSearchPluginsLabel') }),
+      UI.el('div', { class: 'hint', text: I18n.t('settingsSearchPluginsDesc') }),
+    ]);
+    const picker = UI.el('input', {
+      type: 'file', accept: '.zip,application/zip', hidden: true,
+      'data-role': 'plugins-zip-input',
+    });
+    picker.addEventListener('change', () => {
+      const file = picker.files && picker.files[0];
+      picker.value = '';
+      if (file) importSearchPluginFile(file);
+    });
+    const controls = UI.el('div', { class: 'search-plugins-controls' }, [
+      UI.el('button', {
+        type: 'button', class: 'btn primary', text: I18n.t('settingsSearchPluginsImportBtn'),
+        'data-role': 'plugins-import',
+        onclick: () => picker.click(),
+      }),
+      UI.el('button', {
+        type: 'button', class: 'btn', text: I18n.t('settingsSearchPluginsReloadBtn'),
+        'data-role': 'plugins-reload',
+        onclick: () => loadSearchPlugins(true),
+      }),
+      picker,
+    ]);
+    const status = UI.el('div', { class: 'hint search-plugins-status', 'data-role': 'plugins-status' });
+    const list = UI.el('div', { class: 'search-plugins-list', 'data-role': 'plugins-list' });
+    box.appendChild(controls);
+    box.appendChild(status);
+    box.appendChild(list);
+    renderSearchPlugins();
+    if (settings && settings.torrent_search && !searchPluginState.loaded && !searchPluginState.loading) {
+      loadSearchPlugins(false);
+    }
+    return box;
   }
 
   // backupBox 是「任务列表导入/导出」与「配置导入/导出」两组按钮。

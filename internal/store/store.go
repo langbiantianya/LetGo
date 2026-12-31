@@ -508,6 +508,15 @@ CREATE INDEX IF NOT EXISTS idx_tasks_save_path    ON tasks(save_path ASC, id ASC
 	if err := s.addColumnIfMissing("settings", "reduce_animations", `INTEGER NOT NULL DEFAULT 0`); err != nil {
 		return err
 	}
+	if err := s.addColumnIfMissing("settings", "torrent_search", `INTEGER NOT NULL DEFAULT 0`); err != nil {
+		return err
+	}
+	if err := s.addColumnIfMissing("settings", "torrent_search_adult_filter", `INTEGER NOT NULL DEFAULT 0`); err != nil {
+		return err
+	}
+	if err := s.addColumnIfMissing("settings", "torrent_search_spam_filter", `INTEGER NOT NULL DEFAULT 0`); err != nil {
+		return err
+	}
 	if err := s.addColumnIfMissing("settings", "max_concurrent", `INTEGER NOT NULL DEFAULT 0`); err != nil {
 		return err
 	}
@@ -1672,6 +1681,12 @@ type Settings struct {
 	ColorScheme string
 	// ReduceAnimations 开启后，带动态背景的主题改用静态背景。
 	ReduceAnimations bool
+	// TorrentSearch 开启后，在主界面工具栏显示 BT 种子搜索入口。
+	TorrentSearch bool
+	// TorrentSearchAdultFilter 开启后，内置种子索引在入库前过滤成人内容。
+	TorrentSearchAdultFilter bool
+	// TorrentSearchSpamFilter 开启后，内置种子索引在入库前过滤垃圾内容。
+	TorrentSearchSpamFilter bool
 
 	// MaxConcurrent 是同时运行的最大下载任务数。<=0 表示使用默认值
 	// (DefaultMaxConcurrent)。设置被改小不会自动暂停正在运行的下载,
@@ -2206,6 +2221,9 @@ func (s *Store) LoadSettingsEx() (Settings, bool, error) {
 		theme               string
 		colorScheme         string
 		reduceAnimations    int
+		torrentSearch       int
+		torrentSearchAdult  int
+		torrentSearchSpam   int
 		maxConc             int
 		maxRetries          int
 		stallTimeoutSec     int
@@ -2275,6 +2293,9 @@ func (s *Store) LoadSettingsEx() (Settings, bool, error) {
 		COALESCE(theme, 'default'),
 		COALESCE(color_scheme, 'system'),
 		COALESCE(reduce_animations, 0),
+		COALESCE(torrent_search, 0),
+		COALESCE(torrent_search_adult_filter, 0),
+		COALESCE(torrent_search_spam_filter, 0),
 		COALESCE(max_concurrent, 0),
 		COALESCE(max_retries, 0),
 		COALESCE(stall_timeout_sec, 0),
@@ -2336,7 +2357,7 @@ func (s *Store) LoadSettingsEx() (Settings, bool, error) {
 		FROM settings WHERE id=1`, DefaultRemoteHost, DefaultRemotePort),
 	).Scan(&saveDir, &threads, &minChunk, &ua, &cookies, &passive, &prealloc, &taskSort,
 		&proxyMode, &proxyURL, &proxyBypass, &proxyPACURL, &limitEnabled, &downloadLimit, &uploadLimit,
-		&lightMode, &theme, &colorScheme, &reduceAnimations, &maxConc, &maxRetries, &stallTimeoutSec, &autoStart, &startMinimized, &resumeOnStartup, &confirmBeforeExit, &desktopNotify, &clipboardWatch, &postDownloadAction, &postDownloadScript, &logLevel, &language, &rpcTransport,
+		&lightMode, &theme, &colorScheme, &reduceAnimations, &torrentSearch, &torrentSearchAdult, &torrentSearchSpam, &maxConc, &maxRetries, &stallTimeoutSec, &autoStart, &startMinimized, &resumeOnStartup, &confirmBeforeExit, &desktopNotify, &clipboardWatch, &postDownloadAction, &postDownloadScript, &logLevel, &language, &rpcTransport,
 		&btPort, &btMaxPeers, &btDlLimit, &btUlLimit, &btDHT, &btPEX, &btSeedRatio, &btSeedTimeLimit, &btMaxSeeding, &btMaxConcurrent, &btTrackers,
 		&btMaxUnverified, &btMaxPeerReq, &btPeersHigh,
 		&btMaxUploading, &btSeedRotateMin, &btSeedMinDwellMin,
@@ -2423,6 +2444,10 @@ func (s *Store) LoadSettingsEx() (Settings, bool, error) {
 		Theme:            theme,
 		ColorScheme:      colorScheme,
 		ReduceAnimations: reduceAnimations != 0,
+		TorrentSearch:    torrentSearch != 0,
+		// 成人/垃圾过滤默认关闭；用户在实验室的子选项中显式开启。
+		TorrentSearchAdultFilter: torrentSearchAdult != 0,
+		TorrentSearchSpamFilter:  torrentSearchSpam != 0,
 		// max_concurrent 列缺省值为 0(<DefaultMaxConcurrent 视为未配置);
 		// 调用方 (settings.Load) 会套用首次运行默认值。
 		MaxConcurrent:   maxConc,
@@ -2506,7 +2531,9 @@ func (s *Store) SaveSettings(s2 Settings) error {
 	_, err := s.db.Exec(`INSERT INTO settings (id, default_save_dir, default_threads,
 		min_chunk_size, user_agent, cookies, ftp_passive, prealloc, task_sort,
 		proxy_mode, proxy_url, proxy_bypass, proxy_pac_url, limit_enabled, download_limit, upload_limit,
-		light_mode, theme, color_scheme, reduce_animations, max_concurrent, max_retries, stall_timeout_sec, auto_start, start_minimized,
+		light_mode, theme, color_scheme, reduce_animations, torrent_search,
+		torrent_search_adult_filter, torrent_search_spam_filter,
+		max_concurrent, max_retries, stall_timeout_sec, auto_start, start_minimized,
 		language, rpc_transport, bt_port, bt_max_peers, bt_download_limit, bt_upload_limit,
 		bt_dht, bt_pex, bt_seeding, bt_seed_ratio, bt_seed_time_limit_min, bt_max_seeding, bt_max_concurrent, bt_trackers,
 		bt_max_unverified_mib, bt_max_peer_req_kib, bt_peers_high_water,
@@ -2521,7 +2548,7 @@ func (s *Store) SaveSettings(s2 Settings) error {
 		bt_encryption, bt_http_tracker, bt_udp_tracker, bt_ipv6_mode, bt_local_discovery, bt_utp, bt_upnp,
 		bt_max_download_conns, bt_max_upload_conns,
 		initialized)
-	VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
+	VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
 	ON CONFLICT(id) DO UPDATE SET
 			default_save_dir=excluded.default_save_dir,
 			default_threads=excluded.default_threads,
@@ -2542,6 +2569,9 @@ func (s *Store) SaveSettings(s2 Settings) error {
 			theme=excluded.theme,
 			color_scheme=excluded.color_scheme,
 			reduce_animations=excluded.reduce_animations,
+			torrent_search=excluded.torrent_search,
+			torrent_search_adult_filter=excluded.torrent_search_adult_filter,
+			torrent_search_spam_filter=excluded.torrent_search_spam_filter,
 			max_concurrent=excluded.max_concurrent,
 			max_retries=excluded.max_retries,
 			stall_timeout_sec=excluded.stall_timeout_sec,
@@ -2611,6 +2641,9 @@ func (s *Store) SaveSettings(s2 Settings) error {
 		s2.Theme,
 		s2.ColorScheme,
 		boolToInt(s2.ReduceAnimations),
+		boolToInt(s2.TorrentSearch),
+		boolToInt(s2.TorrentSearchAdultFilter),
+		boolToInt(s2.TorrentSearchSpamFilter),
 		s2.MaxConcurrent,
 		s2.MaxRetries,
 		s2.StallTimeoutSec,

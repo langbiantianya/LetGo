@@ -587,6 +587,45 @@ func TestJournalButtonHoverIsSoft(t *testing.T) {
 	}
 }
 
+// TestJournalIconButtonIsFlat 锁定手账主题下工具栏之外的图标按钮（如设置页
+// 返回按钮）也去掉默认按钮的白底描边，只保留悬停时的柔和晕染。
+func TestJournalIconButtonIsFlat(t *testing.T) {
+	settingsTestLocale(t, "en")
+	themeTestReset(t)
+	themeTestSetTheme(t, api.ThemeJournal, api.ColorSchemeLight)
+
+	tt := ui.NewTester(func() {
+		windowThemeEffect()
+		ui.Row().Style(s.Of(s.Width(s.Fill), s.Height(s.Fill), s.Padding(20), s.Background(s.Palette.Background))).Children(func() {
+			iconButton(iconBack, "Back", "Back", func() {})
+		})
+	}, 220, 100)
+	tt.Frame()
+	info, ok := tt.AccessByRole(ui.RoleButton, "Back")
+	if !ok {
+		t.Fatalf("back icon button not found in accessibility tree; texts = %q", tt.Texts())
+	}
+	sample := func() (uint8, uint8, uint8) {
+		img := tt.Image()
+		x := int(info.Bounds.X + 5)
+		y := int(info.Bounds.Y + info.Bounds.H/2)
+		c := img.RGBAAt(x, y)
+		return c.R, c.G, c.B
+	}
+	if r, g, b := sample(); r != 0xf3 || g != 0xea || b != 0xd7 {
+		t.Fatalf("journal icon button face = (%d,%d,%d), want transparent paper (#f3ead7)", r, g, b)
+	}
+	tt.MoveTo(info.Bounds.Center())
+	tt.Frame()
+	r, g, b := sample()
+	wantR := float32(0xf3)*0.86 + float32(0xc9)*0.14
+	wantG := float32(0xea)*0.86 + float32(0x65)*0.14
+	wantB := float32(0xd7)*0.86 + float32(0x45)*0.14
+	if absDiff(int(r), int(wantR+0.5)) > 5 || absDiff(int(g), int(wantG+0.5)) > 5 || absDiff(int(b), int(wantB+0.5)) > 5 {
+		t.Fatalf("journal icon button hover = (%d,%d,%d), want translucent accent wash (~%d,%d,%d)", r, g, b, int(wantR+0.5), int(wantG+0.5), int(wantB+0.5))
+	}
+}
+
 func absDiff(a, b int) int {
 	if a < b {
 		return b - a

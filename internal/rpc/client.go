@@ -37,6 +37,12 @@ type Client interface {
 	IsPreparing(taskID string) bool
 	Probe(url string) (*api.ProbeResult, error)
 	BTTaskDetail(taskID string) (*api.BTDetail, error)
+	SearchTorrents(params api.SearchTorrentsParams) ([]api.TorrentSearchItem, error)
+	SearchPluginsList() ([]api.SearchPlugin, error)
+	SearchPluginsReload() ([]api.SearchPlugin, error)
+	SearchPluginSetEnabled(params api.SearchPluginSetEnabledParams) ([]api.SearchPlugin, error)
+	SearchPluginDelete(file string) ([]api.SearchPlugin, error)
+	SearchPluginImportZip(data []byte) (api.SearchPluginImportZipResult, error)
 	Settings() api.Settings
 	// GetSettings 从业务侧重新拉取权威设置并刷新本地缓存，用于在外部
 	// 修改设置（例如托盘限速开关）后打开设置页时拿到最新值。
@@ -451,6 +457,81 @@ func (c *client) BTTaskDetail(taskID string) (*api.BTDetail, error) {
 		return nil, err
 	}
 	return out, nil
+}
+
+// SearchTorrents 在业务侧执行 BT 种子搜索，返回结果切片。
+func (c *client) SearchTorrents(params api.SearchTorrentsParams) ([]api.TorrentSearchItem, error) {
+	out := &api.SearchTorrentsResult{}
+	if err := c.call(c.session(), api.MethodSearchTorrents, &params, out); err != nil {
+		return nil, err
+	}
+	if out.Results == nil {
+		return []api.TorrentSearchItem{}, nil
+	}
+	return out.Results, nil
+}
+
+// SearchPluginsList 返回搜索子进程的插件目录清单。
+func (c *client) SearchPluginsList() ([]api.SearchPlugin, error) {
+	out := &api.SearchPluginsResult{}
+	if err := c.call(c.session(), api.MethodSearchPluginsList, &api.Empty{}, out); err != nil {
+		return nil, err
+	}
+	return normalizePlugins(out.Plugins), nil
+}
+
+// SearchPluginsReload 触发搜索子进程重新加载插件并返回最新清单。
+func (c *client) SearchPluginsReload() ([]api.SearchPlugin, error) {
+	out := &api.SearchPluginsResult{}
+	if err := c.call(c.session(), api.MethodSearchPluginsReload, &api.Empty{}, out); err != nil {
+		return nil, err
+	}
+	return normalizePlugins(out.Plugins), nil
+}
+
+// SearchPluginSetEnabled 启用或停用指定插件并返回最新清单。
+func (c *client) SearchPluginSetEnabled(params api.SearchPluginSetEnabledParams) ([]api.SearchPlugin, error) {
+	out := &api.SearchPluginsResult{}
+	if err := c.call(c.session(), api.MethodSearchPluginSetEnabled, &params, out); err != nil {
+		return nil, err
+	}
+	return normalizePlugins(out.Plugins), nil
+}
+
+// SearchPluginDelete 删除指定插件文件并返回最新清单。
+func (c *client) SearchPluginDelete(file string) ([]api.SearchPlugin, error) {
+	out := &api.SearchPluginsResult{}
+	if err := c.call(c.session(), api.MethodSearchPluginDelete, &api.SearchPluginFileParams{File: file}, out); err != nil {
+		return nil, err
+	}
+	return normalizePlugins(out.Plugins), nil
+}
+
+// SearchPluginImportZip 导入本地插件 zip 并返回导入文件名与最新清单。
+func (c *client) SearchPluginImportZip(data []byte) (api.SearchPluginImportZipResult, error) {
+	out := &api.SearchPluginImportZipResult{}
+	if err := c.call(c.session(), api.MethodSearchPluginImportZip, &api.SearchPluginImportZipParams{Data: data}, out); err != nil {
+		return api.SearchPluginImportZipResult{}, err
+	}
+	if out.Imported == nil {
+		out.Imported = []string{}
+	}
+	out.Plugins = normalizePlugins(out.Plugins)
+	return *out, nil
+}
+
+func normalizePlugins(in []api.SearchPlugin) []api.SearchPlugin {
+	if in == nil {
+		return []api.SearchPlugin{}
+	}
+	out := make([]api.SearchPlugin, len(in))
+	for i, p := range in {
+		if p.Categories == nil {
+			p.Categories = []int{}
+		}
+		out[i] = p
+	}
+	return out
 }
 
 // Settings 返回权威设置快照。

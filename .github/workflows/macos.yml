@@ -15,7 +15,7 @@ permissions:
 #   - arm64: macos-15-intel（Intel 交叉编译 GOARCH=arm64，不运行 arm64 二进制）
 #   - amd64: macos-15-intel（Intel 原生构建）
 # 注：不要给 arm64 job 写 macos-15（该标签是 Apple Silicon）；macos-14 等旧标签已退役。
-# 四个二进制都是纯 Go（CGO_ENABLED=0），交叉编译、ad-hoc 签名与封包均不依赖 C 工具链。
+# 五个二进制都是纯 Go（CGO_ENABLED=0），交叉编译、ad-hoc 签名与封包均不依赖 C 工具链。
 # 默认使用 ad-hoc 签名（--sign "-"）保证本地与 arm64 可正常执行、封包签名完整；
 # 若配置了 Developer ID，可在打包命令追加 --sign "$MACOS_SIGNING_IDENTITY"
 # 与 --notarize-profile。DMG / ZIP / PKG 三种格式全部在 CI 出包以持续验证。

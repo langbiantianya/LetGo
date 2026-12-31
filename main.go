@@ -66,6 +66,7 @@ import (
 	"letgo/internal/logging"
 	"letgo/internal/postaction"
 	"letgo/internal/rpc"
+	"letgo/internal/searchmgr"
 	"letgo/internal/tray"
 	"letgo/internal/uimgr"
 	"letgo/internal/urlkind"
@@ -273,6 +274,12 @@ func main() {
 		logging.Fatalf("engine: %v", err)
 	}
 	cur := eng.Settings()
+	// 种子搜索子进程独立于下载引擎生命周期：只要 TorrentSearch 开关开启就
+	// 常驻爬虫建档，开关关闭或托盘退出时停止。
+	searchMgr := searchmgr.New(searchmgr.Config{ConfigDir: *configPath})
+	if err := searchMgr.Apply(cur); err != nil {
+		logging.Printf("searchmgr: apply settings: %v", err)
+	}
 	logging.SetLevel(logging.ParseLevel(cur.LogLevel))
 	if startup.autostart {
 		logging.Println("started by OS login autostart")
@@ -320,6 +327,11 @@ func main() {
 		uim.SetLanguage(s.Language)
 		syncOpenAtLogin(s.AutoStart)
 		tray.SyncLimitEnabled(limitswitch.Enabled(s))
+		go func() {
+			if err := searchMgr.Apply(s); err != nil {
+				logging.Printf("searchmgr: apply settings: %v", err)
+			}
+		}()
 	})
 	// 语言切到 mygo 官方 i18n:权威 Language 交给 mygo.App.SetLocale,本进程
 	// 所有 locales.* 文案与原生控件都跟着 App.Locale() 走。UI 在「设置」里
@@ -564,6 +576,11 @@ func main() {
 			// 残余 Downloading 由下次引擎启动的 ReclaimDownloadingTasks 回收）。
 			cancel()
 			uim.Close()
+			searchStopCtx, searchStopCancel := context.WithTimeout(context.Background(), 5*time.Second)
+			if err := searchMgr.Stop(searchStopCtx); err != nil {
+				logging.Printf("searchmgr: stop torrent search: %v", err)
+			}
+			searchStopCancel()
 			stopCtx, stopCancel := context.WithTimeout(context.Background(), 10*time.Second)
 			if err := eng.Stop(stopCtx); err != nil {
 				logging.Printf("enginemgr: stop engine: %v", err)

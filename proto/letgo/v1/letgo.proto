@@ -41,6 +41,12 @@ service DownloadService {
   rpc OAuthBindingList(Empty) returns (.letgo.v1.OAuthBindingList);
   rpc OAuthBindingDelete(.letgo.v1.OAuthBindingDelete) returns (Empty);
   rpc BTTaskDetail(BTInfoRequest) returns (BTDetailResponse);
+  rpc SearchTorrents(SearchTorrentsRequest) returns (SearchTorrentsResponse);
+  rpc SearchPluginsList(Empty) returns (SearchPluginsResponse);
+  rpc SearchPluginsReload(Empty) returns (SearchPluginsResponse);
+  rpc SearchPluginSetEnabled(SearchPluginSetEnabledRequest) returns (SearchPluginsResponse);
+  rpc SearchPluginDelete(SearchPluginFileRequest) returns (SearchPluginsResponse);
+  rpc SearchPluginImportZip(SearchPluginImportZipRequest) returns (SearchPluginImportZipResponse);
   rpc StreamMessages(Empty) returns (stream Message);
 }
 
@@ -403,6 +409,12 @@ message Settings {
   string color_scheme = 76;
   // 开启后带动态背景的主题（如手账）改用静态背景。
   bool reduce_animations = 77;
+  // 实验室开关：开启后主界面工具栏显示 BT 种子搜索图标。
+  bool torrent_search = 78;
+  // 实验室子选项：内置种子索引在入库前过滤成人内容（不影响插件结果）。
+  bool torrent_search_adult_filter = 79;
+  // 实验室子选项：内置种子索引在入库前过滤垃圾内容（不影响插件结果）。
+  bool torrent_search_spam_filter = 80;
 }
 
 // RemoteBuiltinConfig 是唯一内置用户的配置快照。
@@ -473,6 +485,71 @@ message TrackerStatus {
   string message = 3;
   int32 successes = 4;
   int32 failures = 5;
+}
+
+// SearchTorrentsRequest 是 BT 种子搜索请求。
+message SearchTorrentsRequest {
+  string query = 1;
+  int32 category = 2;
+}
+
+// TorrentSearchItem 是一条种子搜索结果。
+message TorrentSearchItem {
+  string info_hash = 1;
+  string name = 2;
+  string magnet = 3;
+  int64 size = 4;
+  int32 seeders = 5;
+  int32 leechers = 6;
+  int64 added = 7;
+  int32 category = 8;
+  string status = 9;
+  int32 num_files = 10;
+  string source = 11;
+}
+
+// SearchTorrentsResponse 返回种子搜索结果集。
+message SearchTorrentsResponse {
+  repeated TorrentSearchItem results = 1;
+}
+
+// SearchPlugin 是种子搜索 Lua 插件目录条目。
+message SearchPlugin {
+  string file = 1;
+  string id = 2;
+  string name = 3;
+  string version = 4;
+  string description = 5;
+  repeated int32 categories = 6;
+  bool enabled = 7;
+  string error = 8;
+}
+
+// SearchPluginsResponse 返回插件目录清单。
+message SearchPluginsResponse {
+  repeated SearchPlugin plugins = 1;
+}
+
+// SearchPluginSetEnabledRequest 是启用或停用插件的请求。
+message SearchPluginSetEnabledRequest {
+  string file = 1;
+  bool enabled = 2;
+}
+
+// SearchPluginFileRequest 是按文件操作单个插件的请求。
+message SearchPluginFileRequest {
+  string file = 1;
+}
+
+// SearchPluginImportZipRequest 携带原始插件 zip 字节。
+message SearchPluginImportZipRequest {
+  bytes data = 1;
+}
+
+// SearchPluginImportZipResponse 返回导入结果与最新插件清单。
+message SearchPluginImportZipResponse {
+  repeated string imported = 1;
+  repeated SearchPlugin plugins = 2;
 }
 
 // BTDetail 是 BT 任务的实时详情快照。

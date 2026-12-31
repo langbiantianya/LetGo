@@ -3,13 +3,13 @@
 #
 # 输出：
 #   - LetGo.app：标准 macOS 应用包。主程序 letgo 与 letgo-ui / letgo-engine /
-#     letgo-tui 三个子进程二进制同放在 Contents/MacOS/（uimgr、enginemgr
-#     与 `letgo tui` 都按可执行文件同目录查找它们）。
+#     letgo-tui / letgo-search 子进程二进制同放在 Contents/MacOS/（uimgr、enginemgr、
+#     searchmgr 与 `letgo tui` 都按可执行文件同目录查找它们）。
 #   - DMG（默认）：带 /Applications 拖放链接的压缩只读磁盘映像。
 #   - ZIP（可选）：保留签名的 .app 压缩包。
 #   - PKG（可选）：安装到 /Applications 的 component installer 包。
 #
-# 四个二进制均为纯 Go（CGO_ENABLED=0），所以 arm64 / amd64 / universal
+# 五个二进制均为纯 Go（CGO_ENABLED=0），所以 arm64 / amd64 / universal
 # 都可以在 macOS runner 上直接交叉编译后用 lipo 合并，无需 C 工具链。
 # 签名、DMG、ZIP、PKG 制作依赖 macOS 自带工具（codesign / hdiutil / ditto /
 # iconutil / pkgbuild / lipo），不依赖第三方打包工具。
@@ -203,11 +203,11 @@ APP_STAGE="$(mktemp -d "$OUTPUT_DIR/.macos-stage-XXXXXX")"
 trap 'rm -rf "$APP_STAGE"' EXIT
 
 # ---------------------------------------------------------------------------
-# 编译四个二进制并放进 Contents/MacOS（与主可执行文件同目录）
+# 编译五个二进制并放进 Contents/MacOS（与主可执行文件同目录）
 # ---------------------------------------------------------------------------
 
-BIN_DIR_NAMES=(letgo letgo-ui letgo-engine letgo-tui)
-BIN_PKG_PATHS=(. ./cmd/letgo-ui ./cmd/letgo-engine ./cmd/letgo-tui)
+BIN_DIR_NAMES=(letgo letgo-ui letgo-engine letgo-tui letgo-search)
+BIN_PKG_PATHS=(. ./cmd/letgo-ui ./cmd/letgo-engine ./cmd/letgo-tui ./cmd/letgo-search)
 
 build_slice() {
     local goarch="$1"
@@ -353,7 +353,7 @@ if [[ "$STAGE_ONLY" == "0" ]]; then
         sign_args+=(--options runtime --timestamp)
     fi
     # 先签内部可执行文件，再签外层 bundle，避免 --deep 覆盖嵌套二进制权限。
-    for name in letgo-ui letgo-engine letgo-tui letgo; do
+    for name in letgo-ui letgo-engine letgo-tui letgo-search letgo; do
         codesign "${sign_args[@]}" "$MACOS_DIR/$name"
     done
     codesign "${sign_args[@]}" "$APP_DIR"

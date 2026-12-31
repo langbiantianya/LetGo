@@ -661,6 +661,121 @@ func (m *Manager) Call(ctx context.Context, method string, in, out any) error {
 			*res = *d
 			return nil
 
+		case api.MethodSearchTorrents:
+			p, ok := in.(*api.SearchTorrentsParams)
+			if !ok {
+				return fmt.Errorf("enginemgr: search_torrents 参数类型不对")
+			}
+			res, ok := out.(*api.SearchTorrentsResult)
+			if !ok {
+				return fmt.Errorf("enginemgr: search_torrents 结果类型不对")
+			}
+			items, err := c.SearchTorrents(*p)
+			if err != nil {
+				return err
+			}
+			if items == nil {
+				items = []api.TorrentSearchItem{}
+			}
+			res.Results = items
+			return nil
+
+		case api.MethodSearchPluginsList:
+			if _, ok := in.(*api.Empty); !ok {
+				return fmt.Errorf("enginemgr: search_plugins_list 参数类型不对")
+			}
+			res, ok := out.(*api.SearchPluginsResult)
+			if !ok {
+				return fmt.Errorf("enginemgr: search_plugins_list 结果类型不对")
+			}
+			plugins, err := c.SearchPluginsList()
+			if err != nil {
+				return err
+			}
+			if plugins == nil {
+				plugins = []api.SearchPlugin{}
+			}
+			res.Plugins = plugins
+			return nil
+
+		case api.MethodSearchPluginsReload:
+			if _, ok := in.(*api.Empty); !ok {
+				return fmt.Errorf("enginemgr: search_plugins_reload 参数类型不对")
+			}
+			res, ok := out.(*api.SearchPluginsResult)
+			if !ok {
+				return fmt.Errorf("enginemgr: search_plugins_reload 结果类型不对")
+			}
+			plugins, err := c.SearchPluginsReload()
+			if err != nil {
+				return err
+			}
+			if plugins == nil {
+				plugins = []api.SearchPlugin{}
+			}
+			res.Plugins = plugins
+			return nil
+
+		case api.MethodSearchPluginSetEnabled:
+			p, ok := in.(*api.SearchPluginSetEnabledParams)
+			if !ok {
+				return fmt.Errorf("enginemgr: search_plugin_set_enabled 参数类型不对")
+			}
+			res, ok := out.(*api.SearchPluginsResult)
+			if !ok {
+				return fmt.Errorf("enginemgr: search_plugin_set_enabled 结果类型不对")
+			}
+			plugins, err := c.SearchPluginSetEnabled(*p)
+			if err != nil {
+				return err
+			}
+			if plugins == nil {
+				plugins = []api.SearchPlugin{}
+			}
+			res.Plugins = plugins
+			return nil
+
+		case api.MethodSearchPluginDelete:
+			p, ok := in.(*api.SearchPluginFileParams)
+			if !ok {
+				return fmt.Errorf("enginemgr: search_plugin_delete 参数类型不对")
+			}
+			res, ok := out.(*api.SearchPluginsResult)
+			if !ok {
+				return fmt.Errorf("enginemgr: search_plugin_delete 结果类型不对")
+			}
+			plugins, err := c.SearchPluginDelete(p.File)
+			if err != nil {
+				return err
+			}
+			if plugins == nil {
+				plugins = []api.SearchPlugin{}
+			}
+			res.Plugins = plugins
+			return nil
+
+		case api.MethodSearchPluginImportZip:
+			p, ok := in.(*api.SearchPluginImportZipParams)
+			if !ok {
+				return fmt.Errorf("enginemgr: search_plugin_import_zip 参数类型不对")
+			}
+			res, ok := out.(*api.SearchPluginImportZipResult)
+			if !ok {
+				return fmt.Errorf("enginemgr: search_plugin_import_zip 结果类型不对")
+			}
+			outRes, err := c.SearchPluginImportZip(p.Data)
+			if err != nil {
+				return err
+			}
+			if outRes.Imported == nil {
+				outRes.Imported = []string{}
+			}
+			if outRes.Plugins == nil {
+				outRes.Plugins = []api.SearchPlugin{}
+			}
+			*res = outRes
+			return nil
+
 		case api.MethodRemoteBuiltinGet:
 			if _, ok := in.(*api.Empty); !ok {
 				return fmt.Errorf("enginemgr: remote_builtin_get 参数类型不对")

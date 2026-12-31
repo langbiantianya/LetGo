@@ -43,7 +43,7 @@ GitHub Release。`ci.yml` 与 `linux.yml` 的触发条件相同：push 到 `mast
 | Linux 额外依赖 | 跨架构时需要 qemu | 无 |
 | 架构校验 | 有 | 有，预检即拒绝不匹配 |
 
-桌面端四个二进制均为纯 Go（`CGO_ENABLED=0`），macOS 的 `arm64` / `amd64` /
+桌面端五个二进制（含 `letgo-search`）均为纯 Go（`CGO_ENABLED=0`），macOS 的 `arm64` / `amd64` /
 `universal` 同理可在任一 macOS runner 上编译后用 `lipo` 合并。Flatpak 构建需要目标架构的 SDK
 作为 `flatpak-builder` 构建环境，但不再用它生成 sysroot，也不需要 C/C++ 编译器。
 Linux 的 `.deb` / `.rpm` / Arch 包由 `scripts/package_linux.sh` 按 `--arch`
@@ -71,7 +71,7 @@ flathub 使用 `https://dl.flathub.org/repo/flathub.flatpakrepo` 的未过滤 UR
 ## Linux 安装包（x86_64 / aarch64 / armv7：deb / rpm / Arch）
 
 `linux.yml` 的 `linux-packages` 矩阵在 `ubuntu-24.04` 上运行
-`scripts/package_linux.sh`，以 `CGO_ENABLED=0` 交叉编译四个二进制并一次生成
+`scripts/package_linux.sh`，以 `CGO_ENABLED=0` 交叉编译五个二进制并一次生成
 三种安装包：
 
 | arch | Go | deb 架构 | rpm 架构 | Arch 架构 | 产物 |
@@ -90,7 +90,7 @@ deb 缺失 `dpkg-deb` 时脚本回退到 `ar` + `tar` + `xz`；rpm 使用 `rpmbu
 `linux.yml` 的 `loong64-packages` 矩阵在 `ubuntu-24.04` 上运行
 `scripts/package_loong64.sh`（转发到 `scripts/package_linux.sh --arch loong64`），
 分别用龙芯官方 Go 工具链以 `GOOS=linux GOARCH=loong64 CGO_ENABLED=0` 交叉编译
-四个二进制：
+五个二进制：
 
 | world | ABI | Go 工具链 | deb 架构 | rpm 架构 | Arch 架构 | 产物后缀 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -99,7 +99,7 @@ deb 缺失 `dpkg-deb` 时脚本回退到 `ar` + `tar` + `xz`；rpm 使用 `rpmbu
 
 工具链压缩包下载后缓存在 `.tools/loong64-go/<world>/`（CI 用 `actions/cache`）。
 工具链本身是 linux-amd64 构建，所以 job 固定使用 x86_64 runner。脚本用
-`readelf` 校验四个二进制均为 LoongArch，且 ELF Flags 分别为旧世界的 `OBJ-v0`
+`readelf` 校验五个二进制均为 LoongArch，且 ELF Flags 分别为旧世界的 `OBJ-v0`
 或新世界的 `OBJ-v1`。
 
 新世界工具链是 Go 1.27.1，低于 `go.mod` 与 `mygo` 的版本下限。脚本会先用宿主机
@@ -114,14 +114,15 @@ Go 在临时副本中执行 `go mod vendor`，再把 `go.mod` 与 `vendor/module
 
 ## macOS 安装包（DMG / ZIP / PKG）
 
-`macos.yml` 的两个 job 分别在原生 Apple Silicon（`macos-15`，该标签即 arm64）与
-Intel（`macos-15-intel`）runner 上运行 `scripts/package_macos.sh`，一次生成
-DMG、ZIP 与 PKG 三种产物（旧标签 `macos-14` / `macos-13` 已退役）：
+`macos.yml` 的两个 job 都在 Intel（`macos-15-intel`）runner 上运行
+`scripts/package_macos.sh`，一次生成 DMG、ZIP 与 PKG 三种产物（`macos-15` 是
+Apple Silicon 标签，不要用于 arm64 交叉构建；旧标签 `macos-14` / `macos-13`
+已退役）：
 
 | arch | Go | 产物 |
 | --- | --- | --- |
-| arm64 | arm64 | `letgo-<版本>-arm64.{dmg,zip,pkg}` |
-| amd64 | amd64 | `letgo-<版本>-amd64.{dmg,zip,pkg}` |
+| arm64 | arm64（在 Intel runner 交叉编译） | `letgo-macos-<版本>-arm64.{dmg,zip,pkg}` |
+| amd64 | amd64（Intel 原生构建） | `letgo-macos-<版本>-amd64.{dmg,zip,pkg}` |
 
 默认使用 ad-hoc 代码签名（保证 bundle 封包签名完整，首次在其他 Mac 打开需右键
 「打开」放行）；`universal` 胖二进制可用 `--arch universal` 在本地单独构建。
@@ -135,7 +136,7 @@ DMG、ZIP 与 PKG 三种产物（旧标签 `macos-14` / `macos-13` 已退役）�
 - Linux x86_64 Flatpak job 与本地原生脚本路径一致，已实测。
 - Linux `.deb` / `.rpm` / Arch 包与龙芯包已在 x86_64 本地验证包结构、元数据和
   ELF 架构/ABI，但尚未在对应目标架构的发行版或龙芯系统上实际安装运行。
-- macOS 包默认 ad-hoc 签名、未做 Apple 公证；迁移到 `macos-15` / `macos-15-intel`
-  后的 job 尚未在真实 GitHub runner 上运行验证，首次运行即为其验证。
+- macOS 包默认 ad-hoc 签名、未做 Apple 公证；迁移到 `macos-15-intel` runner 后的
+  job 尚未在真实 GitHub runner 上运行验证，首次运行即为其验证。
 - 扩展包版本号取 tag 去掉 `v`。`CHROME_EXTENSION_KEY`、`AMO_API_KEY`、
   `AMO_API_SECRET` 的语义见 [扩展 README](../../letgo-extension/README.md)。

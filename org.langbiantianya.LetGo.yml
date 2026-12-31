@@ -89,8 +89,8 @@ modules:
   # ---------------------------------------------------------------
   # 应用二进制:scripts/build_flatpak.sh 在宿主机上按目标架构
   # go build 出 bin/letgo-<arch>、bin/letgo-ui-<arch>、
-  # bin/letgo-engine-<arch> 与 bin/letgo-tui-<arch>,这里把它们装进同一个
-  # /app/bin,供托盘拉起独立 UI/引擎子进程，或由用户运行终端界面。
+  # bin/letgo-engine-<arch>、bin/letgo-tui-<arch> 与 bin/letgo-search-<arch>,这里把它们装进同一个
+  # /app/bin,供托盘拉起独立 UI/引擎/搜索子进程，或由用户运行终端界面。
   # only-arches 保证每个架构只取自己那一份(dest-filename 统一成
   # 装进沙箱后的名字,两条 build-commands 因此完全一致)。
   # ---------------------------------------------------------------
@@ -102,6 +102,7 @@ modules:
       - install -Dm755 letgo-ui /app/bin/letgo-ui
       - install -Dm755 letgo-engine /app/bin/letgo-engine
       - install -Dm755 letgo-tui /app/bin/letgo-tui
+      - install -Dm755 letgo-search /app/bin/letgo-search
     sources:
       - type: file
         path: bin/letgo-x86_64
@@ -115,6 +116,9 @@ modules:
       - type: file
         path: bin/letgo-tui-x86_64
         dest-filename: letgo-tui
+      - type: file
+        path: bin/letgo-search-x86_64
+        dest-filename: letgo-search
 
   - name: letgo
     buildsystem: simple
@@ -124,6 +128,7 @@ modules:
       - install -Dm755 letgo-ui /app/bin/letgo-ui
       - install -Dm755 letgo-engine /app/bin/letgo-engine
       - install -Dm755 letgo-tui /app/bin/letgo-tui
+      - install -Dm755 letgo-search /app/bin/letgo-search
     sources:
       - type: file
         path: bin/letgo-aarch64
@@ -137,6 +142,9 @@ modules:
       - type: file
         path: bin/letgo-tui-aarch64
         dest-filename: letgo-tui
+      - type: file
+        path: bin/letgo-search-aarch64
+        dest-filename: letgo-search
 
   # ---------------------------------------------------------------
   # 桌面集成:.desktop / AppStream metainfo / 图标。

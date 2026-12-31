@@ -16,9 +16,11 @@ LetGo 本体采用 [Mozilla Public License 2.0](../LICENSE)（MPL 2.0）。本�
 
 | 组件 | 用途 | 开源协议 | 官网/仓库 |
 | --- | --- | --- | --- |
-| anacrolix/torrent | BitTorrent 协议栈（种子/磁力解析、DHT、PEX、uTP、UPnP/NAT-PMP、做种等） | MPL-2.0 | https://github.com/anacrolix/torrent |
+| anacrolix/torrent | BitTorrent 协议栈（种子/磁力解析、DHT、PEX、uTP、UPnP/NAT-PMP、做种等），同时用于搜索子进程的 BEP 9 元数据抓取与 announce 解析 | MPL-2.0 | https://github.com/anacrolix/torrent |
+| anacrolix/dht | DHT 节点与 BEP 51 采样，驱动内置种子爬虫 | MPL-2.0 | https://github.com/anacrolix/dht |
 | jlaffaye/ftp | FTP 协议客户端 | ISC | https://github.com/jlaffaye/ftp |
 | Goja | 纯 Go JavaScript 引擎，执行代理自动配置（PAC）脚本 | MIT | https://github.com/dop251/goja |
+| gopher-lua | 纯 Go Lua 虚拟机，运行内置种子搜索的 Lua 站点插件 | MIT | https://github.com/yuin/gopher-lua |
 | golang.org/x/crypto | 密码学实现（远程登录口令的 argon2id 哈希等） | BSD-3-Clause | https://cs.opensource.google/go/x/crypto |
 | golang.org/x/net | HTTP 代理规则解析、HTTP 头校验与代理拨号支持 | BSD-3-Clause | https://cs.opensource.google/go/x/net |
 | golang.org/x/sys | 平台系统调用封装（Linux 磁盘预分配、Windows 注册表系统代理、URL 启动、下载目录等） | BSD-3-Clause | https://cs.opensource.google/go/x/sys |
@@ -28,7 +30,7 @@ LetGo 本体采用 [Mozilla Public License 2.0](../LICENSE)（MPL 2.0）。本�
 
 | 组件 | 用途 | 开源协议 | 官网/仓库 |
 | --- | --- | --- | --- |
-| modernc.org/sqlite | 纯 Go SQLite 驱动（任务存储与远程认证数据库） | BSD-3-Clause | https://gitlab.com/cznic/sqlite |
+| modernc.org/sqlite | 纯 Go SQLite 驱动（任务存储、远程认证数据库与搜索子进程的本地种子索引） | BSD-3-Clause | https://gitlab.com/cznic/sqlite |
 | gRPC | 托盘主进程、UI 子进程、下载引擎与远程服务之间的 RPC 通信 | Apache-2.0 | https://github.com/grpc/grpc-go |
 | Protobuf | RPC 契约消息定义与序列化 | BSD-3-Clause | https://github.com/protocolbuffers/protobuf-go |
 | YAML v3 | OpenAPI 规范 YAML 解析（构建期生成 openapi.json 与测试校验） | Apache-2.0 / MIT | https://github.com/yaml/go-yaml |

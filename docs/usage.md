@@ -1,7 +1,7 @@
 # 使用指南
 
 本文汇总 letgo 的启动方式、命令行参数、界面功能、运行时目录和常见使用入口。下载协议、
-代理、BitTorrent 等功能的实现说明见各自的模块文档。
+代理、BitTorrent 与内置种子搜索等功能的实现说明见各自的模块文档。
 
 ## 运行
 
@@ -102,9 +102,9 @@ GUI 主工具栏的「添加 Torrent 任务」按钮可直接多选本地 `.torr
 - **macOS**：`Info.plist` 声明 `.torrent` 文档类型，启动后系统经 `openFiles` 事件
   把文件交给主进程（详见 [macOS 安装包](macos/README.md)）。
 
-`letgo` 是托盘主进程；`letgo-ui` 与 `letgo-engine` 是它按需拉起的子进程，通常不需要
-手动启动。`letgo-tui` 是独立终端界面程序，通常通过 `letgo tui` 启动，也可直接运行
-`letgo-tui --config DIR`。
+`letgo` 是托盘主进程；`letgo-ui` 与 `letgo-engine` 是它按需拉起的子进程，开启种子
+搜索时还会拉起 `letgo-search`，通常都不需要手动启动。`letgo-tui` 是独立终端界面程序，
+通常通过 `letgo tui` 启动，也可直接运行 `letgo-tui --config DIR`。
 
 ## 命令行配置（无 GUI）
 
@@ -147,8 +147,8 @@ letgo config --config /srv/letgo list        # 指定运行时目录
 | `oauth-bindings` | 查看远程服务的 OAuth 身份绑定 |
 | `unbind-oauth <provider> <subject>` | 解绑一条 OAuth 身份 |
 
-配置项覆盖设置页的通用、下载、限速、网络、BitTorrent、自适应、远程服务各页签，
-以及远程服务的内置用户（`remote_username` / `remote_password` /
+配置项覆盖设置页的通用、外观（主题/配色/减弱动画）、下载、限速、网络、BitTorrent、
+自适应、远程服务与实验室（`torrent_search*`）相关配置，以及远程服务的内置用户（`remote_username` / `remote_password` /
 `remote_user_disabled`，保存在 `auth.sqlite`）。布尔值接受
 `true/false`、`yes/no`、`on/off`、`1/0`；枚举项（代理模式、排序、加密策略等）的
 可选值见 `letgo config keys`。
@@ -258,10 +258,12 @@ BT 上传与分享率、限速与定时信息。文件选择器、BT 文件勾�
 
 ### 设置与系统集成
 
-设置页分为通用、下载、限速、网络、BitTorrent、远程服务、关于页签：
+设置页分为通用、外观、下载、限速、网络、BitTorrent、远程服务、实验室、关于页签：
 
 - 通用：语言、连接协议、开机自启、启动最小化、轻量模式、启动自动恢复、退出前确认、
   桌面通知、剪贴板监视、下载完成后动作、默认排序、任务/配置导入导出与恢复默认设置。
+- 外观：mygo 主题样式（默认 / macOS Catalina / Windows 2000 / 玻璃 / GTK / KDE / 手账）、日夜配色
+  （跟随系统 / 日间 / 夜间）与动态背景减弱动画开关。
 - 下载（含自适应）：自适应总开关、AIMD 并发边界、智能重试/熔断、多源与重置源画像，
   以及默认保存目录、线程/并发/分块、重试次数、停滞超时、FTP 被动模式、预分配、
   User-Agent、Cookie。开启自适应并发后隐藏固定线程数，开启智能重试后隐藏固定
@@ -274,6 +276,8 @@ BT 上传与分享率、限速与定时信息。文件选择器、BT 文件勾�
   20–30，高性能设备可调至 100–300）、DHT/PEX、额外 tracker 与内存/连接参数。
 - 远程服务：服务开关、模式（仅 API / API + 前端静态资源）、监听地址与端口、静态资源
   目录、TLS 证书与私钥、内置用户配置、OAuth 配置与绑定列表、服务状态行。
+- 实验室：BT 种子搜索总开关；开启后显示默认折叠的「入库过滤」子选项（成人/垃圾
+  内容过滤，默认关闭）以及搜索插件管理（列表、启停、删除、重载与导入本地 ZIP）。
 - 关于：版本信息与复制、检查更新、日志级别、日志目录/文件入口、最近日志查看、以及
   浏览器扩展本地通道状态。
 
@@ -281,6 +285,36 @@ BT 上传与分享率、限速与定时信息。文件选择器、BT 文件勾�
 「剪贴板监视」后，复制到剪贴板的受支持链接会自动打开新建任务窗口。托盘菜单提供
 显示窗口、新建任务、暂停/恢复全部、限速开关、设置与退出；限速开关与设置页「启用限速」同步，
 托盘图标按状态切换、ToolTip 展示状态信息，并在完成/失败时发送桌面通知。关闭窗口只隐藏或释放界面，下载在后台继续，不弹确认框；只有从托盘退出整个程序且仍有活动任务时，默认才弹出确认框。
+
+## 内置种子搜索（实验室）
+
+设置 → 实验室开启「BT 种子搜索」后，主界面与远程 Web 工具栏都会出现搜索图标；点击
+进入整窗种子搜索页，可按关键词搜索并按一级分类筛选（全部 / 音频 / 视频 / 应用 /
+游戏 / 其他，不提供成人分类）。结果按做种数、加入时间排序，可一键填入磁力链接新建
+下载任务或复制磁力链接。
+
+- 工具栏图标与搜索页都受总开关控制；关闭开关会停止常驻的 `letgo-search` 子进程并
+  自动退出搜索页。
+- 开启总开关后，下方会出现默认折叠的入库过滤子选项：分别为成人内容过滤与垃圾内容
+  过滤，默认都关闭。过滤只影响内置 DHT/RSS 索引**之后新入库**的记录，不追溯清理
+  已有记录，也不影响 Lua 插件返回的结果；开关修改实时生效，无需重启。
+- 开启总开关后，桌面端与远程 Web 的实验室页还提供「搜索插件」管理区：可以查看插件
+  名称、版本、文件、启用状态与加载错误，启用或停用（以 `.lua.disabled` 后缀持久化）、
+  确认删除、重新加载，以及导入包含 `.lua` 文件的本地 ZIP（≤ 4 MiB，校验通过后平铺安装
+  到 `<config>/search-plugins/`，同名插件覆盖并重新启用）。
+- 搜索引擎由独立子进程 `letgo-search` 常驻爬虫建档，不占用下载引擎或托盘的内存预算；
+  搜索子进程的默认并发参数（采样协程、元数据 worker、RSS worker）在每次启动时按
+  当前机器 CPU 与内存自动计算。
+- RSS 默认**没有内置馈源**，需要在 `<config>/search-config.json` 的 `feeds` 数组中
+  自行添加 RSS URL；不配置时不抓取任何 RSS 源。Lua 插件放在
+  `<config>/search-plugins/*.lua`，首次启动会写入内嵌的 `apibay.lua` 示例。
+- 下载引擎运行期间，搜索子进程默认每 15 秒读取 `<config>/engine.json`，把 BT 任务的
+  已缓存 `.torrent` 元数据同步进本地索引，方便直接搜到自己下载过的种子；该同步可在
+  `<config>/search-config.json` 用 `engine_sync_enabled` / `engine_sync_interval`
+  关闭或调整。用户自己的 BT 任务不经过成人/垃圾入库过滤，引擎空闲退出后已导入记录
+  仍保留。
+- 本地索引保存在 `<config>/search.sqlite`；详细配置、插件开发 API、过滤规则与排障见
+  [内置种子搜索引擎](search-engine.md)。
 
 ## 远程 HTTP 服务
 
@@ -313,13 +347,17 @@ BT 上传与分享率、限速与定时信息。文件选择器、BT 文件勾�
 
 Windows 使用绝对路径，确保从任意工作目录启动的托盘实例和协议实例使用同一个
 数据库。SQLite 数据库固定为 `<config>/letgo.sqlite`，日志与 `handoff.json` 也位于
-该目录。启用远程服务后，该目录还会有：
+该目录。启用远程服务或种子搜索后，该目录还会有：
 
-| 文件 | 说明 |
+| 文件 / 目录 | 说明 |
 | --- | --- |
 | `auth.sqlite` | 远程认证库（内置用户、会话、OAuth 绑定），与任务库分离 |
 | `remote-secret.key` | OAuth `client_secret` 的主密钥（0600）；备份配置目录时需一并带走 |
-| `engine.json` | 运行中引擎的本地 RPC 发现文件（地址、传输协议与本次会话 token，权限 0600）；引擎退出时删除，供 `letgo config` 实时修改配置 |
+| `engine.json` | 运行中引擎的本地 RPC 发现文件（地址、传输协议与本次会话 token，权限 0600）；引擎退出时删除，供 `letgo config` 实时修改配置与搜索子进程同步 BT 元数据 |
+| `search.sqlite` | 内置种子搜索的本地索引与统计计数（WAL 模式，另有 `-wal` / `-shm`）；删除可重建索引 |
+| `search.json` | 运行中搜索子进程的发现文件（地址、token、传输、PID，权限 0600）；退出时删除 |
+| `search-config.json` | 可选搜索配置（并发参数、tracker、用户 RSS 馈源、下载引擎元数据同步、插件与过滤开关等）；不存在时每次启动按硬件计算默认资源参数 |
+| `search-plugins/` | Lua 种子搜索插件目录；默认写入内嵌 `apibay.lua` 示例插件 |
 
 环境变量 `LETGO_RPC_LISTEN` 可提供与 `-rpc-listen` 相同的 UI 通道设置，命令行参数
 优先。详细协议与调试方式见 [进程间 RPC](../internal/rpc/README.md)。
@@ -335,6 +373,9 @@ Windows 使用绝对路径，确保从任意工作目录启动的托盘实例和
 - [浏览器扩展接力](../internal/handoff/README.md)
 - [HTTP/FTP/代理与设置](../internal/protocol/README.md)
 - [BitTorrent 下载](../internal/bittorrent/README.md)
+- [内置种子搜索引擎](search-engine.md)
+- [搜索子进程管理](../internal/searchmgr/README.md)
+- [引擎侧搜索客户端](../internal/torrentsearch/README.md)
 - [远程 HTTP 服务](../internal/remotehttp/README.md)
 - [日志](../internal/logging/README.md)
 - [设置项](../internal/settings/README.md)

@@ -97,3 +97,39 @@ func TestReadMissingAndEmptyDir(t *testing.T) {
 		t.Error("Path 不应为空")
 	}
 }
+
+func TestNamedDiscoveryFilesAreIsolated(t *testing.T) {
+	dir := t.TempDir()
+	engine := Info{Version: Version, Addr: "unix:/tmp/engine.sock", Token: "engine-token", Transport: "http", PID: 1, ConfigDir: dir}
+	search := Info{Version: Version, Addr: "unix:/tmp/search.sock", Token: "search-token", Transport: "http", PID: 2, ConfigDir: dir}
+	if err := Write(dir, engine); err != nil {
+		t.Fatal(err)
+	}
+	if err := WriteNamed(dir, SearchFileName, search); err != nil {
+		t.Fatal(err)
+	}
+	got, err := Read(dir)
+	if err != nil || got != engine {
+		t.Fatalf("engine Read = %+v, %v", got, err)
+	}
+	gotSearch, err := ReadNamed(dir, SearchFileName)
+	if err != nil || gotSearch != search {
+		t.Fatalf("search ReadNamed = %+v, %v", gotSearch, err)
+	}
+	// 搜索会话的 token 不能删除引擎发现文件。
+	if err := RemoveIfTokenNamed(dir, FileName, "search-token"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(Path(dir)); err != nil {
+		t.Fatalf("engine discovery file should remain: %v", err)
+	}
+	if err := RemoveIfTokenNamed(dir, SearchFileName, "search-token"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(PathNamed(dir, SearchFileName)); !os.IsNotExist(err) {
+		t.Fatalf("search discovery file should be removed: %v", err)
+	}
+	if _, err := os.Stat(Path(dir)); err != nil {
+		t.Fatalf("engine discovery file should still exist: %v", err)
+	}
+}

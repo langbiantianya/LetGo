@@ -9,7 +9,8 @@
 scheduler、协议层与 BT 客户端。大多数字段立即生效；自适应策略只影响之后启动的
 任务，UI 连接协议在下次打开 UI 会话时生效。
 
-设置页按页签组织：通用、下载、限速、网络、BitTorrent、自适应、远程服务、关于。
+设置页按页签组织：通用、外观、下载、限速、网络、BitTorrent、远程服务、实验室、关于
+（自适应配置已并入「下载」页，不再单独占页签）。
 
 ## 通用与界面
 
@@ -28,6 +29,16 @@ scheduler、协议层与 BT 客户端。大多数字段立即生效；自适应�
 | Post-download script | `""` | `run_script` 动作使用的脚本路径 |
 | Log level | `info` | 运行期日志级别：`debug` / `info` / `warn` / `error` |
 | Task sort | 添加时间倒序 | 任务列表默认排序：名称/添加时间/完成时间各正倒序 |
+
+## 外观
+
+| 字段 | 默认值 | 说明 |
+| --- | --- | --- |
+| Theme | `default` | mygo 主题样式：`default` / `macos` / `win2000` / `glass` / `gtk` / `kde` / `journal`（手账） |
+| Color scheme | `system` | 当前主题的日夜外观：`light` / `dark` / `system`（跟随系统） |
+| Reduce animations | `false` | 关闭手账等动态背景主题的循环背景动画，改用静态背景 |
+
+主题与配色由托盘同步到对应主题源；非法值归一为默认主题与跟随系统。
 
 ## 下载
 
@@ -141,3 +152,21 @@ OAuth 的 `client_secret` 落库前用 `internal/secretbox` 加密为 `enc:v1:..
 监听并把错误返回到 UI。
 
 配置的完整说明见 [internal/remotehttp](../remotehttp/README.md)。
+
+## 实验室
+
+| 字段 | 默认值 | 说明 |
+| --- | --- | --- |
+| Torrent search | `false` | 开启内置种子搜索：托盘拉起常驻 `letgo-search` 子进程，主界面与 Web 工具栏显示搜索入口 |
+| Torrent search adult filter | `false` | 内置 DHT/RSS 索引在入库前过滤成人内容特征；只影响之后新入库记录，不影响插件结果 |
+| Torrent search spam filter | `false` | 内置 DHT/RSS 索引在入库前过滤垃圾内容启发式特征；只影响之后新入库记录，不影响插件结果 |
+
+`torrent_search_adult_filter` 与 `torrent_search_spam_filter` 在设置页作为「BT 种子
+搜索」下的默认折叠子选项展示（总开关关闭时隐藏），默认均关闭；同一位置还提供种子
+搜索插件管理界面（列表、启停、删除、重载与本地 ZIP 导入，不改写 `Settings` 字段）；
+搜索子进程的默认
+并发资源参数（采样协程、元数据 worker、RSS worker）每次启动按本机 CPU/内存计算，
+详见搜索文档。托盘 `searchmgr` 在启动子进程时
+通过环境变量下发初值，运行中修改设置则调用内部 HTTP `POST /internal/filter` 热更新，
+不重启爬虫；这两个开关本身不持久化到搜索子进程的 `search-config.json`。完整说明见
+[内置种子搜索引擎](../../docs/search-engine.md)。

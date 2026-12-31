@@ -986,6 +986,13 @@ func TestSchedulerRetriesRateLimitedProbe(t *testing.T) {
 			http.Error(w, "rate limited", http.StatusTooManyRequests)
 			return
 		}
+		// HEAD 429 后驱动会自动回退一次最小 Range GET；该回退同样限流，
+		// 让 Probe 返回原始 429 由调度器按 Retry-After 重试。
+		if r.Method != http.MethodHead && headCalls.Load() == 1 {
+			w.Header().Set("Retry-After", "0")
+			http.Error(w, "rate limited", http.StatusTooManyRequests)
+			return
+		}
 		w.Header().Set("ETag", `"rate-test"`)
 		w.Header().Set("Accept-Ranges", "bytes")
 		w.Header().Set("Content-Length", strconv.Itoa(size))

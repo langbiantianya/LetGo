@@ -26,6 +26,12 @@ const (
 	MethodSaveSettings           = "save_settings"
 	MethodResetSettings          = "reset_settings"
 	MethodBTInfo                 = "bt_info"
+	MethodSearchTorrents         = "search_torrents"
+	MethodSearchPluginsList      = "search_plugins_list"
+	MethodSearchPluginsReload    = "search_plugins_reload"
+	MethodSearchPluginSetEnabled = "search_plugin_set_enabled"
+	MethodSearchPluginDelete     = "search_plugin_delete"
+	MethodSearchPluginImportZip  = "search_plugin_import_zip"
 	MethodResetSourceProfiles    = "reset_source_profiles"
 	MethodRemoteBuiltinGet       = "remote_builtin_get"
 	MethodRemoteBuiltinConfigure = "remote_builtin_configure"
@@ -43,6 +49,9 @@ var AllMethods = []string{
 	MethodEditTask, MethodSetBTFiles, MethodExportTorrent, MethodResumeSeeding, MethodStopSeeding,
 	MethodIsPreparing, MethodProbe, MethodGetSettings, MethodSaveSettings,
 	MethodResetSettings, MethodBTInfo, MethodResetSourceProfiles,
+	MethodSearchTorrents,
+	MethodSearchPluginsList, MethodSearchPluginsReload, MethodSearchPluginSetEnabled,
+	MethodSearchPluginDelete, MethodSearchPluginImportZip,
 	MethodRemoteBuiltinGet, MethodRemoteBuiltinConfigure,
 	MethodOAuthBindingList, MethodOAuthBindingDelete, MethodStreamMessages,
 }
@@ -157,6 +166,30 @@ var specs = map[string]*MethodSpec{
 		NewIn:  func() any { return &BTInfoParams{} },
 		NewOut: func() any { return &BTDetail{} },
 	},
+	MethodSearchTorrents: {
+		NewIn:  func() any { return &SearchTorrentsParams{} },
+		NewOut: func() any { return &SearchTorrentsResult{} },
+	},
+	MethodSearchPluginsList: {
+		NewIn:  func() any { return &Empty{} },
+		NewOut: func() any { return &SearchPluginsResult{} },
+	},
+	MethodSearchPluginsReload: {
+		NewIn:  func() any { return &Empty{} },
+		NewOut: func() any { return &SearchPluginsResult{} },
+	},
+	MethodSearchPluginSetEnabled: {
+		NewIn:  func() any { return &SearchPluginSetEnabledParams{} },
+		NewOut: func() any { return &SearchPluginsResult{} },
+	},
+	MethodSearchPluginDelete: {
+		NewIn:  func() any { return &SearchPluginFileParams{} },
+		NewOut: func() any { return &SearchPluginsResult{} },
+	},
+	MethodSearchPluginImportZip: {
+		NewIn:  func() any { return &SearchPluginImportZipParams{} },
+		NewOut: func() any { return &SearchPluginImportZipResult{} },
+	},
 	MethodResetSourceProfiles: {
 		NewIn:  func() any { return &Empty{} },
 		NewOut: func() any { return &Empty{} },
@@ -193,6 +226,9 @@ var CallMethods = []string{
 	MethodEditTask, MethodSetBTFiles, MethodExportTorrent, MethodResumeSeeding, MethodStopSeeding,
 	MethodIsPreparing, MethodProbe, MethodGetSettings, MethodSaveSettings,
 	MethodResetSettings, MethodBTInfo, MethodResetSourceProfiles,
+	MethodSearchTorrents,
+	MethodSearchPluginsList, MethodSearchPluginsReload, MethodSearchPluginSetEnabled,
+	MethodSearchPluginDelete, MethodSearchPluginImportZip,
 	MethodRemoteBuiltinGet, MethodRemoteBuiltinConfigure,
 	MethodOAuthBindingList, MethodOAuthBindingDelete,
 }

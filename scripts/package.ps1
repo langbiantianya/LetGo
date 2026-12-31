@@ -23,7 +23,7 @@
       - 注册 HKCU\Software\Classes\letgo,命令行 "<install>\letgo.exe" "%1";
       - 装好后浏览器/资源管理器里的 letgo://download?url=... 会拉起 letgo 并开始下载;
         letgo 已在运行时,新进程把 URL 经命名管道转发给主实例后退出;
-      - 安装/升级/卸载前会结束正在运行的 letgo、letgo-ui、letgo-engine 与 letgo-tui,避免 exe 被占用;
+      - 安装/升级/卸载前会结束正在运行的 letgo、letgo-ui、letgo-engine、letgo-tui 与 letgo-search,避免 exe 被占用;
       - 卸载时连同用户数据目录一起删除,覆盖安装/升级不动它。
 
     依赖的工具如果缺失,脚本会尝试用 winget 安装(可用 -SkipToolInstall 关闭,
@@ -95,12 +95,13 @@ Set-StrictMode -Version Latest
 $RepoRoot = Split-Path -Parent $PSScriptRoot
 if (-not $OutputDir) { $OutputDir = Join-Path $RepoRoot 'dist' }
 
-# 装到目标机器上的文件名固定是 letgo.exe / letgo-ui.exe / letgo-engine.exe / letgo-tui.exe(协议注册表命令行与
-# uimgr、enginemgr、tui 的同目录查找都按这些名字找);架构只体现在 bin\ 里待打包的文件名上。
+# 装到目标机器上的文件名固定是 letgo.exe / letgo-ui.exe / letgo-engine.exe / letgo-tui.exe / letgo-search.exe(协议注册表命令行与
+# uimgr、enginemgr、searchmgr、tui 的同目录查找都按这些名字找);架构只体现在 bin\ 里待打包的文件名上。
 $AppExeName = 'letgo.exe'
 $AppUIExeName = 'letgo-ui.exe'
 $AppEngineExeName = 'letgo-engine.exe'
 $AppTUIExeName = 'letgo-tui.exe'
+$AppSearchExeName = 'letgo-search.exe'
 $BinDir = Join-Path $RepoRoot 'bin'
 $IconPath = Join-Path $RepoRoot 'assets\letgo.ico'
 $WxsPath = Join-Path $RepoRoot 'installer\letgo.wxs'
@@ -186,6 +187,7 @@ function Get-ArchSpec([string]$Slug) {
             UIExePath = (Join-Path $BinDir 'letgo-ui-arm64.exe')
             EngineExePath = (Join-Path $BinDir 'letgo-engine-arm64.exe')
             TUIExePath = (Join-Path $BinDir 'letgo-tui-arm64.exe')
+            SearchExePath = (Join-Path $BinDir 'letgo-search-arm64.exe')
         }
     }
     return [pscustomobject]@{
@@ -197,6 +199,7 @@ function Get-ArchSpec([string]$Slug) {
         UIExePath = (Join-Path $BinDir 'letgo-ui-x64.exe')
         EngineExePath = (Join-Path $BinDir 'letgo-engine-x64.exe')
         TUIExePath = (Join-Path $BinDir 'letgo-tui-x64.exe')
+        SearchExePath = (Join-Path $BinDir 'letgo-search-x64.exe')
     }
 }
 
@@ -218,7 +221,7 @@ function Get-PEMachine([string]$Path) {
 }
 
 function Assert-PEMachine([pscustomobject]$Spec) {
-    foreach ($path in @($Spec.ExePath, $Spec.UIExePath, $Spec.EngineExePath, $Spec.TUIExePath)) {
+    foreach ($path in @($Spec.ExePath, $Spec.UIExePath, $Spec.EngineExePath, $Spec.TUIExePath, $Spec.SearchExePath)) {
         $machine = Get-PEMachine $path
         if ($machine -eq $Spec.PE) { continue }
         $msg = "{0} 的 PE 架构是 0x{1:X4},期望 0x{2:X4}({3});请检查工具链 target,或去掉 -SkipBuild 重新编译。" -f `
@@ -303,6 +306,7 @@ function Invoke-Build([pscustomobject]$Spec) {
         Invoke-Native 'go' @('build', '-trimpath', '-ldflags', $uiLdflags, '-o', $Spec.UIExePath, './cmd/letgo-ui') $RepoRoot
         Invoke-Native 'go' @('build', '-trimpath', '-ldflags', $ldflags, '-o', $Spec.EngineExePath, './cmd/letgo-engine') $RepoRoot
         Invoke-Native 'go' @('build', '-trimpath', '-ldflags', $tuiLdflags, '-o', $Spec.TUIExePath, './cmd/letgo-tui') $RepoRoot
+        Invoke-Native 'go' @('build', '-trimpath', '-ldflags', $ldflags, '-o', $Spec.SearchExePath, './cmd/letgo-search') $RepoRoot
     } finally {
         Remove-Item Env:GOOS, Env:GOARCH, Env:CGO_ENABLED -ErrorAction SilentlyContinue
     }
@@ -316,6 +320,8 @@ function Invoke-Build([pscustomobject]$Spec) {
     Write-Note ("built {0} ({1} MB, download engine)" -f $Spec.EngineExePath, $engineSize)
     $tuiSize = [math]::Round((Get-Item -LiteralPath $Spec.TUIExePath).Length / 1MB, 1)
     Write-Note ("built {0} ({1} MB, standalone TUI)" -f $Spec.TUIExePath, $tuiSize)
+    $searchSize = [math]::Round((Get-Item -LiteralPath $Spec.SearchExePath).Length / 1MB, 1)
+    Write-Note ("built {0} ({1} MB, torrent search)" -f $Spec.SearchExePath, $searchSize)
 }
 
 # ---------------------------------------------------------------------------
@@ -555,7 +561,7 @@ foreach ($slug in $archSlugs) {
         Write-Step ("go build ({0})" -f $spec.Slug)
         Invoke-Build $spec
     } else {
-        foreach ($path in @($spec.ExePath, $spec.UIExePath, $spec.EngineExePath, $spec.TUIExePath)) {
+        foreach ($path in @($spec.ExePath, $spec.UIExePath, $spec.EngineExePath, $spec.TUIExePath, $spec.SearchExePath)) {
             if (-not (Test-Path -LiteralPath $path)) {
                 throw ("-SkipBuild 指定为跳过编译,但 {0} 不存在" -f $path)
             }

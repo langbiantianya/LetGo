@@ -557,6 +557,54 @@ func (s *ResilientClient) BTTaskDetail(taskID string) (*api.BTDetail, error) {
 	return c.BTTaskDetail(taskID)
 }
 
+func (s *ResilientClient) SearchTorrents(params api.SearchTorrentsParams) ([]api.TorrentSearchItem, error) {
+	c := s.current()
+	if c == nil {
+		return nil, errResilientClosed
+	}
+	return c.SearchTorrents(params)
+}
+
+func (s *ResilientClient) SearchPluginsList() ([]api.SearchPlugin, error) {
+	c := s.current()
+	if c == nil {
+		return nil, errResilientClosed
+	}
+	return c.SearchPluginsList()
+}
+
+func (s *ResilientClient) SearchPluginsReload() ([]api.SearchPlugin, error) {
+	c := s.current()
+	if c == nil {
+		return nil, errResilientClosed
+	}
+	return c.SearchPluginsReload()
+}
+
+func (s *ResilientClient) SearchPluginSetEnabled(params api.SearchPluginSetEnabledParams) ([]api.SearchPlugin, error) {
+	c := s.current()
+	if c == nil {
+		return nil, errResilientClosed
+	}
+	return c.SearchPluginSetEnabled(params)
+}
+
+func (s *ResilientClient) SearchPluginDelete(file string) ([]api.SearchPlugin, error) {
+	c := s.current()
+	if c == nil {
+		return nil, errResilientClosed
+	}
+	return c.SearchPluginDelete(file)
+}
+
+func (s *ResilientClient) SearchPluginImportZip(data []byte) (api.SearchPluginImportZipResult, error) {
+	c := s.current()
+	if c == nil {
+		return api.SearchPluginImportZipResult{}, errResilientClosed
+	}
+	return c.SearchPluginImportZip(data)
+}
+
 func (s *ResilientClient) Settings() api.Settings {
 	c := s.current()
 	if c == nil {

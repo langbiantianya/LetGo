@@ -96,7 +96,6 @@
   "settingsReduceAnimationsDesc": "When enabled, themes with animated backgrounds (such as Journal) show a still background instead of the meteor shower and blooming flowers",
   "settingsThemeDay": "Day",
   "settingsThemeNight": "Night",
-  "settingsLabGlassMovedHint": "Glass is now a standalone theme in Appearance → Theme.",
   "settingsLabelAutoStart": "Auto-start at Login",
   "settingsLabelStartMinimized": "Start Minimized to Tray",
   "settingsAutoStartDesc": "Auto-start at login (silent, no main window)",
@@ -875,5 +874,72 @@
   "tuiUnknown": "Unknown",
   "tuiColumnName": "Name",
   "tuiAppStartFailedTasks": "Engine not connected: failed to launch the full letgo program ({err}); task actions unavailable, settings can be edited offline",
-  "tuiAppStartFailedSettings": "Offline mode: failed to launch the full letgo program ({err}); changes take effect on the next letgo launch"
+  "tuiAppStartFailedSettings": "Offline mode: failed to launch the full letgo program ({err}); changes take effect on the next letgo launch",
+  "settingsLabelTorrentSearch": "BT torrent search",
+  "settingsTorrentSearchDesc": "When enabled, a search icon appears in the main toolbar to search for and add BT torrents inside the app.",
+  "settingsTorrentSearchFiltersLabel": "Filter options",
+  "settingsLabelTorrentSearchFilterAdult": "Filter adult content",
+  "settingsTorrentSearchFilterAdultDesc": "When enabled, the built-in DHT/RSS index drops torrents matching adult keywords, adult-site domains or JAV release codes before storing them. Only affects newly indexed records, not plugin results.",
+  "settingsLabelTorrentSearchFilterSpam": "Filter spam content",
+  "settingsTorrentSearchFilterSpamDesc": "When enabled, the built-in DHT/RSS index drops junk torrents before storing them: empty or symbol-only names, keyword stuffing, random file names, implausible sizes or file counts. Only affects newly indexed records, not plugin results.",
+  "mainToolbarTorrentSearch": "Torrent Search",
+  "torrentSearchPlaceholder": "Enter a torrent title or keyword (English works best)…",
+  "torrentSearchButton": "Search",
+  "torrentSearchCategory": "Category",
+  "torrentSearchCategoryAudio": "Audio",
+  "torrentSearchCategoryVideo": "Video",
+  "torrentSearchCategoryApps": "Applications",
+  "torrentSearchCategoryGames": "Games",
+  "torrentSearchCategoryOther": "Other",
+  "torrentSearchPrompt": "Enter a keyword to search public BT indexes.",
+  "torrentSearchSearching": "Searching torrents…",
+  "torrentSearchEmpty": "No matching torrents found. Try another keyword (English recommended).",
+  "torrentSearchFailed": "Torrent search failed: {err}",
+  "torrentSearchDownload": "Download",
+  "torrentSearchCopyMagnet": "Copy magnet link",
+  "torrentSearchSourceHint": "Results are aggregated from the built-in DHT/RSS index and enabled plugins. Verify content sources and copyright risk yourself.",
+  "@torrentSearchFailed": {
+    "placeholders": {
+      "err": {
+        "type": "String"
+      }
+    }
+  },
+  "torrentSearchMeta": "{size} · Seeders {seed} · Leechers {leech} · {date}",
+  "@torrentSearchMeta": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      },
+      "seed": {
+        "type": "String"
+      },
+      "leech": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsSearchPluginsLabel": "Search plugins",
+  "settingsSearchPluginsDesc": "Lua plugins extend torrent search. Enabled plugins run during searches; import a ZIP containing .lua files.",
+  "settingsSearchPluginsImportBtn": "Import ZIP",
+  "settingsSearchPluginsReloadBtn": "Reload",
+  "settingsSearchPluginsZipFilter": "ZIP archive",
+  "settingsSearchPluginsLoading": "Loading plugins…",
+  "settingsSearchPluginsEmpty": "No plugins installed.",
+  "settingsSearchPluginsStatusEnabled": "Enabled",
+  "settingsSearchPluginsStatusDisabled": "Disabled",
+  "settingsSearchPluginsEnableBtn": "Enable",
+  "settingsSearchPluginsDisableBtn": "Disable",
+  "settingsSearchPluginsDeleteBtn": "Delete",
+  "settingsSearchPluginsDeleteConfirmTitle": "Delete plugin",
+  "settingsSearchPluginsDeleteConfirmMessage": "Delete plugin \"{file}\"? This cannot be undone.",
+  "@settingsSearchPluginsDeleteConfirmMessage": {"placeholders": {"file": {"type": "String"}}},
+  "settingsSearchPluginsImportDoneTitle": "Plugins imported",
+  "settingsSearchPluginsImportDoneMessage": "Imported: {files}",
+  "@settingsSearchPluginsImportDoneMessage": {"placeholders": {"files": {"type": "String"}}},
+  "settingsSearchPluginsZipTooLarge": "Plugin ZIP cannot exceed 4 MiB.",
+  "settingsSearchPluginsUnavailable": "Plugin management is unavailable."
 }

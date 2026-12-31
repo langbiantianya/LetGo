@@ -96,7 +96,6 @@
   "settingsReduceAnimationsDesc": "При включении темы с анимированным фоном (например, «Блокнот») показывают статичный фон вместо метеорного дождя и цветов",
   "settingsThemeDay": "День",
   "settingsThemeNight": "Ночь",
-  "settingsLabGlassMovedHint": "Стекло теперь отдельная тема в разделе «Оформление → Тема».",
   "settingsLabelAutoStart": "Автозапуск при входе в систему",
   "settingsLabelStartMinimized": "Запускать свёрнутым в трей",
   "settingsAutoStartDesc": "Автозапуск при входе (без главного окна)",
@@ -875,5 +874,72 @@
   "tuiUnknown": "Неизвестно",
   "tuiColumnName": "Название",
   "tuiAppStartFailedTasks": "Движок не подключён: не удалось запустить полную программу letgo ({err}); действия с задачами недоступны, настройки можно менять офлайн",
-  "tuiAppStartFailedSettings": "Офлайн-режим: не удалось запустить полную программу letgo ({err}); изменения вступят в силу при следующем запуске letgo"
+  "tuiAppStartFailedSettings": "Офлайн-режим: не удалось запустить полную программу letgo ({err}); изменения вступят в силу при следующем запуске letgo",
+  "settingsLabelTorrentSearch": "Поиск BT-торрентов",
+  "settingsTorrentSearchDesc": "Когда включено, на панели инструментов главного окна появляется значок поиска торрентов внутри приложения.",
+  "settingsTorrentSearchFiltersLabel": "Параметры фильтров",
+  "settingsLabelTorrentSearchFilterAdult": "Фильтровать контент для взрослых",
+  "settingsTorrentSearchFilterAdultDesc": "Когда включено, встроенный индекс DHT/RSS отбрасывает торренты с adult-ключевыми словами, доменами для взрослых или кодами JAV до сохранения. Влияет только на новые записи, не на результаты плагинов.",
+  "settingsLabelTorrentSearchFilterSpam": "Фильтровать спам",
+  "settingsTorrentSearchFilterSpamDesc": "Когда включено, встроенный индекс DHT/RSS отбрасывает мусор-торренты до сохранения: пустые или чисто символические названия, наборы ключевых слов, случайные имена файлов, неправдоподобные размеры или число файлов. Влияет только на новые записи, не на результаты плагинов.",
+  "mainToolbarTorrentSearch": "Поиск торрентов",
+  "torrentSearchPlaceholder": "Введите название или ключевое слово (лучше на английском)…",
+  "torrentSearchButton": "Поиск",
+  "torrentSearchCategory": "Категория",
+  "torrentSearchCategoryAudio": "Аудио",
+  "torrentSearchCategoryVideo": "Видео",
+  "torrentSearchCategoryApps": "Приложения",
+  "torrentSearchCategoryGames": "Игры",
+  "torrentSearchCategoryOther": "Другое",
+  "torrentSearchPrompt": "Введите ключевое слово для поиска в публичных BT-индексах.",
+  "torrentSearchSearching": "Поиск торрентов…",
+  "torrentSearchEmpty": "Подходящих торрентов не найдено. Попробуйте другое слово (рекомендуется английский).",
+  "torrentSearchFailed": "Ошибка поиска торрентов: {err}",
+  "torrentSearchDownload": "Скачать",
+  "torrentSearchCopyMagnet": "Копировать magnet-ссылку",
+  "torrentSearchSourceHint": "Результаты агрегируются из встроенного индекса DHT/RSS и включённых плагинов. Проверяйте источник и авторские права самостоятельно.",
+  "@torrentSearchFailed": {
+    "placeholders": {
+      "err": {
+        "type": "String"
+      }
+    }
+  },
+  "torrentSearchMeta": "{size} · Сиды {seed} · Пиры {leech} · {date}",
+  "@torrentSearchMeta": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      },
+      "seed": {
+        "type": "String"
+      },
+      "leech": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsSearchPluginsLabel": "Плагины поиска",
+  "settingsSearchPluginsDesc": "Lua-плагины расширяют поиск торрентов. Включённые плагины запускаются при поиске; импортируйте ZIP-архив с файлами .lua.",
+  "settingsSearchPluginsImportBtn": "Импортировать ZIP",
+  "settingsSearchPluginsReloadBtn": "Перезагрузить",
+  "settingsSearchPluginsZipFilter": "ZIP-архив",
+  "settingsSearchPluginsLoading": "Загрузка плагинов…",
+  "settingsSearchPluginsEmpty": "Плагины не установлены.",
+  "settingsSearchPluginsStatusEnabled": "Включён",
+  "settingsSearchPluginsStatusDisabled": "Отключён",
+  "settingsSearchPluginsEnableBtn": "Включить",
+  "settingsSearchPluginsDisableBtn": "Отключить",
+  "settingsSearchPluginsDeleteBtn": "Удалить",
+  "settingsSearchPluginsDeleteConfirmTitle": "Удалить плагин",
+  "settingsSearchPluginsDeleteConfirmMessage": "Удалить плагин «{file}»? Это действие нельзя отменить.",
+  "@settingsSearchPluginsDeleteConfirmMessage": {"placeholders": {"file": {"type": "String"}}},
+  "settingsSearchPluginsImportDoneTitle": "Плагины импортированы",
+  "settingsSearchPluginsImportDoneMessage": "Импортировано: {files}",
+  "@settingsSearchPluginsImportDoneMessage": {"placeholders": {"files": {"type": "String"}}},
+  "settingsSearchPluginsZipTooLarge": "ZIP-архив плагина не должен превышать 4 МиБ.",
+  "settingsSearchPluginsUnavailable": "Управление плагинами недоступно."
 }

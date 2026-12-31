@@ -230,7 +230,7 @@ async function visibleKeys() {
 
 test('自适应并入下载页签，开启后隐藏失效项且不清空其值', async () => {
   const tabs = await cdp.eval(`Array.from(document.querySelectorAll('#settings-tabs .tab-btn')).map((b) => b.textContent)`);
-  const expectedTabs = await cdp.eval(`['settingsTabGeneral', 'settingsTabDownload', 'settingsTabLimit', 'settingsTabNetwork', 'settingsTabBittorrent', 'settingsTabRemote', 'settingsTabAbout'].map((k) => I18n.t(k))`);
+  const expectedTabs = await cdp.eval(`['settingsTabGeneral', 'settingsTabDownload', 'settingsTabLimit', 'settingsTabNetwork', 'settingsTabBittorrent', 'settingsTabRemote', 'settingsTabLab', 'settingsTabAbout'].map((k) => I18n.t(k))`);
   assert.deepEqual(tabs, expectedTabs);
   assert.ok(!tabs.includes('自适应'), '不应再出现独立的「自适应」页签');
 

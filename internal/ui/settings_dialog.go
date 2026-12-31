@@ -1389,7 +1389,46 @@ func buildSettingsContent(svc rpc.Client, onChange func(), suppressPersist func(
 
 	labPane := func() {
 		glassForm(func() {
-			ui.Text(locales.SettingsLabGlassMovedHint()).Style(s.TextColor(s.Palette.TextMuted))
+			torrentSearch := ui.NewSignal(GlobalSettings.TorrentSearch)
+			pluginPanel := newSearchPluginsPanel(svc)
+			watchChange(torrentSearch, func(on bool) {
+				GlobalSettings.TorrentSearch = on
+				persist()
+				if on {
+					pluginPanel.refresh()
+				}
+			})
+			ui.Field(locales.SettingsLabelTorrentSearch(), func() {
+				glassSwitch(torrentSearch, "")
+			}).Description(func() string { return locales.SettingsTorrentSearchDesc() })
+
+			// 内嵌 DHT 爬虫引擎扩展的折叠子选项：成人/垃圾入库过滤开关。
+			// 只在搜索开启时出现，默认折叠，避免实验室一屏堆出不生效的配置。
+			adultFilter := ui.NewSignal(GlobalSettings.TorrentSearchAdultFilter)
+			watchChange(adultFilter, func(on bool) {
+				GlobalSettings.TorrentSearchAdultFilter = on
+				persist()
+			})
+			spamFilter := ui.NewSignal(GlobalSettings.TorrentSearchSpamFilter)
+			watchChange(spamFilter, func(on bool) {
+				GlobalSettings.TorrentSearchSpamFilter = on
+				persist()
+			})
+			ui.Show(torrentSearch, func() {
+				filtersOpen := ui.NewSignal(false)
+				glassCollapsible(locales.SettingsTorrentSearchFiltersLabel(), filtersOpen, func() {
+					ui.Field(locales.SettingsLabelTorrentSearchFilterAdult(), func() {
+						glassSwitch(adultFilter, "")
+					}).Description(func() string { return locales.SettingsTorrentSearchFilterAdultDesc() })
+					ui.Field(locales.SettingsLabelTorrentSearchFilterSpam(), func() {
+						glassSwitch(spamFilter, "")
+					}).Description(func() string { return locales.SettingsTorrentSearchFilterSpamDesc() })
+				})
+				pluginPanel.view()
+			})
+			if GlobalSettings.TorrentSearch {
+				pluginPanel.refresh()
+			}
 		})
 	}
 
