@@ -597,27 +597,33 @@ func (m *MainWindow) viewSidebar() {
 		sidebar.Style(s.Of(s.Width(200), s.Height(s.Fill), s.Background(s.Transparent)))
 	}
 	sidebar.Children(func() {
-		glassSidebar(m.filter, func() {
-			ui.SidebarSection(locales.MainSidebarHeader(), nil, func() {
-				for _, fv := range sidebarFilters {
-					sidebarItem(m.filter, fv, m.sidebarLabel(fv), m.sidebarCountSignal(fv))
-				}
-			})
-		}).Label(locales.MainSidebarHeader()).
-			Style(s.Of(s.Width(s.Fill), s.NoShrink(true), s.Padding(s.Pad(12, 12, 6, 12))))
+		// 状态筛选与分组作为一个整体滚动：任一区域内容超出窗口高度时
+		// 统一由外层 ScrollView 滚动，不再只让分组区可滚。
+		ui.ScrollView().Style(s.Of(s.Width(s.Fill), s.Grow(1), s.Shrink(1), s.MinHeight(0))).Children(func() {
+			ui.Column().Style(s.Of(s.Width(s.Fill))).Children(func() {
+				glassSidebar(m.filter, func() {
+					ui.SidebarSection(locales.MainSidebarHeader(), nil, func() {
+						for _, fv := range sidebarFilters {
+							sidebarItem(m.filter, fv, m.sidebarLabel(fv), m.sidebarCountSignal(fv))
+						}
+					})
+				}).Label(locales.MainSidebarHeader()).
+					Style(s.Of(s.Width(s.Fill), s.NoShrink(true), s.Padding(s.Pad(12, 12, 6, 12))))
 
-		glassSidebar(m.groupFilter, func() {
-			ui.SidebarSection(locales.MainSidebarGroups(), nil, func() {
-				// 分组区「全部」只取消分组过滤，保留当前状态筛选。
-				sidebarItem(m.groupFilter, filterAll, locales.MainFilterAll(), m.sidebarCountSignal(filterAll))
-				sidebarItem(m.groupFilter, groupFilterID(""), locales.MainFilterUngrouped(), m.sidebarCountSignal(groupFilterID("")))
-				ui.For(m.groupList, func(g string) string { return g }, func(g string) {
-					id := groupFilterID(g)
-					sidebarItem(m.groupFilter, id, g, m.sidebarCountSignal(id))
-				})
+				glassSidebar(m.groupFilter, func() {
+					ui.SidebarSection(locales.MainSidebarGroups(), nil, func() {
+						// 分组区「全部」只取消分组过滤，保留当前状态筛选。
+						sidebarItem(m.groupFilter, filterAll, locales.MainFilterAll(), m.sidebarCountSignal(filterAll))
+						sidebarItem(m.groupFilter, groupFilterID(""), locales.MainFilterUngrouped(), m.sidebarCountSignal(groupFilterID("")))
+						ui.For(m.groupList, func(g string) string { return g }, func(g string) {
+							id := groupFilterID(g)
+							sidebarItem(m.groupFilter, id, g, m.sidebarCountSignal(id))
+						})
+					})
+				}).Label(locales.MainSidebarGroups()).
+					Style(s.Of(s.Width(s.Fill), s.NoShrink(true), s.Padding(s.Pad(6, 12, 12, 12))))
 			})
-		}).Label(locales.MainSidebarGroups()).
-			Style(s.Of(s.Width(s.Fill), s.Grow(1), s.Shrink(1), s.MinHeight(0), s.Padding(s.Pad(6, 12, 12, 12))))
+		})
 	})
 	// 任一筛选变化后都必须重新取数：两者都参与 filterKey。
 	// 用 Watch 而不是 Effect：apply 里才允许写信号（refresh 会写 items）。

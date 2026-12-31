@@ -206,7 +206,9 @@ func glassTabs(selected *ui.Signal[int], labels ...string) *ui.ChoiceElement {
 func glassSidebar(selected *ui.Signal[string], fn func()) ui.Element {
 	// 侧栏列表本身始终透明：玻璃主题由外层玻璃面板承托，非玻璃主题直接
 	// 露出窗口背景，不再给侧栏整块铺一层 Surface 底色。
-	return ui.Sidebar(selected, fn).Style(s.Gap(5), s.Background(s.Transparent))
+	// 关闭 Sidebar 自带的独立滚动，由外层统一滚动筛选与分组两个分区，
+	// 避免窗口变小时只有其中一个分区能滚动。
+	return ui.Sidebar(selected, fn).Style(s.Gap(5), s.Background(s.Transparent), s.Overflow(s.Visible))
 }
 
 func glassSidebarItemSelected[V ui.StringValue](selected *ui.Signal[string], id string, icon *ui.SVG, label V) ui.Element {
